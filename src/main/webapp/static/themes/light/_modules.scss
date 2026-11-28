@@ -264,6 +264,9 @@
 @include o-rules-swatches;
 /* base, semantic and state tokens --o-base-*, --o-text, --o-state-* (OO-9994) */
 @include o-rules-tokens;
+// contrast of the content text and link on the table styles b_{key}: warnings
+// only, no CSS. Once per theme, here and not in content.css (_tokens.scss)
+@include o-content-table-contrast-check;
 
 /* semantic states of badges and status labels, after all modules (OO-10042) */
 @include o-rules-states;

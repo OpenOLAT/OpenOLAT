@@ -10,6 +10,7 @@
 # ./compiletheme.sh										# compile themes in the current directory
 # ./compiletheme.sh /path/to/your/custom/theme			# compile themes in the given directory
 # ./compiletheme.sh /path/to/your/custom/themedir		# compile all themes in the given directory
+# ./compiletheme.sh -c /path/to/your/custom/themedir	# the same, without the table style warnings of client themes
 #
 ####
 export SASS_PATH=.
@@ -19,6 +20,10 @@ STYLE=compressed
 #STYLE=compact
 #default update command for sass
 UPDATECMD="--update"
+# -c: hide the contrast warnings of the table styles of client themes
+HIDE_TABLE_WARNINGS=false
+# the directory of the core themes light and openolat: the script runs in it
+CORE_DIR=$(pwd -P)
 # Minimum Dart Sass version: the theme colours use the colour space functions (since 1.79.0, OO-10000),
 # the theme sources use the CSS if() syntax (since 1.95.0, 1.97.1 fixes a bug of that syntax)
 SASS_MIN_VERSION="1.97.1"
@@ -57,6 +62,24 @@ searchThemes () {
 	fi
 }
 
+# The core themes light and openolat always show the table style warnings
+isCoreTheme () {
+	DIR=$(cd "$1" 2>/dev/null && pwd -P)
+	[ "$DIR" = "$CORE_DIR/light" ] || [ "$DIR" = "$CORE_DIR/openolat" ]
+}
+
+# Removes the contrast warnings of the table styles from stderr: the line
+# "WARNING: table styles: ..." with its stack trace and the blank line after it.
+# All other warnings and errors stay.
+filterTableWarnings () {
+	awk '
+		/^WARNING: table styles: / { skip = 1; next }
+		skip && /^    / { next }
+		skip && /^$/ { skip = 0; next }
+		{ skip = 0; print; fflush() }
+	'
+}
+
 # Helper method to compile the theme
 doCompile () {
 	TARGET=$1
@@ -67,7 +90,13 @@ doCompile () {
 	if [[ "--watch" == $UPDATECMD && ! -z $THEMES ]]; then UPDATE="--update"; fi
 	fi
 	echo "Compiling SASS: $TARGET $STYLE"
-	sass --style $STYLE $UPDATE $TARGET:$TARGET --load-path light light/modules
+	if [ "$HIDE_TABLE_WARNINGS" = "true" ] && ! isCoreTheme "$TARGET";
+	then
+		echo "Table style contrast warnings hidden (-c)"
+		{ sass --style $STYLE $UPDATE $TARGET:$TARGET --load-path light light/modules 2>&1 1>&3 3>&- | filterTableWarnings 1>&2; } 3>&1
+	else
+		sass --style $STYLE $UPDATE $TARGET:$TARGET --load-path light light/modules
+	fi
 	echo "sass --style $STYLE $UPDATE $TARGET:$TARGET --load-path light light/modules"
 	echo "done"
 }
@@ -76,8 +105,11 @@ control_c () {
 	exit 130;
 }
 
-while getopts ":fhw" opt; do
+while getopts ":cfhw" opt; do
   case $opt in
+    c)
+      HIDE_TABLE_WARNINGS=true
+      ;;
     f)
       UPDATECMD=""
       ;;
@@ -85,7 +117,9 @@ while getopts ":fhw" opt; do
       UPDATECMD="--watch"
       ;;
     [h?])
-      echo "Usage: $0 [-fhw] <theme>"
+      echo "Usage: $0 [-cfhw] <theme>"
+      echo "  c      Hide the contrast warnings of the table styles (\"table styles: ...\") of client themes,"
+      echo "         e.g. for a release build of all themes. light and openolat always show them"
       echo "  f      Update and recompile all Sass files, even if the CSS file is newer"
       echo "  h      Show this message"
       echo "  w      Watch theme for changes"

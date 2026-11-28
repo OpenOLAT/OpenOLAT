@@ -14,6 +14,8 @@
  * =================================================
  */
 @forward "config";
+// the contrast check of the table styles for a course layout, see _content_modules.scss
+@forward "content_modules" show o-content-table-contrast-check;
 @use "content_modules" as *;
 
 @include o-content;

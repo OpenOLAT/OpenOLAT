@@ -433,7 +433,8 @@ A good way is to start with a copy of "openolat" (i.e. copy openolat to mytheme)
     the compile. With "warn" the theme does not meet WCAG 2.1 AA; set it only on the explicit
     wish of the client. The light and openolat themes always use "error".
     The check of the table styles b_{key} (text and link of the content on the table fills,
-    4.5:1) only warns, with any value of $o-contrast-check.
+    4.5:1) only warns, with any value of $o-contrast-check (see "Checking the contrast of a
+    theme").
 - Open mytheme/_mytheme_theme.scss and override or extend styles from the light theme. Best is to use the 
   browser to lookup the CSS classes and then search in the light theme for the definitions. Don't miss the 
   tag hierarchies and the responsive rules!
@@ -472,6 +473,12 @@ cd openolat/src/main/webapp/static/themes/
 
 If you don't have SASS installed, see "Installing SASS below"
 
+The option -c hides the contrast warnings of the table styles ("table styles: ...") of client
+themes. Use it for a release build of all themes, so that only the other warnings show:
+./compiletheme.sh -c /path/to/your/themes
+The themes light and openolat always show these warnings, also with -c. All other warnings and
+errors stay visible. The compiled CSS is the same with and without -c.
+
 Checking the contrast of a theme
 ================================
 Check the colours after each compile, and always when you upgrade a theme to OpenOLAT 21.2.
@@ -490,7 +497,9 @@ The compile checks:
   below its ratio stops the compile ($o-contrast-check, see "Creating a custom theme");
 - the text of the primary button, the help button, the selected tag, the start button of
   the course site, the login button of the navigation bar and the dirty button: when the text
-  has its ratio on the fill but not on the hover or the pressed fill, the compile stops.
+  has its ratio on the fill but not on the hover or the pressed fill, the compile stops;
+- the text and the link of the content on the table styles b_{key} (4.5:1, see below). This
+  check only warns.
 The compile does not check:
 - a colour that your config sets as Sass variable, e.g. $btn-primary-color: #fff,
   $text-color, $link-color, $o-navbar-color, $o-focus-color. The same colour in $o-tokens
@@ -498,6 +507,17 @@ The compile does not check:
 - the edge of the login button against the navigation bar;
 - a grey body text on the fills of the selected and the hovered table row.
 Look at the compiled colours in the GUI demo (guidemo.enabled=true), page "Colors".
+
+Table styles: the compile of theme.css prints one warning for each content colour that has
+less than 4.5:1 on a table style. The warning gives the lowest ratio, the ratio on white and
+the number of table styles below 4.5:1 (one line in the output):
+  WARNING: table styles: 'content-link' #8EA3BF has less than 4.5:1 in 15 of 15 table styles.
+  Lowest: 2.4:1 on 'green-50' #F1F9F0 (b_green). On white: 2.58:1, fails.
+To fix it, set a darker text or link colour of the content, e.g. the token content-text or
+content-link in $o-tokens.
+When the client keeps the colour on purpose, keep the warning; compiletheme.sh -c hides it.
+content.css does not repeat the check. A course layout that sets its own content colours
+runs it with @include o-content-table-contrast-check; after @include o-content;.
 
 The usual problems:
   #   Problem                                        Ratio       Compile stops

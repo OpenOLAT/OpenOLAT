@@ -2948,32 +2948,65 @@ $o-token-values: o-token-shade-trios($o-token-values);
 // cell fill, on the header fill and on the white even rows, the link of the
 // content on the cell fill and on white. The fills are the swatch roles of
 // $o-content-table-roles (_config.scss). A link in a header cell is not
-// checked. Default colours and overrides. A pair below 4.5:1 prints a Sass
-// warning and the compile continues: this check only warns, with any value
-// of $o-contrast-check. A mixin, so that its variables stay local.
+// checked. Default colours and overrides. A colour below 4.5:1 prints one
+// Sass warning that starts with "table styles:": the lowest ratio, the ratio
+// on white and the number of table styles below 4.5:1. The compile
+// continues: this check only warns, with any value of $o-contrast-check.
+// A white row is part of every table style: when white fails, all table
+// styles count. The mixin o-theme (_modules.scss) includes the check, so it
+// runs once per theme, in the compile of theme.css. content.css of the theme
+// has the same config and does not run it again. A course layout with its own
+// content colours includes it after o-content (_content_modules.scss forwards it).
+// A mixin, so that its variables stay local.
 @mixin o-content-table-contrast-check() {
-	$text: map.get($o-token-values, "content-text");
-	$link: map.get($o-token-values, "content-link");
 	// the even rows: --o-white
 	$white: o-neutral(0);
-	@each $key, $swatch in $o-swatches {
-		$bg-role: map.get($o-content-table-roles, "bg");
-		$header-role: map.get($o-content-table-roles, "header-bg");
-		$pairs: (
-			("content-text", $text, o-swatch-token($key, $bg-role), o-swatch-color($key, $bg-role)),
-			("content-text", $text, o-swatch-token($key, $header-role), o-swatch-color($key, $header-role)),
-			("content-text", $text, "white", $white),
-			("content-link", $link, o-swatch-token($key, $bg-role), o-swatch-color($key, $bg-role)),
-			("content-link", $link, "white", $white)
-		);
-		@each $fg-name, $fg, $bg-name, $bg in $pairs {
-			@if meta.type-of($fg) == "color" and color.channel($fg, "alpha") == 1 and contrast($fg, $bg) < 4.5 {
-				@warn "table style 'b_#{$key}': '#{$fg-name}' #{o-hex($fg)} on '#{$bg-name}' #{o-hex($bg)} has #{o-contrast-rounded($fg, $bg)}:1, needs 4.5:1";
+	$bg-role: map.get($o-content-table-roles, "bg");
+	$header-role: map.get($o-content-table-roles, "header-bg");
+	$styles: list.length($o-swatches);
+	@each $fg-name, $fills in ("content-text": ($bg-role, $header-role), "content-link": ($bg-role,)) {
+		$fg: map.get($o-token-values, $fg-name);
+		@if meta.type-of($fg) == "color" and color.channel($fg, "alpha") == 1 {
+			$white-ratio: contrast($fg, $white);
+			$white-fails: $white-ratio < 4.5;
+			$lowest: null;
+			$lowest-bg: null;
+			$lowest-on: null;
+			@if $white-fails {
+				$lowest: $white-ratio;
+				$lowest-bg: $white;
+				$lowest-on: "'white' #{o-hex($white)}";
+			}
+			$failed: 0;
+			@each $key, $swatch in $o-swatches {
+				$style-fails: $white-fails;
+				@each $role in $fills {
+					$bg: o-swatch-color($key, $role);
+					$ratio: contrast($fg, $bg);
+					@if $ratio < 4.5 {
+						$style-fails: true;
+						@if $lowest == null or $ratio < $lowest {
+							$lowest: $ratio;
+							$lowest-bg: $bg;
+							$class: map.get($o-content-table-class-names, $key) or $key;
+							$lowest-on: "'#{o-swatch-token($key, $role)}' #{o-hex($bg)} (b_#{$class})";
+						}
+					}
+				}
+				@if $style-fails {
+					$failed: $failed + 1;
+				}
+			}
+			@if $failed > 0 {
+				$white-result: "passes";
+				@if $white-fails {
+					$white-result: "fails";
+				}
+				@warn "table styles: '#{$fg-name}' #{o-hex($fg)} has less than 4.5:1 in #{$failed} of #{$styles} table styles. Lowest: #{o-contrast-rounded($fg, $lowest-bg)}:1 on #{$lowest-on}. On white: #{o-contrast-rounded($fg, $white)}:1, #{$white-result}.";
 			}
 		}
 	}
 }
-@include o-content-table-contrast-check();
 
 // The hover and pressed fills of the light buttons and of the table filters
 // differ from the fill of the normal state, so that the state is visible:
