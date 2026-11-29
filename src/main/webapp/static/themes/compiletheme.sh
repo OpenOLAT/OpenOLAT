@@ -12,6 +12,10 @@
 # ./compiletheme.sh /path/to/your/custom/themedir		# compile all themes in the given directory
 # ./compiletheme.sh -c /path/to/your/custom/themedir	# the same, without the table style warnings of client themes
 #
+# Exit code: 0 when all themes compile, otherwise the exit code of the last
+# failed compile. A failed compile writes no error CSS (--no-error-css) and
+# keeps the CSS file of before.
+#
 ####
 export SASS_PATH=.
 
@@ -22,6 +26,10 @@ STYLE=compressed
 UPDATECMD="--update"
 # -c: hide the contrast warnings of the table styles of client themes
 HIDE_TABLE_WARNINGS=false
+# load path: light (SASS_PATH=. resolves "light/..." and "openolat/...")
+LOAD_PATH="--load-path light"
+# exit code of the script: the exit code of the last failed compile, 0 when all compile
+RC=0
 # the directory of the core themes light and openolat: the script runs in it
 CORE_DIR=$(pwd -P)
 # Minimum Dart Sass version: the theme colours use the colour space functions (since 1.79.0, OO-10000),
@@ -80,6 +88,28 @@ filterTableWarnings () {
 	'
 }
 
+# sass with --no-error-css deletes the CSS file of a failed compile. backupCss
+# keeps the CSS files of the theme directory in memory (tar, base64), restoreCss
+# writes back the files that sass deleted. Not in watch mode.
+backupCss () {
+	CSS_BACKUP=""
+	if [ "$UPDATE" = "--watch" ]; then return; fi
+	CSS_BACKUP=$(cd "$1" && find . -type f \( -name '*.css' -o -name '*.css.map' \) | tar -cf - -T - | base64)
+}
+
+restoreCss () {
+	if [ -z "$CSS_BACKUP" ]; then return; fi
+	printf '%s' "$CSS_BACKUP" | base64 --decode | tar -tf - | while IFS= read -r FILE;
+	do
+		if [ ! -f "$1/$FILE" ];
+		then
+			printf '%s' "$CSS_BACKUP" | base64 --decode | tar -xf - -C "$1" "$FILE"
+			echo "Kept the CSS of before: $1/${FILE#./}" >&2
+		fi
+	done
+	CSS_BACKUP=""
+}
+
 # Helper method to compile the theme
 doCompile () {
 	TARGET=$1
@@ -90,14 +120,23 @@ doCompile () {
 	if [[ "--watch" == $UPDATECMD && ! -z $THEMES ]]; then UPDATE="--update"; fi
 	fi
 	echo "Compiling SASS: $TARGET $STYLE"
+	backupCss "$TARGET"
 	if [ "$HIDE_TABLE_WARNINGS" = "true" ] && ! isCoreTheme "$TARGET";
 	then
 		echo "Table style contrast warnings hidden (-c)"
-		{ sass --style $STYLE $UPDATE $TARGET:$TARGET --load-path light light/modules 2>&1 1>&3 3>&- | filterTableWarnings 1>&2; } 3>&1
+		# the exit code of sass, not of the filter
+		{ sass --style $STYLE --no-error-css $UPDATE $TARGET:$TARGET $LOAD_PATH 2>&1 1>&3 3>&- | filterTableWarnings 1>&2; SASS_RC=${PIPESTATUS[0]}; } 3>&1
 	else
-		sass --style $STYLE $UPDATE $TARGET:$TARGET --load-path light light/modules
+		sass --style $STYLE --no-error-css $UPDATE $TARGET:$TARGET $LOAD_PATH
+		SASS_RC=$?
 	fi
-	echo "sass --style $STYLE $UPDATE $TARGET:$TARGET --load-path light light/modules"
+	echo "sass --style $STYLE --no-error-css $UPDATE $TARGET:$TARGET $LOAD_PATH"
+	restoreCss "$TARGET"
+	if [ $SASS_RC -ne 0 ];
+	then
+		echo "FAILED (exit $SASS_RC): $TARGET" >&2
+		RC=$SASS_RC
+	fi
 	echo "done"
 }
 
@@ -140,3 +179,4 @@ checkSassVersion
 doCompile ".";
 searchThemes $THEMES;
 echo "DONE"
+exit $RC
