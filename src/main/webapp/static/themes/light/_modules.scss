@@ -105,6 +105,7 @@
 @use "modules/library" as *;
 @use "modules/user" as *;
 @use "modules/grouptask" as *;
+@use "modules/card2brain" as *;
 @use "modules/lecture" as *;
 @use "modules/lti" as *;
 @use "modules/edubase" as *;
@@ -174,7 +175,6 @@
 @include o-rules-form;
 @include o-rules-repeatable-field-group;
 @include o-rules-overview-nav;
-@include o-rules-search;
 @include o-rules-table;
 @include o-rules-im;
 @include o-rules-feed;
@@ -235,6 +235,7 @@
 @include o-rules-library;
 @include o-rules-user;
 @include o-rules-grouptask;
+@include o-rules-card2brain; /* peek view of the course element card2brain */
 @include o-rules-lecture;
 @include o-rules-lti;
 @include o-rules-edubase;

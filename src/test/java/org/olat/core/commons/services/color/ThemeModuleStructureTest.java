@@ -76,14 +76,11 @@ public class ThemeModuleStructureTest {
 	private static final Pattern RULES_MIXIN = Pattern.compile("(?:o-rules|bootstrap-rules|fa-rules)-[\\w-]+");
 
 	/**
-	 * The rules mixins that no bundle includes. Each entry is an open decision.
-	 * The test fails when a bundle includes an entry: then remove it here.
+	 * The rules mixins that no bundle includes, name -> reason. Each entry is an
+	 * open decision. The test fails when a bundle includes an entry: then remove
+	 * it here. Empty: every rules mixin is in a bundle.
 	 */
-	private static final Map<String, String> NOT_IN_BUNDLE = Map.of(
-			// light/modules/_card2brain.scss: no bundle includes it since before
-			// the module system, so theme.css has no rule of it. To include it
-			// changes theme.css. Open decision, not a fault of the test.
-			"o-rules-card2brain", "open decision: to include it changes theme.css");
+	private static final Map<String, String> NOT_IN_BUNDLE = Map.of();
 
 	/**
 	 * Computed internal values of light/config without !default: a theme does
