@@ -56,8 +56,10 @@
 		/* In some cases links in content area don't have same color as in app.
 		   A link with a button class keeps the colours of its button (OO-10087):
 		   :where() keeps the specificity of the link rules, so the other rules
-		   that won before (a.text-*, .o_link*, labels as links) still win */
-		a:where(:not(.btn, .o_button_primary_light, .o_button_danger_light, .o_button_dirty)) {
+		   that won before (a.text-*, .o_link*, labels as links) still win.
+		   One :not() per class: Dart Sass stops on @extend .btn when :not()
+		   holds a selector list */
+		a:where(:not(.btn):not(.o_button_primary_light):not(.o_button_danger_light):not(.o_button_dirty)) {
 			color: var(--o-content-link);
 			text-decoration: none;
 			&:hover,

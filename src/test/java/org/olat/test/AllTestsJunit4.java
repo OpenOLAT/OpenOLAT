@@ -962,6 +962,7 @@ import org.junit.runners.Suite;
 	org.olat.core.commons.services.color.ColorHueLabelsTest.class,
 	org.olat.core.commons.services.color.CssColorNamesTest.class,
 	org.olat.core.commons.services.color.EditorColorMapTest.class,
+	org.olat.core.commons.services.color.ThemeModuleStructureTest.class,
 	org.olat.commons.calendar.manager.ICalEventColorsTest.class,
 	org.olat.course.style.ui.CourseStyleUIFactoryTest.class,
 	org.olat.upgrade.OLATUpgrade_21_2_0Test.class,

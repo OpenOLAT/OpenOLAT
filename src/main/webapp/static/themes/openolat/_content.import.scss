@@ -2,19 +2,23 @@
 
 /*
 	Import-only file of openolat/content.scss (OO-9995): a client theme with
-	@import "openolat/content" loads this file. It keeps the import order of the
-	OpenOLAT theme: the global variables of the client config configure
-	light/config, the values of _openolat_config.scss without !default win.
+	@import "openolat/content" loads this file. The global variables that the
+	client config sets before the import configure openolat_config and
+	light/config: a client value wins over a value of _openolat_config.scss.
+	The file uses no @import, so Dart Sass prints no deprecation warning for it.
 	A theme with the module system uses openolat/content.scss.
 */
 /* Add client fonts */
-@import "fonts/fonts";
+@use "fonts/fonts";
 
 /* Use OpenOLAT configuration to override defaults */
-@import "openolat_config";
+@forward "openolat_config";
+// the contrast check of the table styles for a course layout, as light/_content.import.scss
+@forward "light/content_modules" show o-content-table-contrast-check;
 
-/* Add all default config and apply styles from light theme */
-@import "light/content";
+/* Styles from the light theme and the OpenOLAT customizations */
+@use "light/content_modules" as *;
+@use "openolat_content" as *;
 
-/* Override with OpenOLAT customizations */
-@import "openolat_content"; 
+@include o-content;
+@include openolat-content;

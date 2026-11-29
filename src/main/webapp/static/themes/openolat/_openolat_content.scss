@@ -1,3 +1,7 @@
-/* 
-	Add your custom content styles here to override styles from light/modules/*. 
+/*
+	The rules of the OpenOLAT theme in content.css: the mixin openolat-content.
+	content.scss includes it after the mixin o-content of the light theme.
+	Add your custom styles inside the mixin.
 */
+@mixin openolat-content {
+}

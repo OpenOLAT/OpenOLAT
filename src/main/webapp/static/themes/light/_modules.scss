@@ -147,7 +147,6 @@
 @include o-rules-accessibility;
 
 /* -------- OpenOLAT modules -------- */
-// the mixins of modules/_mixins.scss: part of light/config
 @include o-rules-fonts; /* defines extra fonts used as icons */
 @include o-rules-icons; /* must be second include - provides classes used as extensions */
 @include o-rules-emoticons;

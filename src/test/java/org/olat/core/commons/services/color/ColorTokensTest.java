@@ -2376,7 +2376,7 @@ public class ColorTokensTest {
 		assertRuleReads(css, ".o_navbar-form", "border-bottom:1px solid var(--o-navbar-border)");
 		assertRuleReads(css, "#o_footer_wrapper a:hover", "color:var(--o-footer-link-hover)");
 		assertRuleReads(css, "#o_footer_user #o_share a:hover", "color:var(--o-footer-link-hover)");
-		Assert.assertTrue("The content link hover rule", css.contains(".o_user_content_block a:where(:not(.btn,.o_button_primary_light,.o_button_danger_light,.o_button_dirty)):hover,.o_user_content_block a:where(:not(.btn,.o_button_primary_light,.o_button_danger_light,.o_button_dirty)):focus{color:var(--o-content-link-hover);"));
+		Assert.assertTrue("The content link hover rule", css.contains(".o_user_content_block a:where(:not(.btn):not(.o_button_primary_light):not(.o_button_danger_light):not(.o_button_dirty)):hover,.o_user_content_block a:where(:not(.btn):not(.o_button_primary_light):not(.o_button_danger_light):not(.o_button_dirty)):focus{color:var(--o-content-link-hover);"));
 		for (String fill : List.of("tree-bg", "tree-link-bg", "tree-link-active-bg", "main-center-bg", "main-right-bg")) {
 			Assert.assertEquals(fill, "transparent", resolve(fill));
 		}
@@ -2394,10 +2394,11 @@ public class ColorTokensTest {
 	 */
 	@Test
 	public void contentBlockButtonLinksKeepButtonColours() {
-		String link = ".o_user_content_block a:where(:not(.btn,.o_button_primary_light,.o_button_danger_light,.o_button_dirty))";
+		String link = ".o_user_content_block a:where(:not(.btn):not(.o_button_primary_light):not(.o_button_danger_light):not(.o_button_dirty))";
 		for (Path file : List.of(PaletteTest.LIGHT_THEME_CSS, PaletteTest.LIGHT_THEME_CSS.resolveSibling("content.css"))) {
 			String css = CUSTOM_PROPERTY.matcher(read(file)).replaceAll("");
-			// the selector holds commas inside :not(): assertRuleReads() splits at them
+			// one :not() per class (OO-10087): Dart Sass stops on @extend .btn when :not()
+			// holds a selector list. contains() because assertRuleReads() splits the selector list
 			Assert.assertTrue(file + ": content link rule", css.contains(link + "{color:var(--o-content-link);"));
 			Assert.assertTrue(file + ": content link hover rule",
 					css.contains(link + ":hover," + link + ":focus{color:var(--o-content-link-hover);"));

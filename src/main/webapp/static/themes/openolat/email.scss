@@ -3,8 +3,10 @@
 /* Use OpenOLAT configuration to override defaults: it configures light/config */
 @use "openolat_config";
 
-/* Add all default config and apply styles from light theme */
-@use "light/email";
+/* Styles from the light theme and the OpenOLAT customizations */
+@use "light/email_modules" as *;
+@use "openolat_email" as *;
 
-/* Override with OpenOLAT customizations */
-@use "openolat_email";
+/* Apply styles from the light theme, then the OpenOLAT customizations */
+@include o-email;
+@include openolat-email;

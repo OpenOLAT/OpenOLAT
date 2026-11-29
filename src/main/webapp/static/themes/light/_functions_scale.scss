@@ -30,7 +30,7 @@
  * @return {Boolean}
  */
 @function o-navbar-login-own-colors() {
-	@if meta.global-variable-exists("o-tokens") and meta.type-of($o-tokens) == "map" {
+	@if meta.type-of($o-tokens) == "map" {
 		@each $name, $value in $o-tokens {
 			@if string.index("#{$name}", "navbar-login-") == 1 {
 				@return true;
@@ -66,9 +66,6 @@ $o-scale-brand-distance: 0.5;
  * @return {Map}
  */
 @function o-scale-auto-steps($steps) {
-	@if not meta.global-variable-exists("o-palette-fill-steps") {
-		@return $steps;
-	}
 	@return map.remove($steps, map.keys($o-palette-fill-steps)...);
 }
 
@@ -81,10 +78,8 @@ $o-scale-brand-distance: 0.5;
 @function o-scale-family($family) {
 	$colors: ();
 	@if $family == "neutral" {
-		@if meta.global-variable-exists("o-neutral") {
-			@each $step, $color in $o-neutral {
-				$colors: map.merge($colors, ("neutral-#{$step}": $color));
-			}
+		@each $step, $color in $o-neutral {
+			$colors: map.merge($colors, ("neutral-#{$step}": $color));
 		}
 		@return $colors;
 	}
@@ -134,7 +129,7 @@ $o-scale-brand-distance: 0.5;
  * into it.
  */
 @function o-scale-brand-target() {
-	@return not (meta.global-variable-exists("o-brand-primary-from-theme") and $o-brand-primary-from-theme);
+	@return not $o-brand-primary-from-theme;
 }
 
 /* The scale colour that replaces a colour: a colour without a
@@ -308,11 +303,9 @@ $o-scale-brand-distance: 0.5;
 	@if meta.type-of($color) != "color" or color.channel($color, "alpha") < 1 {
 		@return false;
 	}
-	@if meta.global-variable-exists("o-neutral") {
-		@each $step, $value in $o-neutral {
-			@if $value == $color {
-				@return true;
-			}
+	@each $step, $value in $o-neutral {
+		@if $value == $color {
+			@return true;
 		}
 	}
 	@each $hue, $steps in $o-palette {

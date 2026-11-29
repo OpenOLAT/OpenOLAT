@@ -1,3 +1,7 @@
-/* 
-	Add your custom content styles here to override styles from light/modules/*. 
+/*
+	The rules of the OpenOLAT theme in email.css: the mixin openolat-email.
+	email.scss includes it after the mixin o-email of the light theme.
+	Add your custom styles inside the mixin.
 */
+@mixin openolat-email {
+}

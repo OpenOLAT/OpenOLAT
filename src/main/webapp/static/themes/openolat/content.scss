@@ -6,8 +6,10 @@
 /* Use OpenOLAT configuration to override defaults: it configures light/config */
 @use "openolat_config";
 
-/* Add all default config and apply styles from light theme */
-@use "light/content";
+/* Styles from the light theme and the OpenOLAT customizations */
+@use "light/content_modules" as *;
+@use "openolat_content" as *;
 
-/* Override with OpenOLAT customizations */
-@use "openolat_content";
+/* Apply styles from the light theme, then the OpenOLAT customizations */
+@include o-content;
+@include openolat-content;

@@ -10,17 +10,19 @@
    forward "light/styles/square_config" instead of "light/config", see themes.README
 */
 
-/* Add all default config and apply styles from light theme */
-@use "light/theme";
+/* Styles from the light theme and the OpenOLAT customizations */
+@use "light/modules" as *;
+@use "openolat_theme" as *;
 
-/* Modify styles for square ui (no rounded borders): the mixin o-square-theme of
-   "light/styles/square_theme". It goes into the stylesheet of the light theme
-   rules, after @include o-theme, see the theme boilerplate and themes.README
-*/
+/* Apply styles from the light theme. One stylesheet: the @extend rules of
+   the light theme reach the OpenOLAT rules */
+@include o-theme;
 
-/* Add styles from bootstrap theme (nice buttons etc): the mixin o-realistic of
-   "light/styles/realistic", after @include o-theme, see the theme boilerplate
-*/
+/* Modify styles for square ui (no rounded borders): add
+   @use "light/styles/square_theme" as *; and @include o-square-theme; here */
+
+/* Add styles from bootstrap theme (nice buttons etc): add
+   @use "light/styles/realistic" as *; and @include o-realistic; here */
 
 /* Override with OpenOLAT customizations */
-@use "openolat_theme";
+@include openolat-theme;

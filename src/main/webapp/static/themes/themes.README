@@ -33,11 +33,12 @@ We also rely heavily on SASS:
 In the default theme ("light"), the SASS (css) rules are splitted up in different many different module files
 for better readibility and managebility. 
 
-There are two CSS files which are compiled and used in OpenOLAT: 
+There are three CSS files which are compiled and used in OpenOLAT: 
 - theme.css: this file is included in the OpenOLAT application. It contains all styles for the application.
 - content.css: this file is included in learning content pages within iframes. This can be disabled for 
   single pages, scorm or cp files. The content.css contains several classes starting with b_* which can be
   selected in the HTML for simple page styling. 
+- email.css: the styles of the mails. The mails have no colour tokens: email.css reads Sass values.
 
 
 Sass-Files in the light theme:
@@ -45,18 +46,44 @@ Sass-Files in the light theme:
 Note this is the base theme, normally you do not modify those files but create a new theme that inherits from
 the light theme and extends on top of it. 
 
-- theme.scss: defines what to include for the main css file
-- content.scss: defines what to include for the content css file used in iframe content
+- theme.scss: the main css file theme.css. It includes the mixin o-theme.
+- content.scss: the content css file used in iframe content. It includes the mixin o-content.
+- email.scss: the css file of the mails. It includes the mixin o-email.
+- oo-docs.scss: the icons for the user manual (oo-docs.css)
 - favicon.ico: favicon that is displayed for the OpenOLAT server in the browser
 - theme.js (optional): javascript code that should be embedded to the page to add some more complex
   features that can't be done with CSS alone
-- _config.scss: all OpenOLAT and bootstrap SASS variables
+- _config.scss: the public module "light/config". It forwards every variable, function and mixin
+  that a theme needs: _variables.scss, the Bootstrap mixins (without the 11 mixins that OpenOLAT
+  replaces), modules/_focus.scss, modules/_button_variant.scss, modules/_state_variant.scss, the
+  Font Awesome mixins and modules/_mixins.scss. A theme reads the light theme only through this
+  module (see "The Sass module system").
+- _variables.scss: all variables and functions, in the order of their definitions: _functions.scss,
+  _palette.scss, _palette_neutral.scss, _config_base.scss, _palette_theme.scss, _functions_scale.scss,
+  _config_bootstrap.scss, the Bootstrap _variables.scss, _config_modules.scss, _config_removed.scss
+  and the Font Awesome functions and variables. A file reads the files above it.
+- _config_base.scss, _config_bootstrap.scss, _config_modules.scss: the OpenOLAT and Bootstrap
+  variables, parts 1 to 3 (Bootstrap values with the neutral scale and $brand-primary; Bootstrap
+  values with the brand ramp; the variables of the OpenOLAT modules)
+- _config_removed.scss: the variables that OpenOLAT removed, declared null (see "Values of the
+  theme config" below)
+- _functions.scss, _functions_scale.scss: the colour and contrast functions
+- _functions_lightness.scss: o-lighter() and o-darker(), see "Creating a custom theme"
+- _modules.scss: the mixin o-theme, all rules of theme.css in their order
+- _content_modules.scss: the mixin o-content, the rules of content.css
+- _email_modules.scss: the mixin o-email, the rules of email.css
+- _patches.scss: the last rules of theme.css
+- _theme.import.scss, _content.import.scss, _email.import.scss: the files that a theme with
+  @import "light/theme" (or "light/content", "light/email") loads, see "Themes with @import"
 - _palette.scss: the colour palette for all user colour choosers (14 hues x 10 text steps, plus the
   fill step 450 between 400 and 500 for fills and shapes, not offered in the choosers), the swatch roles
   and the semantic states of the status labels ($o-states)
 - _palette_theme.scss: the theme colours, the brand colours of the theme the choosers offer after the 14 hues
 - _palette_neutral.scss: the neutral scale, the 18 greys of the theme (--o-neutral-{step})
-- modules/*: tons of include files for different aspects of OpenOLAT
+- modules/*: tons of include files for different aspects of OpenOLAT. Each file holds its rules in
+  a mixin o-rules-{module}.
+- styles/_square_config.scss and styles/_square_theme.scss (optional): the square style, no
+  rounded borders. See "Creating a custom theme".
 - styles/_realistic.scss (optional): the realistic style. It gives the controls and containers
   a soft depth: buttons, the arrows of the tool bar, progress bars and active list items look
   gently domed and raised (a soft light at the top, a soft shade at the bottom, a faint
@@ -69,10 +96,15 @@ the light theme and extends on top of it.
   the token shadow-color, so a colour that you set with $o-tokens gets the same look. An element
   with a light text has a slight black layer over its fill; an element with a dark text, the
   ghost button and the light buttons have the flat fill. No text has a text shadow. The old
-  state colours ($brand-success, $state-danger-text, ...) have no effect on it. Import it in
-  theme.scss after light/theme and before the own rules of your theme:
-    @import "light/styles/realistic";
-  Set the depth in your config:
+  state colours ($brand-success, $state-danger-text, ...) have no effect on it. Include it in
+  theme.scss after the rules of the light theme and before the own rules of your theme:
+    @use "light/styles/realistic" as *;
+    ...
+    @include o-theme;
+    @include o-realistic;
+  To set the depth, configure the module where theme.scss loads it first:
+    @use "light/styles/realistic" as * with ($o-realistic-radius: 4px);
+  A theme with @import "light/styles/realistic" sets the variables in its config. The variables:
   $o-realistic-radius (corner radius of a button, default 6px; in button groups and input
   groups only the outer corners are round),
   $o-realistic-highlight (alpha of the soft light at the top, 0.28),
@@ -87,30 +119,180 @@ the light theme and extends on top of it.
   transparent in every state, so its edge is the fill; the default button keeps its border;
   false: every button keeps its border token).
   The mixin btn-styles($color) gives an own rule of your theme with a literal colour the same
-  depth; the rule sets the colours itself, e.g. with button-variant().
+  depth; the rule sets the colours itself, e.g. with button-variant(). A rule file that uses it
+  loads the style with @use "light/styles/realistic" as *;.
+
+
+The Sass module system
+----------------------
+The light theme uses the Sass module system (@use and @forward). A theme configures the light
+theme with the module light/config and reads it in its own rules:
+
+  @forward "light/config" with ($brand-primary: #126365, ...);   in the theme config
+  @use "light/config" as *;                                      in a rule file of the theme
+
+Rules in mixins. An @extend reaches only the rules of the stylesheet itself and of the modules
+that it loads with @use (its upstream modules). The rules of a module that another file loads
+are out of its reach. For this reason every module file holds its rules in a mixin and writes
+no CSS when it is loaded:
+  o-rules-{module}        light/modules/_{module}.scss
+  bootstrap-rules-{name}  the Bootstrap partials (bootstrap/stylesheets/bootstrap/)
+  fa-rules-{name}         the Font Awesome partials (font-awesome/scss/)
+The bundles include them in their order into one stylesheet:
+  o-theme     light/_modules.scss           theme.css
+  o-content   light/_content_modules.scss   content.css
+  o-email     light/_email_modules.scss     email.css
+A theme includes its own rule mixins after the bundle, in the same stylesheet. The @extend
+rules of the light theme then reach the rules of the theme, and the order of the rules is the
+same as with @import.
+
+Adding a module to the light theme:
+1. Create light/modules/_mymodule.scss with the rules in a mixin:
+     @use "../config" as *;
+
+     @mixin o-rules-mymodule {
+         .o_mymodule { color: var(--o-text); }
+     }
+2. Load it in light/_modules.scss with @use "modules/mymodule" as *; and include it in the
+   mixin o-theme at the place where its rules belong: @include o-rules-mymodule;
+3. For content.css or email.css, do the same in light/_content_modules.scss (o-content) or
+   light/_email_modules.scss (o-email).
+4. Declare a new variable with !default in light/_config_modules.scss. light/config forwards it.
+
+Values of the theme config. In a module every variable with !default exists, so a test with
+meta.global-variable-exists() cannot tell whether the theme config set it. Where the light
+theme needs to know it, it declares the variable null with !default and sets its default
+after the test:
+  $brand-primary: null !default;
+  $o-brand-primary-from-theme: $brand-primary != null;
+This applies to $brand-primary, $input-border-focus, the 16 old state colours ($brand-success
+... $state-info-border, see the status colours below) and the 36 variables of
+_config_removed.scss. A theme config that still sets a removed variable passes its value, and
+the compile prints a warning with the replacement.
+Every variable of light/_config_base.scss, _config_bootstrap.scss and _config_modules.scss
+that a theme can set has !default. Seven values that light/config calculates have no !default.
+A theme cannot set them:
+  $o-legacy-color-defaults, $o-legacy-color-values, $o-brand-primary-from-theme
+                                       (_config_base.scss)
+  $o-focus-color-from-input-border     (_config_bootstrap.scss)
+  $o-coursesite-start-color-default, $o-token-shades, $o-token-values
+                                       (_config_modules.scss)
+For the text colour of the start button of the course site, set $o-coursesite-start-color.
+
+Themes with @import
+-------------------
+A theme with @import "light/theme" compiles, and its CSS is the same as with the module
+system. For each entry file of light and openolat that a theme imports there is an import-only
+file: light/_theme.import.scss, _content.import.scss, _email.import.scss,
+light/styles/_square_config.import.scss, _square_theme.import.scss, _realistic.import.scss and
+openolat/_theme.import.scss, _content.import.scss, _email.import.scss. The import-only files
+use @use and @forward, not @import. The global variables that the theme config sets before the
+import configure light/config. After the import, every variable, function and mixin of
+light/config is available to the files of the theme.
+With @import "openolat/theme" (also "openolat/content", "openolat/email"), the global
+variables that the theme config sets before the import also configure
+openolat/_openolat_config.scss: a value of the theme wins over the value of the openolat
+theme. Up to OpenOLAT 21.1, the value of the openolat theme replaced it, and the value of the
+theme had no effect.
+Dart Sass prints the deprecation warnings of the files of the theme: @import and the global
+functions such as darken() and lighten(). The light and openolat themes print none. Dart Sass
+3.0 removes @import and the global functions: migrate the theme to the pattern of "Creating a
+custom theme" before.
 
 
 Creating a custom theme
 =======================
 
-A good way is to start with a copy of "openolat" (i.e. copy openolat to mytheme). 
+A good way is to start with a copy of "openolat" (i.e. copy openolat to mytheme), for its
+images, fonts and theme.js. The openolat theme has the structure of this section: a config
+with one configuration map, the rules in the mixins openolat-theme, openolat-content and
+openolat-email, and theme.scss, content.scss and email.scss that include them. To build a
+theme that keeps the openolat theme and changes only some values, see "A theme on top of the
+openolat theme" below.
 - Copy from the openolat theme:
   cd openolat/src/main/webapp/static/themes/
-  cp -r openolat to mytheme
+  cp -r openolat mytheme
 - Rename mytheme/_openolat_config.scss to mytheme/_mytheme_config.scss
 - Rename mytheme/_openolat_theme.scss to mytheme/_mytheme_theme.scss
 - Rename mytheme/_openolat_content.scss to mytheme/_mytheme_content.scss
 - Rename mytheme/_openolat_email.scss to mytheme/_mytheme_email.scss
-- Open mytheme/theme.sass and replace the references to the files you just renamed 
-  (openolat_config -> mytheme_config, openolat_theme -> mytheme_theme)
-- Open mytheme/content.sass and replace the references to the files you just renamed
-  (openolat_config -> mytheme_config, openolat_content -> mytheme_content)
-- Open mytheme/email.sass and replace the references to the files you just renamed
-  (openolat_config -> mytheme_config, openolat_email -> mytheme_email)
-- Open mytheme/_mytheme_config.scss and add all bootstrap and OpenOLAT SASS variables you want to 
-  override. As references yo can look at the following files:
+- Rename the mixins: in _mytheme_theme.scss "@mixin openolat-theme" to
+  "@mixin mytheme-theme", in _mytheme_content.scss "@mixin openolat-content" to
+  "@mixin mytheme-content", in _mytheme_email.scss "@mixin openolat-email" to
+  "@mixin mytheme-email".
+- Delete the import-only files mytheme/_theme.import.scss, mytheme/_content.import.scss and
+  mytheme/_email.import.scss.
+- Write mytheme/theme.scss:
+    @charset "UTF-8";
+    @use "fonts/fonts";
+    @use "mytheme_config";             // configures light/config, first
+    @use "light/modules" as *;         // the mixin o-theme
+    @use "mytheme_theme" as *;         // the mixin mytheme-theme
+    @include o-theme;
+    @include mytheme-theme;
+- Write mytheme/content.scss:
+    @charset "UTF-8";
+    @use "fonts/fonts";
+    @use "mytheme_config";
+    @use "light/content_modules" as *;
+    @use "mytheme_content" as *;
+    @include o-content;
+    @include mytheme-content;
+- Write mytheme/email.scss:
+    @charset "UTF-8";
+    @use "mytheme_config";
+    @use "light/email_modules" as *;
+    @use "mytheme_email" as *;
+    @include o-email;
+    @include mytheme-email;
+- Compile it (see "Compiling a theme"). Without changes, theme.css, content.css and email.css
+  are the same as the CSS of the openolat theme.
+- Square style (no rounded borders): mytheme/_mytheme_config.scss forwards
+  "light/styles/square_config" in place of "light/config", with the same map. Your values win
+  over the square values. theme.css, content.css and email.css are then square. Add to
+  theme.scss:
+    @use "light/styles/square_theme" as *;     before @use "mytheme_theme"
+    @include o-square-theme;                   after @include o-theme
+- Realistic style: see styles/_realistic.scss above. The order of the includes in theme.scss
+  is o-theme, o-square-theme, o-realistic, then the mixins of your theme.
+- Open mytheme/_mytheme_config.scss. It configures the light theme with one configuration map.
+  The own variables of your theme (e.g. the colours of the client) are plain variables above it:
+    $mytheme-blue: #1E6FA8;
+    @forward "light/config" with (
+        $brand-primary : $mytheme-blue,
+        $link-color    : #1A5C8F,
+        $o-login-form-bg-gradient-steps : (rgba(255,255,255,0) 0.2%, rgba(255,255,255,0.5) 100%),
+        $o-tokens      : ("segments-tab-link": "content-link")
+    );
+  The rules of the map:
+  - Each setting is one entry "$name: value,". !default is allowed: a theme on top of your
+    theme can then change the value. The copy of the openolat config has !default on every
+    value. Without a theme on top of your theme, !default has no effect: keep it or delete it.
+  - A value cannot read another entry of the map: $link-color: $brand-primary stops the compile
+    with "Undefined variable". Repeat the value, or read an own variable above the map.
+  - A comma list needs parentheses, as $o-login-form-bg-gradient-steps above.
+  - Set each name once, also $o-tokens: a second entry stops the compile ("The same variable
+    may only be configured once").
+  - The compile stops with "This variable was not declared with !default in the @used module"
+    for two causes:
+    - a name that light/config does not declare: a typo, or a variable that OpenOLAT removed;
+    - one of the seven values that light/config calculates (see "Values of the theme config"
+      above).
+    Delete the entry. The removed variables of light/_config_removed.scss are declared and
+    only give a warning.
+  - o-darker() and o-lighter() give the result of the former darken() and lighten(). Load
+    them at the top of the config:
+      @use "light/functions_lightness" as *;
+    Do not load light/functions for this: that module has the variable $o-contrast-check, and
+    a module that is already loaded cannot be configured any more.
+  The rules of your theme read the own variables with @use "mytheme_config" as *;.
+  The examples below show a setting as "$name: value;", the syntax of a config with @import.
+  In the map, write "$name: value," and replace a reference to another setting (e.g.
+  $brand-primary) with its value or with an own variable.
+  As references you can look at the following files:
   - for all bootstrap variables: ../../bootstrap/stylesheets/bootstrap/_variables.scss
-  - for all OpenOLAT variables: light/_config.scss
+  - for all OpenOLAT variables: light/_config_base.scss, light/_config_bootstrap.scss and
+    light/_config_modules.scss
   - for the chooser colour palette: light/_palette.scss. You can override the values of $o-palette.
     Keep all 14 hue names, the alias tables need them, otherwise the compile stops. Every step needs
     a foreground with a contrast of 4.5:1, otherwise the compile fails. OpenOLAT reads the palette
@@ -118,14 +300,14 @@ A good way is to start with a copy of "openolat" (i.e. copy openolat to mytheme)
     palette. A theme without the --o-{hue}-{step} properties in its theme.css uses the palette of
     the light theme, without theme colours.
   - for the theme colours: light/_palette_theme.scss. Set $o-theme-colors to the brand colours of
-    the client, default is ($brand-primary). Example with 3 colours:
-      $o-theme-colors: ($brand-primary, $brand-accent, #0090C5);
+    the client, default is ($brand-primary). Example with 3 colours, two of them own variables
+    of the theme:
+      $o-theme-colors: ($mytheme-blue, $mytheme-green, #0090C5);
     The compile generates 10 text steps per colour and the fill step 450; the colour itself is the
     solid fill when a text colour reaches 4.5:1 on it. The choosers show them as "Theme 1" ...
     "Theme n" after the 14 hues. An entry can also be a map with the 10 text steps (50: ..., 900: ...),
-    the compile adds step 450. The theme colours need
-    Dart Sass 1.97.1 or later: colour space functions since 1.79.0, CSS if() syntax since 1.95.0,
-    1.97.1 fixes a bug of that syntax.
+    the compile adds step 450. The theme colours need Dart Sass 1.97.1 or later (see
+    "Install SASS").
   - for the greys: light/_palette_neutral.scss. The neutral scale has 18 steps: 0 (white), 25,
     50, 100, 150, 200, 250, 300, 400, 450, 500, 600, 700, 750, 800, 900, 950 and 1000 (black),
     emitted as --o-neutral-{step}. The default greys are tinted with slate. To change the tint,
@@ -435,10 +617,24 @@ A good way is to start with a copy of "openolat" (i.e. copy openolat to mytheme)
     The check of the table styles b_{key} (text and link of the content on the table fills,
     4.5:1) only warns, with any value of $o-contrast-check (see "Checking the contrast of a
     theme").
-- Open mytheme/_mytheme_theme.scss and override or extend styles from the light theme. Best is to use the 
-  browser to lookup the CSS classes and then search in the light theme for the definitions. Don't miss the 
-  tag hierarchies and the responsive rules!
-- Open mytheme/_mytheme_content.scss and override or extend styles from the light theme. 
+- Open mytheme/_mytheme_theme.scss and override or extend styles from the light theme. The
+  rules are the mixin mytheme-theme. The copy holds the rules of the openolat theme (logo,
+  login page): change them or replace them. The structure:
+    @use "light/config" as *;
+    @use "mytheme_config" as *;        // only when the rules read the own variables
+    @mixin mytheme-theme {
+        .o_navbar-brand { background-image: url("images/logo.svg"); }
+    }
+  Put every rule and every variable inside the mixin. A rule outside the mixin goes into the
+  CSS where the file is loaded, before the rules of the light theme. An assignment to a
+  variable of the light theme outside the mixin ($link-color: ...;) changes light/config
+  itself: set the variables in the config. To add a font file in the middle of the rules,
+  write @include meta.load-css("fonts/myfont"); with @use "sass:meta"; at the top.
+  Best is to use the browser to lookup the CSS classes and then search in the light theme for
+  the definitions. Don't miss the tag hierarchies and the responsive rules!
+- Open mytheme/_mytheme_content.scss (mixin mytheme-content) and override or extend styles
+  from the light theme. The same for mytheme/_mytheme_email.scss (mixin mytheme-email): the
+  mails have no colour tokens, the rules read Sass values. 
 
 Optional:
 - Place your own favicon.ico file to mytheme/favicon.ico (legacy support)
@@ -463,6 +659,56 @@ Optional:
   for it. Make sure you check for necessary changes after each DOM replacement cycle. See the theme.js file
   in the openolat theme for an example.
 
+A theme on top of the openolat theme
+------------------------------------
+A theme on top of the openolat theme keeps the configuration and the rules of the openolat
+theme and changes some values. It does not copy the openolat files: it configures
+openolat/_openolat_config.scss and includes the mixins of the openolat theme.
+- mytheme/_mytheme_config.scss forwards the openolat configuration with a configuration map:
+    $mytheme-red: #AA0000;
+    @forward "openolat/openolat_config" with (
+        $o-brand-sea    : $mytheme-red,       // an OpenOLAT colour
+        $headings-color : #222222,            // an entry of the openolat map
+        $o-navbar-bg    : #F5F5F5             // a setting of light/config
+    );
+- mytheme/theme.scss includes the light rules, the openolat rules and the rules of your theme
+  in one stylesheet, so the @extend rules of the light theme reach all of them:
+    @charset "UTF-8";
+    @use "openolat/fonts/fonts";
+    @use "mytheme_config";                   // configures openolat_config and light/config, first
+    @use "light/modules" as *;               // the mixin o-theme
+    @use "openolat/openolat_theme" as *;     // the mixin openolat-theme
+    @use "mytheme_theme" as *;               // the mixin mytheme-theme
+    @include o-theme;
+    @include openolat-theme;
+    @include mytheme-theme;
+  content.scss: light/content_modules, openolat/openolat_content, @include o-content;
+  @include openolat-content; and your mixin. email.scss: light/email_modules,
+  openolat/openolat_email, @include o-email; @include openolat-email; and your mixin.
+  A theme without own rules can load @use "openolat/theme"; after @use "mytheme_config"; in
+  place of the bundle and the mixins.
+- _mytheme_theme.scss holds the own rules in the mixin mytheme-theme, as in "Creating a custom
+  theme".
+The settings that such a theme can change:
+- the 10 OpenOLAT colours $o-brand-chocolate, $o-brand-sprout, $o-brand-forest, $o-brand-sea,
+  $o-brand-peach, $o-brand-berry, $o-brand-red, $o-brand-green, $o-brand-yellow and
+  $o-brand-black;
+- the 32 entries of the map in openolat/_openolat_config.scss;
+- every setting of light/config with !default that the openolat map does not set, e.g.
+  $o-navbar-bg.
+The seven values that light/config calculates are not configurable (see "Values of the theme
+config"). A name that neither openolat/_openolat_config.scss nor light/config declares stops
+the compile.
+Two notes:
+- The openolat rules and fonts read url("images/...") and url("fonts/...") relative to the CSS
+  of your theme. Your theme needs its own images/ folder (the logo OpenOlat_Logo_RGB.svg, the
+  login background sunrise-surge.jpg) and fonts/ folder, or rules and settings that replace
+  them.
+- The openolat map reads its colours: $brand-primary, $link-color, $link-hover-color, the
+  content links, $o-theme-colors and the start and book buttons of the course site read
+  $o-brand-sea. Set $o-brand-sea to change all of them. $brand-primary alone changes only the
+  primary colour: the links and theme colour 1 stay Sea.
+
 
 Compiling a theme
 =======================
@@ -473,11 +719,27 @@ cd openolat/src/main/webapp/static/themes/
 
 If you don't have SASS installed, see "Installing SASS below"
 
+The script compiles the light theme first, then every theme.scss, content.scss and email.scss in
+the given path and the course layouts of the themes. The load path of sass is light
+(--load-path light). The script sets SASS_PATH=. and runs in the themes directory, so
+"light/..." and "openolat/..." resolve too.
+The light and openolat themes give no deprecation warning. A deprecation warning comes from a
+file of your theme: see "Themes with @import".
+
+When a compile fails, the script prints "FAILED (exit N): <theme>" and continues with the next
+theme. sass runs with --no-error-css, so a failed compile writes no error CSS. sass then
+deletes the CSS file of the failed compile; the script writes back the CSS and source map
+files of before and prints "Kept the CSS of before: <file>". In watch mode (-w) the script
+does not keep them. At the end the script exits with 0 when all themes compile, else with the
+exit code of the last failed compile (65 for a Sass error).
+
 The option -c hides the contrast warnings of the table styles ("table styles: ...") of client
 themes. Use it for a release build of all themes, so that only the other warnings show:
 ./compiletheme.sh -c /path/to/your/themes
 The themes light and openolat always show these warnings, also with -c. All other warnings and
-errors stay visible. The compiled CSS is the same with and without -c.
+errors stay visible. The compiled CSS is the same with and without -c. A release build checks
+the exit code: a value other than 0 means that at least one theme did not compile, and its
+CSS is the CSS of before.
 
 Checking the contrast of a theme
 ================================
@@ -486,7 +748,8 @@ The light theme gives default colours and compile checks. It does not choose a c
 your theme. When a default does not fit your colours, set the token in $o-tokens or set the
 Sass variable to a plain colour (a literal value, a palette step or a colour variable of your
 theme). Do not write Sass functions, mixins or @if blocks in your theme to calculate a colour.
-Use one $o-tokens map in your config: a second map replaces the first.
+Set $o-tokens once in your config: in the configuration map a second entry stops the compile,
+in a config with @import a second map replaces the first.
 
 Required ratios (WCAG 2.1 AA):
   text, links, text on buttons            4.5:1 on the background of the text
@@ -571,8 +834,9 @@ The usual problems:
    your config, the default is adjusted to your navbar (see above). A value that you set
    needs 4.5:1 on $o-navbar-bg.
 6. Coloured navbar: $o-navbar-link-color is not adjusted. Set the background as Sass
-   variable and the links as tokens; set the active link and its fill together:
-     $o-navbar-bg: $brand-primary;
+   variable (here the own brand colour variable of the theme) and the links as tokens; set
+   the active link and its fill together:
+     $o-navbar-bg: $mytheme-blue;
      $o-tokens: ("navbar-link": "primary-fg", "navbar-link-hover": "primary-fg",
                  "navbar-brand": "primary-fg", "navbar-link-active": "primary-fg",
                  "navbar-link-active-bg": "theme1-800");
@@ -592,6 +856,19 @@ The usual problems:
    var(--o-primary); var(--o-state-danger-text), not var(--o-state-danger-bg).
 When the client insists on a colour below its ratio, see $o-contrast-check: "warn" above.
 
+Course layouts
+==============
+A theme can have course layouts in mytheme/courselayouts/<name>/: main.scss for the main window
+and iframe.scss for the content. compiletheme.sh compiles them with the theme. A course layout
+file loads the configured light theme and the own variables of the theme with
+  @use "../../mytheme_config" as *;
+only when its rules read them. Give the variables of the course layout own names, e.g.
+$o-course-link-color. A course layout config that sets a variable of the light theme
+($link-color) conflicts with the theme config: the compile stops with "This variable is
+available from multiple global modules" when a rule reads it. An iframe.scss with own content
+colours can include the content rules (@use "light/content_modules" as *; @include o-content;)
+and the contrast check of the table styles (see "Checking the contrast of a theme").
+
 Testing a custom theme
 ======================
 Once you have created the new theme you can log in as administrator and select the 
@@ -608,7 +885,13 @@ Install SASS
 ======================
 OpenOlat requires Dart Sass 1.97.1 or later. The theme colours use the colour space functions
 (since 1.79.0). The theme sources use the CSS if() syntax (since 1.95.0); 1.97.1 fixes a bug
-of that syntax, which evaluated values whose condition did not match.
+of that syntax, which evaluated values whose condition did not match (Dart Sass changelog,
+version 1.97.1).
+
+The committed CSS of the light and openolat themes is compiled with Dart Sass 1.103.1, the
+reference version. Another version from 1.97.1 can write some colours in another notation,
+e.g. rgb() with decimals in place of percentages. The colours are the same. To compare the CSS
+byte by byte with the committed CSS, compile with 1.103.1.
 
 Install on macOS with brew:
 brew install sass/sass/sass

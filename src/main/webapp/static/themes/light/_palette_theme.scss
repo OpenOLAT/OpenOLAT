@@ -8,10 +8,11 @@
  *
  * The brand colours of the theme, in addition to the 14 hues of
  * $o-palette. The list $o-theme-colors defines 1 to n colours, the
- * default is $brand-primary. A client theme sets the list in its config
- * before the import of the light theme, e.g.
+ * default is $brand-primary. A client theme sets the list as an entry of
+ * the configuration map of its config, @forward "light/config" with (...).
+ * A map value reads the own variables of the config, not another entry, e.g.
  *
- *   $o-theme-colors: ($brand-primary, $brand-accent, #0090C5);
+ *   $o-theme-colors: ($mytheme-blue, $mytheme-accent, #0090C5),
  *
  * An entry is a colour or a map with the 10 text steps (50: ..., 900: ...).
  * For a colour this file generates the 10 text steps with the rule of
@@ -42,10 +43,6 @@
 @use "functions" as *;
 @use "palette" as *;
 @use "config_base" as *;
-
-@if not meta.function-exists("to-space", "color") {
-	@error "The theme colours need Dart Sass 1.97.1 or later (colour spaces, CSS if() syntax), see OO-10000 and themes.README.";
-}
 
 $o-theme-colors: ($brand-primary) !default;
 

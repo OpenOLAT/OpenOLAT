@@ -76,8 +76,8 @@ $o-font-size-section-title		: math.ceil(($font-size-base * 1.3)) !default; // ~1
 // the selected row: the selected fill (level 1 in the hue of the focus colour)
 $o-table-row-selected-color     : $table-bg-active !default;
 
-$o-table-edit-border			: o-palette("orange", 400);
-$o-table-edit-bg				: o-neutral(25);
+$o-table-edit-border			: o-palette("orange", 400) !default;
+$o-table-edit-bg				: o-neutral(25) !default;
 
 // the opened row and its details row: the selected fill (level 1 in the hue
 // of the focus colour); under the pointer o-table-details-bg-hover()
@@ -109,7 +109,7 @@ $o-table-details-container-border-style : solid !default;
 $o-table-details-container-border-radius	: 5px !default;
 $o-table-details-container-bg				: o-neutral(0) !default;
 
-$o-table-filter-collapse-color	: o-neutral(150);
+$o-table-filter-collapse-color	: o-neutral(150) !default;
 
 $o-table-filter-color			: $btn-primary-border !default;
 $o-table-filter-border			: $btn-primary-border !default;
@@ -340,14 +340,14 @@ $o-tree-padding-horizontal_root_hidden		: 20px !default;
 $o-tree-padding-steps-px 					: 15px !default;
 $o-tree-padding-left-steps-px 				: 2px !default;
 $o-tree-padding-opener-left-px 				: 1px !default;
-$o-tree-dnd-hover							: o-state-color("warning", "bg");
+$o-tree-dnd-hover							: o-state-color("warning", "bg") !default;
 $o-tree-insertion-disabled-color			: o-neutral(500) !default;
 $o-tree-insertion-source-color				: o-palette("yellow", 800) !default;
 $o-tree-insertion-source-bg					: o-palette("orange", 300) !default;
 $o-tree-insertion-source-border				: o-palette("orange", 200) !default;
 
 /* Tabbed pane component */
-$o-tabbed-pane-padding			: ($padding-large-vertical * 2) 0 $padding-base-vertical 0;
+$o-tabbed-pane-padding			: ($padding-large-vertical * 2) 0 $padding-base-vertical 0 !default;
 
 /* Icon panel component */
 // icon-panel-border: width and style; the colour is the token icon-panel-border
@@ -620,7 +620,7 @@ $o-lp-pagination-in-progress-icon-bgcolor	: o-neutral(25) !default;
 $o-curriculum-level-steps-enabled		: false !default;
 $o-curriculum-entry-image-enabled		: true !default;
 $o-curriculum-show-description			: false !default;
-$o-curriculum-element-inactive-color	: o-neutral(500);
+$o-curriculum-element-inactive-color	: o-neutral(500) !default;
 /* Default styles for each level */
 $o-curriculum-border				: none !default;
 $o-curriculum-bg					: none !default;
@@ -788,38 +788,38 @@ $o-portfolio-lead-ended-border-color				: o-state-color("danger", "soft-border")
 $o-portfolio-page-summary-font-size					: $font-size-large !default;
 
 /* Page editor */
-$o-editor-edit-background-color						: o-neutral(50);
+$o-editor-edit-background-color						: o-neutral(50) !default;
 
 /* Editor */
 $o-editor-title-dark								: o-neutral(1000) !default;
 $o-editor-title-bright								: o-neutral(25) !default;
 $o-editor-hover-border-color						: o-palette("magenta", 450) !default;
 $o-editor-container-border-color					: o-neutral(100) !default;
-$o-editor-container-slot-padding					: 10px;
+$o-editor-container-slot-padding					: 10px !default;
 
 $o-editor-border-color								: o-neutral(250) !default;
 $o-editor-border-width								: 25px !default;
 $o-editor-selected-border-color						: $brand-primary !default;
 $o-editor-element-border-width						: 1px !default;
-$o-editor-inspector-border-width					: 1px;
-$o-editor-inspector-border-color					: $o-editor-border-color;
-$o-editor-inspector-box-shadow						: 0px 8px 16px color-mix(in srgb, var(--o-shadow-color) 15%, transparent);
-$o-editor-tools-box-shadow							: $o-editor-inspector-box-shadow;
+$o-editor-inspector-border-width					: 1px !default;
+$o-editor-inspector-border-color					: $o-editor-border-color !default;
+$o-editor-inspector-box-shadow						: 0px 8px 16px color-mix(in srgb, var(--o-shadow-color) 15%, transparent) !default;
+$o-editor-tools-box-shadow							: $o-editor-inspector-box-shadow !default;
 // the inner lines of a layout: width and style; the colours are the tokens
 // editor-layout-inner-v-border and editor-layout-inner-h-border, default
 // $o-editor-border-color (replaces the shorthands)
-$o-editor-layout-inner-v-border-width   : 1px;
-$o-editor-layout-inner-v-border-style   : solid;
-$o-editor-layout-inner-h-border-width   : 1px;
-$o-editor-layout-inner-h-border-style   : dashed;
-$o-editor-layout-pseudo-icon-border-color			: o-neutral(500);
-$o-editor-layout-pseudo-icon-bg-color				: o-neutral(100);
+$o-editor-layout-inner-v-border-width   : 1px !default;
+$o-editor-layout-inner-v-border-style   : solid !default;
+$o-editor-layout-inner-h-border-width   : 1px !default;
+$o-editor-layout-inner-h-border-style   : dashed !default;
+$o-editor-layout-pseudo-icon-border-color			: o-neutral(500) !default;
+$o-editor-layout-pseudo-icon-bg-color				: o-neutral(100) !default;
 
 /* Media */
 
-$o-media-version-label-color						: o-state-color("neutral", "text");
-$o-media-version-label-text							: o-state-color("neutral", "text");
-$o-media-version-label-bg							: o-state-color("neutral", "soft-bg");
+$o-media-version-label-color						: o-state-color("neutral", "text") !default;
+$o-media-version-label-text							: o-state-color("neutral", "text") !default;
+$o-media-version-label-bg							: o-state-color("neutral", "soft-bg") !default;
 
 $o-media-browser-space								: $padding-large-vertical * 2 - 1 !default;
 $o-media-browser-space-sm							: $padding-large-vertical !default;
@@ -832,10 +832,10 @@ $o-media-browser-card-height-sm 					: 122px !default;
 $o-media-browser-card-visual-height-sm 				: 70px !default;
 
 /* Content Editor */
-$o-ce-padding-large									: 32px;
-$o-ce-padding-light									: 24px;
-$o-ce-padding-normal								: 16px;
-$o-ce-padding-compact								: 8px;
+$o-ce-padding-large									: 32px !default;
+$o-ce-padding-light									: 24px !default;
+$o-ce-padding-normal								: 16px !default;
+$o-ce-padding-compact								: 8px !default;
 $o-cc-box-shadow		 							: 0 1px 3px color-mix(in srgb, var(--o-shadow-color) 6%, transparent), 0 1px 2px color-mix(in srgb, var(--o-shadow-color) 4%, transparent) !default;
 
 /* QTI2 eAssessment */
@@ -917,24 +917,24 @@ $o-qti-textEntryInteraction-filled-border-color		: $o-qti-userselection-border-c
 
 $o-qti-inline-choice-print-border-color				: o-neutral(450) !default;
 
-$o-qti-editor-box-border-color						: o-neutral(150);
+$o-qti-editor-box-border-color						: o-neutral(150) !default;
 
-$o-qti-log-viewer-manual-correction-bg-color		: o-palette("yellow", 50);
+$o-qti-log-viewer-manual-correction-bg-color		: o-palette("yellow", 50) !default;
 
 /* Video module */
-$o-video-controls-selected							: rgba(33, 248, 248, 1);
-$o-video-controls-bg								: color-mix(in srgb, var(--o-shadow-color) 95%, transparent);
-$o-video-marker-bg-color							: o-neutral(100);
-$o-video-time-marker-default-bg-color				: o-state-color("neutral", "bg");
+$o-video-controls-selected							: rgba(33, 248, 248, 1) !default;
+$o-video-controls-bg								: color-mix(in srgb, var(--o-shadow-color) 95%, transparent) !default;
+$o-video-marker-bg-color							: o-neutral(100) !default;
+$o-video-time-marker-default-bg-color				: o-state-color("neutral", "bg") !default;
 
-$o-video-startbox-main-bg-color						: color-mix(in srgb, var(--o-primary) 10%, transparent);
+$o-video-startbox-main-bg-color						: color-mix(in srgb, var(--o-primary) 10%, transparent) !default;
 $o-video-startbox-border-radius						: $border-radius-base !default;
 
-$o-video-correct-segments-color						: o-state-color("success", "text");
-$o-video-notcorrect-segments-color					: o-state-color("danger", "text");
+$o-video-correct-segments-color						: o-state-color("success", "text") !default;
+$o-video-notcorrect-segments-color					: o-state-color("danger", "text") !default;
 
-$o-video-timeline-correct-bg						: o-state-color("success", "bg");
-$o-video-timeline-incorrect-bg						: o-state-color("danger", "bg");
+$o-video-timeline-correct-bg						: o-state-color("success", "bg") !default;
+$o-video-timeline-incorrect-bg						: o-state-color("danger", "bg") !default;
 
 /* Lecture module */
 $o-lm-current-bg									: $o-toolbar-bg-color !default;
@@ -995,7 +995,7 @@ $o-im-newmessage-hover-color	: o-contrast-hover(o-lighter(o-state-color("warning
 $o-forum-message-header-bg				: $panel-default-heading-bg !default;
 $o-forum-message-header-modified-color	:  o-a11y-color(o-state-color("warning", "text"), $o-forum-message-header-bg) !default;
 
-$o-forum-quote-padding			: $padding-large-vertical;
+$o-forum-quote-padding			: $padding-large-vertical !default;
 $o-forum-quote-color 			: $gray !default;
 $o-forum-quote-font-size		: $font-size-small !default;
 $o-forum-attachment-font-size	: $font-size-small !default;
@@ -1025,7 +1025,7 @@ $o-box-plot-axis-color						: $gray-dark !default;
 $o-box-plot-quartile-fill		 			: o-scale-snap($brand-primary, o-lighter($brand-primary, 45%)) !default;
 
 /* Quality management */
-$o-qual-hm-base-background-color	: o-palette("cyan", 500);
+$o-qual-hm-base-background-color	: o-palette("cyan", 500) !default;
 
 /* Portlets site */
 $o-portlet-border-radius		: $panel-border-radius !default;
@@ -1232,11 +1232,11 @@ $o-step-border-line-width		: 1px !default;
 $o-step-border-line-style		: solid !default;
 $o-step-border-radius				: $panel-border-radius !default;
 $o-step-border-header-padding		: 10px !default;
-$o-step-border-header-bg-color		: o-neutral(25);
+$o-step-border-header-bg-color		: o-neutral(25) !default;
 $o-step-border-content-padding			: $panel-body-padding !default;
 $o-step-border-width				: 4px !default;
 $o-step-milestone-size				: ($o-step-border-width * 4) !default;
-$o-step-bubble-font-size			: 19px;
+$o-step-bubble-font-size			: 19px !default;
 
 $o-step-padding-top					: 10px !default;
 $o-step-padding-left				: 30px !default;
@@ -1246,7 +1246,7 @@ $o-step-active-marker-color			: $o-step-color !default;
 $o-step-notavailable-color			: $o-step-color !default;
 $o-step-notavailable-marker-color	: $o-step-notavailable-color !default;
 
-$o-step-expired-marker-color		: $o-step-color;
+$o-step-expired-marker-color		: $o-step-color !default;
 
 $o-step-meta-size					: $font-size-small !default;
 
@@ -1301,7 +1301,7 @@ $o-user-portrait-initials-font-size-large	: 44px !default;
 $o-user-portrait-im-scale-large				: 1 !default;
 $o-user-portrait-im-margin-size-large		: 6px !default;
 $o-users-portrait-img-box-shadow			: 0px 1px 3px 0px color-mix(in srgb, var(--o-shadow-color) 20%, transparent) !default;
-$o-users-portrait-overlap				: 0.3; // 30%
+$o-users-portrait-overlap				: 0.3 !default; // 30%
 // user-info-border: width and style; the colour is the token user-info-border
 // (replaces the shorthand $o-user-info-border; the rules write the style first)
 $o-user-info-border-width               : 1px !default;
@@ -1341,9 +1341,9 @@ $o-imagebg-text-background		: color-mix(in srgb, var(--o-scrim) 80%, transparent
 // (replaces the shorthand $o-panel-authentication-border)
 $o-panel-authentication-border-width    : 1px !default;
 $o-panel-authentication-border-style    : solid !default;
-$o-authentication-color-level1	: o-palette("orange", 700);
-$o-authentication-color-level2	: o-palette("blue", 800);
-$o-authentication-color-level3	: o-palette("lime", 700);
+$o-authentication-color-level1	: o-palette("orange", 700) !default;
+$o-authentication-color-level2	: o-palette("blue", 800) !default;
+$o-authentication-color-level3	: o-palette("lime", 700) !default;
 
 /* Calendar */
 $o-cal-color-width 					: 20px !default;
@@ -1351,9 +1351,9 @@ $o-cal-sec-border-width				: 5px !default;
 $o-cal-desc-background-color			: $o-toolbar-bg-color !default;
 
 /* Files and Folders */
-$o-files-size-okay								: o-palette("lime", 300);
-$o-files-size-warning							: o-palette("orange", 400);
-$o-files-size-large								: o-palette("red", 500);
+$o-files-size-okay								: o-palette("lime", 300) !default;
+$o-files-size-warning							: o-palette("orange", 400) !default;
+$o-files-size-large								: o-palette("red", 500) !default;
 $o-folder-row-thumbnail-size					: 30px !default;
 $o-folder-row-thumbnail-icon-size				: 22px !default;
 // o-folder-row-thumbnail-image-border: width and style; the colour is the token folder-row-thumbnail-image-border
@@ -1364,22 +1364,22 @@ $o-folder-card-thumbnail-height					: 172px !default;
 $o-folder-card-thumbnail-icon-color				: o-neutral(300) !default;
 
 /* Contact tracing */
-$o-ct-confirmation-bg-color		: o-palette("lime", 400);
+$o-ct-confirmation-bg-color		: o-palette("lime", 400) !default;
 
 /* Immunity proof */
-$o-ip-validated-bg-color		: o-palette("lime", 300);
-$o-ip-claimed-bg-color			: o-palette("orange", 400);
-$o-ip-none-bg-color				: o-palette("red", 500);
+$o-ip-validated-bg-color		: o-palette("lime", 300) !default;
+$o-ip-claimed-bg-color			: o-palette("orange", 400) !default;
+$o-ip-none-bg-color				: o-palette("red", 500) !default;
 
 /* AddRemove Component */
-$o-addremove-add-color			: o-state-color("success", "soft-bg");
-$o-addremove-remove-color		: o-state-color("danger", "soft-bg");
+$o-addremove-add-color			: o-state-color("success", "soft-bg") !default;
+$o-addremove-remove-color		: o-state-color("danger", "soft-bg") !default;
 
 /* Tags */
 $o-tag-background-color								: $brand-primary !default;
-$o-tag-font-color									: o-neutral(0);
-$o-tag-selected-background-color					: $o-button-dirty-bg;
-$o-tag-selected-border-color						: $o-button-dirty-border;
+$o-tag-font-color									: o-neutral(0) !default;
+$o-tag-selected-background-color					: $o-button-dirty-bg !default;
+$o-tag-selected-border-color						: $o-button-dirty-border !default;
 $o-tag-selection-border-color						: $input-border !default;
 $o-tag-selection-background-color					: $btn-default-bg !default;
 $o-tag-selection-selected-border-color				: $btn-primary-border !default;
@@ -1390,39 +1390,39 @@ $o-tag-selection-remove-selected-background-color 	: o-state-color("danger", "bg
 $o-tag-selection-remove-selected-font-color			: o-state-color("danger", "fg") !default;
 
 /* Competences */
-$o-competences-color				: o-scale-snap($brand-primary, o-darker($brand-primary, 5%));
-$o-competences-font-color			: $o-competences-color;
-$o-competences-selected-border-color: $o-button-dirty-border;
+$o-competences-color				: o-scale-snap($brand-primary, o-darker($brand-primary, 5%)) !default;
+$o-competences-font-color			: $o-competences-color !default;
+$o-competences-selected-border-color: $o-button-dirty-border !default;
 
 /* Shared Colors: the fill of the dark gray swatch, the swatch of o_color_lightgray in _palette.scss */
-$o-color-light-gray  : o-swatch-color("gray", "dark-bg");
+$o-color-light-gray  : o-swatch-color("gray", "dark-bg") !default;
 
 /* Background variants: the soft fill of the swatch alias */
 
-$o-bright-text-and-border : o-neutral(25);
+$o-bright-text-and-border : o-neutral(25) !default;
 
 /* Video Colors */
-$o-video-color             : $o-bright-text-and-border;
+$o-video-color             : $o-bright-text-and-border !default;
 
-$o-video-color-practice    : o-neutral(0);
+$o-video-color-practice    : o-neutral(0) !default;
 
-$o-video-border-color      : $o-bright-text-and-border;
+$o-video-border-color      : $o-bright-text-and-border !default;
 
 /* Selectus */
 $o-selectus-review-comment-date-color		: o-neutral(500) !default;
-$o-selectus-review-comment-glowing-color	: o-state-color("warning", "bg");
+$o-selectus-review-comment-glowing-color	: o-state-color("warning", "bg") !default;
 // the text and the links of a row on hold and of a row with the mail
 // disabled: the muted text
-$o-selectus-onhold-color					: $text-muted;
-$o-selectus-mail-disabled-color				: $text-muted;
+$o-selectus-onhold-color					: $text-muted !default;
+$o-selectus-mail-disabled-color				: $text-muted !default;
 // the decision rows A, B, C: the hue of the rating (A green, B yellow, C red),
 // the hover one step darker than the row
-$o-selectus-table-a-decision-bg				: o-palette("green", 200);
-$o-selectus-table-b-decision-bg				: o-palette("yellow", 100);
-$o-selectus-table-c-decision-bg				: o-palette("red", 100);
-$o-selectus-table-a-decision-bg-hover		: o-palette("green", 300);
-$o-selectus-table-b-decision-bg-hover		: o-palette("yellow", 200);
-$o-selectus-table-c-decision-bg-hover		: o-palette("red", 200);
+$o-selectus-table-a-decision-bg				: o-palette("green", 200) !default;
+$o-selectus-table-b-decision-bg				: o-palette("yellow", 100) !default;
+$o-selectus-table-c-decision-bg				: o-palette("red", 100) !default;
+$o-selectus-table-a-decision-bg-hover		: o-palette("green", 300) !default;
+$o-selectus-table-b-decision-bg-hover		: o-palette("yellow", 200) !default;
+$o-selectus-table-c-decision-bg-hover		: o-palette("red", 200) !default;
 
 
 /* Educational course types */
@@ -1440,21 +1440,21 @@ $o-entry-benefit-border-color 				: o-swatch-on-white("blue") !default;
 $o-entry-benefit-color 						: o-swatch-on-white("blue") !default;
 
 /* Export area */
-$o-export-area-meta-color					: o-neutral(500);
+$o-export-area-meta-color					: o-neutral(500) !default;
 $o-export-area-rowelem-space-md				: 10px !default;
 
 /* Practice */
-$o-practice-play-main-bg-color				: color-mix(in srgb, var(--o-primary) 10%, transparent);
-$o-practice-play-bg-color					: o-neutral(25);
-$o-practice-play-border-color				: o-neutral(150);
+$o-practice-play-main-bg-color				: color-mix(in srgb, var(--o-primary) 10%, transparent) !default;
+$o-practice-play-bg-color					: o-neutral(25) !default;
+$o-practice-play-border-color				: o-neutral(150) !default;
 $o-practice-play-border-radius				: $border-radius-base !default;
-$o-practice-play-start-link-bg-color		: o-neutral(50);
-$o-practice-progress-not-bg-color			: o-neutral(300);
-$o-practice-progress-l1-bg-color			: o-swatch-color("cyan", "bg");
-$o-practice-progress-l2-bg-color			: o-swatch-color("magenta", "dark-bg");
-$o-practice-progress-l3-bg-color			: o-swatch-color("orange", "bg");
-$o-practice-progress-l4-bg-color			: o-swatch-color("yellow", "bg");
-$o-practice-progress-l5-bg-color			: o-swatch-color("lime", "bg");
+$o-practice-play-start-link-bg-color		: o-neutral(50) !default;
+$o-practice-progress-not-bg-color			: o-neutral(300) !default;
+$o-practice-progress-l1-bg-color			: o-swatch-color("cyan", "bg") !default;
+$o-practice-progress-l2-bg-color			: o-swatch-color("magenta", "dark-bg") !default;
+$o-practice-progress-l3-bg-color			: o-swatch-color("orange", "bg") !default;
+$o-practice-progress-l4-bg-color			: o-swatch-color("yellow", "bg") !default;
+$o-practice-progress-l5-bg-color			: o-swatch-color("lime", "bg") !default;
 
 /* Swiper */
 $o-swiper-color								: $btn-primary-bg !default;
@@ -1470,7 +1470,7 @@ $o-swiper-button-hover-box-shadow			: 0px 2px 6px rgba($btn-default-border, 0.5)
 $o-swiper-button-disabled-opacity			: .35 !default;
 
 /* Glossary */
-$o-gloss-tooltip-border-color               : o-neutral(400);
+$o-gloss-tooltip-border-color               : o-neutral(400) !default;
 
 /* Projects */
 $o-proj-message-font-weight					: bold !default;
@@ -1502,8 +1502,8 @@ $o-todo-overdue-color						: o-state-color("danger", "text") !default;
 $o-todo-details-row-gap						: 15px !default;
 
 /* Dialog courseNode */
-$o-dialog-cn-box-border-color				: $panel-default-border;
-$o-dialog-cn-label-new-border-color			: $o-edu-type-standard-course-color;
+$o-dialog-cn-box-border-color				: $panel-default-border !default;
+$o-dialog-cn-label-new-border-color			: $o-edu-type-standard-course-color !default;
 $o-dialog-cn-label-new-color				: o-palette("yellow", 500) !default;
 
 /* Card */
@@ -1585,9 +1585,9 @@ $o-dashboard-widget-table-max-height				: 400px !default;
 $o-dashboard-widget-rowelem-visual-border-radius	: $border-radius-base  !default;
 
 /* Course Quota */
-$o-course-quota-progress-iq-bg-color		: o-swatch-color("cyan", "bg");
-$o-course-quota-progress-i-bg-color			: o-swatch-color("orange", "bg");
-$o-course-quota-progress-ex-bg-color		: o-swatch-color("magenta", "dark-bg");
+$o-course-quota-progress-iq-bg-color		: o-swatch-color("cyan", "bg") !default;
+$o-course-quota-progress-i-bg-color			: o-swatch-color("orange", "bg") !default;
+$o-course-quota-progress-ex-bg-color		: o-swatch-color("magenta", "dark-bg") !default;
 $o-course-quota-progress-iq-text-color		: o-swatch-on-white("cyan") !default;
 $o-course-quota-progress-i-text-color		: o-swatch-on-white("orange") !default;
 $o-course-quota-progress-ex-text-color		: o-swatch-on-white("magenta", "dark") !default;
@@ -1635,8 +1635,8 @@ $o-tb-weighting-grid-border-style		: solid !default;
 $o-tb-weighting-label-padding				: 1em !default;
 
 /* Credit point */
-$o-cp-deposit-color							: o-state-color("success", "text");
-$o-cp-withdraw-color						: o-state-color("danger", "text");
+$o-cp-deposit-color							: o-state-color("success", "text") !default;
+$o-cp-withdraw-color						: o-state-color("danger", "text") !default;
 
 
 /* Not available visual: gradients of the primary colour and the tokens
