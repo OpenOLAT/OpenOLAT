@@ -7,7 +7,7 @@
 	<div class="col-sm-12 col-md-8">
 		#if($r.isNotNull($licenseType))
 		<h4>$r.translate("license.popup.type")</h4>
-		<p>$licenseType</p>
+		<p>$r.escapeHtml($licenseType)</p>
 		<br>
 		#end
 	
@@ -19,7 +19,7 @@
 		
 		#if($r.isNotNull($licensor))
 		<h4>$r.translate("license.popup.licensor")</h4>
-		<p>$licensor</p>
+		<p>$r.escapeHtml($licensor)</p>
 		<br>
 		#end
 	</div>

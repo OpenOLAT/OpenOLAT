@@ -70,7 +70,7 @@ public class VideoLicenseInterceptionController extends FormBasicController {
 			}
 			
 			if (StringHelper.containsNonWhitespace(license.getFreetext())) {
-				form.contextPut("licenseText", license.getFreetext());
+				form.contextPut("licenseText", Formatter.formatURLsAsLinks(StringHelper.escapeHtml(license.getFreetext()), true));
 			} else {
 				form.contextPut("licenseText", Formatter.formatURLsAsLinks(license.getLicenseType().getText(), true));
 			}
