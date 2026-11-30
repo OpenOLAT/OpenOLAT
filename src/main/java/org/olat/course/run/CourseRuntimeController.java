@@ -1887,6 +1887,12 @@ public class CourseRuntimeController extends RepositoryEntryRuntimeController im
 		}
 
 		entries = removeRepositoryEntry(entries);
+		if(entries != null && !entries.isEmpty() && isInEditor()) {
+			// Do not tear down the open course editor as a side effect of an external
+			// business-path activation: nearly every branch below pops and disposes the
+			// shared toolbar stack, which would leave the editor permanently disposed.
+			return;
+		}
 		if(entries != null && !entries.isEmpty()) {
 			String type = entries.get(0).getOLATResourceable().getResourceableTypeName();
 			if("Payment".equalsIgnoreCase(type)) {
@@ -1896,14 +1902,7 @@ public class CourseRuntimeController extends RepositoryEntryRuntimeController im
 					doEdit(ureq);
 				}
 			} else if("Infos".equalsIgnoreCase(type)) {
-				// Do not tear down an open course editor as a side effect of an unrelated
-				// business-path activation (e.g. a direct link to the info page) - doDetails()
-				// pops and disposes everything but the root via the shared toolbarPanel,
-				// which would otherwise dispose the live editor and leave it permanently
-				// unusable.
-				if (!isInEditor()) {
-					activateSubEntries(ureq, doDetails(ureq), entries);
-				}
+				activateSubEntries(ureq, doDetails(ureq), entries);
 			} else if("LearningPath".equalsIgnoreCase(type)) {
 				if (learningPathLink != null && learningPathLink.isVisible()) {
 					doLearningPath(ureq);
