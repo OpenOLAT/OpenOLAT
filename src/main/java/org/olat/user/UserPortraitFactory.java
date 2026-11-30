@@ -19,11 +19,16 @@
  */
 package org.olat.user;
 
+import java.util.List;
 import java.util.Locale;
 
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.form.flexible.elements.FlexiTableElement;
+import org.olat.core.gui.components.form.flexible.impl.elements.table.DefaultFlexiColumnModel;
+import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiColumnDef;
 import org.olat.core.gui.components.velocity.VelocityContainer;
+import org.olat.core.gui.translator.Translator;
+import org.olat.core.util.StringHelper;
 
 /**
  * 
@@ -41,12 +46,32 @@ public class UserPortraitFactory {
 		return usersPortraitsComponent;
 	}
 	
+	public static UserPortraitComponent createUserPortrait(VelocityContainer vc, Translator translator, Object rowKey, PortraitUser portraitUser) {
+		String name = "o_portrait_" + rowKey;
+		UserPortraitComponent userPortraitComponent = vc.getComponent(name) instanceof UserPortraitComponent existing
+				? existing
+				: createUserPortrait(name, vc, translator.getLocale());
+		userPortraitComponent.setSize(PortraitSize.small);
+		userPortraitComponent.setPortraitUser(portraitUser);
+		return userPortraitComponent;
+	}
+	
 	public static UserPortraitComponent createUserPortrait(String name, FlexiTableElement table, Locale locale) {
 		UserPortraitComponent usersPortraitsComponent = new UserPortraitComponent(name, locale);
 		if (table != null) {
 			table.getComponent().put(usersPortraitsComponent.getComponentName(), usersPortraitsComponent);
 		}
 		return usersPortraitsComponent;
+	}
+	
+	public static UserPortraitComponent createUserPortrait(FlexiTableElement table, Translator translator, Object rowKey, PortraitUser portraitUser) {
+		String name = "o_portrait_" + rowKey;
+		UserPortraitComponent userPortraitComponent = table.getComponent().getComponent(name) instanceof UserPortraitComponent existing
+				? existing
+				: createUserPortrait(name, table, translator.getLocale());
+		userPortraitComponent.setSize(PortraitSize.small);
+		userPortraitComponent.setPortraitUser(portraitUser);
+		return userPortraitComponent;
 	}
 	
 	public static UsersPortraitsComponent createUsersPortraits(UserRequest ureq, String name, VelocityContainer vc) {
@@ -57,6 +82,34 @@ public class UserPortraitFactory {
 		return usersPortraitsComponent;
 	}
 	
-
+	public static UsersPortraitsComponent createUsersPortraits(UserRequest ureq, VelocityContainer vc, Translator translator, Object rowKey,
+			List<PortraitUser> portraitUsers, String ariaI18nKey, int maxUsersVisible) {
+		String name = "o_portraits_" + rowKey;
+		UsersPortraitsComponent usersPortraitsComponent = vc.getComponent(name) instanceof UsersPortraitsComponent existing
+				? existing
+				: createUsersPortraits(ureq, name, vc);
+		if (StringHelper.containsNonWhitespace(ariaI18nKey)) {
+			usersPortraitsComponent.setAriaLabel(translator.translate(ariaI18nKey));
+		}
+		usersPortraitsComponent.setSize(PortraitSize.small);
+		usersPortraitsComponent.setMaxUsersVisible(maxUsersVisible);
+		usersPortraitsComponent.setUsers(portraitUsers);
+		return usersPortraitsComponent;
+	}
+	
+	public static DefaultFlexiColumnModel createPortraitColumn(Translator translator, FlexiColumnDef def) {
+		DefaultFlexiColumnModel portraitCol = new DefaultFlexiColumnModel(def);
+		portraitCol.setIconHeader("o_icon o_icon_profile");
+		portraitCol.setHeaderLabel(translator.translate("user.portrait"));
+		portraitCol.setHeaderTooltip(translator.translate("user.portrait"));
+		portraitCol.setExportable(false);
+		return portraitCol;
+	}
+	
+	public static DefaultFlexiColumnModel createPortraitsColumn(FlexiColumnDef def) {
+		DefaultFlexiColumnModel portraitsCol = new DefaultFlexiColumnModel(def);
+		portraitsCol.setExportable(false);
+		return portraitsCol;
+	}
 	
 }

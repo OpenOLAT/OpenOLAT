@@ -125,7 +125,7 @@ implements SortableFlexiTableDataModel<AssessmentInspectionRow>, KeyedFlexiTable
 	}
 	
 	public enum OverviewCols implements FlexiSortableColumnDef {
-		portrait("table.header.portrait"),
+		portrait("user.portrait"),
 		onlineStatus("table.header.online.status"),
 		participant("table.header.participant"),
 		courseNode("table.header.course.node"),

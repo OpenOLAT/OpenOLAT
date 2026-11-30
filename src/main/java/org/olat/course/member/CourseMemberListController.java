@@ -58,7 +58,6 @@ import org.olat.modules.curriculum.CurriculumElementShort;
 import org.olat.modules.curriculum.CurriculumModule;
 import org.olat.repository.RepositoryEntry;
 import org.olat.repository.RepositoryEntryRuntimeType;
-import org.olat.user.PortraitSize;
 import org.olat.user.PortraitUser;
 import org.olat.user.UserPortraitComponent;
 import org.olat.user.UserPortraitFactory;
@@ -104,11 +103,7 @@ public class CourseMemberListController extends AbstractMemberListController imp
 	
 	@Override
 	protected void initPortraitColumn(FlexiTableColumnModel columnsModel) {
-		DefaultFlexiColumnModel portraitCol = new DefaultFlexiColumnModel(MemberListTableModel.Cols.userPortrait);
-		portraitCol.setExportable(false);
-		portraitCol.setIconHeader("o_icon o_icon_profile");
-		portraitCol.setHeaderTooltip(translate("user.portrait"));
-		columnsModel.addFlexiColumnModel(portraitCol);
+		columnsModel.addFlexiColumnModel(UserPortraitFactory.createPortraitColumn(getTranslator(), MemberListTableModel.Cols.userPortrait));
 	}
 
 	@Override
@@ -119,20 +114,11 @@ public class CourseMemberListController extends AbstractMemberListController imp
 
 	@Override
 	protected void forgePortrait(MemberRow row, Identity identity) {
-		String portraitId = "portrait_" + row.getIdentityKey();
-		Component comp = membersTable.getComponent().getComponent(portraitId);
-		if (comp instanceof UserPortraitComponent userPortraitComp) {
-			row.setPortraitUser(userPortraitComp.getPortraitUser());
-			row.setPortraitComponent(userPortraitComp);
-		} else {
-			PortraitUser portraitUser = userPortraitService.createPortraitUser(getLocale(), identity);
-			row.setPortraitUser(portraitUser);
-			UserPortraitComponent userPortraitComp = UserPortraitFactory.createUserPortrait(portraitId, membersTable, getLocale());
-			userPortraitComp.setPortraitUser(portraitUser);
-			userPortraitComp.setDisplayPresence(true);
-			userPortraitComp.setSize(PortraitSize.small);
-			row.setPortraitComponent(userPortraitComp);
-		}
+		PortraitUser portraitUser = userPortraitService.createPortraitUser(getLocale(), identity);
+		row.setPortraitUser(portraitUser);
+		UserPortraitComponent userPortraitComp = UserPortraitFactory.createUserPortrait(membersTable, getTranslator(), row.getIdentityKey(), portraitUser);
+		userPortraitComp.setDisplayPresence(true);
+		row.setPortraitComponent(userPortraitComp);
 	}
 
 	@Override

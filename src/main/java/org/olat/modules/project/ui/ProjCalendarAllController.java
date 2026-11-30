@@ -121,8 +121,6 @@ import org.olat.modules.project.ui.event.AppointmentEditEvent;
 import org.olat.modules.project.ui.event.MilestoneDeleteEvent;
 import org.olat.modules.project.ui.event.MilestoneEditEvent;
 import org.olat.modules.project.ui.event.MilestoneStatusEvent;
-import org.olat.user.PortraitSize;
-import org.olat.user.PortraitUser;
 import org.olat.user.UserManager;
 import org.olat.user.UserPortraitFactory;
 import org.olat.user.UserPortraitService;
@@ -180,7 +178,6 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 	private String appointmentReadOnlyKalendarId;
 	private String milestoneKalendarId;
 	private Boolean calVisible = Boolean.TRUE;
-	private int counter = 0;
 	
 	@Autowired
 	private ProjectService projectService;
@@ -244,7 +241,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(CalendarCols.startDate));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(CalendarCols.endDate));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(CalendarCols.tags, new TextFlexiCellRenderer(EscapeMode.none)));
-		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(CalendarCols.involved));
+		columnsModel.addFlexiColumnModel(UserPortraitFactory.createPortraitsColumn(CalendarCols.involved));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(false, CalendarCols.creationDate));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(CalendarCols.lastModifiedDate));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(CalendarCols.lastModifiedBy));
@@ -601,7 +598,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		
 		if (!calVisible) {
 			row.setMemberKeys(info.getMembers().stream().map(Identity::getKey).collect(Collectors.toSet()));
-			row.setUserPortraits(createUsersPortraits(ureq, info.getMembers()));
+			row.setUserPortraits(createUsersPortraits(ureq, "appointment_" + row.getKey() + "_" + (row.getStartDate() != null ? row.getStartDate().getTime() : 0), info.getMembers()));
 		}
 		
 		if (canEdit) {
@@ -637,7 +634,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		
 		if (!calVisible) {
 			row.setMemberKeys(info.getMembers().stream().map(Identity::getKey).collect(Collectors.toSet()));
-			row.setUserPortraits(createUsersPortraits(ureq, info.getMembers()));
+			row.setUserPortraits(createUsersPortraits(ureq, "milestone_" + row.getKey(), info.getMembers()));
 		}
 		
 		if (secCallback.canEditMilestone(milestone)) {
@@ -647,14 +644,9 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		return row;
 	}
 	
-	private UsersPortraitsComponent createUsersPortraits(UserRequest ureq, Set<Identity> members) {
-		List<PortraitUser> portraitUsers = userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members));
-		UsersPortraitsComponent usersPortraitCmp = UserPortraitFactory.createUsersPortraits(ureq, "users_" + counter++, flc.getFormItemComponent());
-		usersPortraitCmp.setAriaLabel(translate("involved"));
-		usersPortraitCmp.setSize(PortraitSize.small);
-		usersPortraitCmp.setMaxUsersVisible(10);
-		usersPortraitCmp.setUsers(portraitUsers);
-		return usersPortraitCmp;
+	private UsersPortraitsComponent createUsersPortraits(UserRequest ureq, String rowKey, Set<Identity> members) {
+		return UserPortraitFactory.createUsersPortraits(ureq, flc.getFormItemComponent(), getTranslator(), rowKey,
+				userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members)), "involved", 10);
 	}
 	
 	private void forgeToolsLink(ProjCalendarRow row) {

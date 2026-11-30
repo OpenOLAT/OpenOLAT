@@ -86,10 +86,8 @@ import org.olat.instantMessaging.ui.component.RosterEntryStatusCellRenderer;
 import org.olat.instantMessaging.ui.component.RosterEntryWithUnreadCellRenderer;
 import org.olat.instantMessaging.ui.component.RosterStatusCellRenderer;
 import org.olat.repository.RepositoryEntry;
-import org.olat.user.PortraitSize;
 import org.olat.user.PortraitUser;
 import org.olat.user.UserManager;
-import org.olat.user.UserPortraitComponent;
 import org.olat.user.UserPortraitFactory;
 import org.olat.user.UserPortraitService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -185,7 +183,7 @@ public class SupervisorChatController extends FormBasicController implements Gen
 	@Override
 	protected void initForm(FormItemContainer formLayout, Controller listener, UserRequest ureq) {
 		FlexiTableColumnModel columnsModel = FlexiTableDataModelFactory.createFlexiTableColumnModel();
-		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(SupervisedChatCols.portrait));
+		columnsModel.addFlexiColumnModel(UserPortraitFactory.createPortraitColumn(getTranslator(), SupervisedChatCols.portrait));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(SupervisedChatCols.online,
 				new RosterEntryStatusCellRenderer()));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(SupervisedChatCols.participant,
@@ -314,11 +312,7 @@ public class SupervisorChatController extends FormBasicController implements Gen
 					portraitUser = userPortraitService.createUnknownPortraitUser(getLocale());
 				}
 			}
-			UserPortraitComponent portraitComp = UserPortraitFactory
-					.createUserPortrait("portrait_" + roster.getChannel(), (VelocityContainer)null, getLocale());
-			portraitComp.setSize(PortraitSize.small);
-			portraitComp.setPortraitUser(portraitUser);
-			row.setPortraitComp(portraitComp);
+			row.setPortraitComp(UserPortraitFactory.createUserPortrait(tableEl, getTranslator(), roster.getChannel(), portraitUser));
 		}
 		
 		row.setOnlineStatus(getOnlineStatus(row));

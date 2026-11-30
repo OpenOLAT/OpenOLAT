@@ -117,8 +117,6 @@ import org.olat.modules.todo.ui.ToDoTaskDataModel.ToDoTaskCols;
 import org.olat.modules.todo.ui.ToDoTaskDataModel.ToDoTaskGroupFactory;
 import org.olat.modules.todo.ui.ToDoUIFactory.Due;
 import org.olat.modules.todo.ui.ToDoUIFactory.VariousDate;
-import org.olat.user.PortraitSize;
-import org.olat.user.PortraitUser;
 import org.olat.user.UserManager;
 import org.olat.user.UserPortraitFactory;
 import org.olat.user.UserPortraitService;
@@ -314,8 +312,8 @@ public abstract class ToDoTaskListController extends FormBasicController
 		addColumn(columnsModel, ToDoTaskCols.contextType);
 		addColumn(columnsModel, ToDoTaskCols.contextTitle);
 		addColumn(columnsModel, ToDoTaskCols.contextSubTitle);
-		addColumn(columnsModel, ToDoTaskCols.assigned);
-		addColumn(columnsModel, ToDoTaskCols.delegated);
+		addPortraitsColumn(columnsModel, ToDoTaskCols.assigned);
+		addPortraitsColumn(columnsModel, ToDoTaskCols.delegated);
 		addColumn(columnsModel, ToDoTaskCols.tags, new TextFlexiCellRenderer(EscapeMode.none));
 		addColumn(columnsModel, ToDoTaskCols.creationDate);
 		addColumn(columnsModel, ToDoTaskCols.creationBy);
@@ -374,6 +372,16 @@ public abstract class ToDoTaskListController extends FormBasicController
 		columnsModel.addFlexiColumnModel(cm);
 	}
 
+	private void addPortraitsColumn(FlexiTableColumnModel columnsModel, ToDoTaskCols col) {
+		if (!isVisible(col)) {
+			return;
+		}
+		DefaultFlexiColumnModel cm = UserPortraitFactory.createPortraitsColumn(col);
+		cm.setDefaultVisible(isDefaultVisible(col));
+		applyLabel(cm, col);
+		columnsModel.addFlexiColumnModel(cm);
+	}
+	
 	private void applyLabel(DefaultFlexiColumnModel cm, ToDoTaskCols col) {
 		String label = getColumnLabel(col);
 		if (label != null) {
@@ -649,12 +657,12 @@ public abstract class ToDoTaskListController extends FormBasicController
 			Set<Identity> assignees = toDoTaskMembers.getMembers(ToDoRole.assignee);
 			row.setAssignees(assignees);
 			if (!assignees.isEmpty()) {
-				row.setAssigneesPortraits(createUsersPortraits(ureq, assignees, "task.assigned"));
+				row.setAssigneesPortraits(createUsersPortraits(ureq, "assigned_" + row.getKey(), assignees, "task.assigned"));
 			}
 			Set<Identity> delegatees = toDoTaskMembers.getMembers(ToDoRole.delegatee);
 			row.setDelegatees(delegatees);
 			if (!delegatees.isEmpty()) {
-				row.setDelegateesPortraits(createUsersPortraits(ureq, delegatees, "task.delegated"));
+				row.setDelegateesPortraits(createUsersPortraits(ureq, "delegated_" + row.getKey(), delegatees, "task.delegated"));
 			}
 			
 			if (isOriginDeletedStatusDeleted() && toDoTask.isOriginDeleted()) {
@@ -990,14 +998,9 @@ public abstract class ToDoTaskListController extends FormBasicController
 		row.setOverdue(due.overdue());
 	}
 
-	private UsersPortraitsComponent createUsersPortraits(UserRequest ureq, Set<Identity> members, String ariaI18nKey) {
-		List<PortraitUser> portraitUsers = userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members));
-		UsersPortraitsComponent usersPortraitCmp = UserPortraitFactory.createUsersPortraits(ureq, "users_" + counter++, flc.getFormItemComponent());
-		usersPortraitCmp.setAriaLabel(translate(ariaI18nKey));
-		usersPortraitCmp.setSize(PortraitSize.small);
-		usersPortraitCmp.setMaxUsersVisible(10);
-		usersPortraitCmp.setUsers(portraitUsers);
-		return usersPortraitCmp;
+	private UsersPortraitsComponent createUsersPortraits(UserRequest ureq, String rowKey, Set<Identity> members, String ariaI18nKey) {
+		return UserPortraitFactory.createUsersPortraits(ureq, flc.getFormItemComponent(), getTranslator(), rowKey,
+				userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members)), ariaI18nKey, 10);
 	}
 
 	private void forgeDetailItem(ToDoTaskRow row) {

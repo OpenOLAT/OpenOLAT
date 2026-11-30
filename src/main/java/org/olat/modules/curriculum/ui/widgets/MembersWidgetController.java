@@ -71,8 +71,6 @@ import org.olat.resource.accesscontrol.Offer;
 import org.olat.resource.accesscontrol.ParticipantsAvailability;
 import org.olat.resource.accesscontrol.ParticipantsAvailability.ParticipantsAvailabilityNum;
 import org.olat.resource.accesscontrol.ResourceReservation;
-import org.olat.user.PortraitSize;
-import org.olat.user.PortraitUser;
 import org.olat.user.UserPortraitFactory;
 import org.olat.user.UserPortraitService;
 import org.olat.user.UsersPortraitsComponent;
@@ -322,12 +320,9 @@ public class MembersWidgetController extends TableWidgetController implements Fl
 		if (identities.isEmpty()) {
 			return null;
 		}
-		List<PortraitUser> portraitUsers = userPortraitService.createPortraitUsers(getLocale(), identities);
-		UsersPortraitsComponent portraitsCmp = UserPortraitFactory.createUsersPortraits(ureq, name, null);
-		portraitsCmp.setSize(PortraitSize.small);
-		portraitsCmp.setMaxUsersVisible(MAX_PORTRAITS);
+		UsersPortraitsComponent portraitsCmp = UserPortraitFactory.createUsersPortraits(ureq, flc.getFormItemComponent(), getTranslator(), name,
+				userPortraitService.createPortraitUsers(getLocale(), identities), null, MAX_PORTRAITS);
 		portraitsCmp.setPortraitItemsTag(PortraitItemsTag.div);
-		portraitsCmp.setUsers(portraitUsers);
 		portraitsCmp.setNumUsers(numUsers);
 		return portraitsCmp;
 	}

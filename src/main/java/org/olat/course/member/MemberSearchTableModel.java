@@ -98,7 +98,7 @@ public class MemberSearchTableModel extends DefaultFlexiTableDataModel<MemberRow
 	
 	public enum MembersCols implements FlexiSortableColumnDef {
 		id("table.header.id"),
-		userPortrait("table.header.user.portrait"),
+		userPortrait("user.portrait"),
 		role("table.header.role"),
 		origin("table.header.origin"),
 		creationDate("table.header.date.entry");

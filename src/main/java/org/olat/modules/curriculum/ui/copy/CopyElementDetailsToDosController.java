@@ -67,8 +67,6 @@ import org.olat.modules.todo.ui.ToDoPriorityCellRenderer;
 import org.olat.modules.todo.ui.ToDoTaskStatusRenderer;
 import org.olat.modules.todo.ui.ToDoUIFactory;
 import org.olat.modules.todo.ui.ToDoUIFactory.Due;
-import org.olat.user.PortraitSize;
-import org.olat.user.PortraitUser;
 import org.olat.user.UserPortraitFactory;
 import org.olat.user.UserPortraitService;
 import org.olat.user.UsersPortraitsComponent;
@@ -85,7 +83,6 @@ public class CopyElementDetailsToDosController extends FormBasicController {
 	private FlexiTableElement tableEl;
 	private CopyElementDetailsToDosTableModel tableModel;
 
-	private int counter = 0;
 	private final boolean copyEnabled;
 	private final CopyElementContext context;
 	private final CurriculumElement curriculumElement;
@@ -126,8 +123,8 @@ public class CopyElementDetailsToDosController extends FormBasicController {
 				new ToDoDueCellRenderer()));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(CopyToDoCols.status,
 				new ToDoTaskStatusRenderer(getTranslator(), true)));
-		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(CopyToDoCols.assigned));
-		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(CopyToDoCols.delegated));
+		columnsModel.addFlexiColumnModel(UserPortraitFactory.createPortraitsColumn(CopyToDoCols.assigned));
+		columnsModel.addFlexiColumnModel(UserPortraitFactory.createPortraitsColumn(CopyToDoCols.delegated));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(CopyToDoCols.tags,
 				new TextFlexiCellRenderer(EscapeMode.none)));
 
@@ -204,11 +201,11 @@ public class CopyElementDetailsToDosController extends FormBasicController {
 				if (members != null) {
 					Set<Identity> assignees = members.getMembers(ToDoRole.assignee);
 					if (!assignees.isEmpty()) {
-						row.setAssigneesPortraits(createUsersPortraits(ureq, assignees, "task.assigned"));
+						row.setAssigneesPortraits(createUsersPortraits(ureq, "assigned_" + task.getKey(), assignees, "task.assigned"));
 					}
 					Set<Identity> delegatees = members.getMembers(ToDoRole.delegatee);
 					if (!delegatees.isEmpty()) {
-						row.setDelegateesPortraits(createUsersPortraits(ureq, delegatees, "task.delegated"));
+						row.setDelegateesPortraits(createUsersPortraits(ureq, "delegated_" + task.getKey(), delegatees, "task.delegated"));
 					}
 				}
 			}
@@ -238,14 +235,9 @@ public class CopyElementDetailsToDosController extends FormBasicController {
 		}
 	}
 
-	private UsersPortraitsComponent createUsersPortraits(UserRequest ureq, Set<Identity> members, String ariaI18nKey) {
-		List<PortraitUser> portraitUsers = userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members));
-		UsersPortraitsComponent cmp = UserPortraitFactory.createUsersPortraits(ureq, "users_" + counter++, flc.getFormItemComponent());
-		cmp.setAriaLabel(translate(ariaI18nKey));
-		cmp.setSize(PortraitSize.small);
-		cmp.setMaxUsersVisible(10);
-		cmp.setUsers(portraitUsers);
-		return cmp;
+	private UsersPortraitsComponent createUsersPortraits(UserRequest ureq, String rowKey, Set<Identity> members, String ariaI18nKey) {
+		return UserPortraitFactory.createUsersPortraits(ureq, flc.getFormItemComponent(), getTranslator(), rowKey,
+				userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members)), ariaI18nKey, 10);
 	}
 
 	@Override

@@ -65,10 +65,8 @@ import org.olat.core.util.vfs.filters.VFSSystemItemFilter;
 import org.olat.course.nodes.gta.ui.GTAParticipantController;
 import org.olat.course.nodes.gta.ui.peerreview.GTADocumentsTableModel.DocumentCols;
 import org.olat.modules.audiovideorecording.AVModule;
-import org.olat.user.PortraitSize;
 import org.olat.user.PortraitUser;
 import org.olat.user.UserManager;
-import org.olat.user.UserPortraitComponent;
 import org.olat.user.UserPortraitFactory;
 import org.olat.user.UserPortraitService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -254,10 +252,7 @@ public class GTADocumentsController extends FormBasicController implements Flexi
 	}
 	
 	private void forgeUsersPortraits(GTADocumentRow row, PortraitUser initializedBy) {
-		UserPortraitComponent usersPortraitCmp = UserPortraitFactory.createUserPortrait("users_" + (++count), flc.getFormItemComponent(), getLocale());
-		usersPortraitCmp.setSize(PortraitSize.small);
-		usersPortraitCmp.setPortraitUser(initializedBy);
-		row.setUserPortraits(usersPortraitCmp);
+		row.setUserPortraits(UserPortraitFactory.createUserPortrait(flc.getFormItemComponent(), getTranslator(), row.getId(), initializedBy));
 	}
 	
 	private boolean isThumbnailAvailable(VFSLeaf vfsLeaf, VFSMetadata vfsMetadata) {

@@ -130,12 +130,9 @@ import org.olat.modules.project.ProjProjectSecurityCallback;
 import org.olat.modules.project.ProjectService;
 import org.olat.modules.project.ProjectStatus;
 import org.olat.modules.project.ui.ProjFileDataModel.FileCols;
-import org.olat.user.PortraitSize;
-import org.olat.user.PortraitUser;
 import org.olat.user.UserManager;
 import org.olat.user.UserPortraitFactory;
 import org.olat.user.UserPortraitService;
-import org.olat.user.UsersPortraitsComponent;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
@@ -230,7 +227,7 @@ abstract class ProjFileListController extends FormBasicController  implements Ac
 		}
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(FileCols.displayName));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(FileCols.tags, new TextFlexiCellRenderer(EscapeMode.none)));
-		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(FileCols.involved));
+		columnsModel.addFlexiColumnModel(UserPortraitFactory.createPortraitsColumn(FileCols.involved));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(false, FileCols.creationDate));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(FileCols.lastModifiedDate));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(FileCols.lastModifiedBy));
@@ -596,13 +593,8 @@ abstract class ProjFileListController extends FormBasicController  implements Ac
 	}
 
 	private void forgeUsersPortraits(UserRequest ureq, ProjFileRow row, Set<Identity> members) {
-		List<PortraitUser> portraitUsers = userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members));
-		UsersPortraitsComponent usersPortraitCmp = UserPortraitFactory.createUsersPortraits(ureq, "users_" + row.getKey(), flc.getFormItemComponent());
-		usersPortraitCmp.setAriaLabel(translate("member.list.aria"));
-		usersPortraitCmp.setSize(PortraitSize.small);
-		usersPortraitCmp.setMaxUsersVisible(5);
-		usersPortraitCmp.setUsers(portraitUsers);
-		row.setUserPortraits(usersPortraitCmp);
+		row.setUserPortraits(UserPortraitFactory.createUsersPortraits(ureq, flc.getFormItemComponent(), getTranslator(), row.getKey(),
+				userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members)), "member.list.aria", 5));
 	}
 	
 	private void forgeToolsLink(ProjFileRow row) {

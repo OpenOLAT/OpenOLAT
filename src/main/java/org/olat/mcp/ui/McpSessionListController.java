@@ -29,7 +29,6 @@ import java.util.stream.Collectors;
 import org.olat.NewControllerFactory;
 import org.olat.basesecurity.BaseSecurity;
 import org.olat.core.gui.UserRequest;
-import org.olat.core.gui.components.Component;
 import org.olat.core.gui.components.emptystate.EmptyStateConfig;
 import org.olat.core.gui.components.form.flexible.FormItem;
 import org.olat.core.gui.components.form.flexible.FormItemContainer;
@@ -60,10 +59,8 @@ import org.olat.mcp.manager.McpIdentityCache;
 import org.olat.mcp.manager.McpIdentityEntry;
 import org.olat.mcp.manager.McpSessionActivity;
 import org.olat.mcp.ui.McpSessionTableModel.SessionCols;
-import org.olat.user.PortraitSize;
 import org.olat.user.PortraitUser;
 import org.olat.user.UserManager;
-import org.olat.user.UserPortraitComponent;
 import org.olat.user.UserPortraitFactory;
 import org.olat.user.UserPortraitService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -120,11 +117,7 @@ public class McpSessionListController extends FormBasicController {
 		refreshButton.setElementCssClass("o_sel_mcp_sessions_refresh");
 
 		FlexiTableColumnModel columnsModel = FlexiTableDataModelFactory.createFlexiTableColumnModel();
-		DefaultFlexiColumnModel portraitCol = new DefaultFlexiColumnModel(SessionCols.portrait);
-		portraitCol.setExportable(false);
-		portraitCol.setIconHeader("o_icon o_icon_profile");
-		portraitCol.setHeaderTooltip(translate("user.portrait"));
-		columnsModel.addFlexiColumnModel(portraitCol);
+		columnsModel.addFlexiColumnModel(UserPortraitFactory.createPortraitColumn(getTranslator(), SessionCols.portrait));
 		// person and username link to the user in the user management
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(SessionCols.user, CMD_USER,
 				new StaticFlexiCellRenderer(CMD_USER, new TextFlexiCellRenderer())));
@@ -181,18 +174,8 @@ public class McpSessionListController extends FormBasicController {
 
 	private void forgePortrait(McpSessionRow row, Identity identity, int index) {
 		// one component per row, the same identity can have several tokens
-		String portraitId = "portrait_" + index;
-		Component comp = tableEl.getComponent().getComponent(portraitId);
-		UserPortraitComponent portraitComp;
-		if(comp instanceof UserPortraitComponent existing) {
-			portraitComp = existing;
-		} else {
-			portraitComp = UserPortraitFactory.createUserPortrait(portraitId, tableEl, getLocale());
-			portraitComp.setSize(PortraitSize.small);
-		}
 		PortraitUser portraitUser = userPortraitService.createPortraitUser(getLocale(), identity);
-		portraitComp.setPortraitUser(portraitUser);
-		row.setPortraitComponent(portraitComp);
+		row.setPortraitComponent(UserPortraitFactory.createUserPortrait(tableEl, getTranslator(), index, portraitUser));
 	}
 
 	private static Date toDate(long time) {

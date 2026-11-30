@@ -99,12 +99,9 @@ import org.olat.modules.project.ProjectService;
 import org.olat.modules.project.ProjectStatus;
 import org.olat.modules.project.ui.ProjNoteDataModel.NoteCols;
 import org.olat.modules.project.ui.event.OpenArtefactEvent;
-import org.olat.user.PortraitSize;
-import org.olat.user.PortraitUser;
 import org.olat.user.UserManager;
 import org.olat.user.UserPortraitFactory;
 import org.olat.user.UserPortraitService;
-import org.olat.user.UsersPortraitsComponent;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
@@ -189,7 +186,7 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 		}
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(NoteCols.displayName, CMD_SELECT));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(NoteCols.tags, new TextFlexiCellRenderer(EscapeMode.none)));
-		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(NoteCols.involved));
+		columnsModel.addFlexiColumnModel(UserPortraitFactory.createPortraitsColumn(NoteCols.involved));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(false, NoteCols.creationDate));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(NoteCols.lastModifiedDate));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(NoteCols.lastModifiedBy));
@@ -381,13 +378,8 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 	}
 
 	private void forgeUsersPortraits(UserRequest ureq, ProjNoteRow row, Set<Identity> members) {
-		List<PortraitUser> portraitUsers = userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members));
-		UsersPortraitsComponent usersPortraitCmp = UserPortraitFactory.createUsersPortraits(ureq, "users_" + row.getKey(), flc.getFormItemComponent());
-		usersPortraitCmp.setAriaLabel(translate("member.list.aria"));
-		usersPortraitCmp.setSize(PortraitSize.small);
-		usersPortraitCmp.setMaxUsersVisible(5);
-		usersPortraitCmp.setUsers(portraitUsers);
-		row.setUserPortraits(usersPortraitCmp);
+		row.setUserPortraits(UserPortraitFactory.createUsersPortraits(ureq, flc.getFormItemComponent(), getTranslator(), row.getKey(),
+				userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members)), "member.list.aria", 5));
 	}
 	
 	private ProjNoteSearchParams createSearchParams() {

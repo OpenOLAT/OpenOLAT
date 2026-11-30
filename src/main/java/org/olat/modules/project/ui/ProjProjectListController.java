@@ -108,12 +108,9 @@ import org.olat.modules.project.ui.ProjProjectDataModel.ProjectCols;
 import org.olat.modules.project.ui.component.ProjAvatarComponent;
 import org.olat.modules.project.ui.component.ProjAvatarComponent.Size;
 import org.olat.modules.project.ui.event.OpenProjectEvent;
-import org.olat.user.PortraitSize;
-import org.olat.user.PortraitUser;
 import org.olat.user.UserManager;
 import org.olat.user.UserPortraitFactory;
 import org.olat.user.UserPortraitService;
-import org.olat.user.UsersPortraitsComponent;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
@@ -697,13 +694,8 @@ public abstract class ProjProjectListController extends FormBasicController impl
 			return;
 		}
 		
-		List<PortraitUser> portraitUsers = userPortraitService.createPortraitUsers(getLocale(), members);
-		UsersPortraitsComponent usersPortraitCmp = UserPortraitFactory.createUsersPortraits(ureq, "users_" + row.getKey(), flc.getFormItemComponent());
-		usersPortraitCmp.setAriaLabel(translate("member.list.aria"));
-		usersPortraitCmp.setSize(PortraitSize.small);
-		usersPortraitCmp.setMaxUsersVisible(5);
-		usersPortraitCmp.setUsers(portraitUsers);
-		row.setUserPortraits(usersPortraitCmp);
+		row.setUserPortraits(UserPortraitFactory.createUsersPortraits(ureq, flc.getFormItemComponent(), getTranslator(), row.getKey(),
+				userPortraitService.createPortraitUsers(getLocale(), members), "member.list.aria", 5));
 	}
 
 	private void forgeSelectLink(UserRequest ureq, ProjProjectRow row, Set<Long> organisationKeys) {

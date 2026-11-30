@@ -35,7 +35,6 @@ import org.olat.basesecurity.GroupRoles;
 import org.olat.basesecurity.events.MultiIdentityChosenEvent;
 import org.olat.basesecurity.events.SingleIdentityChosenEvent;
 import org.olat.core.gui.UserRequest;
-import org.olat.core.gui.components.Component;
 import org.olat.core.gui.components.form.flexible.FormItem;
 import org.olat.core.gui.components.form.flexible.FormItemContainer;
 import org.olat.core.gui.components.form.flexible.elements.FlexiTableElement;
@@ -89,7 +88,6 @@ import org.olat.modules.curriculum.ui.CurriculumHelper;
 import org.olat.repository.RepositoryEntry;
 import org.olat.repository.RepositoryEntrySecurity;
 import org.olat.repository.RepositoryManager;
-import org.olat.user.PortraitSize;
 import org.olat.user.PortraitUser;
 import org.olat.user.UserManager;
 import org.olat.user.UserPortraitComponent;
@@ -218,11 +216,7 @@ public class MemberSearchController extends FormBasicController {
 			columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(false, MembersCols.id));
 		}
 		
-		DefaultFlexiColumnModel userPortraitColumn = new DefaultFlexiColumnModel(MembersCols.userPortrait);
-		userPortraitColumn.setExportable(false);
-		userPortraitColumn.setIconHeader("o_icon o_ac_guest_icon");
-		userPortraitColumn.setHeaderTooltip(translate("table.header.user.portrait"));
-		columnsModel.addFlexiColumnModel(userPortraitColumn);
+		columnsModel.addFlexiColumnModel(UserPortraitFactory.createPortraitColumn(getTranslator(), MembersCols.userPortrait));
 		
 		int colPos = USER_PROPS_OFFSET;
 		String action = config.singleSelection() ? CMD_SELECT : null;
@@ -418,20 +412,11 @@ public class MemberSearchController extends FormBasicController {
 		MemberRow row = new MemberRow(member.getIdentity(), userPropertyHandlers,
 				member.getMemberShip(), member.getCreationDate(), getLocale());
 		
-		String userPortraitId = "portrait_" + row.getIdentityKey();
-		Component comp = tableEl.getComponent().getComponent(userPortraitId);
-		if(comp instanceof UserPortraitComponent userPortraitComp) {
-			row.setPortraitUser(userPortraitComp.getPortraitUser());
-			row.setPortraitComponent(userPortraitComp);
-		} else {
-			PortraitUser portraitUser = userPortraitService.createPortraitUser(getLocale(), identity);
-			row.setPortraitUser(portraitUser);
-			UserPortraitComponent userPortraitComp = UserPortraitFactory.createUserPortrait(userPortraitId, tableEl, getLocale());
-			userPortraitComp.setPortraitUser(portraitUser);
-			userPortraitComp.setDisplayPresence(true);
-			userPortraitComp.setSize(PortraitSize.small);
-			row.setPortraitComponent(userPortraitComp);
-		}
+		PortraitUser portraitUser = userPortraitService.createPortraitUser(getLocale(), identity);
+		row.setPortraitUser(portraitUser);
+		UserPortraitComponent userPortraitComp = UserPortraitFactory.createUserPortrait(tableEl, getTranslator(), row.getIdentityKey(), portraitUser);
+		userPortraitComp.setDisplayPresence(true);
+		row.setPortraitComponent(userPortraitComp);
 		
 		return row;
 	}

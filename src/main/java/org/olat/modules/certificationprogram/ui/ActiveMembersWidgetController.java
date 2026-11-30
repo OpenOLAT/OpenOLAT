@@ -39,7 +39,6 @@ import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiSorta
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableColumnModel;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableDataModelFactory;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableRendererType;
-import org.olat.core.gui.components.velocity.VelocityContainer;
 import org.olat.core.gui.control.WindowControl;
 import org.olat.core.gui.control.generic.dashboard.DashboardUIFactory;
 import org.olat.core.gui.control.generic.dashboard.TableWidgetController;
@@ -50,7 +49,6 @@ import org.olat.modules.certificationprogram.model.CertificationProgramMemberSea
 import org.olat.modules.certificationprogram.model.CertificationProgramMemberSearchParameters.OrderBy;
 import org.olat.modules.certificationprogram.model.CertificationProgramMemberSearchParameters.Type;
 import org.olat.modules.certificationprogram.model.CertificationProgramMemberWithInfos;
-import org.olat.user.PortraitSize;
 import org.olat.user.PortraitUser;
 import org.olat.user.UserManager;
 import org.olat.user.UserPortraitComponent;
@@ -172,9 +170,7 @@ public class ActiveMembersWidgetController extends TableWidgetController {
 			String fullName = userManager.getUserDisplayName(member.identity());
 
 			PortraitUser portraitUser = userPortraitService.createPortraitUser(getLocale(), member.identity());
-			UserPortraitComponent portraitComp = UserPortraitFactory.createUserPortrait("portrait_" + member.identity().getKey(), (VelocityContainer)null, getLocale());
-			portraitComp.setSize(PortraitSize.small);
-			portraitComp.setPortraitUser(portraitUser);
+			UserPortraitComponent portraitComp = UserPortraitFactory.createUserPortrait(tableEl, getTranslator(), member.identity().getKey(), portraitUser);
 
 			rows.add(new MemberRow(fullName, balance, validUntil, portraitComp));
 		}
@@ -187,10 +183,7 @@ public class ActiveMembersWidgetController extends TableWidgetController {
 	protected String createTable(FormLayoutContainer widgetCont) {
 		// No table view => No columns needed.
 		FlexiTableColumnModel tableColumnModel = FlexiTableDataModelFactory.createFlexiTableColumnModel();
-		DefaultFlexiColumnModel portraitCol = new DefaultFlexiColumnModel(MemberCols.portrait);
-		portraitCol.setHeaderLabel("\u00A0");
-		portraitCol.setHeaderTooltip(translate("table.header.portrait"));
-		tableColumnModel.addFlexiColumnModel(portraitCol);
+		tableColumnModel.addFlexiColumnModel(UserPortraitFactory.createPortraitColumn(getTranslator(), MemberCols.portrait));
 		tableColumnModel.addFlexiColumnModel(new DefaultFlexiColumnModel(MemberCols.member));
 		if(certificationProgram.hasCreditPoints()) {
 			tableColumnModel.addFlexiColumnModel(new DefaultFlexiColumnModel(MemberCols.balance));
@@ -259,7 +252,7 @@ public class ActiveMembersWidgetController extends TableWidgetController {
 	}
 	
 	public enum MemberCols implements FlexiSortableColumnDef {
-		portrait("table.header.portrait"),
+		portrait("user.portrait"),
 		member("table.header.member"),
 		validUntil("table.header.valid.until"),
 		balance("table.header.balance");

@@ -235,7 +235,7 @@ implements SortableFlexiTableDataModel<RosterRow>, FlexiTableCssDelegate, KeyedF
 	}
 
 	public enum SupervisedChatCols implements FlexiSortableColumnDef {
-		portrait("table.header.portrait"),
+		portrait("user.portrait"),
 		online("table.header.status"),
 		participant("table.header.participant"),
 		lastMessage("table.header.last.message"),

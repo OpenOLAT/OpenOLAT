@@ -68,7 +68,6 @@ import org.olat.modules.curriculum.CurriculumRoles;
 import org.olat.modules.curriculum.manager.CurriculumElementToDoProvider;
 import org.olat.modules.curriculum.model.CurriculumMember;
 import org.olat.modules.curriculum.ui.member.AbstractMembersController;
-import org.olat.user.PortraitSize;
 import org.olat.user.PortraitUser;
 import org.olat.user.UserManager;
 import org.olat.user.UserPortraitComponent;
@@ -128,11 +127,7 @@ public class CurriculumElementToDoMemberController extends FormBasicController {
 	protected void initForm(FormItemContainer formLayout, Controller listener, UserRequest ureq) {
 		FlexiTableColumnModel columnsModel = FlexiTableDataModelFactory.createFlexiTableColumnModel();
 
-		DefaultFlexiColumnModel portraitCol = new DefaultFlexiColumnModel(MemberCols.portrait);
-		portraitCol.setExportable(false);
-		portraitCol.setIconHeader("o_icon o_icon_profile");
-		portraitCol.setHeaderTooltip(translate("user.portrait"));
-		columnsModel.addFlexiColumnModel(portraitCol);
+		columnsModel.addFlexiColumnModel(UserPortraitFactory.createPortraitColumn(getTranslator(), MemberCols.portrait));
 
 		int colIndex = AbstractMembersController.USER_PROPS_OFFSET;
 		for (int i = 0; i < userPropertyHandlers.size(); i++) {
@@ -246,11 +241,7 @@ public class CurriculumElementToDoMemberController extends FormBasicController {
 	}
 
 	private void forgePortrait(MemberRow row, PortraitUser portraitUser) {
-		UserPortraitComponent portraitComp = UserPortraitFactory
-				.createUserPortrait("portrait_" + row.getIdentityKey(), tableEl, getLocale());
-		portraitComp.setPortraitUser(portraitUser);
-		portraitComp.setSize(PortraitSize.small);
-		row.setPortraitComp(portraitComp);
+		row.setPortraitComp(UserPortraitFactory.createUserPortrait(tableEl, getTranslator(), row.getIdentityKey(), portraitUser));
 	}
 
 	public List<Identity> getSelectedIdentities() {
@@ -370,7 +361,7 @@ public class CurriculumElementToDoMemberController extends FormBasicController {
 	}
 
 	private enum MemberCols implements FlexiColumnDef {
-		portrait("table.header.portrait"), role("table.header.role");
+		portrait("user.portrait"), role("table.header.role");
 
 		private final String i18nKey;
 
