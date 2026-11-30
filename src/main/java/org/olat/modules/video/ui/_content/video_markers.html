@@ -1,7 +1,7 @@
 
 #foreach($marker in $markers)
-<div id="marker_${marker.id}" class="mejs__overlay o_video_marker" style="" #if($r.isTrue($dragMarkers)) draggable="true" #end><div class="clearfix">$r.xssScan($marker.text)</div></div>
-#set($markedFuncId = $r.replace(${marker.id}, "-", ""))
+<div id="marker_$r.escapeHtml($marker.id)" class="mejs__overlay o_video_marker" style="" #if($r.isTrue($dragMarkers)) draggable="true" #end><div class="clearfix">$r.xssScan($marker.text)</div></div>
+#set($markedFuncId = $foreach.count)
 $r.mathJax("marker_${marker.id}")
 <script>
 jQuery(function() {
@@ -34,10 +34,10 @@ jQuery(function() {
 		var leftPercent = ${marker.left};
 		var top = (topPercent * cHeight) + cTopOffset;
 		var left = (leftPercent * cWidth) + cLeftOffset;
-		var markerEl = jQuery("#marker_${marker.id}")
+		var markerEl = jQuery("#marker_$!r.escapeJavaScript($marker.id)")
 			.css('top', top + 'px')
 			.css('left', left + 'px');
-		var color = '$!{marker.style}';
+		var color = '$!r.escapeJavaScript($marker.style)';
 		if(color.indexOf('#') == 0 || color.indexOf('rgb') == 0 || color.indexOf('rgba') == 0) {
 			markerEl.css('border-color', color);
 		} else {
@@ -67,14 +67,14 @@ jQuery(function() {
 			return val;
 		}
 		
-		jQuery("#marker_${marker.id}").draggable({
+		jQuery("#marker_$!r.escapeJavaScript($marker.id)").draggable({
 			containment: ".mejs__container",
 			scroll: false,
 			stop: function(event, ui) {
 				var containerEl = jQuery(".mejs__container");
 				var top = boxPercent(ui.position.top / containerEl.height());
 				var left = boxPercent(ui.position.left / containerEl.width());
-				$r.openJavaScriptCommand('marker_moved'), 'marker_id', '${marker.id}', 'top', top, 'left', left);
+				$r.openJavaScriptCommand('marker_moved'), 'marker_id', '$!r.escapeJavaScript($marker.id)', 'top', top, 'left', left);
 				jQuery("div.o_sel_video_marker_top input").val(Math.round(top * 100.0));
 				jQuery("div.o_sel_video_marker_left input").val(Math.round(left * 100.0));
 			}
@@ -90,7 +90,7 @@ jQuery(function() {
 				var width = boxPercent(ui.size.width / containerEl.width());
 				var top = boxPercent(ui.position.top / containerEl.height());
 				var left = boxPercent(ui.position.left / containerEl.width());
-				$r.openJavaScriptCommand('marker_resized'), 'marker_id', '${marker.id}', 'top', top, 'left', left, 'width', width, 'height', height);
+				$r.openJavaScriptCommand('marker_resized'), 'marker_id', '$!r.escapeJavaScript($marker.id)', 'top', top, 'left', left, 'width', width, 'height', height);
 				jQuery("div.o_sel_video_marker_width input").val(Math.round(width * 100.0));
 				jQuery("div.o_sel_video_marker_height input").val(Math.round(height * 100.0));
 				jQuery("div.o_sel_video_marker_top input").val(Math.round(top * 100.0));
@@ -100,7 +100,7 @@ jQuery(function() {
 	#else
 		var screenChangeEvents = "resize webkitfullscreenchange mozfullscreenchange fullscreenchange MSFullscreenChange";
 		jQuery(window).on(screenChangeEvents, function _resize${markedFuncId}Marker(e) {
-			if(jQuery("#marker_${marker.id}").length > 0) {
+			if(jQuery("#marker_$!r.escapeJavaScript($marker.id)").length > 0) {
 				_size${markedFuncId}Marker();
 			} else {
 				jQuery(window).off(screenChangeEvents, _resize${markedFuncId}Marker);

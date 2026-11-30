@@ -47,6 +47,7 @@ import org.olat.modules.video.VideoComments;
 import org.olat.modules.video.VideoManager;
 import org.olat.modules.video.VideoModule;
 import org.olat.modules.video.ui.VideoDisplayController;
+import org.olat.modules.video.ui.VideoHelper;
 import org.olat.repository.RepositoryEntry;
 import org.olat.user.PortraitSize;
 import org.olat.user.PortraitUser;
@@ -121,7 +122,7 @@ public class CommentLayerController extends BasicController {
 			return;
 		}
 		Set<String> markerIds = Arrays.stream(markerIdString.split(",")).collect(Collectors.toSet());
-		comments.getComments().stream().filter(c -> markerIds.contains(c.getId())).findFirst()
+		comments.getComments().stream().filter(c -> markerIds.contains(VideoHelper.toDomId(c.getId()))).findFirst()
 				.ifPresent(c -> setComment(ureq, c));
 	}
 

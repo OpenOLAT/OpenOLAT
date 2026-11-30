@@ -30,6 +30,8 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.math.RoundingMode;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -42,7 +44,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TimeZone;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.zip.ZipEntry;
@@ -81,6 +86,7 @@ import org.olat.core.commons.services.video.model.TranscoderJobStatus;
 import org.olat.core.gui.translator.Translator;
 import org.olat.core.id.Identity;
 import org.olat.core.id.Organisation;
+import org.olat.core.logging.AssertException;
 import org.olat.core.logging.Tracing;
 import org.olat.core.util.FileUtils;
 import org.olat.core.util.Formatter;
@@ -118,6 +124,7 @@ import org.olat.modules.video.VideoMetadataSearchParams;
 import org.olat.modules.video.VideoModule;
 import org.olat.modules.video.VideoQuestion;
 import org.olat.modules.video.VideoQuestions;
+import org.olat.modules.video.VideoSegment;
 import org.olat.modules.video.VideoSegmentCategory;
 import org.olat.modules.video.VideoSegments;
 import org.olat.modules.video.VideoToOrganisation;
@@ -163,6 +170,25 @@ import org.springframework.stereotype.Service;
 public class VideoManagerImpl implements VideoManager, RepositoryEntryDataDeletable {
 	
 	private static final Logger log = Tracing.createLoggerFor(VideoManagerImpl.class);
+
+	/**
+	 * The id of a marker, a segment, a category or a comment. The ids are
+	 * rendered in HTML ids, CSS selectors, JavaScript strings and names.
+	 */
+	static final Pattern SAFE_ID = Pattern.compile("[A-Za-z0-9_-]{1,128}");
+	/** A colour of a marker as hexadecimal value, e.g. "#ff0000" or "#f00" */
+	private static final Pattern MARKER_HEX_COLOR = Pattern.compile("#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})");
+	/** A colour of a marker as RGBA value, e.g. "rgba(255, 0, 0, 0.5)" */
+	private static final Pattern MARKER_RGBA_COLOR = Pattern.compile("rgba\\( *(\\d{1,3}) *, *(\\d{1,3}) *, *(\\d{1,3}) *, *(0|1|0?\\.\\d{1,3}|1\\.0{1,3}) *\\)");
+	/** A colour of a marker as RGB value, e.g. "rgb(255, 0, 0)" */
+	private static final Pattern MARKER_RGB_COLOR = Pattern.compile("rgb\\( *(\\d{1,3}) *, *(\\d{1,3}) *, *(\\d{1,3}) *\\)");
+	/** A colour of the XML files as one CSS class name, e.g. "o_video_marker_lightblue" */
+	private static final Pattern CSS_CLASS = Pattern.compile("[A-Za-z_][A-Za-z0-9_-]*");
+	private static final int MAX_CSS_CLASS_LENGTH = 128;
+	/** The length of a value in the log, longer values are cut */
+	static final int MAX_LOG_LENGTH = 80;
+	private static final int MAX_LOGGED_COLORS = 1000;
+	private static final Set<String> LOGGED_COLORS = ConcurrentHashMap.newKeySet();
 	
 	private static final String CR = System.lineSeparator();
 	private static final String ENCODING = "utf-8";
@@ -1595,7 +1621,7 @@ public class VideoManagerImpl implements VideoManager, RepositoryEntryDataDeleta
 		if(markersItem instanceof VFSLeaf) {
 			VFSLeaf markersLeaf = (VFSLeaf)markersItem;
 			try(InputStream in=markersLeaf.getInputStream()) {
-				return replaceMissingStyles(VideoXStream.fromXml(in, VideoMarkers.class));
+				return validateMarkers(VideoXStream.fromXml(in, VideoMarkers.class));
 			} catch(IOException e) {
 				log.error("", e);
 			}
@@ -1603,15 +1629,135 @@ public class VideoManagerImpl implements VideoManager, RepositoryEntryDataDeleta
 		return new VideoMarkersImpl();
 	}
 
-	private VideoMarkers replaceMissingStyles(VideoMarkers markers) {
+	/**
+	 * The XML file can come from an imported video: a marker with an invalid
+	 * id is dropped, an invalid style is dropped (no colour).
+	 */
+	static VideoMarkers validateMarkers(VideoMarkers markers) {
+		if (markers == null || markers.getMarkers() == null) {
+			return new VideoMarkersImpl();
+		}
+		markers.getMarkers().removeIf(marker -> marker == null || !isValidId(marker.getId(), SAFE_ID, "marker"));
 		for (VideoMarker marker : markers.getMarkers()) {
-			marker.setStyle(replaceMissingColor(marker.getStyle()));
+			marker.setStyle(validMarkerStyle(marker.getStyle()));
 		}
 		return markers;
 	}
 
-	private String replaceMissingColor(String color) {
+	/**
+	 * @param style The style of a marker
+	 * @return A hexadecimal colour (3 or 6 digits), a RGB colour with values
+	 * 		from 0 to 255, or a valid CSS class. Else null.
+	 */
+	static String validMarkerStyle(String style) {
+		if (style == null) {
+			return null;
+		}
+		if (MARKER_HEX_COLOR.matcher(style).matches() || isValidRgbColor(style)) {
+			return style;
+		}
+		return replaceMissingColor(style);
+	}
+
+	private static boolean isValidRgbColor(String style) {
+		Matcher matcher = MARKER_RGB_COLOR.matcher(style);
+		if (!matcher.matches()) {
+			matcher = MARKER_RGBA_COLOR.matcher(style);
+		}
+		if (!matcher.matches()) {
+			return false;
+		}
+		for (int i = 1; i <= 3; i++) {
+			if (Integer.parseInt(matcher.group(i)) > 255) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * @param id The id of a marker, a question, a segment, a category or a comment
+	 * @param pattern The pattern of the id
+	 * @param type The type of the object for the log
+	 * @return true if the id matches the pattern, else false (logged)
+	 */
+	static boolean isValidId(String id, Pattern pattern, String type) {
+		if (id != null && pattern.matcher(id).matches()) {
+			return true;
+		}
+		log.warn("Video {} with an invalid id ignored: \"{}\"", type, toLogValue(id));
+		return false;
+	}
+
+	/**
+	 * @param value A colour of a XML file
+	 * @return true if the value is one CSS class name, see {@link #CSS_CLASS},
+	 * 		with at most 128 characters
+	 */
+	static boolean isValidCssClass(String value) {
+		return value != null && value.length() <= MAX_CSS_CLASS_LENGTH && CSS_CLASS.matcher(value).matches();
+	}
+
+	/**
+	 * Logs a warning for an invalid colour, once per value. A null or blank
+	 * value is no irregularity and is not logged.
+	 *
+	 * @param value The invalid colour
+	 */
+	private static void logInvalidColor(String value) {
+		if (value == null || value.isBlank()) {
+			return;
+		}
+		String logValue = toLogValue(value);
+		if (LOGGED_COLORS.size() < MAX_LOGGED_COLORS && LOGGED_COLORS.add(logValue)) {
+			log.warn("Invalid colour value in video: \"{}\". The value is ignored.", logValue);
+		}
+	}
+
+	/**
+	 * @param value A value of unknown origin
+	 * @return The value for a log message: at most {@link #MAX_LOG_LENGTH}
+	 * 		characters followed by "...", control characters, format
+	 * 		characters and line separators as "\\uXXXX", quotes and
+	 * 		backslashes escaped
+	 */
+	static String toLogValue(String value) {
+		if (value == null) {
+			return "null";
+		}
+		boolean cut = value.length() > MAX_LOG_LENGTH;
+		String shortValue = cut ? value.substring(0, MAX_LOG_LENGTH) : value;
+		StringBuilder sb = new StringBuilder(shortValue.length() + 8);
+		for (int i = 0; i < shortValue.length(); i++) {
+			char c = shortValue.charAt(i);
+			int type = Character.getType(c);
+			if (c == '"' || c == '\\') {
+				sb.append('\\').append(c);
+			} else if (Character.isISOControl(c) || type == Character.FORMAT || type == Character.LINE_SEPARATOR
+					|| type == Character.PARAGRAPH_SEPARATOR || type == Character.SURROGATE
+					|| type == Character.UNASSIGNED || type == Character.PRIVATE_USE) {
+				sb.append(String.format("\\u%04x", Integer.valueOf(c)));
+			} else {
+				sb.append(c);
+			}
+		}
+		if (cut) {
+			sb.append("...");
+		}
+		return sb.toString();
+	}
+
+	/**
+	 * The colours of the XML files are rendered as CSS classes. The files can
+	 * come from an imported video: a value that is no valid CSS class is
+	 * dropped (no colour).
+	 */
+	private static String replaceMissingColor(String color) {
 		if (color == null) {
+			return null;
+		}
+		if (!isValidCssClass(color)) {
+			logInvalidColor(color);
 			return null;
 		}
 		if (color.endsWith("_gray") && !color.endsWith("_lightgray")) {
@@ -1655,11 +1801,25 @@ public class VideoManagerImpl implements VideoManager, RepositoryEntryDataDeleta
 		return new VideoSegmentsImpl();
 	}
 
-	private VideoSegments replaceMissingColorsAndStandardize(VideoSegments segments) {
+	/**
+	 * The XML file can come from an imported video: a category or a segment
+	 * with an invalid id is dropped, an invalid colour is dropped (no colour).
+	 */
+	static VideoSegments replaceMissingColorsAndStandardize(VideoSegments segments) {
+		if (segments == null || segments.getCategories() == null || segments.getSegments() == null) {
+			return new VideoSegmentsImpl();
+		}
+		segments.getCategories().removeIf(category -> category == null || !isValidId(category.getId(), SAFE_ID, "segment category"));
 		for (VideoSegmentCategory category : segments.getCategories()) {
 			category.setColor(VideoModule.getColorFromMarkerStyle(replaceMissingColor(category.getColor())));
 		}
+		segments.getSegments().removeIf(segment -> !isValidSegment(segment));
 		return segments;
+	}
+
+	private static boolean isValidSegment(VideoSegment segment) {
+		return segment != null && isValidId(segment.getId(), SAFE_ID, "segment")
+				&& (segment.getCategoryId() == null || isValidId(segment.getCategoryId(), SAFE_ID, "segment category"));
 	}
 
 	@Override
@@ -1692,11 +1852,27 @@ public class VideoManagerImpl implements VideoManager, RepositoryEntryDataDeleta
 		return new VideoCommentsImpl();
 	}
 
-	private VideoComments standardizeColors(VideoComments comments) {
+	/**
+	 * The XML file can come from an imported video: a comment with an invalid
+	 * id is dropped, an invalid colour is dropped (no colour).
+	 */
+	static VideoComments standardizeColors(VideoComments comments) {
+		if (comments == null || comments.getComments() == null) {
+			return new VideoCommentsImpl();
+		}
+		comments.getComments().removeIf(comment -> comment == null || !isValidId(comment.getId(), SAFE_ID, "comment"));
 		for (VideoComment comment : comments.getComments()) {
-			comment.setColor(VideoModule.getColorFromMarkerStyle(comment.getColor()));
+			comment.setColor(VideoModule.getColorFromMarkerStyle(validColor(comment.getColor())));
 		}
 		return comments;
+	}
+
+	private static String validColor(String color) {
+		if (color == null || isValidCssClass(color)) {
+			return color;
+		}
+		logInvalidColor(color);
+		return null;
 	}
 
 	@Override
@@ -1750,7 +1926,18 @@ public class VideoManagerImpl implements VideoManager, RepositoryEntryDataDeleta
 		return new VideoQuestionsImpl();
 	}
 
-	private VideoQuestions replaceMissingStyles(VideoQuestions questions) {
+	/**
+	 * The XML file can come from an imported video. The id of a question can
+	 * start with the name of a question type of the question bank and is kept
+	 * as is, the user interface escapes it. A question with a path outside of
+	 * the directory of the questions is dropped. An invalid style is dropped
+	 * (no colour).
+	 */
+	static VideoQuestions replaceMissingStyles(VideoQuestions questions) {
+		if (questions == null || questions.getQuestions() == null) {
+			return new VideoQuestionsImpl();
+		}
+		questions.getQuestions().removeIf(question -> question == null || !isValidQuestionPath(question));
 		for (VideoQuestion question : questions.getQuestions()) {
 			question.setStyle(replaceMissingColor(question.getStyle()));
 		}
@@ -1784,8 +1971,51 @@ public class VideoManagerImpl implements VideoManager, RepositoryEntryDataDeleta
 		return assessmentDir;
 	}
 	
+	/**
+	 * @param question The question
+	 * @return true if the root path and the file name of the question are null
+	 * 		or relative paths in the directory of the questions, else false (logged)
+	 */
+	static boolean isValidQuestionPath(VideoQuestion question) {
+		String rootPath = question.getQuestionRootPath();
+		String filename = question.getQuestionFilename();
+		if ((rootPath == null || isRelativeSubPath(rootPath)) && (filename == null || isRelativeSubPath(filename))) {
+			return true;
+		}
+		log.warn("Video question with an invalid path ignored: \"{}\", \"{}\"",
+				toLogValue(question.getQuestionRootPath()), toLogValue(question.getQuestionFilename()));
+		return false;
+	}
+
+	/**
+	 * @param path A path
+	 * @return true if the path is a relative path which stays in its parent
+	 * 		directory: not blank, not absolute, without ".." and without NUL
+	 */
+	static boolean isRelativeSubPath(String path) {
+		if (!StringHelper.containsNonWhitespace(path) || path.indexOf('\0') >= 0
+				|| path.startsWith("/") || path.startsWith("\\")) {
+			return false;
+		}
+		for (String segment : path.split("[/\\\\]")) {
+			if ("..".equals(segment.trim())) {
+				return false;
+			}
+		}
+		try {
+			Path parent = Path.of("parent");
+			Path resolved = parent.resolve(path).normalize();
+			return !Path.of(path).isAbsolute() && resolved.startsWith(parent) && !resolved.equals(parent);
+		} catch (InvalidPathException e) {
+			return false;
+		}
+	}
+
 	@Override
 	public File getQuestionDirectory(OLATResource videoResource, VideoQuestion question) {
+		if (!isRelativeSubPath(question.getQuestionRootPath())) {
+			throw new AssertException("Invalid path of a video question");
+		}
 		File baseDir = getAssessmentDirectory(videoResource);
 		File questionDir = new File(baseDir, question.getQuestionRootPath());
 		if(!questionDir.exists()) {
@@ -1796,6 +2026,9 @@ public class VideoManagerImpl implements VideoManager, RepositoryEntryDataDeleta
 
 	@Override
 	public VFSContainer getQuestionContainer(OLATResource videoResource, VideoQuestion question) {
+		if (!isRelativeSubPath(question.getQuestionRootPath())) {
+			return null;
+		}
 		VFSContainer videoContainer = FileResourceManager.getInstance().getFileResourceRootImpl(videoResource);
 		VFSItem item = videoContainer.resolve(DIRNAME_QUESTIONS);
 		if(item == null) {

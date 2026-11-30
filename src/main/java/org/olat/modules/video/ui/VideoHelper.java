@@ -19,10 +19,15 @@
  */
 package org.olat.modules.video.ui;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HexFormat;
 import java.util.TimeZone;
+import java.util.regex.Pattern;
 
 import org.apache.logging.log4j.Logger;
 import org.olat.core.logging.Tracing;
@@ -40,11 +45,39 @@ import org.olat.repository.RepositoryEntry;
 public class VideoHelper {
 	
 	private static final Logger log = Tracing.createLoggerFor(VideoHelper.class);
+	private static final Pattern DOM_ID = Pattern.compile("[A-Za-z0-9_-]{1,128}");
 	private static final SimpleDateFormat displayDateFormat = new SimpleDateFormat("HH:mm:ss");
 	static {
 		displayDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
 	}
 	
+	
+	/**
+	 * The id of a question can contain any character, e.g. the name of a
+	 * question type of the question bank. The id of a marker, a segment or a
+	 * comment is a UUID. The HTML ids, the CSS selectors, the names in
+	 * JavaScript and the lists of markers sent by the video player use this
+	 * value instead of the id.
+	 *
+	 * @param id The id of a question, a marker, a segment, a chapter or a comment
+	 * @return The id if it has only letters a-z and A-Z, digits, "_" and "-" (max.
+	 * 		128), else "h_" and the first 32 hexadecimal digits of the SHA-256 hash
+	 * 		of the id. An empty string if the id is null.
+	 */
+	public static String toDomId(String id) {
+		if (id == null) {
+			return "";
+		}
+		if (DOM_ID.matcher(id).matches()) {
+			return id;
+		}
+		try {
+			byte[] hash = MessageDigest.getInstance("SHA-256").digest(id.getBytes(StandardCharsets.UTF_8));
+			return "h_" + HexFormat.of().formatHex(hash, 0, 16);
+		} catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException(e);
+		}
+	}
 	
 	public static long durationInSeconds(RepositoryEntry entry, VideoDisplayController videoDisplayCtr) {
 		String duration = entry.getExpenditureOfWork();

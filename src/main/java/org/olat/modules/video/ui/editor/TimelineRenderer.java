@@ -36,6 +36,7 @@ import org.olat.core.gui.render.StringOutput;
 import org.olat.core.gui.render.URLBuilder;
 import org.olat.core.gui.translator.Translator;
 import org.olat.core.util.StringHelper;
+import org.olat.modules.video.ui.VideoHelper;
 
 /**
  * Initial date: 2022-11-29<br>
@@ -285,7 +286,7 @@ public class TimelineRenderer extends AbstractFlexiTableRenderer {
 			x += 1;
 		}
 		String typeClass = "o_video_timeline_type_" + TimelineEventType.QUIZ.toString().toLowerCase();
-		s.append("<div id=\"o_video_event_").append(event.getId())
+		s.append("<div id=\"o_video_event_").append(VideoHelper.toDomId(event.getId()))
 				.append("\" class=\"o_video_question ").append(event.getColor()).append(event.isSelected() ? " o_video_selected" : "")
 				.append("\" style=\"left: ").append(x - 15).append("px; top: ").append(y - VERTICAL_CHANNEL_PADDING)
 				.append("px; \" onclick=\"")
@@ -295,7 +296,7 @@ public class TimelineRenderer extends AbstractFlexiTableRenderer {
 				.append("jQuery(this).addClass('o_video_selected'); ")
 				.append(FormJSHelper.getXHRFnCallFor(form, ftC.getFormDispatchId(), 1,
 						true, false, false,
-						new NameValuePair("questionId", event.getId())))
+						new NameValuePair("questionId", escapeJavaScriptInAttribute(event.getId()))))
 				.append("\">")
 				.append("<svg style=\"\" viewBox=\"-64 -64 640 640\">" +
 						"<path d=\"M284.3 11.7c-15.6-15.6-40.9-15.6-56.6 0l-216 216c-15.6 15.6-15.6 40.9 0 56.6l216 216c15.6 15.6 40.9 15.6 56.6 0l216-216c15.6-15.6 15.6-40.9 0-56.6l-216-216z\"/>" +
@@ -310,7 +311,7 @@ public class TimelineRenderer extends AbstractFlexiTableRenderer {
 			x += 1;
 		}
 		String typeClass = "o_video_timeline_type_" + TimelineEventType.COMMENT.toString().toLowerCase();
-		s.append("<div id=\"o_video_event_").append(event.getId())
+		s.append("<div id=\"o_video_event_").append(VideoHelper.toDomId(event.getId()))
 				.append("\" class=\"o_video_question ").append(event.getColor()).append(event.isSelected() ? " o_video_selected" : "")
 				.append("\" style=\"left: ").append(x - 14).append("px; top: ").append(y - VERTICAL_CHANNEL_PADDING)
 				.append("px; \" onclick=\"")
@@ -320,7 +321,7 @@ public class TimelineRenderer extends AbstractFlexiTableRenderer {
 				.append("jQuery(this).addClass('o_video_selected'); ")
 				.append(FormJSHelper.getXHRFnCallFor(form, ftC.getFormDispatchId(), 1,
 						true, false, false,
-						new NameValuePair("commentId", event.getId())))
+						new NameValuePair("commentId", escapeJavaScriptInAttribute(event.getId()))))
 				.append("\">")
 				.append("<svg style=\"\" viewBox=\"-64 -64 640 640\">" +
 						"<circle cx=\"256\" cy=\"256\" r=\"220\" />" +
@@ -343,7 +344,7 @@ public class TimelineRenderer extends AbstractFlexiTableRenderer {
 			width -= 1;
 		}
 		
-		s.append("<div id=\"o_video_event_").append(event.getId())
+		s.append("<div id=\"o_video_event_").append(VideoHelper.toDomId(event.getId()))
 				.append("\" class=\"o_video_timeline_event ").append(cssClass).append(" ").append(event.isSelected() ? "o_video_selected " : "")
 				.append(event.getColor())
 				.append("\" style=\"left: ").append(x).append("px; width: ").append(width).append("px; ")
@@ -355,9 +356,21 @@ public class TimelineRenderer extends AbstractFlexiTableRenderer {
 				.append("jQuery(this).addClass('o_video_selected'); ")
 				.append(FormJSHelper.getXHRFnCallFor(form, ftC.getFormDispatchId(), 1,
 						true, false, false,
-						new NameValuePair(idParameterName, event.getId())))
+						new NameValuePair(idParameterName, escapeJavaScriptInAttribute(event.getId()))))
 				.append(";\"")
 				.append(">").appendScanned(event.getText()).append("</div>");
+	}
+
+	/**
+	 * @param value A value of a JavaScript string in single quotes in a HTML
+	 * 		attribute in double quotes
+	 * @return The escaped value
+	 */
+	static String escapeJavaScriptInAttribute(String value) {
+		if (value == null) {
+			return "";
+		}
+		return StringHelper.escapeHtml(StringHelper.escapeJavaScript(value));
 	}
 
 	private void renderPostprocessing(StringOutput stringOutput) {

@@ -782,9 +782,11 @@ public class VideoDisplayController extends BasicController {
 		
 		VideoQuestion questionToPresent = null;
 		if(displayOptions.isShowQuestions() && videoQuestions != null && StringHelper.containsNonWhitespace(markerId)) {
+			// the video player sends the DOM ids of the markers separated by a comma,
+			// the editor sends the id of the question
 			List<String>  markerIdList = List.of(markerId.split("[,]"));
 			for(VideoQuestion question:videoQuestions.getQuestions()) {
-				if(markerIdList.contains(question.getId())) {
+				if(markerId.equals(question.getId()) || markerIdList.contains(VideoHelper.toDomId(question.getId()))) {
 					questionToPresent = question;
 					break; // only one question at once
 				}
@@ -1051,8 +1053,12 @@ public class VideoDisplayController extends BasicController {
 		private final boolean showInTimeline;
 		private final Object userObject;
 		
+		/**
+		 * @param id The id of the marker, the question or the comment. The marker
+		 * 		uses its DOM id, see {@link VideoHelper#toDomId(String)}
+		 */
 		public Marker(String id, String color, long time, String action, boolean showInTimeline, Object userObject) {
-			this.id = id;
+			this.id = VideoHelper.toDomId(id);
 			this.color = color;
 			this.time = time;
 			this.action = action;

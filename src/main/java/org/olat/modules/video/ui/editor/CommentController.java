@@ -163,11 +163,11 @@ public class CommentController extends FormBasicController {
 			if (VideoCommentType.safeValueOf(comment.getType()).equals(VideoCommentType.videoRecording)) {
 				videoLink.setI18nKey(translate("comment.video.recording"));
 			} else {
-				videoLink.setI18nKey(comment.getFileName());
+				videoLink.setI18nKey(StringHelper.escapeHtml(comment.getFileName()));
 			}
 			flc.contextPut("showVideo", true);
 		} else if (StringHelper.containsNonWhitespace(comment.getUrl())) {
-			videoLink.setI18nKey(comment.getUrl());
+			videoLink.setI18nKey(StringHelper.escapeHtml(comment.getUrl()));
 			flc.contextPut("showVideo", true);
 		} else {
 			videoLink.setI18nKey("");

@@ -38,6 +38,7 @@ import org.olat.core.gui.control.Controller;
 import org.olat.core.gui.control.Event;
 import org.olat.core.gui.control.WindowControl;
 import org.olat.core.gui.control.generic.closablewrapper.CloseableCalloutWindowController;
+import org.olat.core.util.filter.FilterFactory;
 import org.olat.modules.video.VideoManager;
 import org.olat.modules.video.VideoMarker;
 import org.olat.modules.video.VideoMarkers;
@@ -131,10 +132,9 @@ public class AnnotationsHeaderController extends FormBasicController {
 				.getMarkers()
 				.stream()
 				.sorted(new VideoMarkerRowComparator())
-				.forEach(a -> annotationsKV.add(SelectionValues.entry(a.getId(), timeFormat.format(a.getBegin()) + " - " + a.getText())));
+				.forEach(a -> annotationsKV.add(SelectionValues.entry(a.getId(), timeFormat.format(a.getBegin()) + " - " + toPlainText(a.getText()))));
 		flc.contextPut("hasAnnotations", !annotationsKV.isEmpty());
 		annotationsDropdown.setKeysAndValues(annotationsKV.keys(), annotationsKV.values(), null);
-		annotationsDropdown.setEscapeHtml(false);
 
 		if (annotations.getMarkers().stream().noneMatch(a -> a.getId().equals(annotationId))) {
 			annotationId = null;
@@ -316,5 +316,15 @@ public class AnnotationsHeaderController extends FormBasicController {
 	public void handleDeleted(String annotationId) {
 		annotations.getMarkers().removeIf(a -> a.getId().equals(annotationId));
 		setAnnotations(annotations);
+	}
+
+	/**
+	 * The dropdown escapes its values: the text is shown without its HTML tags.
+	 */
+	private static String toPlainText(String text) {
+		if (text == null) {
+			return "";
+		}
+		return FilterFactory.getHtmlTagAndDescapingFilter().filter(text);
 	}
 }

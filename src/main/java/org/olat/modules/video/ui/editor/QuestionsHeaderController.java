@@ -141,7 +141,6 @@ public class QuestionsHeaderController extends FormBasicController {
 		questionsDropdown = uifactory.addDropdownSingleselect("questions", "form.question.title",
 				formLayout, questionsKV.keys(), questionsKV.values());
 		questionsDropdown.addActionListener(FormEvent.ONCHANGE);
-		questionsDropdown.setEscapeHtml(false);
 
 		nextQuestionButton = uifactory.addFormLink("nextQuestion", "", "",
 				formLayout, Link.BUTTON | Link.NONTRANSLATED | Link.LINK_CUSTOM_CSS);
@@ -347,9 +346,8 @@ public class QuestionsHeaderController extends FormBasicController {
 
 		List<VideoQuestion> questionsToRemove = questions.getQuestions().stream().filter(q -> q.getId().equals(questionId)).toList();
 		questions.getQuestions().removeIf(q -> q.getId().equals(questionId));
-		File assessmentDir = videoManager.getAssessmentDirectory(repositoryEntry.getOlatResource());
 		questionsToRemove.forEach(q -> {
-			File itemDirectory = new File(assessmentDir, q.getQuestionRootPath());
+			File itemDirectory = videoManager.getQuestionDirectory(repositoryEntry.getOlatResource(), q);
 			FileUtils.deleteDirsAndFiles(itemDirectory, true, true);
 		});
 		if (questions.getQuestions().isEmpty()) {
@@ -394,8 +392,7 @@ public class QuestionsHeaderController extends FormBasicController {
 	}
 
 	private void doExport(VideoQuestion question) {
-		File assessmentDirectory = videoManager.getAssessmentDirectory(repositoryEntry.getOlatResource());
-		File assessmentItemDirectory = new File(assessmentDirectory, question.getQuestionRootPath());
+		File assessmentItemDirectory = videoManager.getQuestionDirectory(repositoryEntry.getOlatResource(), question);
 		File assessmentItemFile = new File(assessmentItemDirectory, question.getQuestionFilename());
 		URI assessmentKey = assessmentItemFile.toURI();
 		ResolvedAssessmentItem resolvedAssessmentItem = qti21Service.loadAndResolveAssessmentItem(assessmentKey, assessmentItemDirectory);

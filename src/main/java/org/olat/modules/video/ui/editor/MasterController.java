@@ -73,6 +73,7 @@ import org.olat.modules.video.VideoMeta;
 import org.olat.modules.video.VideoSegmentCategory;
 import org.olat.modules.video.VideoSegments;
 import org.olat.modules.video.VideoTaskSession;
+import org.olat.modules.video.ui.VideoHelper;
 import org.olat.modules.video.ui.component.VideoTimeCellRenderer;
 import org.olat.repository.RepositoryEntry;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -266,7 +267,7 @@ public class MasterController extends FormBasicController implements FlexiTableC
 			SelectionValues categoryKV = new SelectionValues();
 			VideoSegments videoSegments = timelineDataSource.getVideoSegments();
 			for(VideoSegmentCategory category:videoSegments.getCategories()) {
-				categoryKV.add(SelectionValues.entry(category.getId(), category.getLabelAndTitle()));
+				categoryKV.add(SelectionValues.entry(category.getId(), StringHelper.escapeHtml(category.getLabelAndTitle())));
 			}
 			filters.add(new FlexiTableMultiSelectionFilter(translate(TimelineDataSource.TimelineFilter.CATEGORY.getI18nKey()),
 					TimelineDataSource.TimelineFilter.CATEGORY.name(), categoryKV, true));
@@ -465,7 +466,7 @@ public class MasterController extends FormBasicController implements FlexiTableC
 	public void select(String id) {
 		timelineModel.select(id);
 		String typeClass = timelineModel.getActiveTypeAsClass();
-		getWindowControl().getWindowBackOffice().sendCommandTo(VideoCommands.markSelect(id, typeClass));
+		getWindowControl().getWindowBackOffice().sendCommandTo(VideoCommands.markSelect(VideoHelper.toDomId(id), typeClass));
 	}
 
 	public void updateVideoDuration(String durationInSecondsString) {

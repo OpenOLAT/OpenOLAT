@@ -157,7 +157,7 @@ public class SegmentController extends FormBasicController {
 		endEl.setValue(timeFormat.format(end));
 		durationEl.setValue(Long.toString(segment.getDuration()));
 		segments.getCategory(segment.getCategoryId())
-				.ifPresent(c -> categoryButton.setI18nKey(c.getLabelAndTitle()));
+				.ifPresent(c -> categoryButton.setI18nKey(StringHelper.escapeHtml(c.getLabelAndTitle())));
 	}
 
 	@Override

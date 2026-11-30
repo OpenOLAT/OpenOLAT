@@ -43,6 +43,7 @@ import org.olat.core.gui.control.generic.closablewrapper.CalloutSettings;
 import org.olat.core.gui.control.generic.closablewrapper.CloseableCalloutWindowController;
 import org.olat.core.gui.control.generic.closablewrapper.CloseableModalController;
 import org.olat.core.util.StringHelper;
+import org.olat.core.util.filter.FilterFactory;
 import org.olat.core.util.vfs.VFSLeaf;
 import org.olat.course.nodes.gta.ui.AVDoneEvent;
 import org.olat.modules.video.VideoComment;
@@ -123,7 +124,6 @@ public class CommentsHeaderController extends FormBasicController {
 
 		commentsDropdown = uifactory.addDropdownSingleselect("comments", "", formLayout,
 				commentsKV.keys(), commentsKV.values());
-		commentsDropdown.setEscapeHtml(false);
 		commentsDropdown.addActionListener(FormEvent.ONCHANGE);
 
 		nextCommentButton = uifactory.addFormLink("nextComment", "", "",
@@ -159,7 +159,7 @@ public class CommentsHeaderController extends FormBasicController {
 		comments.getComments()
 				.stream()
 				.sorted(new CommentComparator())
-				.forEach(c -> commentsKV.add(SelectionValues.entry(c.getId(), timeFormat.format(c.getStart()) + " - " + c.getDisplayText(getTranslator()))));
+				.forEach(c -> commentsKV.add(SelectionValues.entry(c.getId(), timeFormat.format(c.getStart()) + " - " + toPlainText(c.getDisplayText(getTranslator())))));
 		flc.contextPut("hasComments", !commentsKV.isEmpty());
 		commentsDropdown.setKeysAndValues(commentsKV.keys(), commentsKV.values(), null);
 
@@ -463,5 +463,14 @@ public class CommentsHeaderController extends FormBasicController {
 		comments.getComments().removeIf(c -> c.getId().equals(commentId));
 		setComments(comments);
 	}
-}
 
+	/**
+	 * The dropdown escapes its values: the text is shown without its HTML tags.
+	 */
+	private static String toPlainText(String text) {
+		if (text == null) {
+			return "";
+		}
+		return FilterFactory.getHtmlTagAndDescapingFilter().filter(text);
+	}
+}

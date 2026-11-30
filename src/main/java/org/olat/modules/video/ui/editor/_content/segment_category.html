@@ -4,9 +4,9 @@
 		<ul class="o_category_list">
 			#foreach ($category in $categories)
 			#set ( $selectedClass = "#if ($category.getId() == $categoryId) o_selected#{else} #end" )
-			<li class="o_category_list_item $selectedClass" onclick="$f.ffXHREvent('categoryId', $category.getId())">
+			<li class="o_category_list_item $selectedClass" onclick="$f.ffXHREvent('categoryId', $r.escapeHtml($r.escapeJavaScript($category.getId())))">
 				<div class="o_video_colored_area o_color_cube $!{category.style}"></div>
-				<div class="o_category_text">${category.getLabelAndTitle()} (${categoryUsedCounts.get($category.getId())})</div>
+				<div class="o_category_text">$r.escapeHtml($category.getLabelAndTitle()) (${categoryUsedCounts.get($category.getId())})</div>
 			</li>
 			#end
 		</ul>
