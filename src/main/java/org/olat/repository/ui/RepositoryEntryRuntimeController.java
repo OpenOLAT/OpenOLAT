@@ -746,6 +746,11 @@ public class RepositoryEntryRuntimeController extends MainLayoutBasicController 
 	@Override
 	public void activate(UserRequest ureq, List<ContextEntry> entries, StateEntry state) {
 		entries = removeRepositoryEntry(entries);
+		if(entries != null && !entries.isEmpty() && editorCtrl != null && !editorCtrl.isDisposed()) {
+			// Do not dispose an open editor as a side effect of an external business-path
+			// activation: the branches below pop everything above the root of the toolbar stack.
+			return;
+		}
 		boolean handled = false;
 		if(entries != null && !entries.isEmpty()) {
 			String type = entries.get(0).getOLATResourceable().getResourceableTypeName();
