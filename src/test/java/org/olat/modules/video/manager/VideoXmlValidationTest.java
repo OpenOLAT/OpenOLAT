@@ -130,6 +130,44 @@ public class VideoXmlValidationTest {
 	}
 
 	/**
+	 * The question id becomes o_qti_assessmentitem_session.q_externalrefidentifier
+	 * (varchar(64)): a longer, blank or null id is dropped.
+	 */
+	@Test
+	public void questionIdLength() throws IOException {
+		VideoQuestionsImpl questions = new VideoQuestionsImpl();
+		String maxLengthId = "x".repeat(VideoManagerImpl.MAX_QUESTION_ID_LENGTH);
+		String tooLongId = "x".repeat(VideoManagerImpl.MAX_QUESTION_ID_LENGTH + 1);
+		questions.getQuestions().add(question(maxLengthId));
+		questions.getQuestions().add(question(tooLongId));
+		questions.getQuestions().add(question(""));
+		questions.getQuestions().add(question(" "));
+		questions.getQuestions().add(question(null));
+
+		VideoQuestions loaded = VideoManagerImpl.replaceMissingStyles(reload(questions, VideoQuestions.class));
+		Assert.assertEquals(1, loaded.getQuestions().size());
+		Assert.assertEquals(maxLengthId, loaded.getQuestions().get(0).getId());
+	}
+
+	/**
+	 * Unit test of the check itself, incl. control characters, which are not
+	 * reliable to round-trip through the XML (de)serialisation used above.
+	 */
+	@Test
+	public void questionIdValidity() {
+		Assert.assertTrue(VideoManagerImpl.isValidQuestionId("x".repeat(VideoManagerImpl.MAX_QUESTION_ID_LENGTH)));
+		Assert.assertTrue(VideoManagerImpl.isValidQuestionId("q1 q2"));
+
+		Assert.assertFalse(VideoManagerImpl.isValidQuestionId(null));
+		Assert.assertFalse(VideoManagerImpl.isValidQuestionId(""));
+		Assert.assertFalse(VideoManagerImpl.isValidQuestionId(" "));
+		Assert.assertFalse(VideoManagerImpl.isValidQuestionId("x".repeat(VideoManagerImpl.MAX_QUESTION_ID_LENGTH + 1)));
+		Assert.assertFalse(VideoManagerImpl.isValidQuestionId("q1\u0000q2"));
+		Assert.assertFalse(VideoManagerImpl.isValidQuestionId("q1\tq2"));
+		Assert.assertFalse(VideoManagerImpl.isValidQuestionId("q1\nq2"));
+	}
+
+	/**
 	 * The directory and the file of a question must be in the directory of
 	 * the questions.
 	 */
@@ -216,6 +254,54 @@ public class VideoXmlValidationTest {
 		Assert.assertEquals(commentId, loaded.getComments().get(0).getId());
 	}
 
+	/**
+	 * A comment URL from an imported comments.xml is kept only if it is a
+	 * http or https URL without a quote, angle bracket or whitespace: such a
+	 * URL goes unescaped into a shared JS/HTML template (video_audio_player.html).
+	 */
+	@Test
+	public void commentUrls() throws IOException {
+		VideoCommentsImpl comments = new VideoCommentsImpl();
+		comments.getComments().add(comment(UUID.randomUUID().toString(), "https://example.org/audio.mp3"));
+		comments.getComments().add(comment(UUID.randomUUID().toString(), "http://example.org/audio.mp3"));
+		comments.getComments().add(comment(UUID.randomUUID().toString(), null));
+		comments.getComments().add(comment(UUID.randomUUID().toString(), "https://example.org/a\"b"));
+		comments.getComments().add(comment(UUID.randomUUID().toString(), "https://example.org/a'b"));
+		comments.getComments().add(comment(UUID.randomUUID().toString(), "https://example.org/a<b"));
+		comments.getComments().add(comment(UUID.randomUUID().toString(), "https://example.org/a>b"));
+		comments.getComments().add(comment(UUID.randomUUID().toString(), "https://example.org/a b"));
+		comments.getComments().add(comment(UUID.randomUUID().toString(), "javascript:alert(1)"));
+
+		VideoComments loaded = VideoManagerImpl.standardizeColors(reload(comments, VideoComments.class));
+		Assert.assertEquals(9, loaded.getComments().size());
+		Assert.assertEquals("https://example.org/audio.mp3", loaded.getComments().get(0).getUrl());
+		Assert.assertEquals("http://example.org/audio.mp3", loaded.getComments().get(1).getUrl());
+		for (int i = 2; i < 9; i++) {
+			Assert.assertNull("comment " + i, loaded.getComments().get(i).getUrl());
+		}
+	}
+
+	/**
+	 * Unit test of the check itself, incl. malformed URIs, which are not
+	 * reliable to round-trip through the XML (de)serialisation used above.
+	 */
+	@Test
+	public void commentUrlValidity() {
+		Assert.assertEquals("https://example.org/a", VideoManagerImpl.validCommentUrl("https://example.org/a"));
+		Assert.assertEquals("http://example.org/a", VideoManagerImpl.validCommentUrl("http://example.org/a"));
+
+		Assert.assertNull(VideoManagerImpl.validCommentUrl(null));
+		Assert.assertNull(VideoManagerImpl.validCommentUrl("ftp://example.org/a"));
+		Assert.assertNull(VideoManagerImpl.validCommentUrl("javascript:alert(1)"));
+		Assert.assertNull(VideoManagerImpl.validCommentUrl("not a url"));
+		Assert.assertNull(VideoManagerImpl.validCommentUrl("https://example.org/a\"b"));
+		Assert.assertNull(VideoManagerImpl.validCommentUrl("https://example.org/a'b"));
+		Assert.assertNull(VideoManagerImpl.validCommentUrl("https://example.org/a<b"));
+		Assert.assertNull(VideoManagerImpl.validCommentUrl("https://example.org/a>b"));
+		Assert.assertNull(VideoManagerImpl.validCommentUrl("https://example.org/a b"));
+		Assert.assertNull(VideoManagerImpl.validCommentUrl("https://example.org/a\tb"));
+	}
+
 	@Test
 	public void emptyFiles() {
 		Assert.assertTrue(VideoManagerImpl.validateMarkers(null).getMarkers().isEmpty());
@@ -276,11 +362,16 @@ public class VideoXmlValidationTest {
 	}
 
 	private static VideoCommentImpl comment(String id) {
+		return comment(id, null);
+	}
+
+	private static VideoCommentImpl comment(String id, String url) {
 		VideoCommentImpl comment = new VideoCommentImpl();
 		comment.setId(id);
 		comment.setStart(new Date());
 		comment.setColor("lightblue");
 		comment.setText("Comment");
+		comment.setUrl(url);
 		return comment;
 	}
 }

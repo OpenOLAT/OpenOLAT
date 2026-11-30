@@ -34,6 +34,7 @@ import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.olat.core.gui.render.velocity.VelocityModule;
+import org.olat.core.util.Formatter;
 import org.olat.core.util.StringHelper;
 import org.olat.course.nodes.video.VideoRunController.RuntimeSegment;
 import org.olat.course.nodes.videotask.ui.VideoTaskDisplayController.Category;
@@ -53,6 +54,7 @@ public class VideoTemplatesEscapingTest {
 
 	private static final String HOSTILE_LABEL = "<img src=x onerror=alert(1)>\"'";
 	private static final String HOSTILE_TITLE = "<b>Title</b>";
+	private static final String HOSTILE_URL = "https://example.org/a\"'><script>alert(1)</script>";
 
 	private static VelocityEngine engine;
 
@@ -140,6 +142,99 @@ public class VideoTemplatesEscapingTest {
 		Assert.assertTrue(html, html.contains("&lt;img src=x onerror=alert(1)&gt;&quot;': &lt;b&gt;Title&lt;/b&gt;"));
 	}
 
+	/**
+	 * The media URL of an audio/video player (e.g. the URL of an imported
+	 * comment, see CommentLayerController/CommentController) is rendered in
+	 * a HTML attribute and twice in a JavaScript string: all three escaped.
+	 * A JS-string context only needs to be safe against breaking out of the
+	 * JS string (quotes escaped); it does not need to be free of "<script>",
+	 * which is why HTML-breakout markup is checked only in the HTML attribute.
+	 */
+	@Test
+	public void audioPlayer() {
+		VelocityContext context = context();
+		context.put("nanoo", Boolean.FALSE);
+		context.put("contentType", "audio/mp3");
+		context.put("mediaUrl", HOSTILE_URL);
+		context.put("mediaTitle", HOSTILE_TITLE);
+		context.put("showVisualizer", Boolean.TRUE);
+		context.put("smallAudioCanvas", Boolean.FALSE);
+		context.put("autoplay", Boolean.FALSE);
+		context.put("passPlayerEventsToParent", Boolean.FALSE);
+		context.put("minimalControls", Boolean.FALSE);
+		String html = render("org/olat/core/commons/services/video/ui/_content/video_audio_player.html", context);
+
+		Assert.assertFalse(html, html.contains("<script>alert(1)</script>\""));
+		Assert.assertTrue(html, html.contains("src=\"" + StringHelper.escapeHtml(HOSTILE_URL) + "\" title=\"" + StringHelper.escapeHtml(HOSTILE_TITLE) + "\""));
+		Assert.assertTrue(html, html.contains("audioUrl: '" + StringHelper.escapeJavaScript(HOSTILE_URL) + "'"));
+
+		VelocityContext nanooContext = context();
+		nanooContext.put("nanoo", Boolean.TRUE);
+		nanooContext.put("restrictedUrl", Boolean.FALSE);
+		nanooContext.put("mediaUrl", HOSTILE_URL);
+		nanooContext.put("mediaServers", "");
+		String nanooHtml = render("org/olat/core/commons/services/video/ui/_content/video_audio_player.html", nanooContext);
+
+		Assert.assertTrue(nanooHtml, nanooHtml.contains("insertPlayer('" + StringHelper.escapeJavaScript(HOSTILE_URL) + "'"));
+	}
+
+	/**
+	 * The license type and the licensor (e.g. a YouTube channel title) are
+	 * escaped in the template; the free text is escaped, then linkified, in
+	 * VideoLicenseInterceptionController before it reaches the template.
+	 */
+	@Test
+	public void licenseInterceptionPage() {
+		String hostileFreetext = "<script>alert(1)</script> see http://example.org/a&b";
+		String licenseText = Formatter.formatURLsAsLinks(StringHelper.escapeHtml(hostileFreetext), true);
+
+		VelocityContext context = context();
+		context.put("licenseType", HOSTILE_TITLE);
+		context.put("licenseText", licenseText);
+		context.put("licensor", HOSTILE_LABEL);
+		String html = render("org/olat/modules/video/ui/_content/video_license_interception.html", context);
+
+		Assert.assertFalse(html, html.contains("<script>alert(1)"));
+		Assert.assertTrue(html, html.contains("<p>" + StringHelper.escapeHtml(HOSTILE_TITLE) + "</p>"));
+		Assert.assertTrue(html, html.contains("<p>" + StringHelper.escapeHtml(HOSTILE_LABEL) + "</p>"));
+		Assert.assertTrue(html, html.contains("<a href=\"http://example.org/a&amp;b\""));
+	}
+
+	/**
+	 * The external video URL (author-entered video metadata) is rendered in
+	 * a HTML attribute and in a JavaScript string.
+	 */
+	@Test
+	public void videoRun() {
+		VelocityContext context = context();
+		context.put("layerPanelNames", List.of());
+		context.put("externalUrl", HOSTILE_URL);
+		context.put("sourceType", "video/mp4");
+		context.put("masterTitle", HOSTILE_TITLE);
+		context.put("externalUrlOriginal", HOSTILE_URL);
+		context.put("duration", "00:00:10");
+		String html = render("org/olat/modules/video/ui/_content/video_run.html", context);
+
+		Assert.assertFalse(html, html.contains("<script>alert(1)</script>\""));
+		Assert.assertTrue(html, html.contains("src=\"" + StringHelper.escapeHtml(HOSTILE_URL) + "\" title=\""
+				+ StringHelper.escapeForHtmlAttribute(HOSTILE_TITLE) + "\""));
+		Assert.assertTrue(html, html.contains("'" + StringHelper.escapeJavaScript(HOSTILE_URL) + "'"));
+	}
+
+	/**
+	 * The user name on the video task play page is rendered raw.
+	 */
+	@Test
+	public void videoTaskPlay() {
+		VelocityContext context = context();
+		context.put("userFullname", HOSTILE_LABEL);
+		context.put("videoElementId", "1");
+		String html = render("org/olat/course/nodes/videotask/ui/_content/play.html", context);
+
+		assertNoHostileMarkup(html);
+		Assert.assertTrue(html, html.contains("<h3><i class=\"o_icon o_icon_user\"> </i> " + StringHelper.escapeHtml(HOSTILE_LABEL) + "</h3>"));
+	}
+
 	private static void assertNoHostileMarkup(String html) {
 		Assert.assertFalse(html, html.contains("<img"));
 		Assert.assertFalse(html, html.contains("<b>"));
@@ -208,6 +303,42 @@ public class VideoTemplatesEscapingTest {
 			return StringHelper.escapeJavaScript(str);
 		}
 
+		public String escapeForHtmlAttribute(String str) {
+			return str == null ? "" : StringHelper.escapeForHtmlAttribute(str);
+		}
+
+		public boolean isNotNull(Object obj) {
+			return obj != null;
+		}
+
+		public boolean isFalse(Object obj) {
+			return obj instanceof Boolean bool && !bool;
+		}
+
+		public String getCId() {
+			return "o_c1";
+		}
+
+		public String getId(String prefix) {
+			return prefix;
+		}
+
+		public String staticLink(String uri) {
+			return "/static/" + uri;
+		}
+
+		public ComponentStub getComponent(String name) {
+			return new ComponentStub();
+		}
+
+		public String openJavaScriptCommand(String command) {
+			return "o_openJsCmd('" + command + "'";
+		}
+
+		public String openNoResponseJavaScriptCommand(String command) {
+			return "o_openJsCmdNoResp('" + command + "'";
+		}
+
 		public boolean isNotEmpty(Object obj) {
 			if (obj instanceof Collection<?> collection) {
 				return !collection.isEmpty();
@@ -229,6 +360,17 @@ public class VideoTemplatesEscapingTest {
 
 		public String translate(String key) {
 			return key;
+		}
+	}
+
+	/**
+	 * Stands in for a child component, only its dispatch id is used by the
+	 * templates tested here.
+	 */
+	public static class ComponentStub {
+
+		public long getDispatchID() {
+			return 1L;
 		}
 	}
 

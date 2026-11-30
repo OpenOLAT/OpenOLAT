@@ -29,6 +29,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.math.RoundingMode;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -185,6 +187,10 @@ public class VideoManagerImpl implements VideoManager, RepositoryEntryDataDeleta
 	/** A colour of the XML files as one CSS class name, e.g. "o_video_marker_lightblue" */
 	private static final Pattern CSS_CLASS = Pattern.compile("[A-Za-z_][A-Za-z0-9_-]*");
 	private static final int MAX_CSS_CLASS_LENGTH = 128;
+	/** A character that must not appear in a comment URL: quote, angle bracket or whitespace */
+	private static final Pattern COMMENT_URL_FORBIDDEN_CHAR = Pattern.compile("[\"'<>\\s]");
+	/** The length of o_qti_assessmentitem_session.q_externalrefidentifier, which stores the question id */
+	static final int MAX_QUESTION_ID_LENGTH = 64;
 	/** The length of a value in the log, longer values are cut */
 	static final int MAX_LOG_LENGTH = 80;
 	private static final int MAX_LOGGED_COLORS = 1000;
@@ -1854,7 +1860,7 @@ public class VideoManagerImpl implements VideoManager, RepositoryEntryDataDeleta
 
 	/**
 	 * The XML file can come from an imported video: a comment with an invalid
-	 * id is dropped, an invalid colour is dropped (no colour).
+	 * id is dropped, an invalid colour or URL is dropped (no colour, no URL).
 	 */
 	static VideoComments standardizeColors(VideoComments comments) {
 		if (comments == null || comments.getComments() == null) {
@@ -1863,8 +1869,32 @@ public class VideoManagerImpl implements VideoManager, RepositoryEntryDataDeleta
 		comments.getComments().removeIf(comment -> comment == null || !isValidId(comment.getId(), SAFE_ID, "comment"));
 		for (VideoComment comment : comments.getComments()) {
 			comment.setColor(VideoModule.getColorFromMarkerStyle(validColor(comment.getColor())));
+			comment.setUrl(validCommentUrl(comment.getUrl()));
 		}
 		return comments;
+	}
+
+	/**
+	 * @param url The URL of a comment of a XML file
+	 * @return The URL if it parses as a URI with scheme http or https and
+	 * 		contains no quote, angle bracket or whitespace, else null (logged)
+	 */
+	static String validCommentUrl(String url) {
+		if (url == null) {
+			return null;
+		}
+		if (!COMMENT_URL_FORBIDDEN_CHAR.matcher(url).find()) {
+			try {
+				String scheme = new URI(url).getScheme();
+				if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
+					return url;
+				}
+			} catch (URISyntaxException e) {
+				// falls through to the warning below
+			}
+		}
+		log.warn("Video comment with an invalid URL ignored: \"{}\"", toLogValue(url));
+		return null;
 	}
 
 	private static String validColor(String color) {
@@ -1937,11 +1967,29 @@ public class VideoManagerImpl implements VideoManager, RepositoryEntryDataDeleta
 		if (questions == null || questions.getQuestions() == null) {
 			return new VideoQuestionsImpl();
 		}
-		questions.getQuestions().removeIf(question -> question == null || !isValidQuestionPath(question));
+		questions.getQuestions().removeIf(question -> question == null
+				|| !isValidQuestionId(question.getId()) || !isValidQuestionPath(question));
 		for (VideoQuestion question : questions.getQuestions()) {
 			question.setStyle(replaceMissingColor(question.getStyle()));
 		}
 		return questions;
+	}
+
+	/**
+	 * @param id The id of a question
+	 * @return true if the id is not blank, at most {@value #MAX_QUESTION_ID_LENGTH}
+	 * 		characters long and contains no control character, else false
+	 * 		(logged). The question id becomes
+	 * 		o_qti_assessmentitem_session.q_externalrefidentifier (varchar(64)):
+	 * 		a longer id makes the insert fail when a participant answers.
+	 */
+	static boolean isValidQuestionId(String id) {
+		if (StringHelper.containsNonWhitespace(id) && id.length() <= MAX_QUESTION_ID_LENGTH
+				&& id.chars().noneMatch(Character::isISOControl)) {
+			return true;
+		}
+		log.warn("Video question with an invalid id ignored: \"{}\"", toLogValue(id));
+		return false;
 	}
 
 	@Override

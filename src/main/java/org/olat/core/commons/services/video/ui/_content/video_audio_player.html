@@ -9,7 +9,7 @@
 		"use strict";
 		o_info.mediaServers = [$mediaServers];
 		jQuery(function() {
-			BPlayer.insertPlayer('$mediaUrl', '$r.getCId()_wrapper', 1280, 720, '', 0, 'video', '', false, false, true, '');
+			BPlayer.insertPlayer('$r.escapeJavaScript($mediaUrl)', '$r.getCId()_wrapper', 1280, 720, '', 0, 'video', '', false, false, true, '');
 		});
 	</script>
 	#end
@@ -26,7 +26,7 @@
 		</div>
 		#end
 		<${elem} id="$r.getId("o_vid")" controls #if($autoplay) autoplay #end preload="none" oncontextmenu="return false;" class="o_video">
-	    	<source type="$contentType" src="$mediaUrl" title="$!mediaTitle"/>
+	    	<source type="$contentType" src="$r.escapeHtml($mediaUrl)" title="$r.escapeHtml($mediaTitle)"/>
 		</${elem}>
 		<script>
 		## using jQuery
@@ -58,7 +58,7 @@
 		    },
 		#if($showVisualizer)
 			visualizer : {
-				audioUrl: '$mediaUrl',
+				audioUrl: '$r.escapeJavaScript($mediaUrl)',
 				canvas: document.querySelector('.o_video_run #$r.getCId()_canvas'),
 				waveColor: '#bbb',
 				waveHighlightColor: '#888',

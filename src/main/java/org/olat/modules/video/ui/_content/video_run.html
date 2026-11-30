@@ -7,7 +7,7 @@
 	<div class="olatFlashMovieViewer">
 		<video id="$r.getId("o_vid")" #if($r.isTrue($usePoster)) poster="$masterUrl/poster.jpg$!nocache" #end controls #if(!$hasChapters) preload="none" #end oncontextmenu="return false;" #if( $autoplay ) autoplay #end class="o_video">			
 	    	#if($r.isNotEmpty($externalUrl))
-	    		<source type="$sourceType" src="$externalUrl" title="$r.escapeForHtmlAttribute($masterTitle)"/>
+	    		<source type="$sourceType" src="$r.escapeHtml($externalUrl)" title="$r.escapeForHtmlAttribute($masterTitle)"/>
 	    	#else
 		    	#if ($videos.size() == 0 || $addMaster)
 			    	<source type="video/mp4" src="$masterUrl/video.mp4" title="$r.escapeForHtmlAttribute($masterTitle)"/>
@@ -72,7 +72,7 @@
             ## Set JS callback to retreive user selected video url or fixed url for external services that can not be changed. 
             ## Triggers error for Vimeo private URLs otherwise
             #if($r.isNotEmpty($externalUrlOriginal))
-            	#set($mediaSrc = "'$externalUrlOriginal'")
+            	#set($mediaSrc = "'$r.escapeJavaScript($externalUrlOriginal)'")
             #else
             	#set($mediaSrc = "mediaElement.src")            	
             #end

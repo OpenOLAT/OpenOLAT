@@ -1,7 +1,7 @@
 $r.render("backLink")
 
 #if($r.isNotEmpty($userFullname))
-<h3><i class="o_icon o_icon_user"> </i> $userFullname</h3>
+<h3><i class="o_icon o_icon_user"> </i> $r.escapeHtml($userFullname)</h3>
 #end
 
 <div id="o_video_editor" class="o_video_editor">
