@@ -70,11 +70,13 @@ public class ReportParametersPage {
 		By fromBy = By.cssSelector("div.o_sel_report_params_custom_dates div.o_first_date input.o_date_day");
 		OOGraphene.waitElement(fromBy, browser).clear();
 		browser.findElement(fromBy).sendKeys(OOGraphene.formatDate(from, locale));
-		browser.findElement(fromBy).sendKeys("\t");
+		OOGraphene.tab(browser);
+		
 		By toBy = By.cssSelector("div.o_sel_report_params_custom_dates div.o_second_date input.o_date_day");
 		browser.findElement(toBy).clear();
 		browser.findElement(toBy).sendKeys(OOGraphene.formatDate(to, locale));
-		browser.findElement(toBy).sendKeys("\t");
+		OOGraphene.tab(browser);
+		
 		return this;
 	}
 
@@ -116,7 +118,6 @@ public class ReportParametersPage {
 	private void clickRun() {
 		By runBy = By.cssSelector("dialog fieldset.o_sel_report_params button.btn.btn-primary");
 		OOGraphene.click(runBy, browser);
-		OOGraphene.waitBusy(browser);
 	}
 
 	private void selectCard(String group) {
