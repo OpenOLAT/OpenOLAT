@@ -849,18 +849,23 @@ public class WebDAVDispatcherImpl
        
         final WebResource resource = resources.getResource(path);
         Range range = parseContentRange(req, resp);
+        if (range == null) {
+            // Malformed Content-Range, status 400 already set by parseContentRange
+            return;
+        }
         InputStream resourceInputStream = null;
 
+        File tempContentFile = null;
         try {
             // Append data specified in ranges to existing content for this
             // resource - create a temp. file on the local filesystem to
             // perform this operation
             // Assume just one range is specified for now
-            if (range != null) {
-                File contentFile = executePartialPut(req, range, path);
-                resourceInputStream = new FileInputStream(contentFile);
-            } else {
+            if(range == IGNORE) {
                 resourceInputStream = req.getInputStream();
+            } else {
+                tempContentFile = executePartialPut(req, range, path);
+                resourceInputStream = new FileInputStream(tempContentFile);
             }
 
             if (resources.write(path, resourceInputStream, true, null)) {
@@ -884,6 +889,8 @@ public class WebDAVDispatcherImpl
             } else {
                 resp.setStatus(HttpServletResponse.SC_CONFLICT);
             }
+        } catch(InvalidPartialPutException e) {
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         } catch(QuotaExceededException e) {
             resp.setStatus(WebdavStatus.SC_INSUFFICIENT_STORAGE);
         } finally {
@@ -892,6 +899,11 @@ public class WebDAVDispatcherImpl
                     resourceInputStream.close();
                 } catch (IOException ioe) {
                     // Ignore
+                }
+            }
+            if (tempContentFile != null) {
+                if (!tempContentFile.delete()) {
+                    log.warn("Failed to delete temporary file [{}] used for partial PUT", tempContentFile.getAbsolutePath());
                 }
             }
         }
@@ -912,50 +924,78 @@ public class WebDAVDispatcherImpl
         // resource - create a temp. file on the local filesystem to
         // perform this operation
         File tempDir = (File) req.getServletContext().getAttribute(ServletContext.TEMPDIR);
-        
-        // Convert all '/' characters to '.' in resourcePath
-        String convertedResourcePath = path.replace('/', '.');
-        File contentFile = new File(tempDir, convertedResourcePath);
-        if (contentFile.createNewFile()) {
-            // Clean up contentFile when Tomcat is terminated
-            contentFile.deleteOnExit();
-        }
+        File contentFile = File.createTempFile("put-part-", null, tempDir);
 
-        RandomAccessFile randAccessContentFile =
-            new RandomAccessFile(contentFile, "rw");
+        try (RandomAccessFile randAccessContentFile = new RandomAccessFile(contentFile, "rw")) {
 
-        WebResource oldResource = getResources(req).getResource(path);
+	        WebResource oldResource = getResources(req).getResource(path);
+	
+	        // Copy data in oldRevisionContent to contentFile
+	        if (oldResource.isFile()) {
+                try (BufferedInputStream bufOldRevStream =
+                        new BufferedInputStream(oldResource.getInputStream(), BUFFER_SIZE)) {
+		            int numBytesRead;
+		            byte[] copyBuffer = new byte[BUFFER_SIZE];
+		            while ((numBytesRead = bufOldRevStream.read(copyBuffer)) != -1) {
+		                randAccessContentFile.write(copyBuffer, 0, numBytesRead);
+		            }
+                }
+	        }
 
-        // Copy data in oldRevisionContent to contentFile
-        if (oldResource.isFile()) {
-            BufferedInputStream bufOldRevStream =
-                new BufferedInputStream(oldResource.getInputStream(),
-                        BUFFER_SIZE);
+	        // The file may only grow with the bytes really received. A range starting after
+	        // the end of the existing content would be filled with zeros: reject it.
+	        long currentLength = randAccessContentFile.length();
+	        if (range.getStart() > currentLength) {
+	            log.warn("Partial PUT start [{}] is after the end of the existing content [{}]", range.getStart(), currentLength);
+	            throw new InvalidPartialPutException("Partial PUT start [" + range.getStart() + "] is after the end of the existing content [" + currentLength + "]");
+	        }
+	        if (range.getLength() < currentLength) {
+	            // The client declares a shorter resource
+	            randAccessContentFile.setLength(range.getLength());
+	        }
 
-            int numBytesRead;
-            byte[] copyBuffer = new byte[BUFFER_SIZE];
-            while ((numBytesRead = bufOldRevStream.read(copyBuffer)) != -1) {
-                randAccessContentFile.write(copyBuffer, 0, numBytesRead);
+	        // Append data in request input stream to contentFile
+	        randAccessContentFile.seek(range.getStart());
+	        long received = 0;
+	        int numBytesRead;
+	        byte[] transferBuffer = new byte[BUFFER_SIZE];
+
+            try (BufferedInputStream requestBufInStream = new BufferedInputStream(req.getInputStream(), BUFFER_SIZE)) {
+                long rangeBytes = range.getEnd() - range.getStart() + 1L;
+                while ((numBytesRead = requestBufInStream.read(transferBuffer)) != -1) {
+                    received += numBytesRead;
+                    if (received > rangeBytes) {
+                    	log.warn("An invalid amount [{}] of bytes were received for range with length [{}]", received, rangeBytes);
+                        throw new InvalidPartialPutException("An invalid amount [" + received + "] of bytes were received for range with length [" + rangeBytes + "]");
+                    }
+                    randAccessContentFile.write(transferBuffer, 0, numBytesRead);
+                }
+                if (received < rangeBytes) {
+                	log.warn("An invalid amount [{}] of bytes were received for range with length [{}]", received, rangeBytes);
+                    throw new InvalidPartialPutException("An invalid amount [" + received + "] of bytes were received for range with length [" + rangeBytes + "]");
+                }
+	        }
+        } catch (IOException | RuntimeException | Error e) {
+            // This has to be done this way to be able to close the file without changing the method signature
+            if (!contentFile.delete()) {
+            	log.warn("Failed to delete temporary file [{}] used for partial PUT", contentFile.getAbsolutePath());
             }
-
-            bufOldRevStream.close();
+            throw e;
         }
-
-        randAccessContentFile.setLength(range.length);
-
-        // Append data in request input stream to contentFile
-        randAccessContentFile.seek(range.start);
-        int numBytesRead;
-        byte[] transferBuffer = new byte[BUFFER_SIZE];
-        BufferedInputStream requestBufInStream =
-            new BufferedInputStream(req.getInputStream(), BUFFER_SIZE);
-        while ((numBytesRead = requestBufInStream.read(transferBuffer)) != -1) {
-            randAccessContentFile.write(transferBuffer, 0, numBytesRead);
-        }
-        randAccessContentFile.close();
-        requestBufInStream.close();
 
         return contentFile;
+    }
+
+    /**
+     * The content of a partial PUT doesn't match its Content-Range header.
+     */
+    private static class InvalidPartialPutException extends IOException {
+
+        private static final long serialVersionUID = -3407414950393307815L;
+
+        public InvalidPartialPutException(String message) {
+            super(message);
+        }
     }
 
     /**

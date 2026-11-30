@@ -35,9 +35,7 @@ import org.olat.core.util.Formatter;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.openxml.OpenXMLWorkbook;
 import org.olat.core.util.openxml.OpenXMLWorksheet;
-import org.olat.course.ICourse;
-import org.olat.course.nodes.CourseNode;
-import org.olat.course.nodes.FOCourseNode;
+import org.olat.modules.fo.Forum;
 
 /**
  * creating xlsx report for forums
@@ -51,20 +49,20 @@ public class ForumReportExportResource implements MediaResource {
 	private static final Logger log = Tracing.createLoggerFor(ForumReportExportResource.class);
 	private static final String ENCODING = "UTF-8";
 
-	private final List<CourseNode> courseNodes;
-	private final ICourse course;
 	private final Translator translator;
 	private final Date beginDate;
 	private final Date endDate;
+	private final String resourceTitle;
 	private final List<String> selectedOrgaKeys;
+	private final List<ForumExportInfos> forumsInfos;
 
-	public ForumReportExportResource(List<CourseNode> courseNodes, ICourse course, Translator translator,
+	public ForumReportExportResource(List<ForumExportInfos> forumsInfos, String resourceTitle, Translator translator,
 									 Date beginDate, Date endDate, List<String> selectedOrgaKeys) {
-		this.courseNodes = courseNodes;
-		this.course = course;
+		this.forumsInfos = forumsInfos;
 		this.translator = translator;
 		this.beginDate = beginDate;
 		this.endDate = endDate;
+		this.resourceTitle = resourceTitle;
 		this.selectedOrgaKeys = selectedOrgaKeys;
 	}
 
@@ -95,7 +93,7 @@ public class ForumReportExportResource implements MediaResource {
 		}
 
 		// build up export FileName
-		String label = StringHelper.transformDisplayNameToFileSystemName(course.getCourseTitle())
+		String label = StringHelper.transformDisplayNameToFileSystemName(resourceTitle)
 				+ "_" + Formatter.formatDatetimeWithMinutes(new Date()) + ".xlsx";
 		String urlEncodedLabel = StringHelper.urlEncodeUTF8(label);
 		hres.setHeader("Content-Disposition", "attachment; filename*=UTF-8''" + urlEncodedLabel);
@@ -109,14 +107,17 @@ public class ForumReportExportResource implements MediaResource {
 			createHeader(sheet);
 
 			// createdata <-> create rows
-			for (CourseNode courseNode : courseNodes) {
-				FOCourseNode forumNode = (FOCourseNode) courseNode;
-				ForumReportExportData foReportExportData = new ForumReportExportData(forumNode, course, beginDate, endDate, selectedOrgaKeys);
+			for (ForumExportInfos forumInfos : forumsInfos) {
+				ForumReportExportData foReportExportData = new ForumReportExportData(forumInfos.forum(), forumInfos.title(), forumInfos.ident(), beginDate, endDate, selectedOrgaKeys);
 				foReportExportData.createExportData(sheet);
 			}
 		} catch (IOException e) {
 			log.error("Unable to export forum reports as xlsx: {}", e.getMessage());
 		}
+	}
+	
+	public record ForumExportInfos(Forum forum, String title, String ident) {
+		//
 	}
 
 	@Override

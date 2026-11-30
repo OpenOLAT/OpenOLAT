@@ -20,7 +20,6 @@
 package org.olat.modules.fo.ui;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
@@ -61,7 +60,6 @@ import org.olat.core.id.Identity;
 import org.olat.core.util.DateRange;
 import org.olat.core.util.DateUtils;
 import org.olat.core.util.Util;
-import org.olat.core.util.resource.OresHelper;
 import org.olat.course.CourseFactory;
 import org.olat.course.ICourse;
 import org.olat.course.archiver.ForumArchiveController;
@@ -73,6 +71,7 @@ import org.olat.modules.fo.Message;
 import org.olat.modules.fo.MessageRef;
 import org.olat.modules.fo.Status;
 import org.olat.modules.fo.archiver.ForumReportExportResource;
+import org.olat.modules.fo.archiver.ForumReportExportResource.ForumExportInfos;
 import org.olat.modules.fo.archiver.formatters.ForumDownloadResource;
 import org.olat.modules.fo.manager.ForumManager;
 import org.olat.modules.fo.model.ForumThread;
@@ -80,6 +79,7 @@ import org.olat.modules.fo.ui.MessageEditController.EditMode;
 import org.olat.modules.fo.ui.ThreadListDataModel.ThreadListCols;
 import org.olat.modules.fo.ui.events.SelectMessageEvent;
 import org.olat.modules.fo.ui.events.SelectUserListEvent;
+import org.olat.repository.RepositoryEntry;
 import org.olat.search.SearchModule;
 import org.olat.search.SearchServiceUIFactory;
 import org.olat.search.SearchServiceUIFactory.DisplayOption;
@@ -108,20 +108,25 @@ public class ThreadListController extends FormBasicController {
 	private ForumArchiveReportExportController forumArchiveReportExportCtrl;
 	
 	private final Forum forum;
+	private final String subIdent;
 	private final boolean guestOnly;
 	private final ForumCallback foCallback;
+	private final RepositoryEntry courseEntry;
 
 	@Autowired
 	private SearchModule searchModule;
 	@Autowired
 	private ForumManager forumManager;
 	
-	public ThreadListController(UserRequest ureq, WindowControl wControl, Forum forum, ForumCallback foCallback) {
+	public ThreadListController(UserRequest ureq, WindowControl wControl,
+			RepositoryEntry courseEntry, String subIdent, Forum forum, ForumCallback foCallback) {
 		super(ureq, wControl, "threads");
 		setTranslator(Util.createPackageTranslator(Forum.class, getLocale(), getTranslator()));
 
 		this.forum = forum;
+		this.subIdent = subIdent;
 		this.foCallback = foCallback;
+		this.courseEntry = courseEntry;
 		guestOnly = ureq.getUserSession().getRoles().isGuestOnly();
 		
 		initForm(ureq);
@@ -340,13 +345,19 @@ public class ThreadListController extends FormBasicController {
 	}
 
 	private void doExportReport(UserRequest ureq, Date beginDate, Date endDate, List<String> selectedOrgaKeys) {
-		ICourse course = CourseFactory
-				.loadCourse(OresHelper.createOLATResourceableInstance(forum.getResourceableTypeName(), foCallback.getSubscriptionContext().getResId()));
-		CourseNode foNode = course.getRunStructure().getNode(foCallback.getSubscriptionContext().getSubidentifier());
+		ForumExportInfos exportInfos;
+		if(courseEntry.getOlatResource().getResourceableTypeName().equals("CourseModule")) {
+			ICourse course = CourseFactory.loadCourse(courseEntry);
+			CourseNode foNode = course.getRunStructure().getNode(subIdent);
+			exportInfos = new ForumExportInfos(forum, foNode.getLongTitle(), subIdent);
+		} else {
+			exportInfos = new ForumExportInfos(forum, courseEntry.getDisplayname(), subIdent);
+		}
+		
 		// trigger export and dispatch its result as .xlsx
 		ForumReportExportResource foReportExport =
-				new ForumReportExportResource(Collections.singletonList(foNode), course,
-						Util.createPackageTranslator(ForumArchiveController.class, getLocale()), beginDate, endDate, selectedOrgaKeys);
+				new ForumReportExportResource(List.of(exportInfos), courseEntry.getDisplayname(), Util
+						.createPackageTranslator(ForumArchiveController.class, getLocale()), beginDate, endDate, selectedOrgaKeys);
 		ureq.getDispatchResult().setResultingMediaResource(foReportExport);
 	}
 

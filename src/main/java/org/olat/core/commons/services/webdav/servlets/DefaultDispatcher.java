@@ -133,6 +133,8 @@ public abstract class DefaultDispatcher implements Serializable {
      * Full range marker.
      */
     private static final ArrayList<Range> FULL = new ArrayList<>();
+    
+    protected static final Range IGNORE = new Range();
 
 
     // ----------------------------------------------------- Static Initializer
@@ -603,8 +605,9 @@ public abstract class DefaultDispatcher implements Serializable {
         // Retrieving the content-range header (if any is specified
         String rangeHeader = request.getHeader("Content-Range");
 
-        if (rangeHeader == null)
-            return null;
+        if (rangeHeader == null) {
+            return IGNORE;
+        }
 
         // bytes is the only range unit supported
         if (!rangeHeader.startsWith("bytes")) {
@@ -1249,6 +1252,10 @@ public abstract class DefaultDispatcher implements Serializable {
         public long start;
         public long end;
         public long length;
+        
+        public Range() {
+        	//
+        }
 
         /**
          * Validate range.
@@ -1260,5 +1267,17 @@ public abstract class DefaultDispatcher implements Serializable {
                 end = length - 1;
             return (start >= 0) && (end >= 0) && (start <= end) && (length > 0);
         }
+
+		public long getStart() {
+			return start;
+		}
+
+		public long getEnd() {
+			return end;
+		}
+		
+		public long getLength() {
+			return length;
+		}
     }
 }

@@ -230,9 +230,9 @@ public class WikiHandler implements RepositoryHandler {
 						OLATResourceable ores = ce.getOLATResourceable();
 						String typeName = ores.getResourceableTypeName();
 						String page = typeName.substring("page=".length());
-						controller = new WikiMainController(uureq, wwControl, entry.getOlatResource(), callback, assessmentProvider, page); 
+						controller = new WikiMainController(uureq, wwControl, entry.getOlatResource(), re, null, callback, assessmentProvider, page); 
 					} else {
-						controller = new WikiMainController(uureq, wwControl, entry.getOlatResource(), callback, assessmentProvider, null);
+						controller = new WikiMainController(uureq, wwControl, entry.getOlatResource(), re, null, callback, assessmentProvider, null);
 					}
 					return new OLATResourceableListeningWrapperController(uureq, wwControl, entry.getOlatResource(), controller, null, uureq.getIdentity());
 				}

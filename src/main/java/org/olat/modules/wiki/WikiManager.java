@@ -77,6 +77,7 @@ import org.olat.fileresource.types.WikiResource;
 import org.olat.group.BusinessGroup;
 import org.olat.modules.wiki.versioning.DifferenceService;
 import org.olat.modules.wiki.versioning.diff.CookbookDifferenceService;
+import org.olat.repository.RepositoryEntry;
 import org.olat.resource.OLATResource;
 import org.olat.resource.OLATResourceManager;
 
@@ -135,8 +136,8 @@ public class WikiManager {
 	}
 	
 	public WikiMainController createWikiMainController(UserRequest ureq, WindowControl wControl, OLATResourceable ores,
-			WikiSecurityCallback securityCallback, WikiAssessmentProvider assessmentProvider, String initialPageName) {
-		return new WikiMainController(ureq, wControl, ores, securityCallback, assessmentProvider, initialPageName);
+			RepositoryEntry courseEntry, String subIdent, WikiSecurityCallback securityCallback, WikiAssessmentProvider assessmentProvider, String initialPageName) {
+		return new WikiMainController(ureq, wControl, ores, courseEntry, subIdent, securityCallback, assessmentProvider, initialPageName);
 	}
 
 	/**

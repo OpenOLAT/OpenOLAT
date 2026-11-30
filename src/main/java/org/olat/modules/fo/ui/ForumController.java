@@ -56,6 +56,7 @@ import org.olat.modules.fo.ui.events.DeleteThreadEvent;
 import org.olat.modules.fo.ui.events.SelectMessageEvent;
 import org.olat.modules.fo.ui.events.SelectUserEvent;
 import org.olat.modules.fo.ui.events.SelectUserListEvent;
+import org.olat.repository.RepositoryEntry;
 import org.olat.util.logging.activity.LoggingResourceable;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -106,7 +107,7 @@ public class ForumController extends BasicController implements GenericEventList
 	 * @param ureq
 	 * @param wControl
 	 */
-	public ForumController(UserRequest ureq, WindowControl wControl,
+	public ForumController(UserRequest ureq, WindowControl wControl, RepositoryEntry entry, String subIdent,
 			Forum forum, ForumCallback focallback, boolean showSubscriptionButton) {
 		super(ureq, wControl);
 		setTranslator(Util.createPackageTranslator(Forum.class, getLocale(), getTranslator()));
@@ -130,7 +131,7 @@ public class ForumController extends BasicController implements GenericEventList
 			forumPanel.put("subscription", csc.getInitialComponent());
 		}
 
-		threadListCtrl = new ThreadListController(ureq, getWindowControl(), forum, focallback);
+		threadListCtrl = new ThreadListController(ureq, getWindowControl(), entry, subIdent, forum, focallback);
 		listenTo(threadListCtrl);
 		threadListCtrl.loadModel();
 

@@ -497,13 +497,30 @@ public class UserWebService {
 	@ApiResponse(responseCode = "200", description = "The user", content = {
 			@Content(mediaType = "application/json", schema = @Schema(implementation = RolesVO.class)),
 			@Content(mediaType = "application/xml", schema = @Schema(implementation = RolesVO.class)) })
-	@ApiResponse(responseCode = "403", description = "The roles of the authenticated user are not sufficient")
+	@ApiResponse(responseCode = "400", description = "The roles are missing")
+	@ApiResponse(responseCode = "403", description = "The roles of the authenticated user in the default organisation are not sufficient")
 	@ApiResponse(responseCode = "404", description = "The identity not found")
+	@ApiResponse(responseCode = "409", description = "The identity has no roles in the default organisation", content = {
+			@Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = ErrorVO.class))),
+			@Content(mediaType = "application/xml", array = @ArraySchema(schema = @Schema(implementation = ErrorVO.class))) })
 	@Consumes({MediaType.APPLICATION_XML ,MediaType.APPLICATION_JSON})
 	@Produces({MediaType.APPLICATION_XML ,MediaType.APPLICATION_JSON})
 	public Response updateRoles(@PathParam("identityKey") Long identityKey, RolesVO roles, @Context HttpServletRequest request) {
+		if(identityKey == null) {
+			return Response.serverError().status(Status.NOT_FOUND).build();
+		}
+
+		// The roles are updated in the default organisation, the permissions of the
+		// acting user must be in the default organisation too.
+		Organisation defOrganisation = organisationService.getDefaultOrganisation();
 		Roles managerRoles = getRoles(request);
-		if(!managerRoles.isUserManager() && !managerRoles.isRolesManager() && !managerRoles.isAdministrator()) {
+		if(managerRoles.isGuestOnly() || managerRoles.isInvitee()) {
+			return Response.serverError().status(Status.FORBIDDEN).build();
+		}
+		boolean admin = managerRoles.hasRole(defOrganisation, OrganisationRoles.administrator);
+		boolean rolesManager = admin || managerRoles.hasRole(defOrganisation, OrganisationRoles.rolesmanager);
+		boolean userManager = rolesManager || managerRoles.hasRole(defOrganisation, OrganisationRoles.usermanager);
+		if(!userManager) {
 			return Response.serverError().status(Status.FORBIDDEN).build();
 		}
 
@@ -511,29 +528,77 @@ public class UserWebService {
 		if(identity == null) {
 			return Response.serverError().status(Status.NOT_FOUND).build();
 		}
-		Roles identityRoles = securityManager.getRoles(identity);
-		Organisation defOrganisation = organisationService.getDefaultOrganisation();
+		if(roles == null) {
+			return Response.serverError().status(Status.BAD_REQUEST).build();
+		}
 
-		RolesByOrganisation defaultRoles = identityRoles.getRoles(defOrganisation);
-		boolean rolesManager = managerRoles.isManagerOf(OrganisationRoles.rolesmanager, identityRoles);
-		boolean admin = managerRoles.isManagerOf(OrganisationRoles.administrator, identityRoles);
-		
+		RolesByOrganisation defaultRoles = securityManager.getRoles(identity).getRoles(defOrganisation);
+		if(defaultRoles == null || !defaultRoles.hasSomeRoles(OrganisationRoles.values())) {
+			ErrorVO error = new ErrorVO("roles.no.default.organisation", "The user has no roles in the default organisation");
+			return Response.ok(new ErrorVO[] { error }).status(Status.CONFLICT).build();
+		}
+
+		// Roles the acting user is allowed to change through this endpoint
+		List<OrganisationRoles> changeableRoles = new ArrayList<>(List.of(OrganisationRoles.guest,
+				OrganisationRoles.invitee, OrganisationRoles.user, OrganisationRoles.author));
+		if(rolesManager) {
+			changeableRoles.addAll(List.of(OrganisationRoles.groupmanager, OrganisationRoles.poolmanager,
+					OrganisationRoles.curriculummanager, OrganisationRoles.usermanager,
+					OrganisationRoles.learnresourcemanager));
+		}
+		if(admin) {
+			changeableRoles.addAll(List.of(OrganisationRoles.administrator, OrganisationRoles.sysadmin));
+		}
+
+		// Start with the current roles, roles not available in RolesVO stay unchanged
+		List<OrganisationRoles> currentRoles = new ArrayList<>();
+		for(OrganisationRoles role:OrganisationRoles.values()) {
+			if(defaultRoles.hasRole(role)) {
+				currentRoles.add(role);
+			}
+		}
+
+		List<OrganisationRoles> newRoles;
+		if(roles.isGuestOnly() || roles.isInvitee()) {
+			// Guest and invitee remove all other roles, the acting user must be allowed to change all of them
+			if(!changeableRoles.containsAll(currentRoles)) {
+				return Response.serverError().status(Status.FORBIDDEN).build();
+			}
+			newRoles = List.of(roles.isGuestOnly() ? OrganisationRoles.guest : OrganisationRoles.invitee);
+		} else {
+			newRoles = new ArrayList<>(currentRoles);
+			newRoles.remove(OrganisationRoles.guest);
+			newRoles.remove(OrganisationRoles.invitee);
+			setRole(newRoles, OrganisationRoles.user, true, changeableRoles);
+			setRole(newRoles, OrganisationRoles.author, roles.isAuthor(), changeableRoles);
+			setRole(newRoles, OrganisationRoles.groupmanager, roles.isGroupManager(), changeableRoles);
+			setRole(newRoles, OrganisationRoles.poolmanager, roles.isPoolAdmin(), changeableRoles);
+			setRole(newRoles, OrganisationRoles.curriculummanager, roles.isCurriculumManager(), changeableRoles);
+			setRole(newRoles, OrganisationRoles.selectusmanager, roles.isSelectusManager(), changeableRoles);
+			setRole(newRoles, OrganisationRoles.usermanager, roles.isUserManager(), changeableRoles);
+			setRole(newRoles, OrganisationRoles.learnresourcemanager, roles.isInstitutionalResourceManager(), changeableRoles);
+			setRole(newRoles, OrganisationRoles.administrator, roles.isOlatAdmin(), changeableRoles);
+			setRole(newRoles, OrganisationRoles.sysadmin, roles.isSystemAdmin(), changeableRoles);
+		}
+
 		Identity actingIdentity = getIdentity(request);
-		boolean userRole = !roles.isGuestOnly() && !roles.isInvitee();
-		RolesByOrganisation modifiedRoles = RolesByOrganisation.roles(defOrganisation,
-				roles.isGuestOnly(), roles.isInvitee(), userRole, roles.isAuthor(),
-				rolesManager || admin ? roles.isGroupManager() : defaultRoles.hasRole(OrganisationRoles.groupmanager),
-				rolesManager || admin ? roles.isPoolAdmin() : defaultRoles.hasRole(OrganisationRoles.poolmanager),
-				rolesManager || admin ? roles.isCurriculumManager() : defaultRoles.hasRole(OrganisationRoles.curriculummanager),
-				rolesManager || admin ? roles.isUserManager() : defaultRoles.hasRole(OrganisationRoles.usermanager),
-				rolesManager || admin ? roles.isInstitutionalResourceManager() : defaultRoles.hasRole(OrganisationRoles.learnresourcemanager),
-				rolesManager || admin ? roles.isSelectusManager() : defaultRoles.hasRole(OrganisationRoles.selectusmanager),
-				admin ? roles.isOlatAdmin() : defaultRoles.hasRole(OrganisationRoles.administrator),
-				admin ? roles.isSystemAdmin(): defaultRoles.hasRole(OrganisationRoles.sysadmin));
+		RolesByOrganisation modifiedRoles = new RolesByOrganisation(defOrganisation, newRoles);
 		securityManager.updateRoles(actingIdentity, identity, modifiedRoles);
 		dbInstance.commit();// make sure all is committed before loading the roles again
 		Roles updatedRoles = securityManager.getRoles(identity);
 		return Response.ok(new RolesVO(updatedRoles)).build();
+	}
+
+	private void setRole(List<OrganisationRoles> roles, OrganisationRoles role, boolean enabled, List<OrganisationRoles> changeableRoles) {
+		if(!changeableRoles.contains(role)) return;
+
+		if(enabled) {
+			if(!roles.contains(role)) {
+				roles.add(role);
+			}
+		} else {
+			roles.remove(role);
+		}
 	}
 	
 	/**
@@ -1208,6 +1273,9 @@ public class UserWebService {
 		if(identityKey == null) return false;
 		
 		Roles managerRoles = getRoles(request);
+		if(managerRoles.isInvitee() || managerRoles.isGuestOnly()) {
+			return false;
+		}
 		if(!managerRoles.isUserManager() && !managerRoles.isRolesManager() && !managerRoles.isAdministrator()) {
 			return false;
 		}

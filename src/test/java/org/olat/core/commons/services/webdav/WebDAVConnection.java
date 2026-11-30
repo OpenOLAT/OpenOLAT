@@ -332,6 +332,15 @@ public class WebDAVConnection implements Closeable {
 				.build();
 	}
 	
+	public HttpRequest createPut(URI uri, BodyPublisher publisher, String contentRange) {
+		return HttpRequest.newBuilder()
+				.PUT(publisher)
+				.uri(uri)
+				.header("Accept", "*/*")
+				.header("Content-Range", contentRange)
+				.build();
+	}
+	
 	public HttpRequest createDelete(URI uri) {
 		return HttpRequest.newBuilder()
 				.DELETE()
