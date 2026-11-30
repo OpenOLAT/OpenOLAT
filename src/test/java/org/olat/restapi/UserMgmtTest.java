@@ -1709,7 +1709,178 @@ public class UserMgmtTest extends OlatRestTestCase {
 		Assert.assertFalse(reloadRoles.isSystemAdmin());
 		conn.shutdown();
 	}
-	
+
+	/**
+	 * A user manager of an other organisation cannot change the roles
+	 * of a user of the default organisation.
+	 */
+	@Test
+	public void updateRoles_userManagerOfOtherOrganisation() throws IOException, URISyntaxException {
+		Organisation otherOrganisation = organisationService.createOrganisation("Org-roles-um", "Org-roles-um", "", null, null, JunitTestHelper.getDefaultActor());
+		IdentityWithLogin userManagerB = JunitTestHelper.createAndPersistRndManager("usermanager-b", otherOrganisation, OrganisationRoles.usermanager);
+		Identity admin = JunitTestHelper.createAndPersistIdentityAsRndAdmin("admin-roles-1");
+		dbInstance.commitAndCloseSession();
+
+		RolesVO roles = new RolesVO();
+		roles.setAuthor(true);
+		RestConnection conn = new RestConnection(userManagerB);
+		Assert.assertEquals(403, postRoles(conn, admin, roles));
+		conn.shutdown();
+
+		Roles reloadRoles = securityManager.getRoles(admin);
+		Assert.assertFalse(reloadRoles.isAuthor());
+		Assert.assertTrue(reloadRoles.isAdministrator());
+	}
+
+	/**
+	 * An administrator of an other organisation cannot change the roles in the default organisation
+	 * of a user which is member of both organisations.
+	 */
+	@Test
+	public void updateRoles_adminOfOtherOrganisation() throws IOException, URISyntaxException {
+		Organisation otherOrganisation = organisationService.createOrganisation("Org-roles-admin", "Org-roles-admin", "", null, null, JunitTestHelper.getDefaultActor());
+		IdentityWithLogin adminB = JunitTestHelper.createAndPersistRndAdmin("admin-b", otherOrganisation);
+		Identity user = JunitTestHelper.createAndPersistIdentityAsRndUser("user-roles-2");
+		organisationService.addMember(otherOrganisation, user, OrganisationRoles.user, JunitTestHelper.getDefaultActor());
+		dbInstance.commitAndCloseSession();
+
+		RolesVO roles = new RolesVO();
+		roles.setOlatAdmin(true);
+		RestConnection conn = new RestConnection(adminB);
+		Assert.assertEquals(403, postRoles(conn, user, roles));
+		conn.shutdown();
+
+		Roles reloadRoles = securityManager.getRoles(user);
+		Assert.assertFalse(reloadRoles.isAdministrator());
+	}
+
+	/**
+	 * A user manager cannot downgrade an administrator to guest or invitee.
+	 */
+	@Test
+	public void updateRoles_userManagerGuestOnAdmin() throws IOException, URISyntaxException {
+		IdentityWithLogin userManager = JunitTestHelper.createAndPersistRndUser("usermanager-3");
+		organisationService.addMember(userManager.getIdentity(), OrganisationRoles.usermanager, userManager.getIdentity());
+		Identity admin = JunitTestHelper.createAndPersistIdentityAsRndAdmin("admin-roles-3");
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection(userManager);
+		RolesVO guestRoles = new RolesVO();
+		guestRoles.setGuestOnly(true);
+		Assert.assertEquals(403, postRoles(conn, admin, guestRoles));
+		RolesVO inviteeRoles = new RolesVO();
+		inviteeRoles.setInvitee(true);
+		Assert.assertEquals(403, postRoles(conn, admin, inviteeRoles));
+		conn.shutdown();
+
+		Roles reloadRoles = securityManager.getRoles(admin);
+		Assert.assertFalse(reloadRoles.isGuestOnly());
+		Assert.assertFalse(reloadRoles.isInvitee());
+		Assert.assertTrue(reloadRoles.isAdministrator());
+	}
+
+	/**
+	 * A user manager can grant and remove the author role.
+	 */
+	@Test
+	public void updateRoles_userManagerAuthor() throws IOException, URISyntaxException {
+		IdentityWithLogin userManager = JunitTestHelper.createAndPersistRndUser("usermanager-4");
+		organisationService.addMember(userManager.getIdentity(), OrganisationRoles.usermanager, userManager.getIdentity());
+		Identity user = JunitTestHelper.createAndPersistIdentityAsRndUser("user-roles-4");
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection(userManager);
+		RolesVO roles = new RolesVO();
+		roles.setAuthor(true);
+		Assert.assertEquals(200, postRoles(conn, user, roles));
+		Assert.assertTrue(securityManager.getRoles(user).isAuthor());
+
+		roles.setAuthor(false);
+		Assert.assertEquals(200, postRoles(conn, user, roles));
+		Roles reloadRoles = securityManager.getRoles(user);
+		Assert.assertFalse(reloadRoles.isAuthor());
+		Assert.assertTrue(reloadRoles.hasRole(OrganisationRoles.user));
+		conn.shutdown();
+	}
+
+	/**
+	 * The roles not available in RolesVO stay unchanged.
+	 */
+	@Test
+	public void updateRoles_keepOtherRoles() throws IOException, URISyntaxException {
+		Identity user = JunitTestHelper.createAndPersistIdentityAsRndUser("user-roles-5");
+		List<OrganisationRoles> otherRoles = List.of(OrganisationRoles.lecturemanager, OrganisationRoles.projectmanager,
+				OrganisationRoles.qualitymanager, OrganisationRoles.linemanager, OrganisationRoles.educationmanager,
+				OrganisationRoles.principal, OrganisationRoles.rolesmanager);
+		for(OrganisationRoles role:otherRoles) {
+			organisationService.addMember(user, role, JunitTestHelper.getDefaultActor());
+		}
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection("administrator", "openolat");
+		RolesVO roles = new RolesVO();
+		roles.setAuthor(true);
+		Assert.assertEquals(200, postRoles(conn, user, roles));
+		conn.shutdown();
+
+		Roles reloadRoles = securityManager.getRoles(user);
+		Assert.assertTrue(reloadRoles.isAuthor());
+		for(OrganisationRoles role:otherRoles) {
+			Assert.assertTrue("Role lost: " + role, reloadRoles.hasRole(role));
+		}
+	}
+
+	/**
+	 * A user without roles in the default organisation returns a 409.
+	 */
+	@Test
+	public void updateRoles_notInDefaultOrganisation() throws IOException, URISyntaxException {
+		Organisation otherOrganisation = organisationService.createOrganisation("Org-roles-none", "Org-roles-none", "", null, null, JunitTestHelper.getDefaultActor());
+		Identity user = JunitTestHelper.createAndPersistIdentityAsRndUser("user-roles-6", otherOrganisation, null);
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection("administrator", "openolat");
+		RolesVO roles = new RolesVO();
+		roles.setAuthor(true);
+		Assert.assertEquals(409, postRoles(conn, user, roles));
+		conn.shutdown();
+
+		Assert.assertFalse(securityManager.getRoles(user).isAuthor());
+	}
+
+	/**
+	 * An administrator can set and remove the guest role.
+	 */
+	@Test
+	public void updateRoles_adminGuest() throws IOException, URISyntaxException {
+		Identity user = JunitTestHelper.createAndPersistIdentityAsRndUser("user-roles-7");
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection("administrator", "openolat");
+		RolesVO roles = new RolesVO();
+		roles.setGuestOnly(true);
+		Assert.assertEquals(200, postRoles(conn, user, roles));
+		Assert.assertTrue(securityManager.getRoles(user).isGuestOnly());
+
+		roles.setGuestOnly(false);
+		Assert.assertEquals(200, postRoles(conn, user, roles));
+		Roles reloadRoles = securityManager.getRoles(user);
+		Assert.assertFalse(reloadRoles.isGuestOnly());
+		Assert.assertTrue(reloadRoles.hasRole(OrganisationRoles.user));
+		conn.shutdown();
+	}
+
+	private int postRoles(RestConnection conn, Identity identity, RolesVO roles) throws IOException, URISyntaxException {
+		URI request = UriBuilder.fromUri(getContextURI()).path("users").path(identity.getKey().toString()).path("roles").build();
+		HttpPost method = conn.createPost(request, MediaType.APPLICATION_JSON);
+		conn.addJsonEntity(method, roles);
+		HttpResponse response = conn.execute(method);
+		int statusCode = response.getStatusLine().getStatusCode();
+		EntityUtils.consume(response.getEntity());
+		dbInstance.commitAndCloseSession();
+		return statusCode;
+	}
+
 	@Test
 	public void testGetStatus() throws IOException, URISyntaxException {
 		//create an author

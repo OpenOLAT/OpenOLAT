@@ -19,12 +19,14 @@
  */
 package org.olat.core.commons.services.webdav;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 import org.apache.http.Header;
@@ -33,6 +35,7 @@ import org.apache.http.client.methods.HttpDelete;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpOptions;
 import org.apache.http.client.methods.HttpPut;
+import org.apache.http.entity.ByteArrayEntity;
 import org.apache.http.entity.InputStreamEntity;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.util.EntityUtils;
@@ -983,6 +986,245 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 		return deployTestCourse(author, null, "Mkdirs", courseWithForumsUrl);
 	}
 
+	/**
+	 * Two users upload partially to the same relative path (which resolves to
+	 * their own personal folders). The second user must not get any byte of
+	 * the first user (OO-10137).
+	 */
+	@Test
+	public void testPartialPut_noContentOfOtherUser()
+	throws IOException, URISyntaxException {
+		IdentityWithLogin userA = createAndPersistRndUser("webdav-pput-a-");
+		IdentityWithLogin userB = createAndPersistRndUser("webdav-pput-b-");
+		String filename = "secret-" + UUID.randomUUID() + ".txt";
+		int numOfTempFiles = countPartialPutTempFiles();
+		
+		try(WebDAVConnection connA = new WebDAVConnection();
+				WebDAVConnection connB = new WebDAVConnection()) {
+			connA.setCredentials(userA);
+			connB.setCredentials(userB);
+			URI uriA = privateFileUri(connA, filename);
+			URI uriB = privateFileUri(connB, filename);
+			
+			String secret = "This is the secret content of user A: 123456";
+			Assert.assertEquals(201, partialPut(connA, uriA, "bytes 0-43/44", secret));
+			Assert.assertEquals(secret, getContent(connA, uriA));
+			Assert.assertNull(getContent(connB, uriB));
+			
+			Assert.assertEquals(201, partialPut(connB, uriB, "bytes 0-0/44", "X"));
+			Assert.assertEquals("X", getContent(connB, uriB));
+			// file of user A is unchanged
+			Assert.assertEquals(secret, getContent(connA, uriA));
+		}
+		Assert.assertEquals(numOfTempFiles, countPartialPutTempFiles());
+	}
+	
+	/**
+	 * Reverse order of {@link #testPartialPut_noContentOfOtherUser()}.
+	 */
+	@Test
+	public void testPartialPut_noContentOfOtherUserReverse()
+	throws IOException, URISyntaxException {
+		IdentityWithLogin userA = createAndPersistRndUser("webdav-pput-a-");
+		IdentityWithLogin userB = createAndPersistRndUser("webdav-pput-b-");
+		String filename = "secret-" + UUID.randomUUID() + ".txt";
+		
+		try(WebDAVConnection connA = new WebDAVConnection();
+				WebDAVConnection connB = new WebDAVConnection()) {
+			connA.setCredentials(userA);
+			connB.setCredentials(userB);
+			URI uriA = privateFileUri(connA, filename);
+			URI uriB = privateFileUri(connB, filename);
+			
+			String contentB = "Content of user B";
+			Assert.assertEquals(201, partialPut(connB, uriB, "bytes 0-16/17", contentB));
+			Assert.assertEquals(201, partialPut(connA, uriA, "bytes 0-0/17", "Y"));
+			Assert.assertEquals("Y", getContent(connA, uriA));
+			Assert.assertEquals(contentB, getContent(connB, uriB));
+		}
+	}
+	
+	/**
+	 * Upload a file in two chunks: the existing content of the user is kept
+	 * and the second range is appended.
+	 */
+	@Test
+	public void testPartialPut_resume()
+	throws IOException, URISyntaxException {
+		IdentityWithLogin user = createAndPersistRndUser("webdav-pput-");
+		String filename = "resume-" + UUID.randomUUID() + ".txt";
+		int numOfTempFiles = countPartialPutTempFiles();
+		
+		try(WebDAVConnection conn = new WebDAVConnection()) {
+			conn.setCredentials(user);
+			URI uri = privateFileUri(conn, filename);
+			
+			Assert.assertEquals(201, partialPut(conn, uri, "bytes 0-5/11", "Hello "));
+			Assert.assertEquals("Hello ", getContent(conn, uri));
+			Assert.assertEquals(204, partialPut(conn, uri, "bytes 6-10/11", "World"));
+			Assert.assertEquals("Hello World", getContent(conn, uri));
+			// overwrite a range in the middle
+			Assert.assertEquals(204, partialPut(conn, uri, "bytes 0-4/11", "HELLO"));
+			Assert.assertEquals("HELLO World", getContent(conn, uri));
+			// declare a shorter resource: truncate
+			Assert.assertEquals(204, partialPut(conn, uri, "bytes 0-1/2", "Hi"));
+			Assert.assertEquals("Hi", getContent(conn, uri));
+		}
+		Assert.assertEquals(numOfTempFiles, countPartialPutTempFiles());
+		
+		String publicPath = FolderConfig.getUserHome(user.getIdentity()) + "/private";
+		VFSContainer vfsPublic = VFSManager.olatRootContainer(publicPath, null);
+		VFSItem item = vfsPublic.resolve(filename);
+		Assert.assertTrue(item instanceof VFSLeaf);
+		Assert.assertEquals(2L, ((VFSLeaf)item).getSize());
+	}
+	
+	/**
+	 * A PUT without Content-Range is not changed.
+	 */
+	@Test
+	public void testPut_withoutContentRange()
+	throws IOException, URISyntaxException {
+		IdentityWithLogin user = createAndPersistRndUser("webdav-pput-");
+		String filename = "full-" + UUID.randomUUID() + ".txt";
+		
+		try(WebDAVConnection conn = new WebDAVConnection()) {
+			conn.setCredentials(user);
+			URI uri = privateFileUri(conn, filename);
+			
+			Assert.assertEquals(201, partialPut(conn, uri, null, "First version"));
+			Assert.assertEquals("First version", getContent(conn, uri));
+			Assert.assertEquals(204, partialPut(conn, uri, null, "Second"));
+			Assert.assertEquals("Second", getContent(conn, uri));
+		}
+		
+		String publicPath = FolderConfig.getUserHome(user.getIdentity()) + "/private";
+		VFSContainer vfsPublic = VFSManager.olatRootContainer(publicPath, null);
+		VFSItem item = vfsPublic.resolve(filename);
+		Assert.assertTrue(item instanceof VFSLeaf);
+		Assert.assertEquals(6L, ((VFSLeaf)item).getSize());
+	}
+	
+	/**
+	 * A malformed Content-Range returns 400 and doesn't change the file.
+	 */
+	@Test
+	public void testPartialPut_malformedContentRange()
+	throws IOException, URISyntaxException {
+		IdentityWithLogin user = createAndPersistRndUser("webdav-pput-");
+		String filename = "malformed-" + UUID.randomUUID() + ".txt";
+		int numOfTempFiles = countPartialPutTempFiles();
+		
+		try(WebDAVConnection conn = new WebDAVConnection()) {
+			conn.setCredentials(user);
+			URI uri = privateFileUri(conn, filename);
+			
+			Assert.assertEquals(201, partialPut(conn, uri, null, "original"));
+			
+			Assert.assertEquals(400, partialPut(conn, uri, "bytes 5-1/10", "Hello"));
+			Assert.assertEquals(400, partialPut(conn, uri, "items 0-1/2", "He"));
+			Assert.assertEquals(400, partialPut(conn, uri, "bytes 0-1", "He"));
+			Assert.assertEquals(400, partialPut(conn, uri, "bytes a-b/c", "He"));
+			Assert.assertEquals("original", getContent(conn, uri));
+		}
+		Assert.assertEquals(numOfTempFiles, countPartialPutTempFiles());
+	}
+	
+	/**
+	 * The body doesn't match the length of the range: 400, no file created.
+	 */
+	@Test
+	public void testPartialPut_wrongNumberOfBytes()
+	throws IOException, URISyntaxException {
+		IdentityWithLogin user = createAndPersistRndUser("webdav-pput-");
+		String filename = "wrong-" + UUID.randomUUID() + ".txt";
+		int numOfTempFiles = countPartialPutTempFiles();
+		
+		try(WebDAVConnection conn = new WebDAVConnection()) {
+			conn.setCredentials(user);
+			URI uri = privateFileUri(conn, filename);
+			
+			// too few bytes
+			Assert.assertEquals(400, partialPut(conn, uri, "bytes 0-9/10", "abc"));
+			Assert.assertNull(getContent(conn, uri));
+			// too many bytes
+			Assert.assertEquals(400, partialPut(conn, uri, "bytes 0-1/10", "abcdef"));
+			Assert.assertNull(getContent(conn, uri));
+		}
+		Assert.assertEquals(numOfTempFiles, countPartialPutTempFiles());
+	}
+	
+	/**
+	 * A request of 1 byte which declares a huge total length must not
+	 * create a huge file.
+	 */
+	@Test
+	public void testPartialPut_hugeDeclaredLength()
+	throws IOException, URISyntaxException {
+		IdentityWithLogin user = createAndPersistRndUser("webdav-pput-");
+		String filename = "huge-" + UUID.randomUUID() + ".txt";
+		int numOfTempFiles = countPartialPutTempFiles();
+		
+		try(WebDAVConnection conn = new WebDAVConnection()) {
+			conn.setCredentials(user);
+			URI uri = privateFileUri(conn, filename);
+			
+			// 1 byte at the offset 1 TB: would leave a gap
+			Assert.assertEquals(400, partialPut(conn, uri, "bytes 1099511627775-1099511627775/1099511627776", "X"));
+			Assert.assertNull(getContent(conn, uri));
+			
+			// 1 byte at the start of a declared 1 TB file: only 1 byte is stored
+			Assert.assertEquals(201, partialPut(conn, uri, "bytes 0-0/1099511627776", "X"));
+			Assert.assertEquals("X", getContent(conn, uri));
+			
+			// gap after existing content
+			Assert.assertEquals(400, partialPut(conn, uri, "bytes 2-2/1099511627776", "Y"));
+			Assert.assertEquals("X", getContent(conn, uri));
+		}
+		Assert.assertEquals(numOfTempFiles, countPartialPutTempFiles());
+	}
+	
+	private URI privateFileUri(WebDAVConnection conn, String filename)
+	throws IOException, URISyntaxException {
+		URI privateUri = conn.getBaseURI().path("webdav").path("home").path("private").build();
+		conn.propfind(privateUri, 1);
+		return UriBuilder.fromUri(privateUri).path(filename).build();
+	}
+	
+	private int partialPut(WebDAVConnection conn, URI uri, String contentRange, String content)
+	throws IOException, URISyntaxException {
+		HttpPut put = conn.createPut(uri);
+		if(contentRange != null) {
+			put.addHeader("Content-Range", contentRange);
+		}
+		put.setEntity(new ByteArrayEntity(content.getBytes(StandardCharsets.UTF_8)));
+		HttpResponse response = conn.execute(put);
+		EntityUtils.consume(response.getEntity());
+		return response.getStatusLine().getStatusCode();
+	}
+	
+	/**
+	 * @return The content of the file or null if the file doesn't exist
+	 */
+	private String getContent(WebDAVConnection conn, URI uri)
+	throws IOException, URISyntaxException {
+		HttpGet get = conn.createGet(uri);
+		HttpResponse response = conn.execute(get);
+		int status = response.getStatusLine().getStatusCode();
+		if(status == 404) {
+			EntityUtils.consume(response.getEntity());
+			return null;
+		}
+		Assert.assertEquals(200, status);
+		return EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+	}
+	
+	private int countPartialPutTempFiles() {
+		File tempDir = new File(System.getProperty("java.io.tmpdir"));
+		String[] files = tempDir.list((dir, name) -> name.startsWith("put-part-"));
+		return files == null ? 0 : files.length;
+	}
+	
 	private RepositoryEntry deployTestCourse(Identity author, Identity coAuthor)
 	throws URISyntaxException {
 		URL courseWithForumsUrl = CoursePublishTest.class.getResource("myCourseWS.zip");
