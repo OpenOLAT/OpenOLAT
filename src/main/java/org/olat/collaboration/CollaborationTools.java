@@ -540,7 +540,7 @@ public class CollaborationTools implements Serializable {
 				initialPage = initialPage.substring(0, initialPage.length() - 2);
 			}
 		}
-		return WikiManager.getInstance().createWikiMainController(ureq, wControl, ores, callback, DryRunAssessmentProvider.create(), initialPage);
+		return WikiManager.getInstance().createWikiMainController(ureq, wControl, ores, null, null, callback, DryRunAssessmentProvider.create(), initialPage);
 	}
 	
 	/**

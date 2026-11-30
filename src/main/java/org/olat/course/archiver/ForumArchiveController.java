@@ -41,7 +41,10 @@ import org.olat.course.CourseFactory;
 import org.olat.course.ICourse;
 import org.olat.course.assessment.model.AssessmentNodeData;
 import org.olat.course.nodes.CourseNode;
+import org.olat.course.nodes.FOCourseNode;
+import org.olat.modules.fo.Forum;
 import org.olat.modules.fo.archiver.ForumReportExportResource;
+import org.olat.modules.fo.archiver.ForumReportExportResource.ForumExportInfos;
 
 /**
  * Extended GenericArchiveController for Forum specific actions and buttons like generating statistical reports
@@ -133,7 +136,15 @@ public class ForumArchiveController extends GenericArchiveController {
 	private void doExportReport(UserRequest ureq, Date beginDate, Date endDate, List<String> selectedOrgaKeys) {
 		ICourse course = CourseFactory.loadCourse(ores);
 		// trigger export and dispatch its result as .xlsx
-		ForumReportExportResource foReportExport = new ForumReportExportResource(courseNodes, course, getTranslator(), beginDate, endDate, selectedOrgaKeys);
+		List<ForumExportInfos> exportInfosList = new ArrayList<>();
+		for(CourseNode courseNode:courseNodes) {
+			if(courseNode instanceof FOCourseNode foNode) {
+				Forum forum = foNode.loadOrCreateForum(course.getCourseEnvironment());
+				exportInfosList.add(new ForumExportInfos(forum, foNode.getLongTitle(), foNode.getIdent()));
+			}
+		}
+		
+		ForumReportExportResource foReportExport = new ForumReportExportResource(exportInfosList, course.getCourseTitle(), getTranslator(), beginDate, endDate, selectedOrgaKeys);
 		ureq.getDispatchResult().setResultingMediaResource(foReportExport);
 	}
 

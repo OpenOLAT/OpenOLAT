@@ -110,6 +110,7 @@ import org.olat.modules.wiki.gui.components.wikiToHtml.WikiMarkupComponent;
 import org.olat.modules.wiki.portfolio.WikiMediaHandler;
 import org.olat.modules.wiki.versioning.ChangeInfo;
 import org.olat.modules.wiki.versioning.HistoryTableDateModel;
+import org.olat.repository.RepositoryEntry;
 import org.olat.search.SearchModule;
 import org.olat.search.SearchServiceUIFactory;
 import org.olat.search.SearchServiceUIFactory.DisplayOption;
@@ -137,6 +138,9 @@ public class WikiMainController extends BasicController implements Activateable2
 	private String pageId;
 	private VFSContainer wikiContainer;
 	private OLATResourceable ores;
+	private final String subIdent;
+	private final RepositoryEntry courseEntry;
+	
 	private VelocityContainer articleContent, navigationContent, discussionContent, editContent, content,
 			versioningContent, imageDisplay;
 	private ForumController forumController;
@@ -195,7 +199,8 @@ public class WikiMainController extends BasicController implements Activateable2
 	private NotificationsManager notificationsManager;
 
 	public WikiMainController(UserRequest ureq, WindowControl wControl, OLATResourceable ores,
-			WikiSecurityCallback securityCallback, WikiAssessmentProvider assessmentProvider, String initialPageName) {
+			RepositoryEntry courseEntry, String subIdent, WikiSecurityCallback securityCallback,
+			WikiAssessmentProvider assessmentProvider, String initialPageName) {
 		super(ureq, wControl);
 
 		this.wikiContainer = WikiManager.getInstance().getWikiRootContainer(ores);
@@ -203,6 +208,8 @@ public class WikiMainController extends BasicController implements Activateable2
 		this.securityCallback = securityCallback;
 		this.subsContext = securityCallback.getSubscriptionContext();
 		this.assessmentProvider = assessmentProvider;
+		this.courseEntry = courseEntry;
+		this.subIdent = subIdent;
 
 		WikiPage page = null;
 		Wiki wiki = getWiki();
@@ -734,7 +741,7 @@ public class WikiMainController extends BasicController implements Activateable2
 					getWindowControl());
 
 			removeAsListenerAndDispose(forumController);
-			forumController = new ForumController(ureq, bwControl, forum, forumCallback, false);
+			forumController = new ForumController(ureq, bwControl, courseEntry, subIdent, forum, forumCallback, false);
 			listenTo(forumController);
 			discussionContent.put("articleforum", forumController.getInitialComponent());
 		}
