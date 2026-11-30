@@ -524,6 +524,24 @@ public class VelocityRenderDecorator implements Closeable {
 		return sb;
 	}
 
+	/**
+	 * Renders the header row of a titled, optionally collapsible section in the
+	 * title style at the given heading level, see
+	 * {@link org.olat.core.gui.components.sections.SectionHeaderRenderer}. The
+	 * look stays the one of the default h4 title.
+	 *
+	 * @param id id of the collapsible content element this header controls
+	 * @param title the already translated title
+	 * @param headingLevel heading level 2 to 6, out of range renders the default h4
+	 * @param collapsible whether the header is a toggle or plain text
+	 * @param expanded initial state, ignored if not collapsible
+	 */
+	public StringOutput sectionHeader(String id, String title, int headingLevel, boolean collapsible, boolean expanded) {
+		StringOutput sb = new StringOutput(192);
+		SectionHeaderRenderer.render(sb, id, title, Level.TITLE, headingLevel, collapsible, expanded, renderer.getTranslator());
+		return sb;
+	}
+
 	public StringOutput contextHelpWithWrapper(String page) {
 		StringOutput sb = new StringOutput(192);
 		if (getHelpModule().isManualEnabled()) {

@@ -43,6 +43,11 @@ public class SectionHeaderRenderer {
 		SUB_TITLE
 	}
 
+	/** The heading level of the title style if none is given: h4. */
+	public static final int DEFAULT_HEADING_LEVEL = 4;
+	public static final int MIN_HEADING_LEVEL = 2;
+	public static final int MAX_HEADING_LEVEL = 6;
+
 	private SectionHeaderRenderer() {
 		//
 	}
@@ -58,8 +63,30 @@ public class SectionHeaderRenderer {
 	 */
 	public static void render(StringOutput sb, String id, String title, Level level,
 			boolean collapsible, boolean expanded, Translator translator) {
-		String tag = level == Level.SUB_TITLE ? "div" : "h4";
+		render(sb, id, title, level, DEFAULT_HEADING_LEVEL, collapsible, expanded, translator);
+	}
+
+	/**
+	 * As {@link #render(StringOutput, String, String, Level, boolean, boolean, Translator)},
+	 * with the heading level of the title style, for a section that sits at
+	 * another place in the heading hierarchy of the page than below an h3.
+	 * A level other than 4 keeps the look of the h4 title (Bootstrap class
+	 * <code>h4</code>), only the semantic level changes.
+	 *
+	 * @param headingLevel the heading level 2 to 6 of the title style, a value
+	 *        out of this range renders the default h4. Ignored for the
+	 *        sub-title style, which is no heading element.
+	 */
+	public static void render(StringOutput sb, String id, String title, Level level, int headingLevel,
+			boolean collapsible, boolean expanded, Translator translator) {
+		if (headingLevel < MIN_HEADING_LEVEL || headingLevel > MAX_HEADING_LEVEL) {
+			headingLevel = DEFAULT_HEADING_LEVEL;
+		}
+		String tag = level == Level.SUB_TITLE ? "div" : "h" + headingLevel;
 		String titleCssClass = level == Level.SUB_TITLE ? "o_section_sub_title" : "o_section_title";
+		if (level != Level.SUB_TITLE && headingLevel != DEFAULT_HEADING_LEVEL) {
+			titleCssClass += " h4";
+		}
 
 		sb.append("<").append(tag).append(" class=\"").append(titleCssClass);
 		if (collapsible) {

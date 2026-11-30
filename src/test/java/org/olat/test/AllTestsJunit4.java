@@ -1083,6 +1083,7 @@ import org.junit.runners.Suite;
 	org.olat.user.propertyhandlers.ui.UsrPropCfgManagerTest.class,
 	org.olat.core.gui.components.form.flexible.impl.elements.FileElementRendererTest.class,
 	org.olat.core.gui.components.progressbar.ProgressBarRendererTest.class,
+	org.olat.core.gui.components.sections.SectionHeaderRendererTest.class,
 	// Must be at the end
 	org.olat.core.commons.services.license.ui.LicenseSelectionConfigTest.class,
 	/**
