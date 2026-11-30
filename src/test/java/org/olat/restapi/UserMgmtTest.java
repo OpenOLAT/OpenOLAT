@@ -1564,7 +1564,7 @@ public class UserMgmtTest extends OlatRestTestCase {
 		HttpResponse<InputStream> updateResponse = conn.execute(updateMethod);
 		int  statusCode = updateResponse.statusCode();
 		Assert.assertEquals(403, statusCode);
-		RestConnection.consume(updateResponse);
+		ConnectionUtilities.consume(updateResponse);
 		
 		Identity identity = securityManager.loadIdentityByKey(adminVo.getKey());
 		Assert.assertNotEquals(newEmail, identity.getUser().getEmail());
@@ -1801,7 +1801,7 @@ public class UserMgmtTest extends OlatRestTestCase {
 		roles.setAuthor(true);
 		RestConnection conn = new RestConnection(userManagerB);
 		Assert.assertEquals(403, postRoles(conn, admin, roles));
-		conn.shutdown();
+		conn.close();
 
 		Roles reloadRoles = securityManager.getRoles(admin);
 		Assert.assertFalse(reloadRoles.isAuthor());
@@ -1826,7 +1826,7 @@ public class UserMgmtTest extends OlatRestTestCase {
 		roles.setOlatAdmin(true);
 		RestConnection conn = new RestConnection(adminB);
 		Assert.assertEquals(403, postRoles(conn, user, roles));
-		conn.shutdown();
+		conn.close();
 
 		Roles reloadRoles = securityManager.getRoles(user);
 		Assert.assertFalse(reloadRoles.isAdministrator());
@@ -1851,7 +1851,7 @@ public class UserMgmtTest extends OlatRestTestCase {
 		RolesVO inviteeRoles = new RolesVO();
 		inviteeRoles.setInvitee(true);
 		Assert.assertEquals(403, postRoles(conn, admin, inviteeRoles));
-		conn.shutdown();
+		conn.close();
 
 		Roles reloadRoles = securityManager.getRoles(admin);
 		Assert.assertFalse(reloadRoles.isGuestOnly());
@@ -1881,7 +1881,7 @@ public class UserMgmtTest extends OlatRestTestCase {
 		Roles reloadRoles = securityManager.getRoles(user);
 		Assert.assertFalse(reloadRoles.isAuthor());
 		Assert.assertTrue(reloadRoles.hasRole(OrganisationRoles.user));
-		conn.shutdown();
+		conn.close();
 	}
 
 	/**
@@ -1903,7 +1903,7 @@ public class UserMgmtTest extends OlatRestTestCase {
 		RolesVO roles = new RolesVO();
 		roles.setAuthor(true);
 		Assert.assertEquals(200, postRoles(conn, user, roles));
-		conn.shutdown();
+		conn.close();
 
 		Roles reloadRoles = securityManager.getRoles(user);
 		Assert.assertTrue(reloadRoles.isAuthor());
@@ -1926,7 +1926,7 @@ public class UserMgmtTest extends OlatRestTestCase {
 		RolesVO roles = new RolesVO();
 		roles.setAuthor(true);
 		Assert.assertEquals(409, postRoles(conn, user, roles));
-		conn.shutdown();
+		conn.close();
 
 		Assert.assertFalse(securityManager.getRoles(user).isAuthor());
 	}
@@ -1951,7 +1951,7 @@ public class UserMgmtTest extends OlatRestTestCase {
 		Roles reloadRoles = securityManager.getRoles(user);
 		Assert.assertFalse(reloadRoles.isGuestOnly());
 		Assert.assertTrue(reloadRoles.hasRole(OrganisationRoles.user));
-		conn.shutdown();
+		conn.close();
 	}
 
 	private int postRoles(RestConnection conn, Identity identity, RolesVO roles)
@@ -1960,7 +1960,11 @@ public class UserMgmtTest extends OlatRestTestCase {
 		HttpRequest method = conn.createPost(request, roles, MediaType.APPLICATION_JSON);
 		HttpResponse<InputStream> response = conn.execute(method);
 		int statusCode = response.statusCode();
-		ConnectionUtilities.consume(response);
+		if(statusCode == 200) {
+			conn.parse(response, RolesVO.class);
+		} else {
+			ConnectionUtilities.consume(response);
+		}
 		dbInstance.commitAndCloseSession();
 		return statusCode;
 	}
@@ -2670,7 +2674,7 @@ public class UserMgmtTest extends OlatRestTestCase {
 		HttpRequest method = conn.createPost(request, portrait, "portrait.jpg", List.of(), MediaType.APPLICATION_JSON);
 		HttpResponse<InputStream> response = conn.execute(method);
 		assertEquals(200, response.statusCode());
-		RestConnection.consume(response);
+		ConnectionUtilities.consume(response);
 		
 		//check 200
 		URI headMasterRequest = UriBuilder.fromUri(getContextURI())
@@ -2678,7 +2682,7 @@ public class UserMgmtTest extends OlatRestTestCase {
 		HttpRequest headMasterMethod = conn.createHead(headMasterRequest, MediaType.APPLICATION_OCTET_STREAM);
 		HttpResponse<InputStream> headMasterResponse = conn.execute(headMasterMethod);
 		assertEquals(200, headMasterResponse.statusCode());
-		RestConnection.consume(headMasterResponse);
+		ConnectionUtilities.consume(headMasterResponse);
 		
 		//check 200
 		URI headBigRequest = UriBuilder.fromUri(getContextURI())
@@ -2686,7 +2690,7 @@ public class UserMgmtTest extends OlatRestTestCase {
 		HttpRequest headBigMethod = conn.createHead(headBigRequest, MediaType.APPLICATION_OCTET_STREAM);
 		HttpResponse<InputStream> headBigResponse = conn.execute(headBigMethod);
 		assertEquals(200, headBigResponse.statusCode());
-		RestConnection.consume(headBigResponse);
+		ConnectionUtilities.consume(headBigResponse);
 		
 		//check 200
 		URI headSmallRequest = UriBuilder.fromUri(getContextURI())
@@ -2694,7 +2698,7 @@ public class UserMgmtTest extends OlatRestTestCase {
 		HttpRequest headSmallMethod = conn.createHead(headSmallRequest, MediaType.APPLICATION_OCTET_STREAM);
 		HttpResponse<InputStream> headSmallResponse = conn.execute(headSmallMethod);
 		assertEquals(200, headSmallResponse.statusCode());
-		RestConnection.consume(headSmallResponse);
+		ConnectionUtilities.consume(headSmallResponse);
 		conn.close();
 	}
 	
@@ -2711,7 +2715,7 @@ public class UserMgmtTest extends OlatRestTestCase {
 		HttpRequest method = conn.createPut(request, MediaType.APPLICATION_JSON);
 		HttpResponse<InputStream> response = conn.execute(method);
 		Assert.assertEquals(200, response.statusCode());
-		RestConnection.consume(response);
+		ConnectionUtilities.consume(response);
 		
 		Identity renamedId = securityManager.loadIdentityByKey(id.getKey());
 		Assert.assertEquals(newUsername, renamedId.getUser().getNickName());

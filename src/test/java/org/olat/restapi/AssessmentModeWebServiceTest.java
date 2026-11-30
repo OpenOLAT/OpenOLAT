@@ -153,7 +153,7 @@ public class AssessmentModeWebServiceTest extends OlatRestTestCase {
 			.isNotNull()
 			.isEmpty();
 		
-		conn.shutdown();
+		conn.close();
 	}
 	
 	@Test
@@ -397,7 +397,7 @@ public class AssessmentModeWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
 		
-		conn.shutdown();
+		conn.close();
 	}
 	
 	@Test
@@ -564,7 +564,7 @@ public class AssessmentModeWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
 
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -589,7 +589,7 @@ public class AssessmentModeWebServiceTest extends OlatRestTestCase {
 		AssessmentMode reloadedMode = assessmentModeMgr.getAssessmentModeById(savedMode.getKey());
 		Assert.assertEquals("Assessment to not update", reloadedMode.getName());
 
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -610,7 +610,7 @@ public class AssessmentModeWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(404, response.statusCode());
 		ConnectionUtilities.consume(response);
 
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -634,7 +634,7 @@ public class AssessmentModeWebServiceTest extends OlatRestTestCase {
 		AssessmentMode notDeletedMode = assessmentModeMgr.getAssessmentModeById(savedMode.getKey());
 		Assert.assertNotNull(notDeletedMode);
 
-		conn.shutdown();
+		conn.close();
 	}
 
 	/**
@@ -724,7 +724,7 @@ public class AssessmentModeWebServiceTest extends OlatRestTestCase {
 		ConnectionUtilities.consume(deleteResponse);
 		Assert.assertNull(assessmentModeMgr.getAssessmentModeById(ownMode.getKey()));
 
-		conn.shutdown();
+		conn.close();
 	}
 
 	/**
@@ -763,7 +763,7 @@ public class AssessmentModeWebServiceTest extends OlatRestTestCase {
 		AssessmentMode savedAssessmentMode = assessmentModeMgr.getAssessmentModeById(savedAssessmentModeVo.getKey());
 		Assert.assertEquals("Mode of my organisation", savedAssessmentMode.getName());
 
-		conn.shutdown();
+		conn.close();
 	}
 
 	private AssessmentMode createAssessmentMode(RepositoryEntry entry, String name) {

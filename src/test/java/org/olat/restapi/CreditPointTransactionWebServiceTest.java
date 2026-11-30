@@ -135,6 +135,6 @@ public class CreditPointTransactionWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = conn.execute(method);
 		Assert.assertEquals(Status.FORBIDDEN.getStatusCode(), response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 	}
 }

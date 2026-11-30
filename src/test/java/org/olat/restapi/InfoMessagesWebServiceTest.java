@@ -88,7 +88,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		InfoMessageVO vo = conn.parse(response, InfoMessageVO.class);
 		Assert.assertEquals(msg.getKey(), vo.getKey());
 		Assert.assertEquals(msg.getTitle(), vo.getTitle());
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -103,7 +103,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(200, response.statusCode());
 		InfoMessageVO vo = conn.parse(response, InfoMessageVO.class);
 		Assert.assertEquals(msg.getKey(), vo.getKey());
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -118,7 +118,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = getMessage(conn, msg.getKey());
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -133,7 +133,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = getMessage(conn, msg.getKey());
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 	}
 
 	/**
@@ -154,7 +154,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(200, response.statusCode());
 		InfoMessageVO vo = conn.parse(response, InfoMessageVO.class);
 		Assert.assertEquals(msg.getKey(), vo.getKey());
-		conn.shutdown();
+		conn.close();
 	}
 	
 	@Test
@@ -169,7 +169,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		RestConnection conn = new RestConnection(participant);
 		HttpResponse<InputStream> response = getMessage(conn, msg.getKey());
 		Assert.assertEquals(403, response.statusCode());
-		conn.shutdown();
+		conn.close();
 	}
 	
 	/**
@@ -188,7 +188,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = getMessage(conn, msg.getKey());
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 	}
 	
 	@Test
@@ -204,7 +204,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = getMessage(conn, msg.getKey());
 		Assert.assertEquals(200, response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 	}
 	
 	/**
@@ -224,7 +224,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = getMessage(conn, msg.getKey());
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 	}
 	
 	@Test
@@ -238,7 +238,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = getMessage(conn, msg.getKey());
 		Assert.assertEquals(200, response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -248,7 +248,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = getMessage(conn, Long.valueOf(-23l));
 		Assert.assertEquals(404, response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -264,7 +264,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		InfoMessageVO vo = conn.parse(response, InfoMessageVO.class);
 		Assert.assertNotNull(vo.getKey());
 		Assert.assertEquals(owner.getKey(), vo.getAuthorKey());
-		conn.shutdown();
+		conn.close();
 
 		InfoMessage msg = infoMessageManager.loadInfoMessage(vo.getKey());
 		Assert.assertEquals(courseEntry.getOlatResource().getResourceableId(), msg.getResId());
@@ -288,7 +288,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(200, response.statusCode());
 		InfoMessageVO vo = conn.parse(response, InfoMessageVO.class);
 		Assert.assertEquals(owner.getKey(), vo.getAuthorKey());
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -303,7 +303,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(200, response.statusCode());
 		InfoMessageVO vo = conn.parse(response, InfoMessageVO.class);
 		Assert.assertEquals(owner.getKey(), vo.getAuthorKey());
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -318,7 +318,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = putMessage(conn, courseEntry.getOlatResource(), Long.toString(CodeHelper.getRAMUniqueID()), null);
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 
 		int count = infoMessageManager.countInfoMessageByResource(courseEntry.getOlatResource(), null, null, null, null);
 		Assert.assertEquals(0, count);
@@ -337,7 +337,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = putMessage(conn, courseEntry.getOlatResource(), Long.toString(CodeHelper.getRAMUniqueID()), null);
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -354,7 +354,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = conn.execute(method);
 		Assert.assertEquals(400, response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 	}
 	
 	@Test
@@ -372,7 +372,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = conn.execute(method);
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -387,7 +387,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(200, response.statusCode());
 		InfoMessageVO vo = conn.parse(response, InfoMessageVO.class);
 		Assert.assertEquals(msg.getKey(), vo.getKey());
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -404,7 +404,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(200, response.statusCode());
 		InfoMessageVO vo = conn.parse(response, InfoMessageVO.class);
 		Assert.assertEquals(msg.getKey(), vo.getKey());
-		conn.shutdown();
+		conn.close();
 	}
 	
 	@Test
@@ -420,7 +420,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = getMessage(conn, msg.getKey());
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 	}
 	
 	@Test
@@ -436,7 +436,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = getMessage(conn, msg.getKey());
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -451,7 +451,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = getMessage(conn, msg.getKey());
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -466,7 +466,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(200, response.statusCode());
 		InfoMessageVO vo = conn.parse(response, InfoMessageVO.class);
 		Assert.assertEquals(coach.getKey(), vo.getAuthorKey());
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -480,7 +480,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		HttpResponse<InputStream> response = putMessage(conn, group, null, null);
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
-		conn.shutdown();
+		conn.close();
 
 		int count = infoMessageManager.countInfoMessageByResource(group, null, null, null, null);
 		Assert.assertEquals(0, count);
@@ -498,7 +498,7 @@ public class InfoMessagesWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(200, response.statusCode());
 		InfoMessageVO vo = conn.parse(response, InfoMessageVO.class);
 		Assert.assertEquals(coach.getKey(), vo.getAuthorKey());
-		conn.shutdown();
+		conn.close();
 	}
 	
 	private RepositoryEntry deployInfoMessagesCourse(Identity owner, RepositoryEntryStatusEnum status) {

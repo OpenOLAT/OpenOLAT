@@ -141,7 +141,7 @@ public class CourseAssessmentModeWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
 		
-		conn.shutdown();
+		conn.close();
 	}
 	
 	@Test
@@ -195,7 +195,7 @@ public class CourseAssessmentModeWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
 
-		conn.shutdown();
+		conn.close();
 	}
 	
 	@Test
@@ -341,7 +341,7 @@ public class CourseAssessmentModeWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
 
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -365,7 +365,7 @@ public class CourseAssessmentModeWebServiceTest extends OlatRestTestCase {
 		AssessmentMode reloadedMode = assessmentModeMgr.getAssessmentModeById(mode.getKey());
 		Assert.assertEquals(mode.getName(), reloadedMode.getName());
 
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -385,7 +385,7 @@ public class CourseAssessmentModeWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(403, response.statusCode());
 		ConnectionUtilities.consume(response);
 
-		conn.shutdown();
+		conn.close();
 	}
 
 	@Test
@@ -406,7 +406,7 @@ public class CourseAssessmentModeWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals(404, response.statusCode());
 		ConnectionUtilities.consume(response);
 
-		conn.shutdown();
+		conn.close();
 	}
 
 	private AssessmentMode createAssessmentModeForCourseEntry() {
