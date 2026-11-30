@@ -104,7 +104,7 @@ public class CurriculumAutomationConfigDAOTest extends OlatTestCase {
 
 	@Test
 	public void createAndReload_curriculumElementConfig() {
-		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, null, null, null, curriculum);
 		dbInstance.commitAndCloseSession();
@@ -150,7 +150,7 @@ public class CurriculumAutomationConfigDAOTest extends OlatTestCase {
 
 	@Test
 	public void getConfigsByCurriculumElement_noRows() {
-		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, null, null, null, curriculum);
 		dbInstance.commitAndCloseSession();
@@ -194,7 +194,7 @@ public class CurriculumAutomationConfigDAOTest extends OlatTestCase {
 
 	@Test
 	public void deleteConfigsByCurriculumElement() {
-		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, null, null, null, curriculum);
 		dbInstance.commitAndCloseSession();
@@ -211,7 +211,7 @@ public class CurriculumAutomationConfigDAOTest extends OlatTestCase {
 
 	@Test
 	public void getConfigsByCurriculumElements_moreElementsThanQueryParametersAllow_returnsConfigs() {
-		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, null, null, null, curriculum);
 		dbInstance.commitAndCloseSession();

@@ -53,7 +53,7 @@ public class ExportMetadataToCurriculumDAOTest extends OlatTestCase {
 	@Test
 	public void createRelation() {
 		Identity actor = JunitTestHelper.getDefaultActor();
-		Curriculum curriculum = curriculumService.createCurriculum("MD-1", "METADATA 1", null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("MD-1", "METADATA 1", null, false, null, null);
 		
 		String title = "Some meta export relations";
 		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, ArchiveType.CURRICULUM, null, false,
@@ -77,7 +77,7 @@ public class ExportMetadataToCurriculumDAOTest extends OlatTestCase {
 	@Test
 	public void deleteRelation() {
 		Identity actor = JunitTestHelper.getDefaultActor();
-		Curriculum curriculum = curriculumService.createCurriculum("MD-2", "METADATA 2", null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("MD-2", "METADATA 2", null, false, null, null);
 		
 		String title = "Will be deleted";
 		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, ArchiveType.CURRICULUM, null, false,

@@ -59,7 +59,7 @@ public class CurriculumElementAuditLogDAOTest extends OlatTestCase {
 	@Test
 	public void createCurriculumElementAuditLog() {
 		Identity actor = JunitTestHelper.getDefaultActor();
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-audit-1", "Curriculum for audit", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-audit-1", "Curriculum for audit", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-1", "1. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -85,7 +85,7 @@ public class CurriculumElementAuditLogDAOTest extends OlatTestCase {
 	
 	@Test
 	public void loadCurriculumElementAuditLog() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-audit-1", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-audit-1", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-1", "1. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -114,7 +114,7 @@ public class CurriculumElementAuditLogDAOTest extends OlatTestCase {
 	
 	@Test
 	public void deleteCurriculumElementAuditLog() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-audit-1", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-audit-1", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-1", "1. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

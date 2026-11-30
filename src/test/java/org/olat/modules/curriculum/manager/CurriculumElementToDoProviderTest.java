@@ -418,7 +418,7 @@ public class CurriculumElementToDoProviderTest extends OlatTestCase {
 	@Test
 	public void shouldCountOnlyToDoTasksOfAccessibleElements_forCurriculumOwner() {
 		Identity manager = JunitTestHelper.createAndPersistIdentityAsRndUser(random());
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		curriculumService.addMember(curriculum, manager, CurriculumRoles.curriculumowner);
 		CurriculumElement element1 = createCurriculumElement(curriculum);
 		CurriculumElement element2 = createCurriculumElement(curriculum);
@@ -435,7 +435,7 @@ public class CurriculumElementToDoProviderTest extends OlatTestCase {
 	@Test
 	public void shouldListOnlyToDoTasksOfAccessibleElements_forCurriculumOwner() {
 		Identity manager = JunitTestHelper.createAndPersistIdentityAsRndUser(random());
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		curriculumService.addMember(curriculum, manager, CurriculumRoles.curriculumowner);
 		CurriculumElement element = createCurriculumElement(curriculum);
 		CurriculumElement foreignElement = createCurriculumElement(null, null);
@@ -453,7 +453,7 @@ public class CurriculumElementToDoProviderTest extends OlatTestCase {
 	@Test
 	public void shouldCountOnlyToDoTasksOfOwnedElement_forElementOwner() {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser(random());
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		CurriculumElement ownedElement = createCurriculumElement(curriculum);
 		CurriculumElement otherElement = createCurriculumElement(curriculum);
 		curriculumService.addMember(ownedElement, owner, CurriculumRoles.curriculumelementowner, owner);
@@ -470,7 +470,7 @@ public class CurriculumElementToDoProviderTest extends OlatTestCase {
 	public void shouldCountNoToDoTasks_forIdentityWithoutAccess() {
 		Identity manager = JunitTestHelper.createAndPersistIdentityAsRndUser(random());
 		Identity noManager = JunitTestHelper.createAndPersistIdentityAsRndUser(random());
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		curriculumService.addMember(curriculum, manager, CurriculumRoles.curriculumowner);
 		CurriculumElement element = createCurriculumElement(curriculum);
 		createCurriculumElementTask(manager, element);
@@ -485,7 +485,7 @@ public class CurriculumElementToDoProviderTest extends OlatTestCase {
 		Identity manager = JunitTestHelper.createAndPersistIdentityAsRndUser(random());
 		Organisation organisation = organisationService.createOrganisation(random(), random(), null, null, null, manager);
 		organisationService.addMember(organisation, manager, OrganisationRoles.curriculummanager, manager);
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, organisation);
 		CurriculumElement element = createCurriculumElement(curriculum);
 		CurriculumElement foreignElement = createCurriculumElement(null, null);
 		createCurriculumElementTask(manager, element);
@@ -499,8 +499,8 @@ public class CurriculumElementToDoProviderTest extends OlatTestCase {
 	@Test
 	public void shouldCountOnlyToDoTasksOfGivenCurriculum_whenOriginIdIsSet() {
 		Identity manager = JunitTestHelper.createAndPersistIdentityAsRndUser(random());
-		Curriculum curriculum1 = curriculumService.createCurriculum(random(), random(), null, false, null);
-		Curriculum curriculum2 = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum1 = curriculumService.createCurriculum(random(), random(), null, false, null, null);
+		Curriculum curriculum2 = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		curriculumService.addMember(curriculum1, manager, CurriculumRoles.curriculumowner);
 		curriculumService.addMember(curriculum2, manager, CurriculumRoles.curriculumowner);
 		CurriculumElement element1 = createCurriculumElement(curriculum1);
@@ -518,7 +518,7 @@ public class CurriculumElementToDoProviderTest extends OlatTestCase {
 	@Test
 	public void shouldCountToDoTasksOfElementAndDescendants_forCurriculumOwner() {
 		Identity manager = JunitTestHelper.createAndPersistIdentityAsRndUser(random());
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		curriculumService.addMember(curriculum, manager, CurriculumRoles.curriculumowner);
 		CurriculumElement root = createCurriculumElement(curriculum);
 		CurriculumElement child = createChildElement(curriculum, root);
@@ -539,7 +539,7 @@ public class CurriculumElementToDoProviderTest extends OlatTestCase {
 	@Test
 	public void shouldCountOnlyAccessibleToDoTasksOfDescendants_forElementOwner() {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser(random());
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		CurriculumElement root = createCurriculumElement(curriculum);
 		CurriculumElement child = createChildElement(curriculum, root);
 		CurriculumElement otherChild = createChildElement(curriculum, root);
@@ -559,7 +559,7 @@ public class CurriculumElementToDoProviderTest extends OlatTestCase {
 	@Test
 	public void shouldCountActiveToDoTasksOfElementAndDescendants() {
 		Identity doer = JunitTestHelper.createAndPersistIdentityAsRndUser(random());
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		CurriculumElement root = createCurriculumElement(curriculum);
 		CurriculumElement child = createChildElement(curriculum, root);
 		CurriculumElement sibling = createCurriculumElement(curriculum);
@@ -598,7 +598,7 @@ public class CurriculumElementToDoProviderTest extends OlatTestCase {
 	}
 
 	private CurriculumElement createCurriculumElement(Date beginDate, Date endDate) {
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, beginDate, endDate, null, null,
 				CurriculumCalendars.disabled, CurriculumLectures.disabled, CurriculumLearningProgress.disabled,

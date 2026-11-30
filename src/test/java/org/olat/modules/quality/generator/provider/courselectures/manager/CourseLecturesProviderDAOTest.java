@@ -257,7 +257,7 @@ public class CourseLecturesProviderDAOTest extends OlatTestCase {
 		Identity teacher = JunitTestHelper.createAndPersistIdentityAsRndUser("");
 		Organisation organisation = organisationService.createOrganisation("org", "Org", null, null,
 				null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("Curriculum", "Curriculum", null, false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("Curriculum", "Curriculum", null, false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element", "Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

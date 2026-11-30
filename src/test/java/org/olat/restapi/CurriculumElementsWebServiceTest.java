@@ -129,7 +129,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	public void getCurriculumElements()
 	throws IOException, URISyntaxException, InterruptedException {
 		Organisation organisation = organisationService.createOrganisation("Curriculum org.", "curr-org", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-1", "Element 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -167,7 +167,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	public void getCurriculumElement()
 	throws IOException, URISyntaxException, InterruptedException {
 		Organisation organisation = organisationService.createOrganisation("Curriculum org.", "curr-org", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-1", "Element 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -190,7 +190,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	public void getCurriculumElementChildren()
 	throws IOException, URISyntaxException, InterruptedException {
 		Organisation organisation = organisationService.createOrganisation("Curriculum org.", "curr-org", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-1", "Element 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -240,7 +240,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
 
 		Organisation organisation = organisationService.createOrganisation("Curriculum org.", "curr-org", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-3", "Element 3",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -299,7 +299,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
 		
 		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum for 1.1",
-				"A curriculum accessible by REST API for elements", false, defaultUnitTestOrganisation);
+				"A curriculum accessible by REST API for elements", false, null, defaultUnitTestOrganisation);
 
 		CurriculumElementType elementType = curriculumService.createCurriculumElementType("Element-3-Type", "Element-3-Type", null, null);
 		elementType.setAllowedAsRootElement(true);
@@ -328,7 +328,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
 		
 		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum for 1.2",
-				"A curriculum accessible by REST API for elements", false, defaultUnitTestOrganisation);
+				"A curriculum accessible by REST API for elements", false, null, defaultUnitTestOrganisation);
 
 		CurriculumElementType elementType = curriculumService.createCurriculumElementType("Element-1.2-Type", "Element-1.2-Type", null, null);
 		elementType.setAllowedAsRootElement(false);
@@ -356,7 +356,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
 
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 2 ", "REST-p-2-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-5", "Element 5",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -414,8 +414,8 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
 
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 25", "REST-p-25-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum sourceCurriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Source Curriculum", "A source curriculum", false, organisation);
-		Curriculum targetCurriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Target Curriculum", "A target curriculum", false, organisation);
+		Curriculum sourceCurriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Source Curriculum", "A source curriculum", false, null, organisation);
+		Curriculum targetCurriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Target Curriculum", "A target curriculum", false, null, organisation);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-25", "Element2 5",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, sourceCurriculum);
@@ -477,7 +477,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
 
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 40", "REST-p-40-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum", false, null, organisation);
 		CurriculumElement implementation = curriculumService.createCurriculumElement("Element-40", "Element40",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -550,7 +550,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	throws IOException, URISyntaxException, InterruptedException {
 		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
 
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, defaultUnitTestOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-5", "Element 5",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -583,7 +583,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
 
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 2 ", "REST-p-2-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-6", "Element 6",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -625,7 +625,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	throws IOException, URISyntaxException, InterruptedException {
 		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
 
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements-order", "REST ordered curriculum", "A curriculum", false, defaultUnitTestOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements-order", "REST ordered curriculum", "A curriculum", false, null, defaultUnitTestOrganisation);
 		CurriculumElement rootElement = curriculumService.createCurriculumElement("Element-35", "Element35",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -670,7 +670,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
 
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 2 ", "REST-p-2-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-8", "Element 8",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -712,12 +712,12 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	public void updateCurriculumElement_notAuthorized()
 	throws IOException, URISyntaxException, InterruptedException {
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 2 ", "REST-p-2-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-10", "Element 10",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
 		Curriculum otherCurriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum",
-				"A curriculum accessible by REST API for elements", false, organisation);
+				"A curriculum accessible by REST API for elements", false, null, organisation);
 		dbInstance.commitAndCloseSession();
 		
 		// other administration organisation
@@ -745,7 +745,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	public void getRepositoryEntriesInCurriculumElement()
 	throws IOException, URISyntaxException, InterruptedException {
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 4", "REST-p-4-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-11", "Element 11",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -775,7 +775,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	public void headRepositoryEntryInCurriculumElement()
 	throws IOException, URISyntaxException, InterruptedException {
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 4", "REST-p-4-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-11", "Element 11",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -809,7 +809,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	public void getRepositoryEntryInCurriculumElement()
 	throws IOException, URISyntaxException, InterruptedException {
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 4", "REST-p-4-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-11", "Element 11",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -845,7 +845,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	public void addRepositoryEntryToCurriculumElement()
 	throws IOException, URISyntaxException, InterruptedException {
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 4", "REST-p-4-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-11", "Element 11",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -885,7 +885,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	public void addRepositoryEntryToCurriculumElementWithLectures()
 	throws IOException, URISyntaxException, InterruptedException {
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 4", "REST-p-4-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-11", "Element 11",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -940,7 +940,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	public void addRepositoryEntryToCurriculumElementWithLecturesButTwoCourses()
 	throws IOException, URISyntaxException, InterruptedException {
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 4", "REST-p-4-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-11", "Element 11",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -990,7 +990,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	public void removeRepositoryEntryFromCurriculumElement()
 	throws IOException, URISyntaxException, InterruptedException {
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 5", "REST-p-5-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-12", "Element 12",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1031,7 +1031,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		Identity member = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-1");
 
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 5", "REST-p-5-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-12", "Element 12",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1064,7 +1064,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		Identity member = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-6");
 		
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 8", "REST-p-8-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-14", "Element 14",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1096,7 +1096,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		Identity member = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-6");
 		
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 8", "REST-p-8-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-14", "Element 14",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1129,7 +1129,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		Identity member = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-7");
 		
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 9", "REST-p-9-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-15", "Element 15",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1161,7 +1161,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		Identity member = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-10");
 		
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 10", "REST-p-10-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-16", "Element 16",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1193,7 +1193,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		Identity member = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-10");
 		
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 10", "REST-p-10-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-16", "Element 16",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1225,7 +1225,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		Identity member = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-10");
 		
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 10", "REST-p-10-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-16", "Element 16",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1256,7 +1256,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		
 		Identity member = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-1");
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 5", "REST-p-5-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-12", "Element 12",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1291,7 +1291,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-11");
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 11", "REST-p-11-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-17", "Element 17",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1320,7 +1320,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		
 		Identity coach = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-12");
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 12", "REST-p-12-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-18", "Element 18",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1349,7 +1349,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		
 		Identity masterCoach = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-21");
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 21", "REST-p-21-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-22", "Element 22",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1379,7 +1379,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		Identity participant1 = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-13");
 		Identity participant2 = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-14");
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 13", "REST-p-13-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-18", "Element 18",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1411,7 +1411,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		Identity coach1 = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-15");
 		Identity coach2 = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-16");
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 16", "REST-p-16-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-20", "Element 20",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1443,7 +1443,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		Identity masterCoach1 = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-23");
 		Identity masterCoach2 = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-24");
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 25", "REST-p-25-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-26", "Element 26",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1475,7 +1475,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		Identity actor = JunitTestHelper.getDefaultActor();
 		Identity member = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-1");
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 5", "REST-p-5-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-12", "Element 12",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1508,7 +1508,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-21");
 		Identity coach = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-22");
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 21", "REST-p-21-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-21", "Element 21",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1542,7 +1542,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-23");
 		Identity coach = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-24");
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 24", "REST-p-24-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-24", "Element 24",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1576,7 +1576,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-30");
 		Identity mastercoach = JunitTestHelper.createAndPersistIdentityAsRndUser("element-member-31");
 		Organisation organisation = organisationService.createOrganisation("REST Parent Organisation 32", "REST-p-32-organisation", "", defaultUnitTestOrganisation, null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-33", "Element 33",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1610,7 +1610,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	@Test
 	public void getTaxonomyLevels()
 	throws IOException, URISyntaxException, InterruptedException {
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, defaultUnitTestOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-24", "Element 24",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1638,7 +1638,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	@Test
 	public void addTaxonomyLevels()
 	throws IOException, URISyntaxException, InterruptedException {
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, defaultUnitTestOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-24", "Element 24",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1669,7 +1669,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	@Test
 	public void addTwiceTaxonomyLevels()
 	throws IOException, URISyntaxException, InterruptedException {
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, defaultUnitTestOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-24", "Element 24",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1705,7 +1705,7 @@ public class CurriculumElementsWebServiceTest extends OlatRestTestCase {
 	@Test
 	public void deleteTaxonomyLevels()
 	throws IOException, URISyntaxException, InterruptedException {
-		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, defaultUnitTestOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum("REST-Curriculum-elements", "REST Curriculum", "A curriculum accessible by REST API for elements", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-30", "Element 24",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

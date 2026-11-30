@@ -76,6 +76,8 @@ public class CurriculumImpl implements Persistable, Curriculum {
 	private String displayName;
 	@Column(name="c_description", nullable=true, insertable=true, updatable=true)
 	private String description;
+	@Column(name="c_color", nullable=true, insertable=true, updatable=true)
+	private String color;
 	@Column(name="c_status", nullable=true, insertable=true, updatable=true)
 	private String status;
 	@Column(name="c_degree", nullable=true, insertable=true, updatable=true)
@@ -157,6 +159,16 @@ public class CurriculumImpl implements Persistable, Curriculum {
 	@Override
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	@Override
+	public String getColor() {
+		return color;
+	}
+
+	@Override
+	public void setColor(String color) {
+		this.color = color;
 	}
 
 	@Override

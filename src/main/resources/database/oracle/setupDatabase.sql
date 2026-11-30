@@ -4450,6 +4450,7 @@ create table o_cur_curriculum (
   c_status varchar(32),
   c_degree varchar(255),
   c_lectures number default 0 not null,
+  c_color varchar(50),
   fk_group number(20) not null,
   fk_organisation number(20),
   primary key (id)

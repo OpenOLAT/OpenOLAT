@@ -80,7 +80,7 @@ public class CurriculumElementProviderDAOTest extends OlatTestCase {
 		Organisation organisation = organisationService.createOrganisation(random(), random(), null, null,
 				null, JunitTestHelper.getDefaultActor());
 		CurriculumElementType ceType = curriculumService.createCurriculumElementType(random(), random(), null, null);
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, organisation);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, oneDayAgo(), inOneDay(), null, ceType, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -97,7 +97,7 @@ public class CurriculumElementProviderDAOTest extends OlatTestCase {
 		Organisation organisation = organisationService.createOrganisation(random(), random(), null, null,
 				null, JunitTestHelper.getDefaultActor());
 		List<Organisation> organisations = Collections.singletonList(organisation);
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, organisation);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, oneDayAgo(), inOneDay(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -122,28 +122,28 @@ public class CurriculumElementProviderDAOTest extends OlatTestCase {
 	public void shouldFilterByOrganisation() {
 		Organisation organisationSuper = organisationService.createOrganisation(random(), random(), null, null,
 				null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculumSuper = curriculumService.createCurriculum(random(), random(), null, false, organisationSuper);
+		Curriculum curriculumSuper = curriculumService.createCurriculum(random(), random(), null, false, null, organisationSuper);
 		CurriculumElement curriculumElementSuperOrg = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, oneDayAgo(), inOneDay(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculumSuper);
 
 		Organisation organisation = organisationService.createOrganisation(random(), random(), null, organisationSuper,
 				null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, organisation);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, oneDayAgo(), inOneDay(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
 
 		Organisation organisationSub = organisationService.createOrganisation(random(), random(), null, organisation,
 				null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculumSubOrg = curriculumService.createCurriculum(random(), random(), null, false, organisationSub);
+		Curriculum curriculumSubOrg = curriculumService.createCurriculum(random(), random(), null, false, null, organisationSub);
 		CurriculumElement curriculumElementSubOrg = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, oneDayAgo(), inOneDay(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculumSubOrg);
 
 		Organisation otherOrganisation = organisationService.createOrganisation(random(), random(), null, null,
 				null, JunitTestHelper.getDefaultActor());
-		Curriculum otherCurriculum = curriculumService.createCurriculum(random(), random(), null, false, otherOrganisation);
+		Curriculum otherCurriculum = curriculumService.createCurriculum(random(), random(), null, false, null, otherOrganisation);
 		CurriculumElement otherCurriculumElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, oneDayAgo(), inOneDay(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, otherCurriculum);
@@ -163,7 +163,7 @@ public class CurriculumElementProviderDAOTest extends OlatTestCase {
 		Organisation organisation = organisationService.createOrganisation(random(), random(), null, null,
 				null, JunitTestHelper.getDefaultActor());
 		CurriculumElementType ceType = curriculumService.createCurriculumElementType(random(), random(), null, null);
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, organisation);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, oneDayAgo(), inOneDay(), null, ceType, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -188,7 +188,7 @@ public class CurriculumElementProviderDAOTest extends OlatTestCase {
 	public void shouldFilterByWhiteList() {
 		Organisation organisation = organisationService.createOrganisation(random(), random(), null, null,
 				null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, organisation);
 		dbInstance.commitAndCloseSession();
 
 		CurriculumElement curriculumElement1 = curriculumService.createCurriculumElement(random(), random(),
@@ -215,7 +215,7 @@ public class CurriculumElementProviderDAOTest extends OlatTestCase {
 	public void shouldFilterByBlackList() {
 		Organisation organisation = organisationService.createOrganisation(random(), random(), null, null,
 				null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, organisation);
 		CurriculumElementType type = curriculumService.createCurriculumElementType(random(), random(), random(), null);
 		dbInstance.commitAndCloseSession();
 
@@ -244,7 +244,7 @@ public class CurriculumElementProviderDAOTest extends OlatTestCase {
 	public void shouldFilterByBeginDate() {
 		Organisation organisation = organisationService.createOrganisation(random(), random(), null, null,
 				null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, organisation);
 		dbInstance.commitAndCloseSession();
 
 		CurriculumElement beginBeforeFrom = curriculumService.createCurriculumElement(random(), random(),
@@ -275,7 +275,7 @@ public class CurriculumElementProviderDAOTest extends OlatTestCase {
 	public void shouldFilterByEndDate() {
 		Organisation organisation = organisationService.createOrganisation(random(), random(), null, null,
 				null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, organisation);
 		dbInstance.commitAndCloseSession();
 
 		CurriculumElement endBeforeFrom = curriculumService.createCurriculumElement(random(), random(),
@@ -306,7 +306,7 @@ public class CurriculumElementProviderDAOTest extends OlatTestCase {
 	public void shouldFilterByStatus() {
 		Organisation organisation = organisationService.createOrganisation(random(), random(), null, null,
 				null, JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, organisation);
 
 		CurriculumElement preparation = createCurriculumElement(curriculum, CurriculumElementStatus.preparation);
 		CurriculumElement provisional = createCurriculumElement(curriculum, CurriculumElementStatus.provisional);

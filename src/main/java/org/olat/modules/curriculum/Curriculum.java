@@ -44,6 +44,10 @@ public interface Curriculum extends CreateInfo, ModifiedInfo, CurriculumRef {
 	
 	public void setDescription(String description);
 	
+	public String getColor();
+
+	public void setColor(String color);
+	
 	public String getStatus();
 	
 	public void setStatus(String status);

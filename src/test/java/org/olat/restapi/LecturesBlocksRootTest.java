@@ -193,7 +193,7 @@ public class LecturesBlocksRootTest extends OlatRestTestCase {
 	public void getLecturesBlock_curriculumElementWithoutCourse()
 	throws IOException, URISyntaxException, InterruptedException {
 		Curriculum curriculum = curriculumService.createCurriculum("lect-root-cur", "Lecture root curriculum REST", "",
-				false, JunitTestHelper.getDefaultOrganisation());
+				false, null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement("lect-root-cur-el",
 				"Lecture root curriculum element", CurriculumElementStatus.active, null, null, null, null,
 				CurriculumCalendars.disabled, CurriculumLectures.disabled, CurriculumLearningProgress.disabled,
@@ -365,7 +365,7 @@ public class LecturesBlocksRootTest extends OlatRestTestCase {
 
 	private CurriculumElement createCurriculumElement(Organisation organisation) {
 		Curriculum curriculum = curriculumService.createCurriculum("lect-root-cur", "Lecture root curriculum", "",
-				false, organisation);
+				false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("lect-root-cur-el",
 				"Lecture root curriculum element", CurriculumElementStatus.active, null, null, null, null,
 				CurriculumCalendars.disabled, CurriculumLectures.enabled, CurriculumLearningProgress.disabled,

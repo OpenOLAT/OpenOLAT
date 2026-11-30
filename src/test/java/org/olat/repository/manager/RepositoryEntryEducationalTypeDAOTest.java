@@ -184,7 +184,7 @@ public class RepositoryEntryEducationalTypeDAOTest extends OlatTestCase {
 	
 	private CurriculumElement createCurriculumElement(RepositoryEntryEducationalType educationalType) {
 		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false,
-				JunitTestHelper.getDefaultOrganisation());
+				null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, null, null, null, curriculum);
 		curriculumElement.setEducationalType(educationalType);

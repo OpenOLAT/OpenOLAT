@@ -129,9 +129,60 @@ public class CurriculumServiceTest extends OlatTestCase {
 	private LectureService lectureService;
 	
 	@Test
+	public void isValidColor() {
+		Assert.assertTrue(curriculumService.isValidColor("blue"));
+		Assert.assertTrue(curriculumService.isValidColor("blue-light"));
+		Assert.assertTrue(curriculumService.isValidColor("red-soft"));
+		Assert.assertTrue(curriculumService.isValidColor("theme2-dark"));
+
+		Assert.assertFalse(curriculumService.isValidColor(null));
+		Assert.assertFalse(curriculumService.isValidColor(""));
+		Assert.assertFalse(curriculumService.isValidColor("blue-solid"));
+		Assert.assertFalse(curriculumService.isValidColor("navy"));
+		Assert.assertFalse(curriculumService.isValidColor("o_swatch_blue"));
+		Assert.assertFalse(curriculumService.isValidColor("blue\" onmouseover=\"alert(1)"));
+	}
+
+	@Test
+	public void createCurriculumWithColor() {
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-COL-1", "Curriculum color 1", "", false, "blue-light", null);
+		dbInstance.commitAndCloseSession();
+
+		Curriculum reloaded = curriculumService.getCurriculum(curriculum);
+		Assert.assertEquals("blue-light", reloaded.getColor());
+	}
+
+	@Test
+	public void createCurriculumWithInvalidColor() {
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-COL-2", "Curriculum color 2", "", false, "o_color_navy", null);
+		dbInstance.commitAndCloseSession();
+
+		Curriculum reloaded = curriculumService.getCurriculum(curriculum);
+		Assert.assertNull(reloaded.getColor());
+	}
+
+	@Test
+	public void updateCurriculumColor() {
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-COL-3", "Curriculum color 3", "", false, null, null);
+		dbInstance.commitAndCloseSession();
+
+		curriculum = curriculumService.getCurriculum(curriculum);
+		curriculum.setColor("green-dark");
+		curriculumService.updateCurriculum(curriculum);
+		dbInstance.commitAndCloseSession();
+		Assert.assertEquals("green-dark", curriculumService.getCurriculum(curriculum).getColor());
+
+		curriculum = curriculumService.getCurriculum(curriculum);
+		curriculum.setColor("unknown-color");
+		curriculumService.updateCurriculum(curriculum);
+		dbInstance.commitAndCloseSession();
+		Assert.assertNull(curriculumService.getCurriculum(curriculum).getColor());
+	}
+
+	@Test
 	public void addCurriculumManagers() {
 		Identity manager = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-manager-1");
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-1", "Curriculum 1", "Short desc.", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-1", "Curriculum 1", "Short desc.", false, null, null);
 		dbInstance.commitAndCloseSession();
 		
 		curriculumService.addMember(curriculum, manager, CurriculumRoles.curriculummanager);
@@ -152,7 +203,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	public void addToCurriculumElementWithMoveLectureBlocks() {
 		Identity author = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-el-re-auth");
 		
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-8", "Curriculum 8", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-8", "Curriculum 8", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -202,7 +253,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	
 	@Test
 	public void updateCurriculumElementStatusTriggersStatusRuleAutomationImmediately() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-STATUS-AUTO-1", "Curriculum status auto 1", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-STATUS-AUTO-1", "Curriculum status auto 1", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-status-auto-1", "Element status auto 1",
 				CurriculumElementStatus.confirmed, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -230,7 +281,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 
 	@Test
 	public void updateCurriculumElementStatusWithoutDoerDoesNotTriggerAutomation() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-STATUS-AUTO-2", "Curriculum status auto 2", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-STATUS-AUTO-2", "Curriculum status auto 2", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-status-auto-2", "Element status auto 2",
 				CurriculumElementStatus.confirmed, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -257,7 +308,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 
 	@Test
 	public void getCurriculumElements() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-2", "Curriculum 2", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-2", "Curriculum 2", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -296,7 +347,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	
 	@Test
 	public void getCurriculumElementsMore() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-2b", "Curriculum 2b", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-2b", "Curriculum 2b", "Curriculum", false, null, null);
 		CurriculumElement rootElement = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -336,7 +387,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	@Test
 	public void copyCurriculumElement() {
 		Identity actor = JunitTestHelper.createAndPersistIdentityAsRndUser("copy-cur-1");
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-20", "Curriculum 20", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-20", "Curriculum 20", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-to-copy-1", "Element to copy 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -376,7 +427,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	@Test
 	public void copyCurriculumElementAndReuseCourse() {
 		Identity actor = JunitTestHelper.createAndPersistIdentityAsRndUser("copy-cur-2");
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-21", "Curriculum 21", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-21", "Curriculum 21", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-to-copy-1", "Element to copy 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -399,7 +450,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	@Test
 	public void copyCurriculumElementAndTemplate() {
 		Identity actor = JunitTestHelper.createAndPersistIdentityAsRndUser("copy-cur-2");
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-21", "Curriculum 21", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-21", "Curriculum 21", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-to-copy-1", "Element to copy 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -427,7 +478,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 		Identity coach = JunitTestHelper.createAndPersistIdentityAsRndUser("copy-cur-30-coach");
 		Identity masterCoach = JunitTestHelper.createAndPersistIdentityAsRndUser("copy-cur-30-mcoach");
 		
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-30", "Curriculum 30", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-30", "Curriculum 30", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-to-copy-1", "Element to copy 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -500,7 +551,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 		Identity actor = JunitTestHelper.createAndPersistIdentityAsRndUser("copy-cur-31-doer");
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("copy-cur-31-owner");
 		
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-31", "Curriculum 31", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-31", "Curriculum 31", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-to-copy-1", "Element to copy 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -549,7 +600,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	public void copyCurriculumElementWithOffer() {
 		// Create curriculum
 		Identity actor = JunitTestHelper.createAndPersistIdentityAsRndUser("copy-cur-3");
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-22", "Curriculum 22", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-22", "Curriculum 22", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-to-copy-1", "Element to copy 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -602,7 +653,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 		Identity teacher1 = JunitTestHelper.createAndPersistIdentityAsRndUser("copy-cur-25-teacher-1");
 		Identity teacher2 = JunitTestHelper.createAndPersistIdentityAsRndUser("copy-cur-25-teacher-2");
 		
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-25", "Curriculum 25", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-25", "Curriculum 25", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("ORIGINAL-1", "Element to copy 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -668,7 +719,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	@Test
 	public void copyCurriculumElementCourseTemplateAndLectureBlock() {
 		Identity actor = JunitTestHelper.createAndPersistIdentityAsRndUser("copy-cur-26");
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-26", "Curriculum 26", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-26", "Curriculum 26", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-to-copy-1", "Element to copy 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -710,7 +761,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	@Test
 	public void copyCurriculumElementWithTaxonomy() {
 		Identity actor = JunitTestHelper.createAndPersistIdentityAsRndUser("copy-cur-1");
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-28", "Curriculum 28", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-28", "Curriculum 28", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-to-copy-1", "Element to copy 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -741,7 +792,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	@Test
 	public void instantiateTemplate() {
 		Identity actor = JunitTestHelper.createAndPersistIdentityAsRndUser("copy-cur-27");
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-27", "Curriculum 27", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-27", "Curriculum 27", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-to-copy-1", "Element to copy 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.enabled, CurriculumLearningProgress.disabled, curriculum);
@@ -789,7 +840,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	
 	@Test
 	public void deleteSoftlyCurriculum() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-3", "Curriculum 3", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-3", "Curriculum 3", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -823,7 +874,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	@Test
 	public void deleteCurriculumInQuality() {
 		Identity actor = JunitTestHelper.getDefaultActor();
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-3", "Curriculum 3", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-3", "Curriculum 3", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -859,7 +910,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	
 	@Test
 	public void deleteCurriculumInQualityWithSubElement() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-3", "Curriculum 3", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-3", "Curriculum 3", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-for-rel-10", "Element for nothing",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -901,7 +952,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	
 	@Test
 	public void deleteSoftlyCurriculumElementAndCloseEntry() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-10", "Curriculum 10", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-10", "Curriculum 10", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -937,7 +988,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	
 	@Test
 	public void deleteSoftlyCurriculumElementNotification() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-12", "Curriculum 12", "Curriculum notifications", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-12", "Curriculum 12", "Curriculum notifications", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -985,7 +1036,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	 */
 	@Test
 	public void deleteSoftlyCurriculumElementAndDontCloseEntry() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-11", "Curriculum 11", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-11", "Curriculum 11", "Curriculum", false, null, null);
 		
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
@@ -1027,7 +1078,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	
 	@Test
 	public void numberRootCurriculumElement() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-4", "Curriculum 4", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-4", "Curriculum 4", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-to-num-1", "Element to number",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1061,7 +1112,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	
 	@Test
 	public void numberRootCurriculumElementWithDeletion() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-5", "Curriculum 5", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-5", "Curriculum 5", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-to-num-1", "Element to number",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1123,7 +1174,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	
 	@Test
 	public void getImplementationOfRoot() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-5", "Curriculum 5", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-5", "Curriculum 5", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-to-num-1", "Element to implement",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1135,7 +1186,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	
 	@Test
 	public void getImplementationOfElement() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-6", "Curriculum 6", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-6", "Curriculum 6", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-to-num-6", "Element to implement",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1153,7 +1204,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 	
 	@Test
 	public void moveCurriculumElementAndNumbering() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-21", "Curriculum 21", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-21", "Curriculum 21", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-to-copy-21", "Element to copy 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1185,7 +1236,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 		Identity teacher = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-el-teacher");
 		RepositoryEntry entry = JunitTestHelper.createRandomRepositoryEntry(author);
 		
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-22", "Curriculum 22", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-22", "Curriculum 22", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-to-copy-22", "Element to copy 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1235,7 +1286,7 @@ public class CurriculumServiceTest extends OlatTestCase {
 		Identity teacher = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-el-teacher");
 		RepositoryEntry entry = JunitTestHelper.createRandomRepositoryEntry(author);
 		
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-23", "Curriculum 23", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-23", "Curriculum 23", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-to-copy-23", "Element to copy 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

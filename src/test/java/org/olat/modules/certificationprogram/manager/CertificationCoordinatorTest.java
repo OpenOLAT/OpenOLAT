@@ -628,7 +628,7 @@ public class CertificationCoordinatorTest extends OlatTestCase {
 		program = certificationProgramService.updateCertificationProgram(program);
 		dbInstance.commit();
 		
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-1", "1. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -807,7 +807,7 @@ public class CertificationCoordinatorTest extends OlatTestCase {
 		program = certificationProgramService.updateCertificationProgram(program);
 		dbInstance.commit();
 		
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-use-case-6", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-use-case-6", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-1", "1. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

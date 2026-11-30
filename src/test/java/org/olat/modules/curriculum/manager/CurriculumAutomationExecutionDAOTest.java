@@ -64,7 +64,7 @@ public class CurriculumAutomationExecutionDAOTest extends OlatTestCase {
 
 	@Test
 	public void createExecution_elementLevel_copiesRule() {
-		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, null, null, null, curriculum);
 		dbInstance.commitAndCloseSession();
@@ -99,7 +99,7 @@ public class CurriculumAutomationExecutionDAOTest extends OlatTestCase {
 
 	@Test
 	public void createExecution_typeLevel_setsElementTypeKey() {
-		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null, null);
 		CurriculumElementType type = curriculumElementTypeDao.createCurriculumElementType(random(), random(), random(), random());
 		CurriculumElement element = curriculumElementDao.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, type, null, null, null, curriculum);
@@ -117,7 +117,7 @@ public class CurriculumAutomationExecutionDAOTest extends OlatTestCase {
 
 	@Test
 	public void getExecutions_multipleElements_returnsRowsForEachElement() {
-		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null, null);
 		CurriculumElement element1 = curriculumElementDao.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, null, null, null, curriculum);
 		CurriculumElement element2 = curriculumElementDao.createCurriculumElement(random(), random(),
@@ -159,7 +159,7 @@ public class CurriculumAutomationExecutionDAOTest extends OlatTestCase {
 
 	@Test
 	public void getExecutions_singleElement_returnsAllExecutions() {
-		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, null, null, null, curriculum);
 		dbInstance.commitAndCloseSession();
@@ -199,7 +199,7 @@ public class CurriculumAutomationExecutionDAOTest extends OlatTestCase {
 
 	@Test
 	public void getExecutions_moreElementsThanQueryParametersAllow_returnsExecutions() {
-		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, null, null, null, curriculum);
 		dbInstance.commitAndCloseSession();

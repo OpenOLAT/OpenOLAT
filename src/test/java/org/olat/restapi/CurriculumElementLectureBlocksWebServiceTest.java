@@ -96,7 +96,7 @@ public class CurriculumElementLectureBlocksWebServiceTest extends OlatRestTestCa
 	@Test
 	public void getLectureBlock()
 	throws IOException, URISyntaxException, InterruptedException {
-		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, defaultUnitTestOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Block to curriculum", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.enabled, CurriculumLearningProgress.disabled, curriculum);
@@ -131,7 +131,7 @@ public class CurriculumElementLectureBlocksWebServiceTest extends OlatRestTestCa
 	@Test
 	public void createLectureBlock()
 	throws IOException, URISyntaxException, InterruptedException {
-		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, defaultUnitTestOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Block to curriculum 1", "Element for with course and lecture",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.enabled, CurriculumLearningProgress.disabled, curriculum);
@@ -175,7 +175,7 @@ public class CurriculumElementLectureBlocksWebServiceTest extends OlatRestTestCa
 	@Test
 	public void createLectureBlockEmptyElement()
 	throws IOException, URISyntaxException, InterruptedException {
-		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures but no courses", "Curriculum", false, defaultUnitTestOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures but no courses", "Curriculum", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Block to curriculum 2", "Element with a lecture and no course",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.enabled, CurriculumLearningProgress.disabled, curriculum);
@@ -217,7 +217,7 @@ public class CurriculumElementLectureBlocksWebServiceTest extends OlatRestTestCa
 	@Test
 	public void createLectureBlockWithCourse()
 	throws IOException, URISyntaxException, InterruptedException {
-		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, defaultUnitTestOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Block to curriculum 3", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.enabled, CurriculumLearningProgress.disabled, curriculum);
@@ -274,7 +274,7 @@ public class CurriculumElementLectureBlocksWebServiceTest extends OlatRestTestCa
 	@Test
 	public void updateLectureBlock()
 	throws IOException, URISyntaxException, InterruptedException {
-		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, defaultUnitTestOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Block to curriculum 7", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.enabled, CurriculumLearningProgress.disabled, curriculum);
@@ -321,7 +321,7 @@ public class CurriculumElementLectureBlocksWebServiceTest extends OlatRestTestCa
 	@Test
 	public void createFailedLectureBlockWithCourses()
 	throws IOException, URISyntaxException, InterruptedException {
-		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, defaultUnitTestOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Block to curriculum 4", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.enabled, CurriculumLearningProgress.disabled, curriculum);
@@ -356,7 +356,7 @@ public class CurriculumElementLectureBlocksWebServiceTest extends OlatRestTestCa
 	@Test
 	public void createFailedLectureBlockWithNotLinkedCourses()
 	throws IOException, URISyntaxException, InterruptedException {
-		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, defaultUnitTestOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Block to curriculum 5", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.enabled, CurriculumLearningProgress.disabled, curriculum);
@@ -389,7 +389,7 @@ public class CurriculumElementLectureBlocksWebServiceTest extends OlatRestTestCa
 	public void addTeacherToLectureBlock()
 	throws IOException, URISyntaxException, InterruptedException {
 		Identity teacher = JunitTestHelper.createAndPersistIdentityAsRndUser("teacher-1", defaultUnitTestOrganisation, null);
-		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, defaultUnitTestOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Block to curriculum 6", "Element for lecture with teachers",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.enabled, CurriculumLearningProgress.disabled, curriculum);
@@ -422,7 +422,7 @@ public class CurriculumElementLectureBlocksWebServiceTest extends OlatRestTestCa
 	@Test
 	public void updateLectureBlockWithInconsistency()
 	throws IOException, URISyntaxException, InterruptedException {
-		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, defaultUnitTestOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum("Lectures-blocks-cur", "Curriculum with lectures", "Curriculum", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Block to curriculum 6", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.enabled, CurriculumLearningProgress.disabled, curriculum);
@@ -481,7 +481,7 @@ public class CurriculumElementLectureBlocksWebServiceTest extends OlatRestTestCa
 	@Test
 	public void updateLectureBlockWithSwap()
 	throws IOException, URISyntaxException, InterruptedException {
-		Curriculum curriculum1 = curriculumService.createCurriculum("Lectures-blocks-cur-8", "Curriculum with lectures 8", "Curriculum", false, defaultUnitTestOrganisation);
+		Curriculum curriculum1 = curriculumService.createCurriculum("Lectures-blocks-cur-8", "Curriculum with lectures 8", "Curriculum", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Block to curriculum 8", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.enabled, CurriculumLearningProgress.disabled, curriculum1);
@@ -495,7 +495,7 @@ public class CurriculumElementLectureBlocksWebServiceTest extends OlatRestTestCa
 		lectureBlock.setPlannedLecturesNumber(4);
 		lectureBlock = lectureService.save(lectureBlock, null);
 		
-		Curriculum curriculum2 = curriculumService.createCurriculum("Lectures-blocks-cur-9", "Curriculum with lectures 9", "Curriculum", false, defaultUnitTestOrganisation);
+		Curriculum curriculum2 = curriculumService.createCurriculum("Lectures-blocks-cur-9", "Curriculum with lectures 9", "Curriculum", false, null, defaultUnitTestOrganisation);
 		CurriculumElement element2 = curriculumService.createCurriculumElement("Block to curriculum 9", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.enabled, CurriculumLearningProgress.disabled, curriculum2);

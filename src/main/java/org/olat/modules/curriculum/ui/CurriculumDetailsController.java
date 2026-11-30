@@ -30,6 +30,7 @@ import static org.olat.modules.curriculum.ui.CurriculumListManagerController.CON
 
 import java.util.List;
 
+import org.olat.core.commons.services.color.ColorService;
 import org.olat.core.commons.services.export.ArchiveType;
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.Component;
@@ -123,6 +124,8 @@ public class CurriculumDetailsController extends BasicController implements Acti
 	private final CertificationProgramSecurityCallback certificationSecCallback;
 	
 	@Autowired
+	private ColorService colorService;
+	@Autowired
 	private LectureModule lectureModule;
 	@Autowired
 	private CurriculumService curriculumService;
@@ -141,6 +144,7 @@ public class CurriculumDetailsController extends BasicController implements Acti
 		tabPane = new TabbedPane("tabs", getLocale());
 		tabPane.addListener(this);
 		initTabPane(ureq);
+		initDropwdown();
 		initMetadata();
 		toolbarPanel.addListener(this);
 		
@@ -160,7 +164,7 @@ public class CurriculumDetailsController extends BasicController implements Acti
 		return curriculum;
 	}
 	
-	private void initMetadata() {
+	private void initDropwdown() {
 		Dropdown commandsDropdown = DropdownUIFactory.createMoreDropdown("more", getTranslator());
 		commandsDropdown.setDomReplaceable(false);
 		commandsDropdown.setButton(true);
@@ -181,13 +185,23 @@ public class CurriculumDetailsController extends BasicController implements Acti
 		}
 		commandsDropdown.setVisible(!commandsDropdown.isEmpty());
 		mainVC.put(commandsDropdown.getComponentName(), commandsDropdown);
+	}
 
+	private void initMetadata() {
 		mainVC.contextPut("curriculumDisplayName", curriculum.getDisplayName());
 		if(StringHelper.containsNonWhitespace(curriculum.getIdentifier())) {
 			mainVC.contextPut("curriculumExternalRef", curriculum.getIdentifier());
 			mainVC.contextPut("curriculumAvatarTitle", curriculum.getDisplayName() + " · " + curriculum.getIdentifier());
 		} else {
+			mainVC.contextRemove("curriculumExternalRef");
 			mainVC.contextPut("curriculumAvatarTitle", curriculum.getDisplayName());
+		}
+		
+		if(StringHelper.containsNonWhitespace(curriculum.getColor())) {
+			String curriculumCssClass = colorService.toSwatchCssClass(curriculum.getColor());
+			mainVC.contextPut("curriculumCssClass", curriculumCssClass);
+		} else {
+			mainVC.contextRemove("curriculumCssClass");
 		}
 	}
 
@@ -366,6 +380,11 @@ public class CurriculumDetailsController extends BasicController implements Acti
 				|| implementationWidgetCtrl == source || toDoTasksWidgetCtrl == source) {
 			if(event instanceof ActivateEvent ae) {
 				activate(ureq, ae.getEntries(), null);
+			}
+		} else if(editMetadataCtrl == source) {
+			if(event == Event.CHANGED_EVENT || event == Event.DONE_EVENT) {
+				curriculum = editMetadataCtrl.getCurriculum();
+				initMetadata();
 			}
 		} else if(deleteCurriculumCtrl == source) {
 			if(event == Event.DONE_EVENT) {

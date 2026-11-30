@@ -119,7 +119,7 @@ public class CurriculumElementTypeDAOTest extends OlatTestCase {
 	
 	@Test
 	public void loadByCurriculumElement() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-type-1", "Curriculum for element with type", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-type-1", "Curriculum for element with type", "Curriculum", false, null, null);
 		CurriculumElementType type = curriculumElementTypeDao.createCurriculumElementType("typ-for-type-1", "Type for type", "Single element", "AC-234");
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-with-1", "1. Element with type",
 				CurriculumElementStatus.active, new Date(), new Date(), null, type, CurriculumCalendars.disabled,
@@ -133,7 +133,7 @@ public class CurriculumElementTypeDAOTest extends OlatTestCase {
 
 	@Test
 	public void getChildrenTypes() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-type-2", "Curriculum for child element with type", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-type-2", "Curriculum for child element with type", "Curriculum", false, null, null);
 		CurriculumElement parentElement = curriculumElementDao.createCurriculumElement("Element-wo-1", "1. Element without type",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

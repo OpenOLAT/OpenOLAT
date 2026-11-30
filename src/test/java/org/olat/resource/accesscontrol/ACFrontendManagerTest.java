@@ -447,7 +447,7 @@ public class ACFrontendManagerTest extends OlatTestCase {
 		// Create a curriculum with an element and an offer
 		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("pay-21");
 		
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-AC-1", "Curriculum AC 1", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-AC-1", "Curriculum AC 1", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for reservation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -477,7 +477,7 @@ public class ACFrontendManagerTest extends OlatTestCase {
 		// Create a curriculum with an element and an invoice offer
 		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("pay-21");
 		
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-AC-1", "Curriculum AC 1", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-AC-1", "Curriculum AC 1", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for reservation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -518,7 +518,7 @@ public class ACFrontendManagerTest extends OlatTestCase {
 		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("pay-22");
 		Identity doer = JunitTestHelper.createAndPersistIdentityAsRndUser("doer-22");
 		
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-AC-2", "Curriculum AC 2", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-AC-2", "Curriculum AC 2", "Curriculum", false, null, null);
 		CurriculumElement implementationElement = curriculumService.createCurriculumElement("Implementation-for-order", "Implementation for order",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -694,7 +694,7 @@ public class ACFrontendManagerTest extends OlatTestCase {
 		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("pay-24");
 		Identity doer = JunitTestHelper.createAndPersistIdentityAsRndUser("doer-24");
 		
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-AC-4", "Curriculum AC 4", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-AC-4", "Curriculum AC 4", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-backfill", "Element for backfill",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -727,7 +727,7 @@ public class ACFrontendManagerTest extends OlatTestCase {
 		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("pay-23");
 		Identity doer = JunitTestHelper.createAndPersistIdentityAsRndUser("doer-23");
 
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-AC-3", "Curriculum AC 3", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-AC-3", "Curriculum AC 3", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-survey-order", "Element for survey order",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -913,7 +913,7 @@ public class ACFrontendManagerTest extends OlatTestCase {
 		// Create a curriculum with an element and an invoice offer
 		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("pay-30");
 		
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-AC-30", "Curriculum AC 30", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-AC-30", "Curriculum AC 30", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element to clean up a reservation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -955,7 +955,7 @@ public class ACFrontendManagerTest extends OlatTestCase {
 		// arrange
 		Identity orderer = JunitTestHelper.createAndPersistIdentityAsRndUser("orderer");
 		
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-RES", "Curriculum Reservations", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-RES", "Curriculum Reservations", "Curriculum", false, null, null);
 		CurriculumElement ce1 = curriculumService.createCurriculumElement("CE-1", "Element 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -995,7 +995,7 @@ public class ACFrontendManagerTest extends OlatTestCase {
 		Identity orderer = JunitTestHelper.createAndPersistIdentityAsRndUser("orderer");
 		Identity curriculumOwner = JunitTestHelper.createAndPersistIdentityAsRndUser("cowner-1");
 		
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-RES", "Curriculum Reservations", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-RES", "Curriculum Reservations", "Curriculum", false, null, null);
 		CurriculumElement ce1 = curriculumService.createCurriculumElement("CE-2", "Element 2",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1039,7 +1039,7 @@ public class ACFrontendManagerTest extends OlatTestCase {
 		Organisation organisation = organisationService.createOrganisation("Curriculum order", "CO-1", null, null, null, JunitTestHelper.getDefaultActor());
 		organisationService.addMember(organisation, curriculumManager, OrganisationRoles.curriculummanager, JunitTestHelper.getDefaultActor());
 		
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-RES", "Curriculum Reservations", "Curriculum", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-RES", "Curriculum Reservations", "Curriculum", false, null, organisation);
 		CurriculumElement ce1 = curriculumService.createCurriculumElement("CE-2", "Element 2",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1078,7 +1078,7 @@ public class ACFrontendManagerTest extends OlatTestCase {
 		Identity orderer = JunitTestHelper.createAndPersistIdentityAsRndUser("orderer");
 		Identity curriculumOwner = JunitTestHelper.createAndPersistIdentityAsRndUser("cowner-1");
 		
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-RES-3", "Curriculum reservations statistics", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-RES-3", "Curriculum reservations statistics", "Curriculum", false, null, null);
 		CurriculumElement ce1 = curriculumService.createCurriculumElement("CE-3", "Element 3",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1112,7 +1112,7 @@ public class ACFrontendManagerTest extends OlatTestCase {
 
 	@Test
 	public void shouldAddCurriculumElementReferenceOnCreateOfferSurvey() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-SURVEY-REF", "Curriculum Survey Reference", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-SURVEY-REF", "Curriculum Survey Reference", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("CE-SURVEY-REF", "Element Survey Reference",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1141,7 +1141,7 @@ public class ACFrontendManagerTest extends OlatTestCase {
 
 	@Test
 	public void shouldRemoveCurriculumElementReferenceOnDeleteOfferSurvey() {
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-SURVEY-REF-DEL", "Curriculum Survey Reference Delete", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-SURVEY-REF-DEL", "Curriculum Survey Reference Delete", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("CE-SURVEY-REF-DEL", "Element Survey Reference Delete",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

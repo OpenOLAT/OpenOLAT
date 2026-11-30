@@ -90,7 +90,7 @@ public class CourseMembershipsExportTest extends OlatTestCase {
 		businessGroupRelationDao.addRole(groupParticipant, group, GroupRoles.participant.name());
 		
 		Curriculum curriculum = curriculumService.createCurriculum("Memberships-Curriculum", "Memberships Curriculum", "Description", false,
-				organisationService.getDefaultOrganisation());
+				null, organisationService.getDefaultOrganisation());
 		CurriculumElement element = curriculumService.createCurriculumElement("Memberships-Element", "Memberships Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

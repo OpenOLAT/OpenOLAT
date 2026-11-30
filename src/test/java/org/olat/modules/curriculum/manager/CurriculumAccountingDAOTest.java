@@ -86,7 +86,7 @@ public class CurriculumAccountingDAOTest extends OlatTestCase {
 		
 		// Make curriculum
 		Organisation organisation = JunitTestHelper.getDefaultOrganisation();
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-1", "Curriculum accounting 1", "Curriculum", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-1", "Curriculum accounting 1", "Curriculum", false, null, organisation);
 		curriculumService.addMember(curriculum, owner, CurriculumRoles.curriculumowner);
 		
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for reservation",
@@ -118,7 +118,7 @@ public class CurriculumAccountingDAOTest extends OlatTestCase {
 		
 		// Make curriculum
 		Organisation organisation = JunitTestHelper.getDefaultOrganisation();
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-1", "Curriculum accounting 1", "Curriculum", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-1", "Curriculum accounting 1", "Curriculum", false, null, organisation);
 		curriculumService.addMember(curriculum, owner, CurriculumRoles.curriculumowner);
 		
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for reservation",
@@ -145,7 +145,7 @@ public class CurriculumAccountingDAOTest extends OlatTestCase {
 		
 		// Make curriculum
 		Organisation organisation = JunitTestHelper.getDefaultOrganisation();
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-2", "Curriculum accounting 2", "Curriculum", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-2", "Curriculum accounting 2", "Curriculum", false, null, organisation);
 		curriculumService.addMember(curriculum, coach, CurriculumRoles.curriculumowner);
 		
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for reservation",
@@ -173,7 +173,7 @@ public class CurriculumAccountingDAOTest extends OlatTestCase {
 		
 		// Make curriculum
 		Organisation organisation = JunitTestHelper.getDefaultOrganisation();
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-3", "Curriculum accounting 3", "Curriculum", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-3", "Curriculum accounting 3", "Curriculum", false, null, organisation);
 		
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for reservation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
@@ -200,7 +200,7 @@ public class CurriculumAccountingDAOTest extends OlatTestCase {
 	public void bookingOrdersByDates() {
 		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("account-dates");
 		Organisation organisation = JunitTestHelper.getDefaultOrganisation();
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-DATES", "Curriculum accounting dates", "Curriculum", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-DATES", "Curriculum accounting dates", "Curriculum", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-dates", "Element for dates",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -244,7 +244,7 @@ public class CurriculumAccountingDAOTest extends OlatTestCase {
 		
 		// Make curriculum
 		Organisation organisation = JunitTestHelper.getDefaultOrganisation();
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-4", "Curriculum accounting 4", "Curriculum", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-4", "Curriculum accounting 4", "Curriculum", false, null, organisation);
 		
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for reservation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
@@ -269,7 +269,7 @@ public class CurriculumAccountingDAOTest extends OlatTestCase {
 		
 		// Make curriculum
 		Organisation organisation = JunitTestHelper.getDefaultOrganisation();
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-5", "Curriculum accounting 5", "Curriculum", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-5", "Curriculum accounting 5", "Curriculum", false, null, organisation);
 		curriculumService.addMember(curriculum, owner, CurriculumRoles.curriculumowner);
 		
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for reservation",
@@ -303,7 +303,7 @@ public class CurriculumAccountingDAOTest extends OlatTestCase {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("account-cn-1");
 		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("account-cn-2");
 		Organisation organisation = JunitTestHelper.getDefaultOrganisation();
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-CN", "Curriculum accounting CN", "Curriculum", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-ACCOUNTING-CN", "Curriculum accounting CN", "Curriculum", false, null, organisation);
 		curriculumService.addMember(curriculum, owner, CurriculumRoles.curriculumowner);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-cn", "Element customer number",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,

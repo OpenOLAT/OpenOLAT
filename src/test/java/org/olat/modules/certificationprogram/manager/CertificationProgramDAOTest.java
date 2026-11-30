@@ -247,7 +247,7 @@ public class CertificationProgramDAOTest extends OlatTestCase {
 	@Test
 	public void isCertificationProgram() {
 		Identity actor = JunitTestHelper.getDefaultActor();
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-program-1", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-program-1", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-1", "1. Element of the prgram",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -268,7 +268,7 @@ public class CertificationProgramDAOTest extends OlatTestCase {
 	@Test
 	public void getCertificationPrograms() {
 		Identity actor = JunitTestHelper.getDefaultActor();
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-program-2", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-program-2", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-2", "2. Element of the program",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -297,7 +297,7 @@ public class CertificationProgramDAOTest extends OlatTestCase {
 		RepositoryEntry entry = JunitTestHelper.deployCourse(actor, "QTI 2.1 Course", courseUrl);
 		dbInstance.commitAndCloseSession();
 		
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-program-3", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-program-3", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-3", "3. Element of the program",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -328,7 +328,7 @@ public class CertificationProgramDAOTest extends OlatTestCase {
 		RepositoryEntry entry = JunitTestHelper.deployCourse(owner, "QTI 2.1 Course", courseUrl);
 		dbInstance.commitAndCloseSession();
 		
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-program-4", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-program-4", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-4", "4. Element of the program",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -444,7 +444,7 @@ public class CertificationProgramDAOTest extends OlatTestCase {
 		CreditPointWallet poorParticipantWallet = creditPointService.getOrCreateWallet(poorParticipant, system);
 		creditPointService.createCreditPointTransaction(CreditPointTransactionType.deposit, new BigDecimal("5"), null, "Testing", poorParticipantWallet, actor, null, null, null, null, null);
 		
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-program-4", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-program-4", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-4", "4. Element of the program",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -504,7 +504,7 @@ public class CertificationProgramDAOTest extends OlatTestCase {
 		RepositoryEntry entry = JunitTestHelper.deployCourse(actor, "QTI 2.1 Course", courseUrl);
 		dbInstance.commitAndCloseSession();
 		
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-program-5", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-program-5", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-5", "5. Element of the program",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

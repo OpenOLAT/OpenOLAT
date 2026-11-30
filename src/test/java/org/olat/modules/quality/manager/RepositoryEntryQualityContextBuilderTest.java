@@ -123,11 +123,11 @@ public class RepositoryEntryQualityContextBuilderTest extends OlatTestCase {
 		Organisation curriculumOrganisation3 = organisationService.createOrganisation("Org-13", UUID.randomUUID().toString(),
 				"", null, null, JunitTestHelper.getDefaultActor());
 		Curriculum curriculum1 = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum 1", "", false,
-				curriculumOrganisation1);
+				null, curriculumOrganisation1);
 		Curriculum curriculum2 = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum 2", "", false,
-				curriculumOrganisation2);
+				null, curriculumOrganisation2);
 		Curriculum curriculum3 = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum 3", "", false,
-				curriculumOrganisation3);
+				null, curriculumOrganisation3);
 		CurriculumElement curriculumElement1 = curriculumService.createCurriculumElement(UUID.randomUUID().toString(),
 				"Element 1", CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum1);
@@ -225,11 +225,11 @@ public class RepositoryEntryQualityContextBuilderTest extends OlatTestCase {
 		Organisation curriculumOrganisationOther = organisationService.createOrganisation("Org-28", UUID.randomUUID().toString(), "", null,
 				null, JunitTestHelper.getDefaultActor());
 		Curriculum curriculum1 = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum 1", "", false,
-				curriculumOrganisation1);
+				null, curriculumOrganisation1);
 		Curriculum curriculum2 = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum 2", "", false,
-				organisation2);
+				null, organisation2);
 		Curriculum curriculumOther = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Other curriculum", "", false,
-				curriculumOrganisationOther);
+				null, curriculumOrganisationOther);
 		CurriculumElement curriculumElement1 = curriculumService.createCurriculumElement(UUID.randomUUID().toString(),
 				"Element 1", CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum1);
@@ -324,7 +324,7 @@ public class RepositoryEntryQualityContextBuilderTest extends OlatTestCase {
 		Organisation organisationRepositoreyOnly = qualityTestHelper.createOrganisation();
 		
 		Curriculum curriculum1 = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum 1", "", false,
-				organisationExecutorAndCurriculum1);
+				null, organisationExecutorAndCurriculum1);
 		CurriculumElement curriculumElement1 = curriculumService.createCurriculumElement(UUID.randomUUID().toString(),
 				"Element 1", CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum1);
@@ -332,7 +332,7 @@ public class RepositoryEntryQualityContextBuilderTest extends OlatTestCase {
 		curriculumService.addRepositoryEntry(curriculumElement1, entry, true);
 
 		Curriculum curriculum2 = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum 2", "", false,
-				organisationExecutorAndCurriculum2);
+				null, organisationExecutorAndCurriculum2);
 		CurriculumElement curriculumElement2 = curriculumService.createCurriculumElement(UUID.randomUUID().toString(),
 				"Element 2", CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum2);
@@ -340,7 +340,7 @@ public class RepositoryEntryQualityContextBuilderTest extends OlatTestCase {
 		curriculumService.addRepositoryEntry(curriculumElement2, entry, true);
 		
 		Curriculum curriculum3 = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum 3", "", false,
-				organisationExecutorAndCurriculumButManager);
+				null, organisationExecutorAndCurriculumButManager);
 		CurriculumElement curriculumElement3 = curriculumService.createCurriculumElement(UUID.randomUUID().toString(),
 				"Element 3", CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum3);
@@ -388,7 +388,7 @@ public class RepositoryEntryQualityContextBuilderTest extends OlatTestCase {
 		Organisation organisationRepositoreyOnly = qualityTestHelper.createOrganisation();
 
 		Curriculum curriculum3 = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum", "", false,
-				organisationExecutorAndCurriculumButManager);
+				null, organisationExecutorAndCurriculumButManager);
 		CurriculumElement curriculumElement3 = curriculumService.createCurriculumElement(UUID.randomUUID().toString(),
 				"Element", CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum3);

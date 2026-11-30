@@ -201,7 +201,7 @@ public class RepositoryEntryRelationDAOTest extends OlatTestCase {
 	public void getCurriculumRoleAndDefaults() {
 		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("get-roles-2-");
 		
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1", "Curriculum for role", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1", "Curriculum for role", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for role",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -412,7 +412,7 @@ public class RepositoryEntryRelationDAOTest extends OlatTestCase {
 		Identity courseCoach = JunitTestHelper.createAndPersistIdentityAsRndUser(random());
 
 		Curriculum curriculum = curriculumService.createCurriculum("cur-1", "Curriculum 1",
-				"Curriculum 1", false, null);
+				"Curriculum 1", false, null, null);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement("cur-el-1",
 				"Curriculum Element 1", CurriculumElementStatus.active, null, null,
 				null, null, CurriculumCalendars.disabled, CurriculumLectures.disabled,
@@ -738,7 +738,7 @@ public class RepositoryEntryRelationDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getCurriculumRelationsOfRepositoryEntry() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-1", "1. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -758,7 +758,7 @@ public class RepositoryEntryRelationDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getCurriculumRelationsOfCurriculumElement() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-1", "1. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

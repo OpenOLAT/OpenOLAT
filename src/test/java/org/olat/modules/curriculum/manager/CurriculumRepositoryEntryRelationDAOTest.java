@@ -68,7 +68,7 @@ public class CurriculumRepositoryEntryRelationDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getRepositoryEntries() {
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-2", "Curriculum for relation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-2", "Curriculum for relation", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -88,7 +88,7 @@ public class CurriculumRepositoryEntryRelationDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getRepositoryEntries_withLectures() {
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-2", "Curriculum for relation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-2", "Curriculum for relation", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.enabled, CurriculumLearningProgress.disabled, curriculum);
@@ -113,7 +113,7 @@ public class CurriculumRepositoryEntryRelationDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getRepositoryEntries_withPermissions() {
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-2", "Curriculum for checked relation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-2", "Curriculum for checked relation", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel",
 				"Element for checked relation", CurriculumElementStatus.active, null, null, null, null,
 				CurriculumCalendars.disabled, CurriculumLectures.disabled, CurriculumLearningProgress.disabled,
@@ -149,7 +149,7 @@ public class CurriculumRepositoryEntryRelationDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getCurriculumElements() {
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-2", "Curriculum for relation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-2", "Curriculum for relation", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel-2", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -167,7 +167,7 @@ public class CurriculumRepositoryEntryRelationDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getDefaultCurriculumElement() {
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-3", "Curriculum for relation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-3", "Curriculum for relation", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel-3", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -184,7 +184,7 @@ public class CurriculumRepositoryEntryRelationDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getCurriculumElementsRepositoryEntryAnsUser() {
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-4", "Curriculum for relation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-4", "Curriculum for relation", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel-4", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -208,7 +208,7 @@ public class CurriculumRepositoryEntryRelationDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getRepositoryEntryKeyToCurriculumElementKeys() {
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-5", "Curriculum for relation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-5", "Curriculum for relation", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-for-rel-5", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -239,7 +239,7 @@ public class CurriculumRepositoryEntryRelationDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getCurriculumElementKeyToRepositoryEntries() {
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-3", "Curriculum for relation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-3", "Curriculum for relation", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

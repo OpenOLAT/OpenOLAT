@@ -84,15 +84,32 @@ public interface CurriculumService {
 	 * @param displayName The name
 	 * @param description The description
 	 * @param lecturesEnabled Enable the calculation of absence quota
+	 * @param color The key of a colour of the set L, e.g. "blue-light". An
+	 * 		unknown key is not saved, see {@link #isValidColor(String)}
 	 * @param organisation The organisation
 	 * @return A persisted curriculum
 	 */
 	public Curriculum createCurriculum(String identifier, String displayName, String description,
-			boolean lecturesEnabled, Organisation organisation);
+			boolean lecturesEnabled, String color, Organisation organisation);
 	
 	public Curriculum getCurriculum(CurriculumRef ref);
 	
+	/**
+	 * Saves the curriculum. An unknown colour key is not saved, the
+	 * curriculum has then no colour, see {@link #isValidColor(String)}.
+	 *
+	 * @param curriculum The curriculum
+	 * @return The merged curriculum
+	 */
 	public Curriculum updateCurriculum(Curriculum curriculum);
+	
+	/**
+	 * @param color A colour key
+	 * @return true if the value is a key of the colour set L, e.g. "blue",
+	 * 		"blue-light", "theme2-dark". Theme colours are valid whether the
+	 * 		current theme defines them or not, they render as "theme1" if not.
+	 */
+	public boolean isValidColor(String color);
 
 	public void deleteSoftlyCurriculum(CurriculumRef curriculum, Identity doer, boolean sendNotifications);
 	

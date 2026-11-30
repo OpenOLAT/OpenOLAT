@@ -112,7 +112,7 @@ public class CurriculumElementToDoProviderGetCandidatesTest extends OlatTestCase
 	public void shouldReturnOnlyMembersInAllElements() {
 		Organisation org = organisationService.createOrganisation(random(), random(), null, null, null,
 				JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, org);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, org);
 		CurriculumElement e1 = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null,
 				CurriculumCalendars.disabled, CurriculumLectures.disabled, CurriculumLearningProgress.disabled,
@@ -153,7 +153,7 @@ public class CurriculumElementToDoProviderGetCandidatesTest extends OlatTestCase
 	private CurriculumElement createCurriculumElement() {
 		Organisation org = organisationService.createOrganisation(random(), random(), null, null, null,
 				JunitTestHelper.getDefaultActor());
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, org);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, org);
 		CurriculumElement element = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null,
 				CurriculumCalendars.disabled, CurriculumLectures.disabled, CurriculumLearningProgress.disabled,

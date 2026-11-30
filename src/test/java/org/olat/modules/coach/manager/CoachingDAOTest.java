@@ -479,7 +479,7 @@ public class CoachingDAOTest extends OlatTestCase {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("repo-owner-1");
 		
 		Curriculum curriculum = curriculumService.createCurriculum("Cur-for-impl-5", "Curriculum for implementation", "Curriculum", false,
-				JunitTestHelper.getDefaultOrganisation());
+				null, JunitTestHelper.getDefaultOrganisation());
 	
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-5", "5. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
@@ -504,7 +504,7 @@ public class CoachingDAOTest extends OlatTestCase {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("repo-owner-1b");
 
 		Curriculum curriculum = curriculumService.createCurriculum("Cur-for-impl-5b", "Curriculum for implementation", "Curriculum", false,
-				JunitTestHelper.getDefaultOrganisation());
+				null, JunitTestHelper.getDefaultOrganisation());
 
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-5b", "5b. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
@@ -529,7 +529,7 @@ public class CoachingDAOTest extends OlatTestCase {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("repo-owner-2");
 		
 		Curriculum curriculum = curriculumService.createCurriculum("Cur-for-impl-6", "Curriculum for implementation", "Curriculum", false,
-				JunitTestHelper.getDefaultOrganisation());
+				null, JunitTestHelper.getDefaultOrganisation());
 	
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-6", "6. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
@@ -1680,7 +1680,7 @@ public class CoachingDAOTest extends OlatTestCase {
 		Identity masterCoach = JunitTestHelper.createAndPersistIdentityAsRndUser("Coached-by-13");
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("Coached-by-14");
 		Curriculum curriculum = curriculumService.createCurriculum("Cur-coached-by", "Curriculum coached by", "Curriculum", false,
-				JunitTestHelper.getDefaultOrganisation());
+				null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-coached-by", "Element coached by",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1891,7 +1891,7 @@ public class CoachingDAOTest extends OlatTestCase {
 		dbInstance.commitAndCloseSession();
 
 		Curriculum curriculum = curriculumService.createCurriculum("Cur-master-coach", "Curriculum master coach", "Curriculum", false,
-				JunitTestHelper.getDefaultOrganisation());
+				null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-mc", "Element master coach",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1909,7 +1909,7 @@ public class CoachingDAOTest extends OlatTestCase {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("repo-owner-refs-1");
 
 		Curriculum curriculum = curriculumService.createCurriculum("Cur-for-refs", "Curriculum for references", "Curriculum", false,
-				JunitTestHelper.getDefaultOrganisation());
+				null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-refs", "Element references",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1955,7 +1955,7 @@ public class CoachingDAOTest extends OlatTestCase {
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("Completion-part-1");
 
 		Curriculum curriculum = curriculumService.createCurriculum("Cur-for-completion", "Curriculum for completion", "Curriculum", false,
-				JunitTestHelper.getDefaultOrganisation());
+				null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-completion", "Element completion",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

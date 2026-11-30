@@ -67,7 +67,7 @@ public class CurriculumMemberQueriesTest extends OlatTestCase {
 	public void getCurriculumMembers() {
 		// add a curriculum owner
 		Identity manager = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-manager-1");
-		Curriculum curriculum = curriculumService.createCurriculum("CUR-1", "Curriculum 1", "Short desc.", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("CUR-1", "Curriculum 1", "Short desc.", false, null, null);
 		dbInstance.commitAndCloseSession();
 		curriculumService.addMember(curriculum, manager, CurriculumRoles.curriculumowner);
 		dbInstance.commitAndCloseSession();
@@ -85,7 +85,7 @@ public class CurriculumMemberQueriesTest extends OlatTestCase {
 	public void getCurriculumElementMembers() {
 		Identity actor = JunitTestHelper.getDefaultActor();
 		Identity supervisor = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-supervisor-1");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-4", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-4", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-4", "4. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -105,7 +105,7 @@ public class CurriculumMemberQueriesTest extends OlatTestCase {
 	public void getCurriculumElementMembersWith() {
 		Identity actor = JunitTestHelper.getDefaultActor();
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-supervisor-1");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-4-with", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-4-with", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-4-with", "4. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -125,7 +125,7 @@ public class CurriculumMemberQueriesTest extends OlatTestCase {
 	public void getCurriculumElementMembersByLogin() {
 		Identity actor = JunitTestHelper.getDefaultActor();
 		Identity masterCoach = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-supervisor-5");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-5", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-5", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-5", "5. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -155,7 +155,7 @@ public class CurriculumMemberQueriesTest extends OlatTestCase {
 		Identity masterCoach = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-mastercoach-7");
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-owner-8");
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-participant-9");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-6", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-6", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-6", "6. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -196,7 +196,7 @@ public class CurriculumMemberQueriesTest extends OlatTestCase {
 		Identity userE1Only = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-intersect-e1");
 		Identity userE2Only = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-intersect-e2");
 		Identity userMixedRoles = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-intersect-mixed");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-intersect", "Curriculum intersect", null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-intersect", "Curriculum intersect", null, false, null, null);
 		CurriculumElement e1 = curriculumService.createCurriculumElement("e1-intersect", "E1",
 				CurriculumElementStatus.active, null, null, null, null,
 				CurriculumCalendars.disabled, CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -228,7 +228,7 @@ public class CurriculumMemberQueriesTest extends OlatTestCase {
 		Identity userE1Only = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-union-e1");
 		Identity userE2Only = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-union-e2");
 		Identity userMixedRoles = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-union-mixed");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-union", "Curriculum union", null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-union", "Curriculum union", null, false, null, null);
 		CurriculumElement e1 = curriculumService.createCurriculumElement("e1-union", "E1",
 				CurriculumElementStatus.active, null, null, null, null,
 				CurriculumCalendars.disabled, CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -256,7 +256,7 @@ public class CurriculumMemberQueriesTest extends OlatTestCase {
 	public void getMembersByCurriculumOwner() {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-owner-1");
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-participant-12");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-12", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-12", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-12", "12. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -274,7 +274,7 @@ public class CurriculumMemberQueriesTest extends OlatTestCase {
 		Identity manager = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-manager-2");
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-participant-12");
 		Organisation organisation = organisationService.createOrganisation("Curriculum with members", "CUR-MEM-1", null, null, null, manager);
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-12", "Curriculum for element", "Curriculum", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-12", "Curriculum for element", "Curriculum", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-12", "12. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

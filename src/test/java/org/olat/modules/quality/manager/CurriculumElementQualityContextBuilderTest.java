@@ -110,9 +110,9 @@ public class CurriculumElementQualityContextBuilderTest extends OlatTestCase {
 				curriculumOrganisation2Parent, null, JunitTestHelper.getDefaultActor());
 		
 		Curriculum curriculum1 = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum 1", "", false,
-				curriculumOrganisation1);
+				null, curriculumOrganisation1);
 		Curriculum curriculum2 = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum 2", "", false,
-				curriculumOrganisation2);
+				null, curriculumOrganisation2);
 
 		CurriculumElement curriculumElementParent = curriculumService.createCurriculumElement(
 				UUID.randomUUID().toString(), "Element", CurriculumElementStatus.active, null, null, null, null,
@@ -202,7 +202,7 @@ public class CurriculumElementQualityContextBuilderTest extends OlatTestCase {
 		organisationService.addMember(organisationExecutorOnly, executor, OrganisationRoles.user, JunitTestHelper.getDefaultActor());
 		
 		Curriculum curriculum = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum", "", false,
-				organisationExecutorAndCurriculum);
+				null, organisationExecutorAndCurriculum);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(UUID.randomUUID().toString(),
 				"Element", CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -236,7 +236,7 @@ public class CurriculumElementQualityContextBuilderTest extends OlatTestCase {
 		Organisation organisationCurriculumOnly = qualityTestHelper.createOrganisation();
 		
 		Curriculum curriculum = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum", "", false,
-				organisationCurriculumOnly);
+				null, organisationCurriculumOnly);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(UUID.randomUUID().toString(),
 				"Element", CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -271,7 +271,7 @@ public class CurriculumElementQualityContextBuilderTest extends OlatTestCase {
 		organisationService.addMember(organisationExecutorAndCurriculumButManager, executor, OrganisationRoles.usermanager, JunitTestHelper.getDefaultActor());
 		
 		Curriculum curriculum = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum", "", false,
-				organisationExecutorAndCurriculumButManager);
+				null, organisationExecutorAndCurriculumButManager);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(UUID.randomUUID().toString(),
 				"Element", CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -293,7 +293,7 @@ public class CurriculumElementQualityContextBuilderTest extends OlatTestCase {
 	
 	@Test
 	public void shouldNotDeleteContextOfOtherRoles() {
-		Curriculum curriculum = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum", "", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(UUID.randomUUID().toString(), "Curriculum", "", false, null, null);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(UUID.randomUUID().toString(),
 				"Curriculum", CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

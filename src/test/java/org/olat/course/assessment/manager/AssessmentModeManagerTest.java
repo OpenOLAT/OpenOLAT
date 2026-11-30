@@ -917,7 +917,7 @@ public class AssessmentModeManagerTest extends OlatTestCase {
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("as-mode-31", defaultUnitTestOrganisation, null);
 		Identity coach = JunitTestHelper.createAndPersistIdentityAsRndUser("as-mode-32", defaultUnitTestOrganisation, null);
 		
-		Curriculum curriculum = curriculumService.createCurriculum("cur-as-mode-1", "Curriculum for assessment", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-as-mode-1", "Curriculum for assessment", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel",
 				"Element for assessment", CurriculumElementStatus.active, null, null, null, null,
 				CurriculumCalendars.disabled, CurriculumLectures.disabled, CurriculumLearningProgress.disabled,
@@ -963,7 +963,7 @@ public class AssessmentModeManagerTest extends OlatTestCase {
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("as-mode-36", defaultUnitTestOrganisation, null);
 		Identity coach = JunitTestHelper.createAndPersistIdentityAsRndUser("as-mode-37", defaultUnitTestOrganisation, null);
 		
-		Curriculum curriculum = curriculumService.createCurriculum("cur-as-mode-2", "Curriculum for assessment", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-as-mode-2", "Curriculum for assessment", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel",
 				"Element for assessment", CurriculumElementStatus.active, null, null, null, null,
 				CurriculumCalendars.disabled, CurriculumLectures.disabled, CurriculumLearningProgress.disabled,
@@ -1191,7 +1191,7 @@ public class AssessmentModeManagerTest extends OlatTestCase {
 		Identity participant1 = JunitTestHelper.createAndPersistIdentityAsRndUser("as-mode-38", defaultUnitTestOrganisation, null);
 		Identity coach1 = JunitTestHelper.createAndPersistIdentityAsRndUser("as-mode-39", defaultUnitTestOrganisation, null);
 		
-		Curriculum curriculum = curriculumService.createCurriculum("cur-as-mode-3", "Curriculum for assessment", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-as-mode-3", "Curriculum for assessment", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel",
 				"Element for assessment", CurriculumElementStatus.active, null, null, null, null,
 				CurriculumCalendars.disabled, CurriculumLectures.disabled, CurriculumLearningProgress.disabled,
@@ -1237,7 +1237,7 @@ public class AssessmentModeManagerTest extends OlatTestCase {
 		Identity participant2 = JunitTestHelper.createAndPersistIdentityAsRndUser("as-mode-41", defaultUnitTestOrganisation, null);
 		Identity coach1 = JunitTestHelper.createAndPersistIdentityAsRndUser("as-mode-42", defaultUnitTestOrganisation, null);
 		
-		Curriculum curriculum = curriculumService.createCurriculum("cur-as-mode-4", "Curriculum for assessment", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-as-mode-4", "Curriculum for assessment", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-for-rel-1", "Element for assessment",  CurriculumElementStatus.active,
 				null, null, null, null, CurriculumCalendars.disabled, CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
 		CurriculumElement element2 = curriculumService.createCurriculumElement("Element-for-rel-2", "Element for assessment",  CurriculumElementStatus.active,

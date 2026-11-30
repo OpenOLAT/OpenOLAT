@@ -324,7 +324,7 @@ public class ImportCurriculumsFinishStepCallback implements StepRunnerCallback {
 				&& StringHelper.containsNonWhitespace(displayName)
 				&& organisation != null) {
 			boolean absences = "ON".equalsIgnoreCase(importedRow.getAbsences());
-			Curriculum curriculum = curriculumService.createCurriculum(identifier, displayName, description, absences, organisation);
+			Curriculum curriculum = curriculumService.createCurriculum(identifier, displayName, description, absences, null, organisation);
 			importedRow.setCurriculum(curriculum);
 		} else {
 			log.debug("Curriculum not imported, missing mandatory data: {}, {}, {}",

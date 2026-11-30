@@ -19,14 +19,23 @@
  */
 package org.olat.modules.curriculum.ui;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.olat.basesecurity.OrganisationModule;
 import org.olat.basesecurity.OrganisationRoles;
 import org.olat.basesecurity.OrganisationService;
 import org.olat.core.commons.persistence.DB;
+import org.olat.core.commons.services.color.ColorFamily;
+import org.olat.core.commons.services.color.ColorService;
+import org.olat.core.commons.services.color.ColorSet;
+import org.olat.core.commons.services.color.ColorUIFactory;
+import org.olat.core.commons.services.color.Swatch;
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.form.flexible.FormItemContainer;
+import org.olat.core.gui.components.form.flexible.elements.ColorPickerElement;
+import org.olat.core.gui.components.form.flexible.elements.ColorPickerElement.Color;
+import org.olat.core.gui.components.form.flexible.elements.ColorPickerElement.Presentation;
 import org.olat.core.gui.components.form.flexible.elements.RichTextElement;
 import org.olat.core.gui.components.form.flexible.elements.SingleSelection;
 import org.olat.core.gui.components.form.flexible.elements.TextElement;
@@ -66,6 +75,7 @@ public class EditCurriculumController extends FormBasicController {
 	private RichTextElement descriptionEl;
 	private TextElement identifierEl;
 	private TextElement displayNameEl;
+	private ColorPickerElement colorEl;
 	private ObjectSelectionElement organisationEl;
 	private SingleSelection lecturesEnabledEl;
 	
@@ -74,6 +84,8 @@ public class EditCurriculumController extends FormBasicController {
 	
 	@Autowired
 	private DB dbInstance;
+	@Autowired
+	private ColorService colorService;
 	@Autowired
 	private LectureModule lectureModule;
 	@Autowired
@@ -147,6 +159,14 @@ public class EditCurriculumController extends FormBasicController {
 			lecturesEnabledEl.select("off", true);
 		}
 		
+		List<Color> colors = createColors();
+		colorEl = uifactory.addColorPickerElement("curriculum.color", "curriculum.color", formLayout, getWindowControl(), colors);
+		colorEl.setPresentation(Presentation.GRID);
+		colorEl.setAllowUnselect(true);
+		if(curriculum != null && StringHelper.containsNonWhitespace(curriculum.getColor())) {
+			colorEl.setColor(colorService.getNearestKey(ColorSet.L, curriculum.getColor(), ColorFamily.SWATCH));
+		}
+		
 		String description = curriculum == null ? "" : curriculum.getDescription();
 		descriptionEl = uifactory.addRichTextElementForStringDataCompact("curriculum.description", "curriculum.description", description, 10, 60, null,
 				formLayout, ureq.getUserSession(), getWindowControl());
@@ -160,6 +180,27 @@ public class EditCurriculumController extends FormBasicController {
 		uifactory.addFormCancelButton("cancel", buttonsCont, ureq, getWindowControl());
 	}
 	
+	/**
+	 * @return The colours of the set L: per colour of the set all variants,
+	 *         soft to dark. The grid places them by key, one row per variant.
+	 */
+	private List<Color> createColors() {
+		List<Color> solidColors = ColorUIFactory.createColors(ColorSet.L, getLocale());
+		List<String> variants = ColorSet.L.getVariants();
+		List<Color> colors = new ArrayList<>(solidColors.size() * variants.size());
+		for(Color solidColor:solidColors) {
+			for(String variant:variants) {
+				String key = new Swatch(solidColor.id(), variant).key();
+				String cssClass = colorService.toSwatchCssClass(key);
+				if(cssClass != null) {
+					String name = translate("curriculum.color." + variant, solidColor.translatedName());
+					colors.add(new Color(key, name, cssClass, solidColor.group()));
+				}
+			}
+		}
+		return colors;
+	}
+
 	private void initFormOrganisations(UserRequest ureq, FormItemContainer formLayout) {
 		Roles roles = ureq.getUserSession().getRoles();
 		List<Organisation> managedOrganisations = organisationService.getOrganisations(getIdentity(), roles,
@@ -214,6 +255,20 @@ public class EditCurriculumController extends FormBasicController {
 		allOk &= validateTextElement(displayNameEl, MAX_LENGTH, true);
 		allOk &= validateTextElement(identifierEl, MAX_LENGTH, true);
 		allOk &= validateOrg();
+		allOk &= validateColor();
+		
+		return allOk;
+	}
+	
+	private boolean validateColor() {
+		boolean allOk = true;
+		
+		colorEl.clearError();
+		Color color = colorEl.getColor();
+		if(color != null && !curriculumService.isValidColor(color.id())) {
+			colorEl.setErrorKey("error.color.invalid");
+			allOk &= false;
+		}
 		
 		return allOk;
 	}
@@ -261,12 +316,14 @@ public class EditCurriculumController extends FormBasicController {
 		}
 		
 		boolean lecturesEnabled = lecturesEnabledEl.isOneSelected() && "on".equals(lecturesEnabledEl.getSelectedKey());
-		
+		Color color = colorEl.getColor();
+		String colorId = color == null ? null : color.id();
+
 		if(curriculum == null) {
 			//create a new one
 			curriculum = curriculumService
 					.createCurriculum(identifierEl.getValue(), displayNameEl.getValue(), descriptionEl.getValue(),
-							lecturesEnabled, organisation);
+							lecturesEnabled, colorId, organisation);
 			curriculumService.addMember(curriculum, getIdentity(), CurriculumRoles.curriculumowner);
 		} else {
 			curriculum = curriculumService.getCurriculum(curriculum);
@@ -274,6 +331,7 @@ public class EditCurriculumController extends FormBasicController {
 			curriculum.setDisplayName(displayNameEl.getValue());
 			curriculum.setDescription(descriptionEl.getValue());
 			curriculum.setLecturesEnabled(lecturesEnabled);
+			curriculum.setColor(colorId);
 			curriculum.setOrganisation(organisation);
 			curriculum = curriculumService.updateCurriculum(curriculum);
 		}

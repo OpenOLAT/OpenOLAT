@@ -46,14 +46,14 @@ public class ParentBasedIdentifierGeneratorTest extends OlatTestCase {
 	
 	@Test
 	public void generatorImplementationExternalRefFromCurriculum() {
-		Curriculum curriculum = curriculumService.createCurriculum("GEN-1", "Generator 1", "Short desc.", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("GEN-1", "Generator 1", "Short desc.", false, null, null);
 		String identifier = externalRefGenerator.generate(curriculum, null, null);
 		Assert.assertEquals("GEN-1", identifier);
 	}
 	
 	@Test
 	public void generatorImplementationExternalRefFromImplementation() {
-		Curriculum curriculum = curriculumService.createCurriculum("GEN-2", "Generator 2", "Short desc.", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("GEN-2", "Generator 2", "Short desc.", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("GEN-CC-2-1", "Element for generator",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

@@ -317,7 +317,7 @@ public class ACOfferRelativeDatesTest extends OlatTestCase {
 	}
 
 	private CurriculumElement createCurriculumElement(Date beginDate, Date endDate) {
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		return curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, beginDate, endDate,
 				null, null,

@@ -67,7 +67,7 @@ public class CurriculumElementToTaxonomyLevelDAOTest extends OlatTestCase {
 	
 	@Test
 	public void createRelation() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-rela-1", "Curriculum for relation to taxonomy", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-rela-1", "Curriculum for relation to taxonomy", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-1", "1. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -81,7 +81,7 @@ public class CurriculumElementToTaxonomyLevelDAOTest extends OlatTestCase {
 	
 	@Test
 	public void createAndGetRelation() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-rela-2", "Curriculum for relation to taxonomy", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-rela-2", "Curriculum for relation to taxonomy", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-2", "2. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -102,7 +102,7 @@ public class CurriculumElementToTaxonomyLevelDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getTaxonomyLevels() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-rela-3", "Curriculum for relation to taxonomy", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-rela-3", "Curriculum for relation to taxonomy", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-3", "3. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -120,7 +120,7 @@ public class CurriculumElementToTaxonomyLevelDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getCurriculumElements() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-rela-4", "Curriculum for relation to taxonomy", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-rela-4", "Curriculum for relation to taxonomy", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-4", "4. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -138,7 +138,7 @@ public class CurriculumElementToTaxonomyLevelDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getCurriculumElementKeyToTaxonomyLevels() {
-		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumElementDao.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -167,7 +167,7 @@ public class CurriculumElementToTaxonomyLevelDAOTest extends OlatTestCase {
 	
 	@Test
 	public void deleteTaxonomyLevelRelation() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-rela-5", "Curriculum for relation to taxonomy", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-rela-5", "Curriculum for relation to taxonomy", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-5", "5. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -187,7 +187,7 @@ public class CurriculumElementToTaxonomyLevelDAOTest extends OlatTestCase {
 	
 	@Test
 	public void replaceTaxonomyLevelRelation() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-rela-6", "Curriculum for relation to taxonomy", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-rela-6", "Curriculum for relation to taxonomy", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumElementDao.createCurriculumElement("Element-6.1", "6.1 Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

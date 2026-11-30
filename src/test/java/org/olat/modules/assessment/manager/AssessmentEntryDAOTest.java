@@ -936,7 +936,7 @@ public class AssessmentEntryDAOTest extends OlatTestCase {
 		RepositoryEntry entryOther = JunitTestHelper.createAndPersistRepositoryEntry();
 		
 		Organisation organisation = organisationService.getDefaultOrganisation();
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, null, organisation);
 		CurriculumElement curEle1 = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1011,7 +1011,7 @@ public class AssessmentEntryDAOTest extends OlatTestCase {
 		RepositoryEntry entryOther = JunitTestHelper.createAndPersistRepositoryEntry();
 		
 		Organisation organisation = organisationService.getDefaultOrganisation();
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, null, organisation);
 		CurriculumElement curEle1 = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

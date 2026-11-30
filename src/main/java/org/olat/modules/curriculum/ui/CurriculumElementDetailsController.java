@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.olat.NewControllerFactory;
+import org.olat.core.commons.services.color.ColorService;
 import org.olat.core.commons.services.export.ArchiveType;
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.Component;
@@ -165,6 +166,8 @@ public class CurriculumElementDetailsController extends BasicController implemen
 	private final LecturesSecurityCallback lecturesSecCallback;
 	private final CertificationProgramSecurityCallback certificationSecCallback;
 	
+	@Autowired
+	private ColorService colorService;
 	@Autowired
 	private LectureModule lectureModule;
 	@Autowired
@@ -401,11 +404,16 @@ public class CurriculumElementDetailsController extends BasicController implemen
 				avatar = curriculum.getDisplayName();
 				title = curriculum.getDisplayName();
 			}
+			
 
+			String curriculumCssClass = StringHelper.containsNonWhitespace(curriculum.getColor())
+				? colorService.toSwatchCssClass(curriculum.getColor())
+				: "";
+			
 			curriculumAvatarLink = LinkFactory.createCustomLink("curriculum.avatar", "curriculum.avatar",
 					null, Link.NONTRANSLATED | Link.LINK, mainVC, this);
 			curriculumAvatarLink.setCustomDisplayText(getAvatarMarkup(avatar));
-			curriculumAvatarLink.setElementCssClass("o_curriculum_avatar o_curriculum_avatar_link");
+			curriculumAvatarLink.setElementCssClass("o_curriculum_avatar o_curriculum_avatar_link " + curriculumCssClass);
 			curriculumAvatarLink.setTitle(title);
 			String businessPath = CurriculumHelper.getCurriculumBusinessPath(curriculum.getKey());
 			curriculumAvatarLink.setUrl(BusinessControlFactory.getInstance().getAuthenticatedURLFromBusinessPathString(businessPath));

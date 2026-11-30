@@ -103,7 +103,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void createCurriculumElement() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElementType type = curriculumElementTypeDao.createCurriculumElementType("typ-for-cur-el-1", "Type for", "First element", "AC-234");
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-1", "1. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, type, CurriculumCalendars.disabled,
@@ -130,7 +130,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	@Test
 	public void createCurriculumElement_rootElement() {
 		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1", "Curriculum for element", "Curriculum", false,
-				null);
+				null, null);
 		CurriculumElementType type = curriculumElementTypeDao.createCurriculumElementType("typ-for-cur-el-1",
 				"Type for", "First element", "AC-234");
 		CurriculumElement root1 = curriculumElementDao.createCurriculumElement("Element-1", "1. Element",
@@ -168,7 +168,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void updateCurriculumElement() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1a", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1a", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElementType type = curriculumElementTypeDao.createCurriculumElementType("typ-for-cur-el-1a", "Type for", "First element", "AC-234");
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-1a", "1. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, type, CurriculumCalendars.disabled,
@@ -188,7 +188,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void updateNumber() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1c", "Curriculum for numbered element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1c", "Curriculum for numbered element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-1c", "1. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -205,7 +205,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void copyCurriculumElementSimple() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElementType type = curriculumElementTypeDao.createCurriculumElementType("typ-for-copy-el-1", "Type for copy", "First element", "AC-234");
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-to-copy-1", "1. Element to copy",
 				CurriculumElementStatus.active, new Date(), new Date(), null, type, CurriculumCalendars.disabled,
@@ -231,7 +231,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void copyCurriculumElement() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElementType type = curriculumElementTypeDao.createCurriculumElementType("typ-for-copy-el-1", "Type for copy", "First element", "AC-234");
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-to-copy-1", "1. Element to copy",
 				CurriculumElementStatus.active, new Date(), new Date(), null, type, CurriculumCalendars.disabled,
@@ -272,7 +272,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void loadByKey() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-2", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-2", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElementType type = curriculumElementTypeDao.createCurriculumElementType("typ-for-cur-el-2", "Type for", "First element", "AC-234");
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-2", "2. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, type, CurriculumCalendars.disabled,
@@ -298,7 +298,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void loadByKeys() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-2", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-2", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumElementDao.createCurriculumElement("Element-2", "2. Element",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -319,7 +319,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 
 	@Test
 	public void loadByKeys_moreThanPostgresBindParameterLimit() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-many-keys", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-many-keys", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-many-keys", "Element many keys",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -340,7 +340,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 
 	@Test
 	public void loadElements_curricullum() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-6", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-6", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumElementDao.createCurriculumElement("Element-6", "6.1 Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -364,7 +364,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void loadElementsWithInfos() {
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1", "Curriculum for relation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1", "Curriculum for relation", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -388,7 +388,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void loadElementsWithInfosWithCurriculumOwner() {
 		Identity manager = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-admin");
 		Identity notManager = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-not-admin");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1", "Curriculum for relation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1", "Curriculum for relation", "Curriculum", false, null, null);
 		curriculumService.addMember(curriculum, manager, CurriculumRoles.curriculumowner);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
@@ -412,7 +412,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void loadElementsWithInfosWithCurriculumElementOwner() {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-owner");
 		Identity notOwner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-not-owner");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1", "Curriculum for relation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1", "Curriculum for relation", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -440,7 +440,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 		Organisation organisation = organisationService.createOrganisation("Curriculum Inc.", "curriculum-1-inc", null, null, null, manager);
 		organisationService.addMember(organisation, manager, OrganisationRoles.curriculummanager, manager);
 		// Curriculum with organisation
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1", "Curriculum for relation", "Curriculum", false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1", "Curriculum for relation", "Curriculum", false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -463,7 +463,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void loadElementsWithInfosImplementationOwnershipRollUp() {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-infos-impl-owner");
 		Identity notOwner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-infos-impl-not-owner");
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		CurriculumElement rootElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -493,7 +493,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void loadAccessibleCurriculumKeysWithCurriculumOwner() {
 		Identity manager = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-acc-owner");
 		Identity notManager = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-acc-not-owner");
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		curriculumService.addMember(curriculum, manager, CurriculumRoles.curriculumowner);
 		CurriculumElement element = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
@@ -513,7 +513,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void loadAccessibleCurriculumKeysWithCurriculumElementOwner() {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-acc-el-owner");
 		Identity notOwner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-acc-el-not-owner");
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -533,7 +533,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void loadAccessibleCurriculumKeysWithCurriculumElementOwnerOfSubElement() {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-acc-el-sub-owner");
 		Identity notOwner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-acc-el-sub-not-owner");
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		CurriculumElement rootElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -565,7 +565,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 		Identity notManager = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-acc-not-mgr");
 		Organisation organisation = organisationService.createOrganisation(random(), random(), null, null, null, manager);
 		organisationService.addMember(organisation, manager, OrganisationRoles.curriculummanager, manager);
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, organisation);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, organisation);
 		CurriculumElement element = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -583,8 +583,8 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	@Test
 	public void loadAccessibleCurriculumKeysFilteredByCurriculumKey() {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-acc-fk-owner");
-		Curriculum curriculumA = curriculumService.createCurriculum(random(), random(), null, false, null);
-		Curriculum curriculumB = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculumA = curriculumService.createCurriculum(random(), random(), null, false, null, null);
+		Curriculum curriculumB = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		curriculumService.addMember(curriculumA, owner, CurriculumRoles.curriculumowner);
 		curriculumService.addMember(curriculumB, owner, CurriculumRoles.curriculumowner);
 		CurriculumElement elementA = curriculumService.createCurriculumElement(random(), random(),
@@ -607,8 +607,8 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	@Test
 	public void loadAccessibleCurriculumKeysFilteredByCurriculumList() {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-acc-fl-owner");
-		Curriculum curriculumA = curriculumService.createCurriculum(random(), random(), null, false, null);
-		Curriculum curriculumB = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculumA = curriculumService.createCurriculum(random(), random(), null, false, null, null);
+		Curriculum curriculumB = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		curriculumService.addMember(curriculumA, owner, CurriculumRoles.curriculumowner);
 		curriculumService.addMember(curriculumB, owner, CurriculumRoles.curriculumowner);
 		CurriculumElement elementA = curriculumService.createCurriculumElement(random(), random(),
@@ -631,8 +631,8 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	@Test
 	public void loadAccessibleCurriculumKeysFilteredByCurriculumKey_excludesOtherCurriculum() {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-acc-fx-owner");
-		Curriculum curriculumA = curriculumService.createCurriculum(random(), random(), null, false, null);
-		Curriculum curriculumB = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculumA = curriculumService.createCurriculum(random(), random(), null, false, null, null);
+		Curriculum curriculumB = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		curriculumService.addMember(curriculumA, owner, CurriculumRoles.curriculumowner);
 		curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
@@ -649,7 +649,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	@Test
 	public void loadAccessibleCurriculumKeysWithImplementationOwnership() {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-acc-impl-owner");
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		CurriculumElement rootElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -673,7 +673,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	@Test
 	public void loadAccessibleCurriculumKeysImplementationOwnershipDoesNotLeakSiblings() {
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-acc-impl-noleak");
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, null);
 		CurriculumElement ownedRoot = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -696,7 +696,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 
 	@Test
 	public void countElementsRepositoryEntry() {
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1", "Curriculum for relation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1", "Curriculum for relation", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -716,7 +716,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void loadElements_repoEntry() {
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1", "Curriculum for relation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1", "Curriculum for relation", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -733,7 +733,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void hasElements() {
-		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1h", "Curriculum for relation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-el-rel-1h", "Curriculum for relation", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-for-has-rel", "Element for relation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -759,7 +759,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void loadElementsByResources() {
-		Curriculum curriculum1 = curriculumDao.createAndPersist("Cur-for-load-rsrc-1", "Curriculum to load by resource 1", null, false, null);
+		Curriculum curriculum1 = curriculumDao.createAndPersist("Cur-for-load-rsrc-1", "Curriculum to load by resource 1", null, false, null, null);
 		CurriculumElement parentElement = curriculumElementDao.createCurriculumElement("El-load-rsrc-1", "Element resource 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum1);
@@ -777,7 +777,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void loadElementsByCurriculums() {
-		Curriculum curriculum1 = curriculumDao.createAndPersist("Cur-for-load-1", "Curriculum to load 1", null, false, null);
+		Curriculum curriculum1 = curriculumDao.createAndPersist("Cur-for-load-1", "Curriculum to load 1", null, false, null, null);
 		CurriculumElement parentElement = curriculumElementDao.createCurriculumElement("El-load-1", "Element 1",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum1);
@@ -787,12 +787,12 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 		CurriculumElement element2 = curriculumElementDao.createCurriculumElement("El-load-3", "Element 3",
 				CurriculumElementStatus.active, null, null, parentElement, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum1);
-		Curriculum curriculum2 = curriculumDao.createAndPersist("Cur-for-load-2", "Curriculum to load 2", null, false, null);
+		Curriculum curriculum2 = curriculumDao.createAndPersist("Cur-for-load-2", "Curriculum to load 2", null, false, null, null);
 		CurriculumElement parentElement2 = curriculumElementDao.createCurriculumElement("El-load-4", "Element 4",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum2);
 		Curriculum otherCurriculum = curriculumDao.createAndPersist("Cur-for-load-3", "Curriculum to load3", null, false,
-				null);
+				null, null);
 		CurriculumElement otherElement = curriculumElementDao.createCurriculumElement("El-load-5", "Element 5",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, otherCurriculum);
@@ -808,7 +808,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 
 	@Test
 	public void createCurriculumElementParentChildren() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-3", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-3", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement parentElement = curriculumElementDao.createCurriculumElement("Element-3", "3. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -839,7 +839,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getParentLine() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-4", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-4", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement parentElement = curriculumElementDao.createCurriculumElement("Element-4", "4. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -870,7 +870,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void searchElements() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-6", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-6", "Curriculum for element", "Curriculum", false, null, null);
 		String externalId = UUID.randomUUID().toString();
 		String identifier = UUID.randomUUID().toString();
 		CurriculumElement element = curriculumElementDao.createCurriculumElement(identifier, "6.1 Element",
@@ -908,7 +908,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void searchElementsWithImplementation() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-26", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-26", "Curriculum for element", "Curriculum", false, null, null);
 		String identifier = UUID.randomUUID().toString();
 		CurriculumElement implementation = curriculumElementDao.createCurriculumElement(identifier, "26.1 Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
@@ -943,7 +943,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 		Identity nobody = JunitTestHelper.createAndPersistIdentityAsRndUser("curriculum-nobody");
 		Organisation defOrganisation = organisationService.getDefaultOrganisation();
 		Identity curriculumAdmin = JunitTestHelper.createAndPersistIdentityAsRndAdmin("curriculum-admin");
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-6", "Curriculum for element", "Curriculum", false, defOrganisation);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-6", "Curriculum for element", "Curriculum", false, null, defOrganisation);
 		String externalId = UUID.randomUUID().toString();
 		String identifier = UUID.randomUUID().toString();
 		CurriculumElement element = curriculumElementDao.createCurriculumElement(identifier, "6.1 Element",
@@ -975,7 +975,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void searchElementsWithParamsCurriculumElementOwner() {
 		Identity nobody = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-not-owner");
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-owner");
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-6", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-6", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumElementDao.createCurriculumElement("Element owner", "1 Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1008,7 +1008,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 		Identity notOwner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-not");
 		Organisation organisation = organisationService.createOrganisation("Curriculum management", "Curriculum management", null, null, null, manager);
 		organisationService.addMember(organisation, manager, OrganisationRoles.curriculummanager, manager);
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-6", "Curriculum for element", "Curriculum", false, organisation);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-6", "Curriculum for element", "Curriculum", false, null, organisation);
 		CurriculumElement element1 = curriculumElementDao.createCurriculumElement("Element owner", "1 Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1048,7 +1048,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void searchElementsWithParams_allParameters() {
 		Organisation defOrganisation = organisationService.getDefaultOrganisation();
 		Identity curriculumAdmin = JunitTestHelper.createAndPersistIdentityAsRndAdmin("curriculum-admin");
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-6", "Curriculum for element", "Curriculum", false, defOrganisation);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-6", "Curriculum for element", "Curriculum", false, null, defOrganisation);
 		String externalId = UUID.randomUUID().toString();
 		String identifier = UUID.randomUUID().toString();
 		CurriculumElement element = curriculumElementDao.createCurriculumElement(identifier, "6.1 Element",
@@ -1075,7 +1075,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getImplementations() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-impl-1", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-impl-1", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement implementationElement = curriculumElementDao.createCurriculumElement("Element-impl", "1. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1093,7 +1093,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getImplementationsWithStatus() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-impl-1", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-impl-1", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement implementation1Element = curriculumElementDao.createCurriculumElement("Element-impl", "1. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1117,7 +1117,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void hasNoImplementation() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-impl-9", "Curriculum without implementation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-impl-9", "Curriculum without implementation", "Curriculum", false, null, null);
 		dbInstance.commit();
 		
 		boolean noImplementation = curriculumElementDao.hasImplementations(curriculum, CurriculumElementStatus.notDeleted());
@@ -1127,7 +1127,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void hasImplementations() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-impl-10", "Curriculum with implementation", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-impl-10", "Curriculum with implementation", "Curriculum", false, null, null);
 		CurriculumElement implementation1Element = curriculumElementDao.createCurriculumElement("Element-impl", "1. Element",
 				CurriculumElementStatus.confirmed, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1140,7 +1140,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getDescendants() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-5", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-5", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement parentElement = curriculumElementDao.createCurriculumElement("Element-5", "5. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1170,7 +1170,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getDescendantsTree() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-35", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-35", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement rootElement = curriculumElementDao.createCurriculumElement("Element-35", "1. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1214,7 +1214,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void getChildren() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-15", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-15", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement parentElement = curriculumElementDao.createCurriculumElement("Element-15", "15. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1249,7 +1249,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void countChildren() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-33", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-33", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement parentElement = curriculumElementDao.createCurriculumElement("Element-33", "33. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1274,7 +1274,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void hasChildren() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-32", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-32", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement parentElement = curriculumElementDao.createCurriculumElement("Element-32", "32. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1292,7 +1292,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void moveCurriculumElement_elementToOtherElement() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-7", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-7", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement rootElement = curriculumElementDao.createCurriculumElement("Element-7", "7. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1338,7 +1338,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void moveCurriculumElement_underSameElement() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-8", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-8", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement rootElement = curriculumElementDao.createCurriculumElement("Element-8", "8. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1374,7 +1374,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void moveCurriculumElement_underSameElement_v2() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-8", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-8", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement rootElement = curriculumElementDao.createCurriculumElement("Element-8", "8. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1410,7 +1410,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 
 	@Test
 	public void moveCurriculumElement_rootElement() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumElementDao.createCurriculumElement("Element-9-1", "9.1 Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1444,7 +1444,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void moveCurriculumElement_rootToElement() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-7", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-7", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement rootElement1 = curriculumElementDao.createCurriculumElement("Element-10-1", "10.1 Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1494,7 +1494,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void moveCurriculumElement_elementToRoot() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-7", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-7", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement rootElement1 = curriculumElementDao.createCurriculumElement("Element-10-1", "10.1 Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1539,8 +1539,8 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void moveRootCurriculumElement_curriculumToCurriculum() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-start-", "Curriculum to start", "Curriculum", false, null);
-		Curriculum targetCurriculum = curriculumDao.createAndPersist("cur-new-home-", "Curriculum as new home", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-start-", "Curriculum to start", "Curriculum", false, null, null);
+		Curriculum targetCurriculum = curriculumDao.createAndPersist("cur-new-home-", "Curriculum as new home", "Curriculum", false, null, null);
 
 		CurriculumElement element1 = curriculumElementDao.createCurriculumElement("Element-1", "1. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
@@ -1584,8 +1584,8 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void moveRootCurriculumElement_curriculumToCurriculum_v2() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-start-", "Curriculum to start", "Curriculum", false, null);
-		Curriculum targetCurriculum = curriculumDao.createAndPersist("cur-new-home-", "Curriculum as new home", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-start-", "Curriculum to start", "Curriculum", false, null, null);
+		Curriculum targetCurriculum = curriculumDao.createAndPersist("cur-new-home-", "Curriculum as new home", "Curriculum", false, null, null);
 
 		CurriculumElement element1 = curriculumElementDao.createCurriculumElement("Element-1", "1. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
@@ -1658,8 +1658,8 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void moveCurriculumElement_elementCurriculumToCurriculum() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-start-", "Curriculum to start", "Curriculum", false, null);
-		Curriculum targetCurriculum = curriculumDao.createAndPersist("cur-new-home-", "Curriculum as new home", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-start-", "Curriculum to start", "Curriculum", false, null, null);
+		Curriculum targetCurriculum = curriculumDao.createAndPersist("cur-new-home-", "Curriculum as new home", "Curriculum", false, null, null);
 
 		CurriculumElement stayingElement1 = curriculumElementDao.createCurriculumElement("Element-1", "1. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
@@ -1748,7 +1748,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void moveCurriculumElement_elementToRootOtherCurriculum() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-7", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-el-7", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement rootElement1 = curriculumElementDao.createCurriculumElement("Element-10-1", "10.1 Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1772,7 +1772,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 				CurriculumCalendars.disabled, CurriculumLectures.disabled, CurriculumLearningProgress.disabled,
 				curriculum);
 
-		Curriculum targetCurriculum = curriculumDao.createAndPersist("cur-for-el-8", "Target curriculum for element", "Curriculum", false, null);
+		Curriculum targetCurriculum = curriculumDao.createAndPersist("cur-for-el-8", "Target curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement rootElement2 = curriculumElementDao.createCurriculumElement("Element-10-2", "10.2 Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, targetCurriculum);
@@ -1808,7 +1808,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void reorderCurriculumElementsChildren() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-order-1", "Curriculum for element to reorder", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-order-1", "Curriculum for element to reorder", "Curriculum", false, null, null);
 		CurriculumElement rootElement = curriculumElementDao.createCurriculumElement("Element-30-1", "30.1 Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1855,7 +1855,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void reorderPartiallyCurriculumElementsChildren() {
-		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-order-1", "Curriculum for element to reorder", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("cur-for-order-1", "Curriculum for element to reorder", "Curriculum", false, null, null);
 		CurriculumElement rootElement = curriculumElementDao.createCurriculumElement("Element-30-1", "30.1 Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1917,7 +1917,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void getMembersIdentity() {
 		Identity actor = JunitTestHelper.getDefaultActor();
 		Identity supervisor = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-supervisor-1");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-4", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-4", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-4", "4. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1936,7 +1936,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 		Identity participant1 = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-participant-1");
 		Identity participant2 = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-participant-2");
 		Identity participant3 = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-participant-3");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-4", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-4", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-4", "4. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1956,7 +1956,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void getMembersIdentity_elementKeys() {
 		Identity actor = JunitTestHelper.getDefaultActor();
 		Identity supervisor = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-supervisor-1");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-4", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-4", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-4", "4. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1980,7 +1980,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void hasCurriculumElementRole() {
 		Identity actor = JunitTestHelper.getDefaultActor();
 		Identity coach = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-supervisor-30");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-30", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-30", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-30", "4. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -1995,7 +1995,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void hasNotCurriculumElementRole() {
 		Identity actor = JunitTestHelper.getDefaultActor();
 		Identity coach = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-supervisor-31");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-31", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-31", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-31", "32. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -2010,7 +2010,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void getMemberKeys() {
 		Identity actor = JunitTestHelper.getDefaultActor();
 		Identity coach = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-supervisor-1");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-24", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-24", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-24", "4. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -2028,7 +2028,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void getMembers() {
 		Identity actor = JunitTestHelper.getDefaultActor();
 		Identity coach = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-supervisor-1");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-24b", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-24b", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-24b", "4. Element (b)",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -2046,7 +2046,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void getMemberships() {
 		Identity actor = JunitTestHelper.getDefaultActor();
 		Identity coach = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-teacher-1");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-24b", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-24b", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-24b", "4. Element (b)",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -2063,7 +2063,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void loadElementsByRole() {
 		Identity actor = JunitTestHelper.getDefaultActor();
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-supervisor-1");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-24c", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-24c", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-24c", "4. Element (c)",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -2081,7 +2081,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void getMembershipInfos_elements() {
 		Identity actor = JunitTestHelper.getDefaultActor();
 		Identity supervisor = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-supervisor-1");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-4", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-4", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-4", "4. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -2103,7 +2103,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void getMembershipInfos_curriculum() {
 		Identity actor = JunitTestHelper.getDefaultActor();
 		Identity supervisor = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-supervisor-1");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-5", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-5", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-5", "5. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -2126,7 +2126,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	public void getMembershipInfosAndHistory_elements() {
 		Identity actor = JunitTestHelper.getDefaultActor();
 		Identity supervisor = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-supervisor-6");
-		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-6", "Curriculum for element", "Curriculum", false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("cur-for-el-6", "Curriculum for element", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("Element-6", "6. Element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -2184,7 +2184,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 	
 	@Test
 	public void loadAutomationCandidates_excludesDeletedFinishedCancelled() {
-		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null, null);
 		CurriculumElementType type = curriculumElementTypeDao.createCurriculumElementType(random(), random(), random(), random());
 		curriculumAutomationConfigDao.createConfig(type, null, new CurriculumAutomationRuleImpl(), true);
 
@@ -2210,7 +2210,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 
 	@Test
 	public void loadAutomationCandidates_typeConfig() {
-		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null, null);
 		CurriculumElementType type = curriculumElementTypeDao.createCurriculumElementType(random(), random(), random(), random());
 		curriculumAutomationConfigDao.createConfig(type, null, new CurriculumAutomationRuleImpl(), true);
 
@@ -2227,7 +2227,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 
 	@Test
 	public void loadAutomationCandidates_elementConfig_noTypeConfig() {
-		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null, null);
 		CurriculumElementType type = curriculumElementTypeDao.createCurriculumElementType(random(), random(), random(), random());
 
 		CurriculumElement element = curriculumElementDao.createCurriculumElement(random(), random(),
@@ -2244,7 +2244,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 
 	@Test
 	public void loadAutomationCandidates_noConfig_notCandidate() {
-		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null, null);
 		CurriculumElementType type = curriculumElementTypeDao.createCurriculumElementType(random(), random(), random(), random());
 
 		CurriculumElement element = curriculumElementDao.createCurriculumElement(random(), random(),
@@ -2260,7 +2260,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 
 	@Test
 	public void loadAutomationCandidates_elementConfig_noType() {
-		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist(random(), random(), random(), false, null, null);
 
 		CurriculumElement element = curriculumElementDao.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, null, null, null, curriculum);
@@ -2276,7 +2276,7 @@ public class CurriculumElementDAOTest extends OlatTestCase {
 
 	private CurriculumElement createCurriculumElement(RepositoryEntryEducationalType educationalType) {
 		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false,
-				JunitTestHelper.getDefaultOrganisation());
+				null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, null, null, null, curriculum);
 		curriculumElement.setEducationalType(educationalType);

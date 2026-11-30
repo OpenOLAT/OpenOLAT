@@ -89,7 +89,7 @@ public class RepositoryEntryMyImplementationsQueriesTest extends OlatTestCase {
 	public void searchMultipleCoursesImplementations() {
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("my-implementations-view-2");
 		
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-impl-1", "Curriculum for implementation", "Curriculum", false,
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-impl-1", "Curriculum for implementation", "Curriculum", false, null,
 				JunitTestHelper.getDefaultOrganisation());
 		CurriculumElementType multipleCoursesType = curriculumElementTypeDao.createCurriculumElementType("typ-multiple-cur-el-1", "Type for multiple courses", "", "");
 		multipleCoursesType.setAllowedAsRootElement(true);
@@ -112,7 +112,7 @@ public class RepositoryEntryMyImplementationsQueriesTest extends OlatTestCase {
 	public void searchStructuredImplementations() {
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("my-implementations-view-2");
 		
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-impl-1", "Curriculum for implementation", "Curriculum", false,
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-impl-1", "Curriculum for implementation", "Curriculum", false, null,
 				JunitTestHelper.getDefaultOrganisation());
 		CurriculumElementType structuredType = curriculumElementTypeDao.createCurriculumElementType("typ-structred-cur-el-1", "Structured type", "", "");
 		structuredType.setAllowedAsRootElement(true);
@@ -135,7 +135,7 @@ public class RepositoryEntryMyImplementationsQueriesTest extends OlatTestCase {
 	public void searchSingleCourseImplementations() {
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("my-implementations-view-2");
 		
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-impl-3", "Curriculum for implementation", "Curriculum", false,
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-impl-3", "Curriculum for implementation", "Curriculum", false, null,
 				JunitTestHelper.getDefaultOrganisation());
 		CurriculumElementType structuredType = curriculumElementTypeDao.createCurriculumElementType("typ-single-cur-el-3", "Single course implementation", "", "");
 		structuredType.setAllowedAsRootElement(true);
@@ -162,7 +162,7 @@ public class RepositoryEntryMyImplementationsQueriesTest extends OlatTestCase {
 	public void hasImplementations() {
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("my-implementations-view-4");
 		
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-impl-4", "Curriculum for implementation", "Curriculum", false,
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-impl-4", "Curriculum for implementation", "Curriculum", false, null,
 				JunitTestHelper.getDefaultOrganisation());
 		CurriculumElementType multipleCoursesType = curriculumElementTypeDao.createCurriculumElementType("typ-multiple-cur-el-4", "Type for multiple courses", "", "");
 		multipleCoursesType.setAllowedAsRootElement(true);
@@ -184,7 +184,7 @@ public class RepositoryEntryMyImplementationsQueriesTest extends OlatTestCase {
 	public void getCurriculums() {
 		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("my-implementations-view-5");
 		
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-impl-5", "Curriculum for implementation", "Curriculum", false,
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-impl-5", "Curriculum for implementation", "Curriculum", false, null,
 				JunitTestHelper.getDefaultOrganisation());
 		CurriculumElementType multipleCoursesType = curriculumElementTypeDao.createCurriculumElementType("typ-multiple-cur-el-5", "Type for multiple courses", "", "");
 		multipleCoursesType.setAllowedAsRootElement(true);
@@ -205,7 +205,7 @@ public class RepositoryEntryMyImplementationsQueriesTest extends OlatTestCase {
 	
 	@Test
 	public void searchImplementations() {
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, JunitTestHelper.getDefaultOrganisation());
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElementType singleCourseType = curriculumService.createCurriculumElementType(random(), "Single Course", null, null);
 		singleCourseType.setMaxRepositoryEntryRelations(1);
 		singleCourseType.setSingleElement(true);
@@ -252,7 +252,7 @@ public class RepositoryEntryMyImplementationsQueriesTest extends OlatTestCase {
 	
 	@Test
 	public void searchImplementations_reservations() {
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, JunitTestHelper.getDefaultOrganisation());
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElementType structureType = curriculumService.createCurriculumElementType(random(), "Structure", null, null);
 		structureType.setMaxRepositoryEntryRelations(3);
 		structureType.setSingleElement(false);
@@ -268,7 +268,7 @@ public class RepositoryEntryMyImplementationsQueriesTest extends OlatTestCase {
 	
 	@Test
 	public void searchCurriculumElementsInPreparation_subElementMember() {
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, JunitTestHelper.getDefaultOrganisation());
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElementType singleCourseType = curriculumService.createCurriculumElementType(random(), "Single Course", null, null);
 		singleCourseType.setMaxRepositoryEntryRelations(1);
 		singleCourseType.setSingleElement(true);

@@ -91,7 +91,7 @@ public class CurriculumElementProviderTest extends OlatTestCase {
 		
 		Organisation defaultOrganisation = organisationService.getDefaultOrganisation();
 		Organisation curriculumOrganisation = createOrganisation(defaultOrganisation);
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, curriculumOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, null, curriculumOrganisation);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, null, null, null, curriculum);
 		curriculumElement.setBeginDate(startDate);
@@ -354,7 +354,7 @@ public class CurriculumElementProviderTest extends OlatTestCase {
 	private CurriculumElement createCurriculumElement(Date startDate) {
 		Organisation defaultOrganisation = organisationService.getDefaultOrganisation();
 		Organisation curriculumOrganisation = createOrganisation(defaultOrganisation);
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, curriculumOrganisation);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, null, curriculumOrganisation);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, null, null, null, curriculum);
 		curriculumElement.setBeginDate(startDate);

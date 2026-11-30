@@ -967,7 +967,7 @@ public class CatalogQueriesTest extends OlatTestCase {
 				repositoryEntry = repositoryManager.setStatus(repositoryEntry, RepositoryEntryStatusEnum.published);
 				repositoryEntries.add(repositoryEntry);
 			} else {
-				Curriculum curriculum = curriculumService.createCurriculum(null, random(), null, true, organisation);
+				Curriculum curriculum = curriculumService.createCurriculum(null, random(), null, true, null, organisation);
 				CurriculumElementType elementType = curriculumService.getDefaultCurriculumElementType();
 				CurriculumElement curriculumElement = curriculumService.createCurriculumElement(random(), random(),
 						CurriculumElementStatus.active, null, null, null, elementType, CurriculumCalendars.enabled,

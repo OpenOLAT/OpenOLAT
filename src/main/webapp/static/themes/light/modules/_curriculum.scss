@@ -161,10 +161,9 @@
 		color: var(--o-curriculum-avatar-fg);
 		background-color: var(--o-curriculum-avatar-bg);
 		border-radius: $o-curriculum-avatar-border-radius;
-		
 		padding: 10px;
-	
 		width: 100%;
+		
 		@media (min-width: $screen-xs-min) {
 			min-width: $o-curriculum-avatar-width-medium;
 			width: $o-curriculum-avatar-width-medium;
@@ -190,6 +189,11 @@
 			}
 		}
 	}
+	
+	#{o-swatch-selector(".o_curriculum_avatar")} {
+        background-color: var(--o-sw-bg);
+        color: var(--o-sw-fg);
+	}
 
 	.o_curriculum_avatar_link > span {
 		display: contents;
@@ -203,6 +207,11 @@
 
 	.o_curriculum_avatar_link:focus-visible {
 		outline-offset: 2px;
+	}
+	
+	#{o-swatch-selector(".o_curriculum_avatar_link:focus")} {
+        background-color: var(--o-sw-bg);
+        color: var(--o-sw-fg);
 	}
 
 	.o_curriculum_el_lectures li .o_labeled_light {

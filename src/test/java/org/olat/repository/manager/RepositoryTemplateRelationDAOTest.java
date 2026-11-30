@@ -57,7 +57,7 @@ public class RepositoryTemplateRelationDAOTest extends OlatTestCase {
 	
 	@Test
 	public void createRelation() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-template-1", "Curriculum for template", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-template-1", "Curriculum for template", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Template-1", "1. Template",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -76,7 +76,7 @@ public class RepositoryTemplateRelationDAOTest extends OlatTestCase {
 	
 	@Test
 	public void hasRelation() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-template-2", "Curriculum for template", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-template-2", "Curriculum for template", "Curriculum", false, null, null);
 		CurriculumElement element1 = curriculumElementDao.createCurriculumElement("Template-2-1", "2.1 Template",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -98,7 +98,7 @@ public class RepositoryTemplateRelationDAOTest extends OlatTestCase {
 	
 	@Test
 	public void hasRelations() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-template-3", "Curriculum for template", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-template-3", "Curriculum for template", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Template-3", "3.0 Template",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -123,7 +123,7 @@ public class RepositoryTemplateRelationDAOTest extends OlatTestCase {
 	
 	@Test
 	public void removeRelation() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-template-3", "Curriculum for template", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-template-3", "Curriculum for template", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Template-3", "3.0 Template",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -147,7 +147,7 @@ public class RepositoryTemplateRelationDAOTest extends OlatTestCase {
 	
 	@Test
 	public void deleteRelations() {
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-template-3", "Curriculum for template", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-template-3", "Curriculum for template", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Template-3", "3.0 Template",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

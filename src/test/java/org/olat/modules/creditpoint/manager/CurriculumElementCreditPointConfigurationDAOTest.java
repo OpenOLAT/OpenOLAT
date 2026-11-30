@@ -61,7 +61,7 @@ public class CurriculumElementCreditPointConfigurationDAOTest extends OlatTestCa
 	public void createConfiguration() {
 		CreditPointSystem cpSystem = creditPointSystemDao.createSystem("config-coin-el-1", "CCEL1", Integer.valueOf(180), CreditPointExpirationType.DAY, false, false);
 
-		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1", "Curriculum for points", "Curriculum", false, null);
+		Curriculum curriculum = curriculumDao.createAndPersist("Cur-for-el-1", "Curriculum for points", "Curriculum", false, null, null);
 		CurriculumElement element = curriculumElementDao.createCurriculumElement("Element-points-1", "1. Element with points",
 				CurriculumElementStatus.active, new Date(), new Date(), null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

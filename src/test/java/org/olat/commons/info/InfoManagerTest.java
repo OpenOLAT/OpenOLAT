@@ -299,7 +299,7 @@ public class InfoManagerTest extends OlatTestCase {
 		InfoMessage msg = infoMessageManager.createInfoMessage(ores, null, null, id1);
 		assertNotNull(msg);
 		infoMessageManager.saveInfoMessage(msg);
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, null, null);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -322,7 +322,7 @@ public class InfoManagerTest extends OlatTestCase {
 		InfoMessage msg = infoMessageManager.createInfoMessage(ores, null, null, id1);
 		assertNotNull(msg);
 		infoMessageManager.saveInfoMessage(msg);
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, null, null);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -354,7 +354,7 @@ public class InfoManagerTest extends OlatTestCase {
 		InfoMessage msg2 = infoMessageManager.createInfoMessage(ores, null, null, id1);
 		assertNotNull(msg2);
 		infoMessageManager.saveInfoMessage(msg2);
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, null, null);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -386,7 +386,7 @@ public class InfoManagerTest extends OlatTestCase {
 		InfoMessage msg2 = infoMessageManager.createInfoMessage(ores, null, null, id1);
 		assertNotNull(msg2);
 		infoMessageManager.saveInfoMessage(msg2);
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, null, null);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
@@ -422,7 +422,7 @@ public class InfoManagerTest extends OlatTestCase {
 		InfoMessage msg2 = infoMessageManager.createInfoMessage(ores, null, null, id1);
 		assertNotNull(msg2);
 		infoMessageManager.saveInfoMessage(msg2);
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, null);
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), random(), false, null, null);
 		CurriculumElement curriculumElement = curriculumService.createCurriculumElement(random(), random(),
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

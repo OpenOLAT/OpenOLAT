@@ -982,7 +982,7 @@ public class CatalogCurriculumElementSingleCourseHeaderConfigTest extends OlatTe
 	}
 
 	private CurriculumElement createCurriculumElement(CurriculumElementStatus status) {
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, JunitTestHelper.getDefaultOrganisation());
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElementType elementType = curriculumService.createCurriculumElementType(random(), random(), null, null);
 		elementType.setSingleElement(false);
 		elementType = curriculumService.updateCurriculumElementType(elementType);

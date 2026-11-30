@@ -56,6 +56,10 @@ import org.olat.commons.info.InfoMessageToCurriculumElement;
 import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.persistence.PersistenceHelper;
+import org.olat.core.commons.services.color.ColorSet;
+import org.olat.core.commons.services.color.ColorValidator;
+import org.olat.core.commons.services.color.Palette;
+import org.olat.core.commons.services.color.Swatch;
 import org.olat.core.commons.services.mark.MarkManager;
 import org.olat.core.id.Identity;
 import org.olat.core.id.OLATResourceable;
@@ -296,8 +300,10 @@ public class CurriculumServiceImpl implements CurriculumService, OrganisationDat
 	}
 
 	@Override
-	public Curriculum createCurriculum(String identifier, String displayName, String description, boolean lecturesEnabled, Organisation organisation) {
-		return curriculumDao.createAndPersist(identifier, displayName, description, lecturesEnabled, organisation);
+	public Curriculum createCurriculum(String identifier, String displayName, String description,
+			boolean lecturesEnabled, String color, Organisation organisation) {
+		return curriculumDao.createAndPersist(identifier, displayName, description,
+				lecturesEnabled, validColor(color), organisation);
 	}
 
 	@Override
@@ -307,11 +313,40 @@ public class CurriculumServiceImpl implements CurriculumService, OrganisationDat
 
 	@Override
 	public Curriculum updateCurriculum(Curriculum curriculum) {
+		curriculum.setColor(validColor(curriculum.getColor()));
 		Curriculum updated = curriculumDao.update(curriculum);
 		curriculumElementToDoProvider.onCurriculumUpdated(updated);
 		return updated;
 	}
 	
+	@Override
+	public boolean isValidColor(String color) {
+		if(!ColorValidator.isValidKey(color)) {
+			return false;
+		}
+		Swatch swatch = Swatch.fromKey(color);
+		return swatch != null
+				&& ColorSet.L.getVariants().contains(swatch.variant())
+				&& (ColorSet.L.getHues().contains(swatch.hue()) || Palette.isThemeColor(swatch.hue()));
+	}
+	
+	/**
+	 * @param color The colour to save
+	 * @return The trimmed key if valid, else null (no colour), an unknown key
+	 * 		is logged
+	 */
+	private String validColor(String color) {
+		if(!StringHelper.containsNonWhitespace(color)) {
+			return null;
+		}
+		String key = color.trim();
+		if(isValidColor(key)) {
+			return key;
+		}
+		ColorValidator.logInvalid("curriculum colour", key);
+		return null;
+	}
+
 	@Override
 	public void deleteSoftlyCurriculum(CurriculumRef curriculumRef, Identity doer, boolean sendNotifications) {
 		CurriculumImpl curriculum = (CurriculumImpl)getCurriculum(curriculumRef);

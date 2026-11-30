@@ -46,6 +46,9 @@ create unique index idx_mcp_prof_to_org_uniq_idx on o_mcp_profile_to_organisatio
 alter table o_as_user_course_infos add activity binary_double default 0;
 alter table o_as_user_course_infos drop column timespend;
 
+-- Curriculum
+alter table o_cur_curriculum add c_color varchar(50);
+
 -- Topic broker
 alter table o_tb_topic add t_execution_type varchar(16) default 'period' not null;
 

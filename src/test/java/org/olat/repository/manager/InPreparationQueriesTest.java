@@ -170,7 +170,7 @@ public class InPreparationQueriesTest extends OlatTestCase {
 	
 	@Test
 	public void searchCurriculumElementsInPreparation() {
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, JunitTestHelper.getDefaultOrganisation());
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElementType singleCourseType = curriculumService.createCurriculumElementType(random(), "Single Course", null, null);
 		singleCourseType.setMaxRepositoryEntryRelations(1);
 		singleCourseType.setSingleElement(true);
@@ -277,7 +277,7 @@ public class InPreparationQueriesTest extends OlatTestCase {
 	
 	@Test
 	public void searchCurriculumElementsInPreparation_reservations() {
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, JunitTestHelper.getDefaultOrganisation());
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElementType singleCourseType = curriculumService.createCurriculumElementType(random(), "Single Course", null, null);
 		singleCourseType.setMaxRepositoryEntryRelations(1);
 		singleCourseType.setSingleElement(true);
@@ -378,7 +378,7 @@ public class InPreparationQueriesTest extends OlatTestCase {
 	
 	@Test
 	public void searchCurriculumElementsInPreparation_subElementMember() {
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, JunitTestHelper.getDefaultOrganisation());
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElementType singleCourseType = curriculumService.createCurriculumElementType(random(), "Single Course", null, null);
 		singleCourseType.setMaxRepositoryEntryRelations(1);
 		singleCourseType.setSingleElement(true);
@@ -439,7 +439,7 @@ public class InPreparationQueriesTest extends OlatTestCase {
 	
 	@Test
 	public void searchCurriculumElementsInPreparation_subElementMember_reservation() {
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, JunitTestHelper.getDefaultOrganisation());
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElementType singleCourseType = curriculumService.createCurriculumElementType(random(), "Single Course", null, null);
 		singleCourseType.setMaxRepositoryEntryRelations(1);
 		singleCourseType.setSingleElement(true);
@@ -501,7 +501,7 @@ public class InPreparationQueriesTest extends OlatTestCase {
 	@Test
 	public void searchCurriculumElementsInPreparation_subElementMember_multi() {
 		Identity identity = JunitTestHelper.createAndPersistIdentityAsRndUser(USER_PREFIX);
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, JunitTestHelper.getDefaultOrganisation());
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElementType structureType = curriculumService.createCurriculumElementType(random(), "Structure", null, null);
 		structureType.setMaxRepositoryEntryRelations(3);
 		structureType.setSingleElement(false);
@@ -534,7 +534,7 @@ public class InPreparationQueriesTest extends OlatTestCase {
 	
 	@Test
 	public void searchCurriculumElementsInPreparation_educationalType() {
-		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, JunitTestHelper.getDefaultOrganisation());
+		Curriculum curriculum = curriculumService.createCurriculum(random(), random(), null, false, null, JunitTestHelper.getDefaultOrganisation());
 		CurriculumElementType structureType = curriculumService.createCurriculumElementType(random(), "Structure", null, null);
 		structureType.setMaxRepositoryEntryRelations(3);
 		structureType.setSingleElement(false);

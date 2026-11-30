@@ -258,7 +258,7 @@ public class QualityTestHelper {
 	}
 
 	public Curriculum createCurriculum(Organisation organisation) {
-		return curriculumService.createCurriculum("i", "d", "d", false, organisation);
+		return curriculumService.createCurriculum("i", "d", "d", false, null, organisation);
 	}
 
 	public CurriculumElement createCurriculumElement() {

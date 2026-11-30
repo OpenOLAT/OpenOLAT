@@ -321,7 +321,7 @@ public class CurriculumsWebService {
 
 		if(curriculum.getKey() == null) {
 			curriculumToSave = curriculumService.createCurriculum(curriculum.getIdentifier(), curriculum.getDisplayName(),
-					curriculum.getDescription(), false, organisation);
+					curriculum.getDescription(), false, null, organisation);
 		} else {
 			curriculumToSave = curriculumService.getCurriculum(new CurriculumRefImpl(curriculum.getKey()));
 			if(!isManager(curriculumToSave, httpRequest)) {

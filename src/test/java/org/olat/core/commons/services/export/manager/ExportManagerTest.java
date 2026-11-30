@@ -168,7 +168,7 @@ public class ExportManagerTest extends OlatTestCase {
 		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("task-1");
 		LittleTask task = new LittleTask();
 		String subIdent = "task-cur-two";
-		Curriculum curriculum = curriculumService.createCurriculum("Task", "TASK-1", null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("Task", "TASK-1", null, false, null, null);
 		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, ArchiveType.COMPLETE,
 				null, false, (OLATResource)null, subIdent, id);
 		dbInstance.commit();
@@ -192,7 +192,7 @@ public class ExportManagerTest extends OlatTestCase {
 		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("task-2");
 		LittleTask task = new LittleTask();
 		String subIdent = "task-cur-el-two";
-		Curriculum curriculum = curriculumService.createCurriculum("Task", "TASK-2", null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("Task", "TASK-2", null, false, null, null);
 		CurriculumElement element1 = curriculumService.createCurriculumElement("Task 2.1", "Task 2.1",
 				CurriculumElementStatus.active, null, null, null, null, null, null, null, curriculum);
 		CurriculumElement element2 = curriculumService.createCurriculumElement("Task 2.2", "Task 2.2",
@@ -219,8 +219,8 @@ public class ExportManagerTest extends OlatTestCase {
 	@Test
 	public void searchMetadataExclusiveCurriculums() {
 		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("exporter-1");
-		Curriculum curriculum1 = curriculumService.createCurriculum("Search metadata 1", "Search metadata 1", null, false, null);
-		Curriculum curriculum2 = curriculumService.createCurriculum("Search metadata 2", "Search metadata 2", null, false, null);
+		Curriculum curriculum1 = curriculumService.createCurriculum("Search metadata 1", "Search metadata 1", null, false, null, null);
+		Curriculum curriculum2 = curriculumService.createCurriculum("Search metadata 2", "Search metadata 2", null, false, null, null);
 		curriculumService.addMember(curriculum1, id, CurriculumRoles.owner);
 		
 		String subIdent = "task-search-curl-one";
@@ -247,9 +247,9 @@ public class ExportManagerTest extends OlatTestCase {
 	@Test
 	public void searchMetadataExclusiveCurriculumsAlt() {
 		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("exporter-1");
-		Curriculum curriculum1 = curriculumService.createCurriculum("Search metadata 3", "Search metadata 3", null, false, null);
-		Curriculum curriculum2 = curriculumService.createCurriculum("Search metadata 4", "Search metadata 4", null, false, null);
-		Curriculum curriculum3 = curriculumService.createCurriculum("Search metadata 5", "Search metadata 5", null, false, null);
+		Curriculum curriculum1 = curriculumService.createCurriculum("Search metadata 3", "Search metadata 3", null, false, null, null);
+		Curriculum curriculum2 = curriculumService.createCurriculum("Search metadata 4", "Search metadata 4", null, false, null, null);
+		Curriculum curriculum3 = curriculumService.createCurriculum("Search metadata 5", "Search metadata 5", null, false, null, null);
 		curriculumService.addMember(curriculum1, id, CurriculumRoles.owner);
 		
 		String subIdent = "task-search-curl-one";
@@ -297,7 +297,7 @@ public class ExportManagerTest extends OlatTestCase {
 		dbInstance.commit();
 		
 		// Add curriculum
-		Curriculum curriculum = curriculumService.createCurriculum("Task", "TASK-1", null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("Task", "TASK-1", null, false, null, null);
 		List<Curriculum> curriculums = List.of(curriculum);
 		updatedMetadata = exportManager.addMetadataCurriculums(metadata, curriculums);
 		dbInstance.commit();

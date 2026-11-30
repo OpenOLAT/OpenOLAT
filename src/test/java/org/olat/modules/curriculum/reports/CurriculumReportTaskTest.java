@@ -106,7 +106,7 @@ public class CurriculumReportTaskTest extends OlatTestCase {
 	public void runReportImplementation() throws IOException {
 		Identity doer = JunitTestHelper.createAndPersistIdentityAsRndUser("cur-report-task-2");
 		Curriculum curriculum = curriculumService.createCurriculum("CUR-REPORT-2", "Report curriculum", "Curriculum",
-				false, organisationService.getDefaultOrganisation());
+				false, null, organisationService.getDefaultOrganisation());
 		CurriculumElement element = curriculumService.createCurriculumElement("IMPL-REPORT-2", "Report implementation",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);

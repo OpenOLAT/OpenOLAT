@@ -535,7 +535,7 @@ public class CourseQueryToolProviderTest extends OlatTestCase {
 		Identity coach = JunitTestHelper.createAndPersistIdentityAsRndUser("mcp-cq-ccoa");
 		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("mcp-cq-cown");
 		Map<RepositoryEntryStatusEnum,RepositoryEntry> entries = coursesInEveryStatus(author, "Curriculum");
-		Curriculum curriculum = curriculumService.createCurriculum("mcp-cq-" + fixture.token(), "MCP curriculum", null, false, null);
+		Curriculum curriculum = curriculumService.createCurriculum("mcp-cq-" + fixture.token(), "MCP curriculum", null, false, null, null);
 		CurriculumElement element = curriculumService.createCurriculumElement("mcp-cq-el-" + fixture.token(), "MCP element",
 				CurriculumElementStatus.active, null, null, null, null, CurriculumCalendars.disabled,
 				CurriculumLectures.disabled, CurriculumLearningProgress.disabled, curriculum);
