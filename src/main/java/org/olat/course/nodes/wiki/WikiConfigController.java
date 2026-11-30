@@ -193,10 +193,12 @@ public class WikiConfigController extends FormBasicController {
 			boolean isResourceOwner = repositoryService.hasRole(getIdentity(), wikiEntry, GroupRoles.owner.name());
 			
 			CourseEnvironment cenv = course.getCourseEnvironment();
+			RepositoryEntry courseEntry = cenv.getCourseGroupManager().getCourseEntry();
+			
 			SubscriptionContext subsContext = WikiManager.createTechnicalSubscriptionContextForCourse(cenv, courseNode);
 			WikiSecurityCallback callback = new WikiSecurityCallbackImpl(null, isAdministrator, false, false, isResourceOwner, subsContext);
 			wikiCtrl = WikiManager.getInstance().createWikiMainController(ureq, getWindowControl(), wikiEntry.getOlatResource(),
-					callback, DryRunAssessmentProvider.create(), null);
+					courseEntry, courseNode.getIdent(), callback, DryRunAssessmentProvider.create(), null);
 			listenTo(wikiCtrl);
 			stackPanel.pushController(translate("preview"), wikiCtrl);
 		}

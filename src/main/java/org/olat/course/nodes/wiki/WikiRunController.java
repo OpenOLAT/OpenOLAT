@@ -137,6 +137,7 @@ public class WikiRunController extends BasicController implements Activateable2 
 					: DryRunAssessmentProvider.create(learningPath);
 		}
 		
+		RepositoryEntry courseEntry = userCourseEnv.getCourseEnvironment().getCourseGroupManager().getCourseEntry();
 		
 		if ( ce != null ) { //jump to a certain context
 			OLATResourceable ores = ce.getOLATResourceable();
@@ -145,9 +146,11 @@ public class WikiRunController extends BasicController implements Activateable2 
 			if(page.endsWith(":0")) {
 				page = page.substring(0, page.length() - 2);
 			}
-			wikiCtr = WikiManager.getInstance().createWikiMainController(ureq, wControl, wikiEntry.getOlatResource(), callback, assessmentProvider, page);
+			wikiCtr = WikiManager.getInstance().createWikiMainController(ureq, wControl, wikiEntry.getOlatResource(),
+					courseEntry, wikiCourseNode.getIdent(), callback, assessmentProvider, page);
 		} else {
-			wikiCtr = WikiManager.getInstance().createWikiMainController(ureq, wControl, wikiEntry.getOlatResource(), callback, assessmentProvider, null);
+			wikiCtr = WikiManager.getInstance().createWikiMainController(ureq, wControl, wikiEntry.getOlatResource(),
+					courseEntry, wikiCourseNode.getIdent(), callback, assessmentProvider, null);
 		}
 		listenTo(wikiCtr);
 

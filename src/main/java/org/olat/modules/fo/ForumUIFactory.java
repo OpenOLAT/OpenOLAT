@@ -25,13 +25,9 @@
 
 package org.olat.modules.fo;
 
-import org.olat.core.commons.fullWebApp.LayoutMain3ColsController;
-import org.olat.core.commons.fullWebApp.popup.BaseFullWebappPopupLayoutFactory;
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.control.Controller;
 import org.olat.core.gui.control.WindowControl;
-import org.olat.core.gui.control.creator.ControllerCreator;
-import org.olat.core.gui.control.generic.popup.PopupBrowserWindow;
 import org.olat.core.gui.control.generic.title.TitleInfo;
 import org.olat.core.gui.control.generic.title.TitledWrapperController;
 import org.olat.core.util.StringHelper;
@@ -53,30 +49,6 @@ public class ForumUIFactory {
 	public static final String CSS_ICON_CLASS_MESSAGE = "o_forum_message_icon";
 	
 	/**
-	 * Provides a popable ForumController wrapped in a titled controller.
-	 * @param ureq
-	 * @param forum
-	 * @param forumCallback
-	 * @param title
-	 * @return a ChiefController
-	 */
-	public static PopupBrowserWindow getPopupableForumController(UserRequest ureq, WindowControl wControl, final Forum forum, final ForumCallback forumCallback, final TitleInfo titleInfo) {		
-		ControllerCreator ctrlCreator = new ControllerCreator() {
-			@Override
-			public Controller createController(UserRequest lureq, WindowControl lwControl) {
-				Controller forumWrapperController = getTitledForumController(lureq, lwControl, forum,  forumCallback, titleInfo);
-				// use on column layout
-				LayoutMain3ColsController layoutCtr = new LayoutMain3ColsController(lureq, lwControl, forumWrapperController);
-				layoutCtr.addDisposableChildController(forumWrapperController); // dispose content on layout dispose
-				return layoutCtr;
-			}					
-		};
-		//wrap the content controller into a full header layout
-		ControllerCreator layoutCtrlr = BaseFullWebappPopupLayoutFactory.createAuthMinimalPopupLayout(ureq, ctrlCreator);
-		return wControl.getWindowBackOffice().getWindowManager().createNewPopupBrowserWindowFor(ureq, layoutCtrlr);						
-	}
-	
-	/**
 	 * Provides a ForumController wrapped in a titled controller.
 	 * @param ureq
 	 * @param forum
@@ -85,7 +57,7 @@ public class ForumUIFactory {
 	 * @return a TitledWrapperController
 	 */
   public static Controller getTitledForumController(UserRequest ureq, WindowControl wControl, Forum forum, ForumCallback forumCallback, TitleInfo titleInfo) {			
-		ForumController popupFoCtr = new ForumController(ureq, wControl, forum, forumCallback, true);												
+		ForumController popupFoCtr = new ForumController(ureq, wControl, null, null, forum, forumCallback, true);												
 		TitledWrapperController forumWrapperController = new TitledWrapperController(ureq, wControl, popupFoCtr, "o_course_run", titleInfo);
 		// Set CSS values to default forum icons if no values are set in the title info
 		if (!StringHelper.containsNonWhitespace(titleInfo.getIconCssClass())) {
@@ -93,17 +65,4 @@ public class ForumUIFactory {
 		}
 		return forumWrapperController;							
 	}
-
-  /**
-   * Provides a standard forum controller without a title element
-   * @param ureq
-   * @param wControl
-   * @param forum
-   * @param forumCallback
-   * @return
-   */
-	public static ForumController getStandardForumController(UserRequest ureq, WindowControl wControl, Forum forum,	ForumCallback forumCallback) {
-		return new ForumController(ureq, wControl, forum, forumCallback, true);												
-	}
-  
 }

@@ -31,8 +31,6 @@ import org.olat.core.id.Organisation;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.openxml.OpenXMLWorkbookStyles;
 import org.olat.core.util.openxml.OpenXMLWorksheet;
-import org.olat.course.ICourse;
-import org.olat.course.nodes.FOCourseNode;
 import org.olat.modules.fo.Forum;
 import org.olat.modules.fo.Message;
 import org.olat.modules.fo.manager.ForumManager;
@@ -47,8 +45,10 @@ import org.springframework.beans.factory.annotation.Autowired;
  */
 public class ForumReportExportData {
 
-	private final FOCourseNode forumNode;
-	private final ICourse course;
+	private final Forum forum;
+	private final String subIdent;
+	private final String forumTitle;
+	
 	private final Date beginDate;
 	private final Date endDate;
 	private final List<String> selectedOrgaKeys;
@@ -60,11 +60,12 @@ public class ForumReportExportData {
 	@Autowired
 	private OrganisationModule organisationModule;
 
-	public ForumReportExportData(FOCourseNode forumNode, ICourse course,
+	public ForumReportExportData(Forum forum, String forumTitle, String subIdent,
 								 Date beginDate, Date endDate, List<String> selectedOrgaKeys) {
 		CoreSpringFactory.autowireObject(this);
-		this.forumNode = forumNode;
-		this.course = course;
+		this.forum = forum;
+		this.subIdent = subIdent;
+		this.forumTitle = forumTitle;
 		this.beginDate = beginDate;
 		this.endDate = endDate;
 		this.selectedOrgaKeys = selectedOrgaKeys;
@@ -76,7 +77,6 @@ public class ForumReportExportData {
 
 	private void createData(OpenXMLWorksheet worksheet) {
 		// load messages
-		Forum forum = forumNode.loadOrCreateForum(course.getCourseEnvironment());
 		List<Message> messages = forumManager.getMessagesByForumAndDateRange(forum, beginDate, endDate);
 
 		for (Message message : messages) {
@@ -97,8 +97,8 @@ public class ForumReportExportData {
 			int col = 0;
 
 			// retrieve data and assign them
-			String foName = forumNode.getLongTitle();
-			String courseElementID = course.getResourceableId().toString();
+			String foName = forumTitle;
+			String courseElementID = subIdent;
 			String thread = message.getThreadtop() == null ? message.getTitle() : message.getThreadtop().getTitle();
 			String title = message.getParent() == null ? "" : message.getTitle();
 			Date creationDate = message.getCreationDate();

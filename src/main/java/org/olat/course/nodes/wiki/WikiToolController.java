@@ -89,6 +89,7 @@ public class WikiToolController extends BasicController implements Activateable2
 			String resName = CourseModule.getCourseTypeName();
 			Long resId = userCourseEnv.getCourseEnvironment().getCourseResourceableId();
 			OLATResourceable courseOres = OresHelper.createOLATResourceableInstance(resName, resId);
+			RepositoryEntry courseEntry = userCourseEnv.getCourseEnvironment().getCourseGroupManager().getCourseEntry();
 			SubscriptionContext subsContext = new SubscriptionContext(courseOres, SUBSCRIPTION_SUBIDENTIFIER);
 			WikiSecurityCallback callback;
 			WikiAssessmentProvider assessmentProvider;
@@ -111,9 +112,11 @@ public class WikiToolController extends BasicController implements Activateable2
 				if(page.endsWith(":0")) {
 					page = page.substring(0, page.length() - 2);
 				}
-				wikiCtrl = WikiManager.getInstance().createWikiMainController(ureq, wControl, wikiEntry.getOlatResource(), callback, assessmentProvider, page);
+				wikiCtrl = WikiManager.getInstance().createWikiMainController(ureq, wControl, wikiEntry.getOlatResource(),
+						courseEntry, SUBSCRIPTION_SUBIDENTIFIER, callback, assessmentProvider, page);
 			} else {
-				wikiCtrl = WikiManager.getInstance().createWikiMainController(ureq, wControl, wikiEntry.getOlatResource(), callback, assessmentProvider, null);
+				wikiCtrl = WikiManager.getInstance().createWikiMainController(ureq, wControl, wikiEntry.getOlatResource(),
+						courseEntry, SUBSCRIPTION_SUBIDENTIFIER, callback, assessmentProvider, null);
 			}
 			listenTo(wikiCtrl);
 			putInitialPanel(wikiCtrl.getInitialComponent());

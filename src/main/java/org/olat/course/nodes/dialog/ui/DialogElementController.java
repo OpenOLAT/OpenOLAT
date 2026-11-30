@@ -69,6 +69,7 @@ import org.olat.modules.fo.Forum;
 import org.olat.modules.fo.MessageLight;
 import org.olat.modules.fo.manager.ForumManager;
 import org.olat.modules.fo.ui.ForumController;
+import org.olat.repository.RepositoryEntry;
 import org.olat.user.UserManager;
 import org.olat.util.logging.activity.LoggingResourceable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -122,7 +123,10 @@ public class DialogElementController extends BasicController implements Activate
 			secCallback = SecurityCallbackFactory.create(secCallback, subsContext);
 		}
 		
-		forumCtr = new ForumController(ureq, wControl, forum, secCallback, !isGuestOnly);
+		RepositoryEntry courseEntry = userCourseEnv.getCourseEnvironment()
+				.getCourseGroupManager().getCourseEntry();
+		forumCtr = new ForumController(ureq, wControl, courseEntry, courseNode.getIdent(),
+				forum, secCallback, !isGuestOnly);
 		listenTo(forumCtr);
 		
 		mainVC = createVelocityContainer("discussion");

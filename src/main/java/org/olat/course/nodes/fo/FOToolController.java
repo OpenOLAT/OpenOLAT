@@ -66,7 +66,7 @@ public class FOToolController extends BasicController {
 				? new ReadOnlyForumCallback(userCourseEnv)
 				: new ToolSecurityCallback(userCourseEnv, forumSubContext);
 				
-		forumCtrl = new ForumController(ureq, wControl, forum, forumCallback, true);
+		forumCtrl = new ForumController(ureq, wControl, courseEntry, SUBSCRIPTION_SUBIDENTIFIER, forum, forumCallback, true);
 		listenTo(forumCtrl);
 		putInitialPanel(forumCtrl.getInitialComponent());
 	}
