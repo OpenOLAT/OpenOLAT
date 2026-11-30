@@ -2073,6 +2073,23 @@ public class VideoManagerImpl implements VideoManager, RepositoryEntryDataDeleta
 	}
 
 	@Override
+	public File getQuestionFile(OLATResource videoResource, VideoQuestion question) {
+		if (!isRelativeSubPath(question.getQuestionFilename())) {
+			throw new AssertException("Invalid file name of a video question");
+		}
+		File questionDir = getQuestionDirectory(videoResource, question);
+		File questionFile = new File(questionDir, question.getQuestionFilename());
+		try {
+			if (!questionFile.getCanonicalFile().toPath().startsWith(questionDir.getCanonicalFile().toPath())) {
+				throw new AssertException("Invalid file name of a video question");
+			}
+		} catch (IOException e) {
+			throw new AssertException("Invalid file name of a video question");
+		}
+		return questionFile;
+	}
+
+	@Override
 	public VFSContainer getQuestionContainer(OLATResource videoResource, VideoQuestion question) {
 		if (!isRelativeSubPath(question.getQuestionRootPath())) {
 			return null;

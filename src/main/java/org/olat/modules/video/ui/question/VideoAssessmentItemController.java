@@ -138,7 +138,7 @@ public class VideoAssessmentItemController extends BasicController implements Ou
 		allQuestions = new ArrayList<>(allAvailableQuestions);
 
 		File resourceDirectory = videoManager.getQuestionDirectory(videoEntry.getOlatResource(), question);
-		File resourceFile = new File(resourceDirectory, question.getQuestionFilename());
+		File resourceFile = videoManager.getQuestionFile(videoEntry.getOlatResource(), question);
 		URI assessmentItemUri = resourceFile.toURI();
 		ResolvedAssessmentItem resolvedAssessmentItem = qtiService
 				.loadAndResolveAssessmentItem(assessmentItemUri, resourceDirectory);

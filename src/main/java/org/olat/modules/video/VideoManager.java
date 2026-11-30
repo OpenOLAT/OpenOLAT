@@ -448,6 +448,17 @@ public interface VideoManager {
 
 	public VFSContainer getQuestionContainer(OLATResource videoResource, VideoQuestion question);
 
+	/**
+	 * @param videoResource The video resource
+	 * @param question The question
+	 * @return The file of the question item, in its directory (see
+	 * 		{@link #getQuestionDirectory(OLATResource, VideoQuestion)})
+	 * @throws org.olat.core.logging.AssertException if the file name of the
+	 * 		question is not a relative path staying in the directory of the
+	 * 		questions
+	 */
+	public File getQuestionFile(OLATResource videoResource, VideoQuestion question);
+
 
 	/**
 	 * Gets the video duration.

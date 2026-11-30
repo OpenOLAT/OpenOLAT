@@ -224,6 +224,23 @@ public class VideoXmlValidationTest {
 		Assert.assertNull(new VideoManagerImpl().getQuestionContainer(null, question));
 	}
 
+	/**
+	 * VideoAssessmentItemController, EditQuestionController and
+	 * QuestionsHeaderController (delete/export) all read the question item
+	 * through this single method instead of building the path by hand.
+	 */
+	@Test(expected = AssertException.class)
+	public void questionFileOutsideRootPath() {
+		VideoQuestionImpl question = question("q1", "../../x", "item.xml");
+		new VideoManagerImpl().getQuestionFile(null, question);
+	}
+
+	@Test(expected = AssertException.class)
+	public void questionFileOutsideFilename() {
+		VideoQuestionImpl question = question("q1", "sc1234", "../../config.xml");
+		new VideoManagerImpl().getQuestionFile(null, question);
+	}
+
 	@Test
 	public void segmentIds() throws IOException {
 		String categoryId = UUID.randomUUID().toString();

@@ -393,7 +393,7 @@ public class QuestionsHeaderController extends FormBasicController {
 
 	private void doExport(VideoQuestion question) {
 		File assessmentItemDirectory = videoManager.getQuestionDirectory(repositoryEntry.getOlatResource(), question);
-		File assessmentItemFile = new File(assessmentItemDirectory, question.getQuestionFilename());
+		File assessmentItemFile = videoManager.getQuestionFile(repositoryEntry.getOlatResource(), question);
 		URI assessmentKey = assessmentItemFile.toURI();
 		ResolvedAssessmentItem resolvedAssessmentItem = qti21Service.loadAndResolveAssessmentItem(assessmentKey, assessmentItemDirectory);
 		RootNodeLookup<AssessmentItem> rootNode = resolvedAssessmentItem.getItemLookup();

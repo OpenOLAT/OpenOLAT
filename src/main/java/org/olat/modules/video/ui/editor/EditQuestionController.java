@@ -80,7 +80,7 @@ public class EditQuestionController extends BasicController {
 	private void createItemEditor(UserRequest ureq) {
 		File rootDirectory = videoManager.getQuestionDirectory(repositoryEntry.getOlatResource(), question);
 		VFSContainer rootContainer = videoManager.getQuestionContainer(repositoryEntry.getOlatResource(), question);
-		File itemFile = new File(rootDirectory, question.getQuestionFilename());
+		File itemFile = videoManager.getQuestionFile(repositoryEntry.getOlatResource(), question);
 		ResolvedAssessmentItem resolvedAssessmentItem = qtiService.loadAndResolveAssessmentItem(itemFile.toURI(), rootDirectory);
 		itemEditorCtrl = new AssessmentItemEditorController(ureq, getWindowControl(),
 				resolvedAssessmentItem, rootDirectory, rootContainer, itemFile, false, false);
