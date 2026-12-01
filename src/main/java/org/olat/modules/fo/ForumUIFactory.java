@@ -31,6 +31,7 @@ import org.olat.core.gui.control.WindowControl;
 import org.olat.core.gui.control.generic.title.TitleInfo;
 import org.olat.core.gui.control.generic.title.TitledWrapperController;
 import org.olat.core.util.StringHelper;
+import org.olat.modules.fo.ui.ForumContext;
 import org.olat.modules.fo.ui.ForumController;
 
 
@@ -56,8 +57,8 @@ public class ForumUIFactory {
 	 * @param title
 	 * @return a TitledWrapperController
 	 */
-  public static Controller getTitledForumController(UserRequest ureq, WindowControl wControl, Forum forum, ForumCallback forumCallback, TitleInfo titleInfo) {			
-		ForumController popupFoCtr = new ForumController(ureq, wControl, null, null, forum, forumCallback, true);												
+  public static Controller getTitledForumController(UserRequest ureq, WindowControl wControl, ForumContext context, Forum forum, ForumCallback forumCallback, TitleInfo titleInfo) {			
+		ForumController popupFoCtr = new ForumController(ureq, wControl, context, forum, forumCallback, true);												
 		TitledWrapperController forumWrapperController = new TitledWrapperController(ureq, wControl, popupFoCtr, "o_course_run", titleInfo);
 		// Set CSS values to default forum icons if no values are set in the title info
 		if (!StringHelper.containsNonWhitespace(titleInfo.getIconCssClass())) {

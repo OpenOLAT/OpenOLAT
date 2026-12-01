@@ -85,6 +85,7 @@ import org.olat.modules.fo.Forum;
 import org.olat.modules.fo.ForumCallback;
 import org.olat.modules.fo.ForumUIFactory;
 import org.olat.modules.fo.manager.ForumManager;
+import org.olat.modules.fo.ui.ForumContext;
 import org.olat.modules.openmeetings.OpenMeetingsModule;
 import org.olat.modules.openmeetings.manager.OpenMeetingsException;
 import org.olat.modules.openmeetings.manager.OpenMeetingsManager;
@@ -288,8 +289,9 @@ public class CollaborationTools implements Serializable {
 		TitleInfo titleInfo = new TitleInfo(null, trans.translate("collabtools.named.hasForum"));
 		titleInfo.setSeparatorEnabled(true);
 		
+		ForumContext context = ForumContext.valueOf(ores);
 		ForumCallback secCallBack = new ToolForumCallback(isAdmin, isGuestOnly, subsContext, readOnly); 
-		return ForumUIFactory.getTitledForumController(ureq, wControl, forum, secCallBack, titleInfo);
+		return ForumUIFactory.getTitledForumController(ureq, wControl, context, forum, secCallBack, titleInfo);
 	}
 	
 	public static class ToolForumCallback implements ForumCallback {

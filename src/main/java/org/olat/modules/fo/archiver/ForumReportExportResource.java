@@ -52,16 +52,19 @@ public class ForumReportExportResource implements MediaResource {
 	private final Translator translator;
 	private final Date beginDate;
 	private final Date endDate;
+	private final boolean withElements;
 	private final String resourceTitle;
 	private final List<String> selectedOrgaKeys;
 	private final List<ForumExportInfos> forumsInfos;
 
-	public ForumReportExportResource(List<ForumExportInfos> forumsInfos, String resourceTitle, Translator translator,
-									 Date beginDate, Date endDate, List<String> selectedOrgaKeys) {
+	public ForumReportExportResource(List<ForumExportInfos> forumsInfos, String resourceTitle,
+									 boolean withElements, Date beginDate, Date endDate,
+									 List<String> selectedOrgaKeys, Translator translator) {
 		this.forumsInfos = forumsInfos;
 		this.translator = translator;
 		this.beginDate = beginDate;
 		this.endDate = endDate;
+		this.withElements = withElements;
 		this.resourceTitle = resourceTitle;
 		this.selectedOrgaKeys = selectedOrgaKeys;
 	}
@@ -71,7 +74,9 @@ public class ForumReportExportResource implements MediaResource {
 		int col = 0;
 
 		headerRow.addCell(col++, translator.translate("fo.report.fo.name"));
-		headerRow.addCell(col++, translator.translate("fo.report.id"));
+		if(withElements) {
+			headerRow.addCell(col++, translator.translate("fo.report.id"));
+		}
 		headerRow.addCell(col++, translator.translate("fo.report.thread"));
 		headerRow.addCell(col++, translator.translate("fo.report.title"));
 		headerRow.addCell(col++, translator.translate("fo.report.creation.date"));
@@ -108,7 +113,8 @@ public class ForumReportExportResource implements MediaResource {
 
 			// createdata <-> create rows
 			for (ForumExportInfos forumInfos : forumsInfos) {
-				ForumReportExportData foReportExportData = new ForumReportExportData(forumInfos.forum(), forumInfos.title(), forumInfos.ident(), beginDate, endDate, selectedOrgaKeys);
+				ForumReportExportData foReportExportData = new ForumReportExportData(forumInfos.forum(), forumInfos.title(), forumInfos.ident(),
+						withElements, beginDate, endDate, selectedOrgaKeys);
 				foReportExportData.createExportData(sheet);
 			}
 		} catch (IOException e) {

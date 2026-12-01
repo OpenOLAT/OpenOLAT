@@ -48,6 +48,7 @@ public class ForumReportExportData {
 	private final Forum forum;
 	private final String subIdent;
 	private final String forumTitle;
+	private final boolean withElements;
 	
 	private final Date beginDate;
 	private final Date endDate;
@@ -60,12 +61,13 @@ public class ForumReportExportData {
 	@Autowired
 	private OrganisationModule organisationModule;
 
-	public ForumReportExportData(Forum forum, String forumTitle, String subIdent,
+	public ForumReportExportData(Forum forum, String forumTitle, String subIdent, boolean withElements,
 								 Date beginDate, Date endDate, List<String> selectedOrgaKeys) {
 		CoreSpringFactory.autowireObject(this);
 		this.forum = forum;
 		this.subIdent = subIdent;
 		this.forumTitle = forumTitle;
+		this.withElements = withElements;
 		this.beginDate = beginDate;
 		this.endDate = endDate;
 		this.selectedOrgaKeys = selectedOrgaKeys;
@@ -122,7 +124,9 @@ public class ForumReportExportData {
 
 			// fill rows by assigned data
 			dataRow.addCell(col++, foName);
-			dataRow.addCell(col++, courseElementID, null);
+			if(withElements) {
+				dataRow.addCell(col++, courseElementID, null);
+			}
 			dataRow.addCell(col++, thread);
 			dataRow.addCell(col++, title);
 			dataRow.addCell(col++, creationDate, new OpenXMLWorkbookStyles().getDateTimeStyle());
