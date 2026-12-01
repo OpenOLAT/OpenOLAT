@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -114,6 +115,11 @@ public class DataStepForm extends StepFormBasicController {
 		this.courseNode = courseNode;
 		this.canEditUserVisibility = canEditUserVisibility;
 		addToRunContext("courseNode", courseNode);
+		if(savedDatas != null && savedDatas.getRows() != null) {
+			addToRunContext(ValidationStepForm.RUN_CONTEXT_AMBIGUOUS_IDENTITY_KEYS, savedDatas.getRows().stream()
+					.filter(row -> row.isValid() && row.getIdentityKey() != null)
+					.collect(Collectors.toMap(row -> row.getAssessedId().toLowerCase(), BulkAssessmentRow::getIdentityKey, (key1, key2) -> key1)));
+		}
 		initForm(ureq);
 	}
 
