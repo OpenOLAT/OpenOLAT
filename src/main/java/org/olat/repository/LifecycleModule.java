@@ -23,6 +23,7 @@ import org.olat.core.configuration.AbstractSpringModule;
 import org.olat.core.configuration.ConfigOnOff;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.coordinate.CoordinatorManager;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -39,6 +40,7 @@ public class LifecycleModule extends AbstractSpringModule implements ConfigOnOff
 	@Value("${lifecycle.enabled}")
 	private boolean enabled;
 
+	@Autowired
 	public LifecycleModule(CoordinatorManager coordinatorManager) {
 		super(coordinatorManager);
 	}

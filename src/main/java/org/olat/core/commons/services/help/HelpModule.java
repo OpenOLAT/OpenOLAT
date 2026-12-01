@@ -178,6 +178,7 @@ public class HelpModule extends AbstractSpringModule {
 	@Autowired
 	I18nModule i18nModule;
 
+	@Autowired
 	public HelpModule(CoordinatorManager coordinatorManager) {
 		super(coordinatorManager);
 	}

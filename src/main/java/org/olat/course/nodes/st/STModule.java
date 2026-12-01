@@ -22,6 +22,7 @@ package org.olat.course.nodes.st;
 import org.olat.core.CoreSpringFactory;
 import org.olat.core.configuration.AbstractSpringModule;
 import org.olat.core.util.coordinate.CoordinatorManager;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -42,6 +43,7 @@ public class STModule extends AbstractSpringModule {
 	@Value("${st.columns:2}")
 	private int columns;
 
+	@Autowired
 	public STModule(CoordinatorManager coordinatorManager) {
 		super(coordinatorManager);
 	}

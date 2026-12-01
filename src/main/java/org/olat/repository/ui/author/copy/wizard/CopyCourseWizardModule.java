@@ -22,6 +22,7 @@ package org.olat.repository.ui.author.copy.wizard;
 import org.olat.core.configuration.AbstractSpringModule;
 import org.olat.core.util.coordinate.CoordinatorManager;
 import org.olat.repository.ui.author.copy.wizard.CopyCourseContext.CopyType;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -89,7 +90,7 @@ public class CopyCourseWizardModule extends AbstractSpringModule {
 	@Value("${course.copy.wizard.coach.documents}")
 	private CopyType coachDocumentsCopyType;
 	
-	
+	@Autowired
 	public CopyCourseWizardModule(CoordinatorManager coordinatorManager) {
 		super(coordinatorManager);
 	}

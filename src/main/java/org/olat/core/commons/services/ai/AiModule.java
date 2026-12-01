@@ -167,6 +167,7 @@ public class AiModule extends AbstractSpringModule {
 	 *
 	 * @param coordinatorManager
 	 */
+	@Autowired
 	public AiModule(CoordinatorManager coordinatorManager) {
 		super(coordinatorManager);
 	}

@@ -24,6 +24,7 @@ import org.olat.core.gui.control.Event;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.coordinate.CoordinatorManager;
 import org.olat.core.util.resource.OresHelper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -72,6 +73,7 @@ public class TaxonomyMatchingModule extends AbstractSpringModule {
 	private String vectorKey;
 	private int vectorDim;
 
+	@Autowired
 	public TaxonomyMatchingModule(CoordinatorManager coordinatorManager) {
 		super(coordinatorManager);
 	}

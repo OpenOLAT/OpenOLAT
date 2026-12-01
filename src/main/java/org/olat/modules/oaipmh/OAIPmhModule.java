@@ -122,7 +122,7 @@ public class OAIPmhModule extends AbstractSpringModule {
 	@Autowired
 	private AccessControlModule acModule;
 
-
+	@Autowired
 	public OAIPmhModule(CoordinatorManager coordinatorManager) {
 		super(coordinatorManager);
 	}

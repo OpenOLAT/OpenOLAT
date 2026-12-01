@@ -33,6 +33,7 @@ import org.olat.core.util.WebappHelper;
 import org.olat.core.util.coordinate.CoordinatorManager;
 import org.olat.properties.Property;
 import org.olat.properties.PropertyManager;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -62,6 +63,7 @@ public class IntegrityModule extends AbstractSpringModule {
 	private final WebappHelper webappHelper;
 	private final PropertyManager propertyManager;
 	
+	@Autowired
 	public IntegrityModule(CoordinatorManager coordinatorManager, PropertyManager propertyManager, WebappHelper webappHelper, DB dbInstance) {
 		super(coordinatorManager);
 		this.dbInstance = dbInstance;

@@ -58,7 +58,7 @@ public class LicenseModule extends AbstractSpringModule {
 	private Map<String, String> licensorConstantValues = new HashMap<>();
 	private boolean handlerInitialized = false;
 
-
+	@Autowired
 	public LicenseModule(CoordinatorManager coordinatorManager) {
 		super(coordinatorManager);
 	}

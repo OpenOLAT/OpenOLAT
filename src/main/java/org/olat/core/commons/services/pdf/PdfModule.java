@@ -51,6 +51,7 @@ public class PdfModule extends AbstractSpringModule implements ConfigOnOff {
 	
 	private PdfSPI pdfSpi;
 	
+	@Autowired
 	public PdfModule(CoordinatorManager coordinatorManager) {
 		super(coordinatorManager);
 	}

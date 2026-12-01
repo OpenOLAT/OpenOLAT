@@ -26,6 +26,7 @@ import org.olat.core.configuration.AbstractSpringModule;
 import org.olat.core.configuration.ConfigOnOff;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.coordinate.CoordinatorManager;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -77,6 +78,7 @@ public class MediaSiteModule extends AbstractSpringModule implements ConfigOnOff
 	private String lti13BaseUrl;
 	private String lti13AdminUrl;
 
+	@Autowired
 	public MediaSiteModule(CoordinatorManager coordinatorManager) {
 		super(coordinatorManager);
 	}

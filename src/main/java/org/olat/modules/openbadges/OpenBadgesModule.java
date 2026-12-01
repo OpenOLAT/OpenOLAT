@@ -23,7 +23,7 @@ import org.olat.core.configuration.AbstractSpringModule;
 import org.olat.core.configuration.ConfigOnOff;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.coordinate.CoordinatorManager;
-
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -44,6 +44,7 @@ public class OpenBadgesModule extends AbstractSpringModule implements ConfigOnOf
 	@Value("${openBadges.verification:hosted}")
 	private BadgeVerification verification;
 
+	@Autowired
 	public OpenBadgesModule(CoordinatorManager coordinatorManager) {
 		super(coordinatorManager);
 	}

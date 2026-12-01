@@ -53,6 +53,7 @@ public class AnalyticsModule extends AbstractSpringModule {
 	 * 
 	 * @param coordinatorManager
 	 */
+	@Autowired
 	public AnalyticsModule(CoordinatorManager coordinatorManager) {
 		super(coordinatorManager);
 	}

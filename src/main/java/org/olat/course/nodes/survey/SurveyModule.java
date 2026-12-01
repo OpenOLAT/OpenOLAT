@@ -28,6 +28,7 @@ import org.olat.course.noderight.NodeRightGrant;
 import org.olat.course.noderight.NodeRightType;
 import org.olat.course.noderight.NodeRightTypeBuilder;
 import org.olat.course.nodes.survey.ui.SurveyEditController;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -68,7 +69,7 @@ public class SurveyModule extends AbstractSpringModule implements ConfigOnOff {
 	@Value("${survey.report.guest:false}")
 	private boolean isReportGuest;
 
-
+	@Autowired
 	public SurveyModule(CoordinatorManager coordinatorManager) {
 		super(coordinatorManager);
 	}
