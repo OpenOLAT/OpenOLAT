@@ -1886,9 +1886,11 @@ public class UserMgmtTest extends OlatRestTestCase {
 	
 	/**
 	 * A user manager can grant and remove the author role.
+	 * @throws InterruptedException 
 	 */
 	@Test
-	public void updateRoles_selectusManager() throws IOException, URISyntaxException {
+	public void updateRoles_selectusManager()
+	throws IOException, URISyntaxException, InterruptedException {
 		Identity user = JunitTestHelper.createAndPersistIdentityAsRndUser("user-roles-9");
 		dbInstance.commitAndCloseSession();
 
