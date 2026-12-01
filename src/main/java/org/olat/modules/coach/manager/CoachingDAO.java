@@ -129,6 +129,31 @@ public class CoachingDAO {
 		return !firstKey.isEmpty();
 	}
 	
+	public boolean isBusinessGroupMember(IdentityRef identity, GroupRoles role, RepositoryEntryStatusEnum[] status) {
+		String sb = """
+				select v.key from repositoryentry v
+				inner join v.olatResource as res
+				inner join v.groups as relGroup
+				inner join relGroup.group as baseGroup
+				inner join baseGroup.members as membership
+				inner join businessgroup as bgGroup on (baseGroup.key=bgGroup.baseGroup.key)
+				where v.status in :status and membership.identity.key=:identityKey and membership.role=:role""";
+		
+		List<String> statusList = List.of(status).stream()
+				.map(RepositoryEntryStatusEnum::name)
+				.toList();
+		List<Long> firstKey = dbInstance.getCurrentEntityManager()
+				.createQuery(sb.toString(), Long.class)
+				.setFlushMode(FlushModeType.COMMIT)
+				.setParameter("identityKey", identity.getKey())
+				.setParameter("status", statusList)
+				.setParameter("role", role.name())
+				.setFirstResult(0)
+				.setMaxResults(1)
+				.getResultList();
+		return !firstKey.isEmpty();
+	}
+	
 	public boolean isCurriculumMember(IdentityRef identity) {
 		String sb = """
 				select membership.key from curriculumelement el

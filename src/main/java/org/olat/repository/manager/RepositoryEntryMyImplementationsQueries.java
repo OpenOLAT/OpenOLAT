@@ -60,12 +60,13 @@ public class RepositoryEntryMyImplementationsQueries {
 	@Autowired
 	private CurriculumElementDAO curriculumElementDao;
 	
-	public boolean hasImplementations(IdentityRef identity, List<CurriculumRoles> roles, List<CurriculumElementStatus> status) {
-		List<CurriculumElement> elements = loadImplementations(identity, 0, 1, roles, status, false);
+	public boolean hasImplementations(IdentityRef identity, List<CurriculumRoles> roles,
+			List<CurriculumElementStatus> status, boolean includeSingleCourseImplementations) {
+		List<CurriculumElement> elements = loadImplementations(identity, 0, 1, roles, status, includeSingleCourseImplementations);
 		if (elements != null && !elements.isEmpty()) {
 			return true;
 		}
-		List<CurriculumElement> subMemberImplementations = loadSubMemberImplementations(identity, 0, 1, roles, status, false);
+		List<CurriculumElement> subMemberImplementations = loadSubMemberImplementations(identity, 0, 1, roles, status, includeSingleCourseImplementations);
 		if (subMemberImplementations != null && !subMemberImplementations.isEmpty()) {
 			return true;
 		}

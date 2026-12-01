@@ -233,7 +233,7 @@ public class OverviewRepositoryListController extends BasicController implements
 					scopes.add(ScopeFactory.createScope(CMD_IMPLEMENTATION + implementation.getKey().toString(),
 						name, hint, "o_icon o_icon-fw o_icon_curriculum"));
 				}
-				if (!implementations.isEmpty() || myImplementationsQueries.hasImplementations(getIdentity(), asRoles, STATUS_WITHOUT_PREPARATION)) {
+				if (!implementations.isEmpty() || myImplementationsQueries.hasImplementations(getIdentity(), asRoles, STATUS_WITHOUT_PREPARATION, false)) {
 					scopes.add(ScopeFactory.createScope(CMD_IMPLEMENTATIONS_LIST, translate("search.implementations.list"),
 							null, "o_icon o_icon-fw o_icon_curriculum"));
 				}

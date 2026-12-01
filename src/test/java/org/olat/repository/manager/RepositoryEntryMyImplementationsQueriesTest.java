@@ -176,7 +176,7 @@ public class RepositoryEntryMyImplementationsQueriesTest extends OlatTestCase {
 		curriculumService.addMember(element, participant, CurriculumRoles.participant, JunitTestHelper.getDefaultActor());
 		dbInstance.commitAndCloseSession();
 
-		boolean hasOneImplementation = myImplementationsQueries.hasImplementations(participant, CE_PARTICIPANT, STATUS_WITHOUT_PREPARATION);
+		boolean hasOneImplementation = myImplementationsQueries.hasImplementations(participant, CE_PARTICIPANT, STATUS_WITHOUT_PREPARATION, false);
 		Assert.assertTrue(hasOneImplementation);
 	}
 	

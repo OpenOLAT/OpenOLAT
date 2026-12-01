@@ -127,14 +127,14 @@ public class CoachingServiceImpl implements CoachingService {
 	@Override
 	public CoachingSecurity isCoach(Identity identity, Roles roles) {
 		boolean coach = coachingDao.isMember(identity, GroupRoles.coach, RepositoryEntryStatusEnum.coachPublishedToClosed());
+		boolean groupCoach = coachingDao.isBusinessGroupMember(identity, GroupRoles.coach, RepositoryEntryStatusEnum.coachPublishedToClosed());
 		boolean owner = coachingDao.isMember(identity, GroupRoles.owner, RepositoryEntryStatusEnum.preparationToClosed());
 		boolean teacher = lectureModule.isEnabled() && coachingDao.isTeacher(identity);
 		boolean masterCoach =  curriculumModule.isEnabled() && coachingDao.isMasterCoach(identity);
-		boolean coursePlannerMember =  curriculumModule.isEnabled() && coachingDao.isCurriculumMember(identity);
 		boolean isUserRelationSource = identityToIdentityRelationDao.hasRelationsAsSource(identity);
 		boolean lineManager = organisationModule.isEnabled() && roles.isLineManager();
 		boolean educationManager = organisationModule.isEnabled() && roles.isEducationManager();
-		return new CoachingSecurity(masterCoach, owner, coach, teacher, isUserRelationSource, lineManager, educationManager, coursePlannerMember);
+		return new CoachingSecurity(masterCoach, owner, coach, groupCoach, teacher, isUserRelationSource, lineManager, educationManager);
 	}
 
 	@Override

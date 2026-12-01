@@ -1550,6 +1550,37 @@ public class CoachingDAOTest extends OlatTestCase {
 	}
 	
 	@Test
+	public void isBusinessGroupMemberInCourse() {
+		RepositoryEntry re = JunitTestHelper.createAndPersistRepositoryEntry();
+		dbInstance.commitAndCloseSession();
+	
+		//coach in a group of the course
+		Identity groupCoach = JunitTestHelper.createAndPersistIdentityAsRndUser("Coach-15", defaultUnitTestOrganisation, null);
+		BusinessGroup group = businessGroupService.createBusinessGroup(groupCoach, "Coaching-grp-10", "tg", BusinessGroup.BUSINESS_TYPE,
+				null, null, false, false, re);
+		dbInstance.commitAndCloseSession();
+		Assert.assertNotNull(group);
+		
+		//check if coaching tool is enabled
+		boolean canCourseGroupCoach = coachingDAO.isBusinessGroupMember(groupCoach, GroupRoles.coach, RepositoryEntryStatusEnum.coachPublishedToClosed());
+		Assert.assertTrue(canCourseGroupCoach);
+	}
+	
+	@Test
+	public void isBusinessGroupMemberNotInCourse() {
+		//coach in a group of the course
+		Identity groupCoach = JunitTestHelper.createAndPersistIdentityAsRndUser("Coach-16", defaultUnitTestOrganisation, null);
+		BusinessGroup group = businessGroupService.createBusinessGroup(groupCoach, "Coaching-grp-11", "tg", BusinessGroup.BUSINESS_TYPE,
+				null, null, false, false, null);
+		dbInstance.commitAndCloseSession();
+		Assert.assertNotNull(group);
+		
+		//check if coaching tool is enabled
+		boolean canCourseGroupCoach = coachingDAO.isBusinessGroupMember(groupCoach, GroupRoles.coach, RepositoryEntryStatusEnum.coachPublishedToClosed());
+		Assert.assertFalse(canCourseGroupCoach);
+	}
+	
+	@Test
 	public void isCoachNotPermitted() {
 		URL courseUrl = CoachingLargeTest.class.getResource("CoachingCourse.zip");
 		RepositoryEntry re = JunitTestHelper.deployCourse(null, "Coaching course",

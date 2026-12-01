@@ -30,8 +30,8 @@ import org.olat.modules.coach.CoachingRoles;
  * @author srosse, stephane.rosse@frentix.com, http://www.frentix.com
  *
  */
-public record CoachingSecurity(boolean masterCoach, boolean owner, boolean coach, boolean teacher, boolean userRelationSource, 
-		boolean lineManager, boolean educationManager, boolean coursePlannerMember) {
+public record CoachingSecurity(boolean masterCoach, boolean owner, boolean coach, boolean groupCoach, boolean teacher, boolean userRelationSource, 
+		boolean lineManager, boolean educationManager) {
 
 	public boolean isMasterCoach() {
 		return masterCoach;

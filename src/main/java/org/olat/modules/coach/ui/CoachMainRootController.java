@@ -56,6 +56,7 @@ import org.olat.modules.grading.GradingSecurityCallback;
 import org.olat.modules.grading.GradingSecurityCallbackFactory;
 import org.olat.modules.grading.model.GradingSecurity;
 import org.olat.modules.lecture.LectureModule;
+import org.olat.repository.manager.RepositoryEntryMyImplementationsQueries;
 import org.olat.repository.ui.list.ImplementationsListController;
 import org.olat.resource.accesscontrol.AccessControlModule;
 import org.olat.util.logging.activity.LoggingResourceable;
@@ -81,6 +82,7 @@ public class CoachMainRootController extends BasicController implements Activate
 			.enableStatus()
 			.enableCalendar()
 			.enableCancelledFilter()
+			.enableSingleCourseImplementations()
 			.build();
 	
 	private Link peopleButton;
@@ -128,6 +130,8 @@ public class CoachMainRootController extends BasicController implements Activate
 	private AccessControlModule accessControlModule;
 	@Autowired
 	private OrganisationService organisationService;
+	@Autowired
+	private RepositoryEntryMyImplementationsQueries myImplementationsQueries;
 	
 	public CoachMainRootController(UserRequest ureq, WindowControl wControl, TooledStackedPanel content,
 			CoachingSecurity coachingSec, GradingSecurity gradingSec) {
@@ -142,7 +146,7 @@ public class CoachMainRootController extends BasicController implements Activate
 		showPeopleView = coachingSec.coach() || coachingSec.masterCoach() || coachingSec.owner() || roles.isPrincipal() || roles.isLineManager()
 				||roles.isEducationManager() || !identityRelationsService.getRelationsAsSource(getIdentity()).isEmpty();
 		showPendingConfirmations = curriculumModule.isEnabled() && accessControlModule.isInvoiceEnabled() && (
-				roles.isLineManager() || roles.isEducationManager() || organisationService.hasOrganisationRight(getIdentity(), PendingCourseBookingsRightProvider.RELATION_RIGHT));
+				coachingSec.userRelationSource() || canViewPendingCourseBookings());
 		mainVC = createVelocityContainer("coaching");
 		putInitialPanel(mainVC);
 		
@@ -158,15 +162,18 @@ public class CoachMainRootController extends BasicController implements Activate
 		mainVC.put("dashboard", dashboardCtrl.getInitialComponent());
 	}
 
+	private boolean canViewPendingCourseBookings() {
+		return organisationService.hasOrganisationRight(getIdentity(), PendingCourseBookingsRightProvider.RELATION_RIGHT);
+	}
 
 	private void initNavigation(UserRequest ureq) {
 		peopleButton = OverviewNavigationFactory.createLink("students.menu.title", "students.menu.title", getTranslator(), this, "o_icon_user", "o_sel_coaching_people", showPeopleView);
 		coursesButton = OverviewNavigationFactory.createLink("courses.menu.title", "courses.menu.title", getTranslator(), this, "o_CourseModule_icon", "o_sel_coaching_courses",
 				coachingSec.coach() || coachingSec.masterCoach() || coachingSec.owner());
 		implementationsButton = OverviewNavigationFactory.createLink("implementations.menu.title", "implementations.menu.title", getTranslator(), this, "o_icon_curriculum", "o_sel_coaching_implementations",
-				curriculumModule.isEnabled() && coachingSec.coursePlannerMember());
+				canViewImplementations());
 		businessGroupsButton = OverviewNavigationFactory.createLink("groups.menu.title", "groups.menu.title", getTranslator(), this, "o_icon_group", "o_sel_coaching_groups",
-				coachingSec.coach() || coachingSec.owner());
+				coachingSec.groupCoach());
 		lecturesButton = OverviewNavigationFactory.createLink("lectures.menu.title", "lectures.menu.title", getTranslator(), this, "o_icon_calendar_day", "o_sel_coaching_lectures",
 				lectureModule.isEnabled() && (coachingSec.isTeacher() || coachingSec.isMasterCoach()));
 		ordersButton = OverviewNavigationFactory.createLink("orders.menu.title", "orders.menu.title", getTranslator(), this, "o_icon_assessment_tool", "o_sel_coaching_orders",
@@ -193,6 +200,12 @@ public class CoachMainRootController extends BasicController implements Activate
 						OverviewNavigationFactory.createItem(reportsButton, translate("reports.menu.desc"))),
 				OverviewNavigationFactory.createGroup(translate("coaching.administration.title"),
 						OverviewNavigationFactory.createItem(ordersAdminButton, translate("orders.admin.menu.desc")))));
+	}
+	
+	private boolean canViewImplementations() {
+		return curriculumModule.isEnabled() && myImplementationsQueries.hasImplementations(getIdentity(),
+				IMPLEMENTATION_LIST_CONFIG.asRoles(), RepositoryEntryMyImplementationsQueries.STATUS_WITH_PREPARATION,
+				IMPLEMENTATION_LIST_CONFIG.withSingleCourseImplementations());
 	}
 	
 	@Override
