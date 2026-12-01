@@ -115,6 +115,22 @@ public class EventLinkValidatorTest extends OlatTestCase {
 		Assert.assertNull(EventLinkValidator.validIconCssClass(null));
 	}
 
+	/**
+	 * A link without icon class gets the icon of the file type of its display
+	 * name. A display name with a dot is no file name: the icon of a file.
+	 */
+	@Test
+	public void fileTypeIconCssClass() {
+		Assert.assertEquals("o_filetype_file o_filetype_pdf", EventLinkValidator.fileTypeIconCssClass("Script.PDF"));
+		Assert.assertEquals("o_filetype_file", EventLinkValidator.fileTypeIconCssClass("Report v1.0 (final)"));
+		Assert.assertEquals("o_filetype_file", EventLinkValidator.fileTypeIconCssClass("Notes.txt o_hidden"));
+		Assert.assertEquals("o_filetype_file", EventLinkValidator.fileTypeIconCssClass("x.\" onmouseover=\"alert(1)"));
+		Assert.assertEquals("o_filetype_file", EventLinkValidator.fileTypeIconCssClass("Doc"));
+		Assert.assertEquals("o_filetype_file", EventLinkValidator.fileTypeIconCssClass("<img src=x onerror=alert(1)>"));
+		Assert.assertEquals("o_filetype_file", EventLinkValidator.fileTypeIconCssClass(" "));
+		Assert.assertEquals("o_filetype_file", EventLinkValidator.fileTypeIconCssClass(null));
+	}
+
 	@Test
 	public void validLink() {
 		KalendarEventLink link = new KalendarEventLink("p", "1", "Doc", "https://example.org/doc.pdf", "x\" onmouseover=\"alert(1)\" x=\"");

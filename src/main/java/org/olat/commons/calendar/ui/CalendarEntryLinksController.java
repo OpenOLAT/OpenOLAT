@@ -396,7 +396,9 @@ public class CalendarEntryLinksController extends FormBasicController {
 		buttons.add(translate("delete"));
 		buttons.add(translate("cancel"));
 
-		deleteDialogCtrl = activateGenericDialog(ureq, translate("confirmation.delete"), translate("confirmation.delete.row.link", row.getLinkTitleEl().getValue()), buttons, deleteDialogCtrl);
+		// the link title is free text (editor, iCalendar import, REST API)
+		String linkTitle = StringHelper.escapeHtml(row.getLinkTitleEl().getValue());
+		deleteDialogCtrl = activateGenericDialog(ureq, translate("confirmation.delete"), translate("confirmation.delete.row.link", linkTitle), buttons, deleteDialogCtrl);
 		deleteDialogCtrl.setUserObject(row);
 	}
 

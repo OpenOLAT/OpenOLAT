@@ -24,6 +24,7 @@ import java.util.regex.Pattern;
 
 import org.apache.logging.log4j.Logger;
 import org.olat.commons.calendar.model.KalendarEventLink;
+import org.olat.core.gui.util.CSSHelper;
 import org.olat.core.logging.Tracing;
 import org.olat.core.util.StringHelper;
 
@@ -42,6 +43,8 @@ import org.olat.core.util.StringHelper;
  * 		classes separated by spaces, each a letter or "_", then letters,
  * 		digits, "_" and "-", at most {@link #MAX_CSS_CLASS_LENGTH}
  * 		characters ({@link #isValidCssClasses(String)}).</li>
+ * <li>The display name is free text. It is not checked here: every output
+ * 		must escape it.</li>
  * </ul>
  * Values of the link are logged shortened and with their control
  * characters escaped (no log injection).
@@ -179,6 +182,28 @@ public final class EventLinkValidator {
 			return iconCssClass.trim();
 		}
 		return null;
+	}
+
+	/**
+	 * The icon of a link without a valid icon class is the icon of the file
+	 * type of its display name. The display name is free text, e.g. "Report
+	 * v1.0 (final)": if its file type is no valid CSS class, the icon is the
+	 * icon of a file.
+	 *
+	 * @param displayName The display name of a link
+	 * @return The icon class of the file type, e.g. "o_filetype_file o_filetype_pdf",
+	 * 		or "o_filetype_file". Never null.
+	 */
+	public static String fileTypeIconCssClass(String displayName) {
+		if (!StringHelper.containsNonWhitespace(displayName)) {
+			return CSSHelper.CSS_CLASS_FILETYPE_FILE;
+		}
+		String cssClass = CSSHelper.createFiletypeIconCssClassFor(displayName);
+		// the file icon and at most one class for the file type
+		if (isValidCssClasses(cssClass) && SPACES.split(cssClass.trim()).length <= 2) {
+			return cssClass.trim();
+		}
+		return CSSHelper.CSS_CLASS_FILETYPE_FILE;
 	}
 
 	/**

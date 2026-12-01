@@ -41,7 +41,6 @@ import org.olat.core.gui.control.Event;
 import org.olat.core.gui.control.WindowControl;
 import org.olat.core.gui.control.controller.BasicController;
 import org.olat.core.gui.media.RedirectMediaResource;
-import org.olat.core.gui.util.CSSHelper;
 import org.olat.core.helpers.Settings;
 import org.olat.core.util.CodeHelper;
 import org.olat.core.util.DateUtils;
@@ -152,9 +151,8 @@ public class CalendarDetailsController extends BasicController {
 				
 				LinkWrapper wrapper = new LinkWrapper();
 				String iconCssClass = EventLinkValidator.validIconCssClass(link.getIconCssClass());
-				if(iconCssClass == null && link.getDisplayName() != null) {
-					String displayName = link.getDisplayName();
-					iconCssClass = EventLinkValidator.validIconCssClass(CSSHelper.createFiletypeIconCssClassFor(displayName));
+				if(iconCssClass == null) {
+					iconCssClass = EventLinkValidator.fileTypeIconCssClass(link.getDisplayName());
 				}
 				
 				wrapper.setUri(uri);
@@ -171,7 +169,7 @@ public class CalendarDetailsController extends BasicController {
 					if("Goto Online Meeting".equals(displayName)) {
 						displayName = translate("goto.online.meeting");
 					}
-					ooLink.setCustomDisplayText(StringHelper.escapeHtml(link.getDisplayName()));
+					ooLink.setCustomDisplayText(StringHelper.escapeHtml(displayName));
 					ooLink.setUserObject(wrapper);
 					ooLink.setElementCssClass("o_nowrap");
 					if(StringHelper.containsNonWhitespace(wrapper.getCssClass())) {
