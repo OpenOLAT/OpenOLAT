@@ -146,6 +146,7 @@ import org.junit.runners.Suite;
 	org.olat.core.commons.services.ai.essay.EssayAiCorrectionDaoTest.class,
 	org.olat.core.commons.services.ai.essay.EssayAiGradingPojoTest.class,
 	org.olat.core.commons.services.ai.essay.EssayAiCorrectionServiceStaticsTest.class,
+	org.olat.core.commons.services.ai.essay.EssayGenerationServiceStaticsTest.class,
 	org.olat.core.commons.services.ai.essay.EssayFormativeFeedbackServiceStaticsTest.class,
 	org.olat.core.commons.services.ai.essay.EssayItemDraftKeyPointTest.class,
 	org.olat.core.commons.services.ai.essay.QtiQuestionGenerationTaskTest.class,

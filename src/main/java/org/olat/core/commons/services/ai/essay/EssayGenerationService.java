@@ -161,6 +161,7 @@ public class EssayGenerationService {
 
 		int accepted = 0;
 		int rejected = 0;
+		int surplus = 0;
 		List<String> rejectionReasons = new ArrayList<>();
 		List<EssayItemDraft> acceptedDrafts = new ArrayList<>();
 		java.util.Map<EssayItemDraft, EssayAiGrading> draftToGrading = new java.util.IdentityHashMap<>();
@@ -253,23 +254,31 @@ public class EssayGenerationService {
 
 					String generatorSpiId = aiEssayGenerationService.getConfiguredSpiId();
 					String generatorModel = aiEssayGenerationService.getConfiguredModel();
+					List<EssayItemDraft> validDrafts = new ArrayList<>();
 					for (EssayItemDraft draft : drafts) {
 						List<GeneratedItemValidator.ValidationIssue> issues =
 								GeneratedItemValidator.validate(draft);
 						if (issues.isEmpty()) {
-							EssayAiGrading grading = buildAcceptedGrading(request, draft,
-									generatorSpiId, generatorModel);
-							acceptedDrafts.add(draft);
-							if (grading != null) {
-								draftToGrading.put(draft, grading);
-							}
-							accepted++;
+							validDrafts.add(draft);
 						} else {
 							rejected++;
 							for (var issue : issues) {
 								rejectionReasons.add(issue.fieldPath() + ": " + issue.reason());
 							}
 						}
+					}
+					// The requested count is binding (OO-10071): the model may return
+					// more items than asked for, keep only the first essayCount valid ones.
+					List<EssayItemDraft> keptDrafts = firstN(validDrafts, essayCount);
+					surplus += validDrafts.size() - keptDrafts.size();
+					for (EssayItemDraft draft : keptDrafts) {
+						EssayAiGrading grading = buildAcceptedGrading(request, draft,
+								generatorSpiId, generatorModel);
+						acceptedDrafts.add(draft);
+						if (grading != null) {
+							draftToGrading.put(draft, grading);
+						}
+						accepted++;
 					}
 				} catch (AiEssayGenerationResponseTruncatedException essayEx) {
 					// Reasoning model exhausted its token budget on internal
@@ -333,12 +342,17 @@ public class EssayGenerationService {
 							log.warn("MC generation for requester {} did not succeed: {}", requester.getKey(), raw);
 							mcFailure = humanizeProviderError("mc", raw);
 						} else if (mcResponse.getQuestions() != null) {
+							List<MCQuestionData> validMcQuestions = new ArrayList<>();
 							for (MCQuestionData q : mcResponse.getQuestions()) {
 								if (q != null && q.getQuestion() != null
 										&& !q.getCorrectAnswers().isEmpty()) {
-									acceptedMcQuestions.add(q);
+									validMcQuestions.add(q);
 								}
 							}
+							// The requested count is binding (OO-10071), same as for essays.
+							List<MCQuestionData> keptMcQuestions = firstN(validMcQuestions, mcCount);
+							surplus += validMcQuestions.size() - keptMcQuestions.size();
+							acceptedMcQuestions.addAll(keptMcQuestions);
 						}
 					} catch (Exception mcEx) {
 						String raw = mcEx.getMessage() == null
@@ -370,8 +384,8 @@ public class EssayGenerationService {
 				throw new AiEssayGenerationException(reason);
 			}
 
-			log.info("Question generation for requester {} done: accepted={} rejected={} mcAccepted={} chunks={}{}{}",
-					requester.getKey(), accepted, rejected, acceptedMcQuestions.size(), chunks.size(),
+			log.info("Question generation for requester {} done: accepted={} rejected={} mcAccepted={} surplusDropped={} chunks={}{}{}",
+					requester.getKey(), accepted, rejected, acceptedMcQuestions.size(), surplus, chunks.size(),
 					essayFailure == null ? "" : " essayFailure=" + essayFailure,
 					mcFailure == null ? "" : " mcFailure=" + mcFailure);
 			if (!rejectionReasons.isEmpty()) {
@@ -572,6 +586,17 @@ public class EssayGenerationService {
 
 	private static <T> List<T> safeList(List<T> list) {
 		return list == null ? Collections.emptyList() : list;
+	}
+
+	/**
+	 * @return The first {@code max} items of the list, or the list itself
+	 *         when it is not longer than {@code max}. Never null.
+	 */
+	static <T> List<T> firstN(List<T> items, int max) {
+		if (items == null || max <= 0) {
+			return List.of();
+		}
+		return items.size() <= max ? items : items.subList(0, max);
 	}
 
 	private String toJson(Object o) {

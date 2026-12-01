@@ -49,9 +49,12 @@ public interface EssayGenerationAiService {
 			answers objectively."""
 			+ AiPromptRules.OUTPUT_STYLE_RULES)
 	@UserMessage("""
-			Generate {{number}} different essay questions from the source material below.
+			Generate exactly {{number}} different essay questions from the source material below. \
+			Return exactly {{number}} items, never more and never fewer.
 
-			Distribute the questions across these Bloom levels: {{bloomLevels}}.
+			Assign each question one Bloom level from this list: {{bloomLevels}}. \
+			If there are fewer questions than Bloom levels, use only some of the levels. \
+			Never add questions to cover more Bloom levels.
 
 			Target these learning objectives:
 			{{learningObjectives}}
