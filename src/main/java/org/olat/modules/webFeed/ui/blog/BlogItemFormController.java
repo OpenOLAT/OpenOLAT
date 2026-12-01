@@ -66,7 +66,7 @@ public class BlogItemFormController extends FeedItemFormController {
 
 	@Override
 	protected void initForm(FormItemContainer formLayout, Controller listener, UserRequest ureq) {
-		setFormContextHelp("manual_user/learningresources/Course_Element_Blog/");
+		setFormContextHelp("manual_user/learningresources/Blog_Blogging/#blog_blogging_add_posts");
 		super.initForm(formLayout, listener, ureq);
 	}
 

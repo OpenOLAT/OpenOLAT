@@ -81,7 +81,7 @@ public class BlogCourseNode extends AbstractFeedCourseNode {
 
 	@Override
 	protected String getEditHelpUrl() {
-		return "manual_user/learningresources/Course_Element_Blog/";
+		return "manual_user/learningresources/Blog_Configuration/#blog_configuration_course_element";
 	}
 	
 	@Override

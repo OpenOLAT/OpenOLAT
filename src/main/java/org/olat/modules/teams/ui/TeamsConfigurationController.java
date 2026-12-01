@@ -101,7 +101,7 @@ public class TeamsConfigurationController extends FormBasicController {
 	private void initConfigrationForm(FormLayoutContainer formLayout) {
 		formLayout.setFormTitle(translate("teams.title"));
 		formLayout.setFormInfo(translate("teams.intro"));
-		formLayout.setFormContextHelp("manual_user/learningresources/Course_Element_Microsoft_Teams/");
+		formLayout.setFormContextHelp("manual_admin/administration/Teams_module/");
 		
 		moduleEnabled =uifactory.addToggleButton("teams.module.enabled", "teams.module.enabled", translate("on"), translate("off"), formLayout);
 		moduleEnabled.toggle(teamsModule.isEnabled());
