@@ -40,8 +40,10 @@ import org.olat.core.gui.components.util.SelectionValues.SelectionValue;
 import org.olat.core.gui.control.Controller;
 import org.olat.core.gui.control.Event;
 import org.olat.core.gui.control.WindowControl;
+import org.olat.core.util.Formatter;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.Util;
+import org.olat.modules.project.ProjAppointment;
 import org.olat.modules.project.ProjArtefact;
 import org.olat.modules.project.ProjArtefactItems;
 import org.olat.modules.project.ProjArtefactRef;
@@ -135,7 +137,7 @@ public class ProjArtefactSelectionController extends FormBasicController {
 		if (artefactItems.getAppointments() != null) {
 			artefactItems.getAppointments().forEach(appointment -> appointmentSV.add(createSVEntry(
 					appointment.getArtefact(),
-					StringHelper.escapeHtml(ProjectUIFactory.getDisplayName(getTranslator(), appointment)),
+					StringHelper.escapeHtml(getDisplayName(appointment)),
 					"o_icon_proj_appointment")));
 		}
 		
@@ -210,6 +212,17 @@ public class ProjArtefactSelectionController extends FormBasicController {
 		uifactory.addFormCancelButton("cancel", buttonLayout, ureq, getWindowControl());
 		
 		updateUI();
+	}
+	
+	private String getDisplayName(ProjAppointment appointment) {
+		String displayName = ProjectUIFactory.getDisplayName(getTranslator(), appointment);
+		if (appointment.getStartDate() == null) {
+			return displayName;
+		}
+		Formatter formatter = Formatter.getInstance(getLocale());
+		return displayName + " \u00B7 " + (appointment.isAllDay()
+				? formatter.formatDate(appointment.getStartDate())
+				: formatter.formatDateAndTime(appointment.getStartDate()));
 	}
 	
 	private SelectionValue createSVEntry(ProjArtefact artefact, String displayName, String iconCss) {
