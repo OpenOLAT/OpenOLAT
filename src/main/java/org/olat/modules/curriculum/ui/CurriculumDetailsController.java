@@ -396,7 +396,7 @@ public class CurriculumDetailsController extends BasicController implements Acti
 		} else if(cmc == source) {
 			cleanUp();
 		} else if(implementationsCtrl == source) {
-			if(event == Event.CHANGED_EVENT) {
+			if(event == Event.CHANGED_EVENT || event == Event.DONE_EVENT) {
 				implementationsDirty = true;
 			}
 		}

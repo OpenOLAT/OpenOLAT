@@ -1052,6 +1052,7 @@ public class CurriculumComposerController extends FormBasicController implements
 				List<ContextEntry> settings = BusinessControlFactory.getInstance().createCEListFromString("[Metadata:0]");
 				doOpenCurriculumElementDetails(ureq, newElement, settings);
 			}
+			fireEvent(ureq, event);
 		} else if(newSubElementCtrl == source || bulkChangeTypeCtrl == source
 				|| moveElementCtrl == source || confirmDeleteCtrl == source
 				|| bulkDeleteConfirmationCtrl == source || bulkCreateToDoCtrl == source) {

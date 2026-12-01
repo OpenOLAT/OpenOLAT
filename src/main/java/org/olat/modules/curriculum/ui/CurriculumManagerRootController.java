@@ -101,7 +101,7 @@ public class CurriculumManagerRootController extends BasicController implements 
 	
 	private final CurriculumSecurityCallback secCallback;
 	private final LecturesSecurityCallback lecturesSecCallback;
-	private  final CertificationProgramSecurityCallback certificationSecCallback;
+	private final CertificationProgramSecurityCallback certificationSecCallback;
 	
 	private CurriculumPeopleController peopleCtrl;
 	private CurriculumReportsController reportsCtrl;

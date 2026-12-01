@@ -824,6 +824,7 @@ public class CurriculumElementDetailsController extends BasicController implemen
 				curriculumElement = editMetadataCtrl.getElement();
 				updateMetadataUI();
 				updateRepositoryEntries();
+				fireEvent(ureq, Event.CHANGED_EVENT);
 			}
 		} else if(statusChangeCtrl == source) {
 			if(event == Event.DONE_EVENT) {
