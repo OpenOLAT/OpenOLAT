@@ -170,7 +170,8 @@ public class CPEditController extends ActivateableTabbableDefaultController {
 
 		DeliveryOptions deliveryOptions = (DeliveryOptions)config.get(CPEditController.CONFIG_DELIVERYOPTIONS);
 		deliveryOptionsCtrl = new DeliveryOptionsConfigurationController(ureq, getWindowControl(), deliveryOptions,
-				"manual_user/learningresources/Course_Element_CP_Learning_Content/", parentConfig, false);
+				"manual_user/learningresources/Course_Element_CP_Learning_Content/#tab_display_content", 
+				parentConfig, false);
 		listenTo(deliveryOptionsCtrl);
 
 		main.setContent(cpConfigurationVc);
