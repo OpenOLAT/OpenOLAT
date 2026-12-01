@@ -20,7 +20,6 @@
 package org.olat.course.assessment.bulk;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -28,12 +27,15 @@ import java.util.Map;
 import java.util.Set;
 
 import org.olat.basesecurity.BaseSecurity;
+import org.olat.basesecurity.BaseSecurityModule;
 import org.olat.basesecurity.GroupRoles;
 import org.olat.basesecurity.model.FindNamedIdentity;
 import org.olat.core.gui.UserRequest;
+import org.olat.core.gui.components.form.flexible.FormItem;
 import org.olat.core.gui.components.form.flexible.FormItemContainer;
 import org.olat.core.gui.components.form.flexible.elements.FlexiTableElement;
 import org.olat.core.gui.components.form.flexible.impl.Form;
+import org.olat.core.gui.components.form.flexible.impl.FormEvent;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.DefaultFlexiColumnModel;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.DefaultFlexiTableDataModel;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiCellRenderer;
@@ -61,6 +63,7 @@ import org.olat.repository.RepositoryEntryRef;
 import org.olat.repository.RepositoryEntryRelationType;
 import org.olat.repository.RepositoryService;
 import org.olat.user.UserManager;
+import org.olat.user.propertyhandlers.UserPropertyHandler;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
@@ -71,12 +74,16 @@ import org.springframework.beans.factory.annotation.Autowired;
  */
 public class ValidationStepForm extends StepFormBasicController {
 	
-	private static final String[] userPropsToSearch = new String[]{ UserConstants.EMAIL, UserConstants.INSTITUTIONALEMAIL, UserConstants.INSTITUTIONALUSERIDENTIFIER };
+	private static final String USER_PROPS_ID = ValidationStepForm.class.getCanonicalName() + ".ambiguous";
+	private static final int USER_PROPS_OFFSET = 500;
+	static final String RUN_CONTEXT_AMBIGUOUS_IDENTITY_KEYS = "ambiguousIdentityKeys";
 	
 	private ValidDataModel validModel;
 	private ValidDataModel invalidModel;
+	private ValidDataModel ambiguousModel;
 	private FlexiTableElement validTableEl;
 	private FlexiTableElement invalidTableEl;
+	private FlexiTableElement ambiguousTableEl;
 
 	private RepositoryEntryRef courseEntry;
 	
@@ -84,6 +91,8 @@ public class ValidationStepForm extends StepFormBasicController {
 	private UserManager userManager;
 	@Autowired
 	private BaseSecurity securityManager;
+	@Autowired
+	private BaseSecurityModule securityModule;
 	@Autowired
 	private RepositoryService repositoryService;
 
@@ -100,6 +109,7 @@ public class ValidationStepForm extends StepFormBasicController {
 		BulkAssessmentSettings settings = new BulkAssessmentSettings(courseNode, courseEntry);
 		
 		initValidTableForm(formLayout, settings);
+		initAmbiguousTableForm(formLayout, settings, ureq);
 		initInvalidTableForm(formLayout, settings);
 		
 		flc.contextPut("settings", settings);
@@ -107,27 +117,46 @@ public class ValidationStepForm extends StepFormBasicController {
 
 	private void initValidTableForm(FormItemContainer formLayout, BulkAssessmentSettings settings) {
 		FlexiTableColumnModel tableColumnModel = FlexiTableDataModelFactory.createFlexiTableColumnModel();
-		initTableColumnModel(tableColumnModel, settings);
+		initTableColumnModel(tableColumnModel, settings, List.of());
 		
-		validModel = new ValidDataModel(tableColumnModel);
+		validModel = new ValidDataModel(tableColumnModel, List.of());
 		validTableEl = uifactory.addTableElement(getWindowControl(), "validList", validModel, getTranslator(), formLayout);
 		validTableEl.setCustomizeColumns(false);
+	}
+	
+	private void initAmbiguousTableForm(FormItemContainer formLayout, BulkAssessmentSettings settings, UserRequest ureq) {
+		FlexiTableColumnModel tableColumnModel = FlexiTableDataModelFactory.createFlexiTableColumnModel();
+		boolean isAdministrativeUser = securityModule.isUserAllowedAdminProps(ureq.getUserSession().getRoles());
+		List<UserPropertyHandler> userPropertyHandlers = userManager.getUserPropertyHandlersFor(USER_PROPS_ID, isAdministrativeUser).stream()
+				.filter(handler -> userManager.isMandatoryUserProperty(USER_PROPS_ID, handler))
+				.toList();
+		initTableColumnModel(tableColumnModel, settings, userPropertyHandlers);
+		
+		ambiguousModel = new ValidDataModel(tableColumnModel, userPropertyHandlers);
+		ambiguousTableEl = uifactory.addTableElement(getWindowControl(), "ambiguousList", ambiguousModel, userManager.getPropertyHandlerTranslator(getTranslator()), formLayout);
+		ambiguousTableEl.setCustomizeColumns(false);
+		ambiguousTableEl.setMultiSelect(true);
 	}
 	
 	private void initInvalidTableForm(FormItemContainer formLayout, BulkAssessmentSettings settings) {
 		FlexiTableColumnModel tableColumnModel = FlexiTableDataModelFactory.createFlexiTableColumnModel();
 		tableColumnModel.addFlexiColumnModel(new DefaultFlexiColumnModel(Cols.error, new ErrorCellRenderer()));
-		initTableColumnModel(tableColumnModel, settings);
+		initTableColumnModel(tableColumnModel, settings, List.of());
 
-		invalidModel = new ValidDataModel(tableColumnModel);
+		invalidModel = new ValidDataModel(tableColumnModel, List.of());
 		invalidTableEl = uifactory.addTableElement(getWindowControl(), "notFoundList", invalidModel, getTranslator(), formLayout);
 		invalidTableEl.setCustomizeColumns(false);
 	}
 
-	private void initTableColumnModel(FlexiTableColumnModel tableColumnModel, BulkAssessmentSettings settings) {
+	private void initTableColumnModel(FlexiTableColumnModel tableColumnModel, BulkAssessmentSettings settings, List<UserPropertyHandler> userPropertyHandlers) {
 		tableColumnModel.addFlexiColumnModel(new DefaultFlexiColumnModel(Cols.identifier));
-		tableColumnModel.addFlexiColumnModel(new DefaultFlexiColumnModel(Cols.lastName));
-		tableColumnModel.addFlexiColumnModel(new DefaultFlexiColumnModel(Cols.firstName));
+		if(userPropertyHandlers.isEmpty()) {
+			tableColumnModel.addFlexiColumnModel(new DefaultFlexiColumnModel(Cols.lastName));
+			tableColumnModel.addFlexiColumnModel(new DefaultFlexiColumnModel(Cols.firstName));
+		}
+		for(int i=0; i<userPropertyHandlers.size(); i++) {
+			tableColumnModel.addFlexiColumnModel(new DefaultFlexiColumnModel(userPropertyHandlers.get(i).i18nColumnDescriptorLabelKey(), USER_PROPS_OFFSET + i));
+		}
 		if(settings.isHasScore()) {
 			tableColumnModel.addFlexiColumnModel(new DefaultFlexiColumnModel(Cols.score, new ScoreCellRenderer(settings)));
 		}
@@ -160,14 +189,27 @@ public class ValidationStepForm extends StepFormBasicController {
 			assessedIdList.add(row.getAssessedId());
 		}
 		
-		Map<String,Identity> idToIdentityMap = loadAssessedIdentities(assessedIdList);
+		Map<String,Set<Identity>> idToIdentitiesMap = loadAssessedIdentities(assessedIdList);
 
-		List<UserData> validDatas = new ArrayList<>(idToIdentityMap.size());
-		List<UserData> invalidDatas = new ArrayList<>(rows.size() - idToIdentityMap.size());
+		List<UserData> validDatas = new ArrayList<>(rows.size());
+		List<UserData> invalidDatas = new ArrayList<>();
+		List<UserData> ambiguousDatas = new ArrayList<>();
+		Set<String> ambiguousIds = new HashSet<>();
 		Set<Identity> deduplication = new HashSet<>();
 		for(BulkAssessmentRow row : datas.getRows()) {
-			Identity foundIdentity = idToIdentityMap.get(row.getAssessedId());
-			if(foundIdentity == null) {
+			String assessedId = row.getAssessedId().toLowerCase();
+			Set<Identity> foundIdentities = idToIdentitiesMap.getOrDefault(assessedId, Set.of());
+			List<Identity> foundParticipants = foundIdentities.stream().filter(participantsSet::contains).toList();
+			Identity foundIdentity = foundParticipants.isEmpty()
+					? foundIdentities.stream().findFirst().orElse(null)
+					: foundParticipants.get(0);
+			if(foundParticipants.size() > 1) {
+				if(ambiguousIds.add(assessedId)) {
+					foundParticipants.forEach(participant -> ambiguousDatas.add(new UserData(row, participant, null)));
+				} else {
+					invalidDatas.add(UserData.valueOfWithError(row, null, ErrorType.DUPLICATE));
+				}
+			} else if(foundIdentity == null) {
 				invalidDatas.add(UserData.valueOfWithError(row, foundIdentity, ErrorType.NOT_FOUND));
 			} else {
 				if(deduplication.contains(foundIdentity)) {
@@ -183,40 +225,94 @@ public class ValidationStepForm extends StepFormBasicController {
 		}
 		validModel.setObjects(validDatas);
 		invalidModel.setObjects(invalidDatas);
+		ambiguousModel.setObjects(ambiguousDatas);
+		flc.contextPut("hasAmbiguousItems", Boolean.valueOf(!ambiguousDatas.isEmpty()));
 		flc.contextPut("hasValidItems", Boolean.valueOf(!validDatas.isEmpty()));
 		flc.contextPut("hasInvalidItems", Boolean.valueOf(!invalidDatas.isEmpty()));
 		validTableEl.reset();
 		invalidTableEl.reset();
+		ambiguousTableEl.reset();
+		
+		Map<String,Long> ambiguousIdentityKeys = getAmbiguousIdentityKeys();
+		Set<Integer> selectedIndexes = new HashSet<>();
+		for(int i=ambiguousDatas.size(); i-->0; ) {
+			UserData data = ambiguousDatas.get(i);
+			if(data.identity.getKey().equals(ambiguousIdentityKeys.get(data.row.getAssessedId().toLowerCase()))) {
+				selectedIndexes.add(Integer.valueOf(i));
+			}
+		}
+		ambiguousTableEl.setMultiSelectedIndex(selectedIndexes);
 	}
 	
-	private Map<String,Identity> loadAssessedIdentities(List<String> assessedIdList) {
-		Map<String,Identity> idToIdentityMap = new HashMap<>();
-		
-		for(String assessedId : assessedIdList) {
-			List<FindNamedIdentity> identities = securityManager.findIdentitiesBy(Collections.singletonList(assessedId));
-			if(!identities.isEmpty()) {
-				Identity identity = identities.get(0).getIdentity();
-				idToIdentityMap.put(assessedId, identity);
-				continue;
+	@SuppressWarnings("unchecked")
+	private Map<String,Long> getAmbiguousIdentityKeys() {
+		return (Map<String,Long>)getOrCreateFromRunContext(RUN_CONTEXT_AMBIGUOUS_IDENTITY_KEYS, HashMap::new);
+	}
+	
+	private Map<String,Set<Identity>> loadAssessedIdentities(List<String> assessedIdList) {
+		Map<String,Set<Identity>> idToIdentitiesMap = new HashMap<>();
+		boolean unmatched = false;
+		for(FindNamedIdentity namedIdentity : securityManager.findIdentitiesBy(assessedIdList)) {
+			unmatched |= namedIdentity.getNamesLowerCase().isEmpty();
+			for(String name : namedIdentity.getNamesLowerCase()) {
+				idToIdentitiesMap.computeIfAbsent(name, n -> new HashSet<>()).add(namedIdentity.getIdentity());
 			}
-
-			for(String prop : userPropsToSearch) {
-				List<Identity> found = userManager.findIdentitiesWithProperty(prop, assessedId);
-				if(found != null && !found.isEmpty()) {
-					// ignore multiple hits, just take the first one
-					Identity identity = found.get(0);
-					idToIdentityMap.put(assessedId, identity);
-					continue;
+		}
+		if(unmatched) {
+			for(String assessedId : assessedIdList) {
+				if(!idToIdentitiesMap.containsKey(assessedId.toLowerCase())) {
+					for(FindNamedIdentity namedIdentity : securityManager.findIdentitiesBy(List.of(assessedId))) {
+						idToIdentitiesMap.computeIfAbsent(assessedId.toLowerCase(), n -> new HashSet<>()).add(namedIdentity.getIdentity());
+					}
 				}
 			}
 		}
+		return idToIdentitiesMap;
+	}
+	
+	private List<UserData> getSelectedAmbiguousDatas() {
+		return ambiguousTableEl.getMultiSelectedIndex().stream().map(ambiguousModel::getObject).toList();
+	}
+	
+	@Override
+	protected void formInnerEvent(UserRequest ureq, FormItem source, FormEvent event) {
+		if(ambiguousTableEl == source) {
+			Map<String,Long> ambiguousIdentityKeys = getAmbiguousIdentityKeys();
+			ambiguousModel.getObjects().forEach(data -> ambiguousIdentityKeys.remove(data.row.getAssessedId().toLowerCase()));
+			getSelectedAmbiguousDatas().forEach(data -> ambiguousIdentityKeys.put(data.row.getAssessedId().toLowerCase(), data.identity.getKey()));
+		}
+		super.formInnerEvent(ureq, source, event);
+	}
+	
+	@Override
+	protected boolean validateFormLogic(UserRequest ureq) {
+		boolean allOk = super.validateFormLogic(ureq);
 		
-		return idToIdentityMap;
+		ambiguousTableEl.clearError();
+		if(validModel.getRowCount() == 0 && ambiguousModel.getRowCount() > 0 && getSelectedAmbiguousDatas().isEmpty()) {
+			ambiguousTableEl.setErrorKey("error.ambiguous.select.none");
+			allOk = false;
+		}
+		Set<BulkAssessmentRow> selectedRows = new HashSet<>();
+		Set<Identity> assessedIdentities = new HashSet<>();
+		validModel.getObjects().forEach(data -> assessedIdentities.add(data.identity));
+		for(UserData data : getSelectedAmbiguousDatas()) {
+			if(!selectedRows.add(data.row)) {
+				ambiguousTableEl.setErrorKey("error.ambiguous.select.one");
+				allOk = false;
+			} else if(!assessedIdentities.add(data.identity)) {
+				ambiguousTableEl.setErrorKey("error.ambiguous.duplicate");
+				allOk = false;
+			}
+		}
+		
+		return allOk;
 	}
 
 	@Override
 	protected void formOK(UserRequest ureq) {
-		if (validModel.getRowCount() == 0) {
+		List<UserData> selectedAmbiguousDatas = getSelectedAmbiguousDatas();
+		if (validModel.getRowCount() == 0 && selectedAmbiguousDatas.isEmpty()) {
 			// do not continue wizard without valid data
 			return;
 		}
@@ -227,6 +323,10 @@ public class ValidationStepForm extends StepFormBasicController {
 		}
 		for(int i=invalidModel.getRowCount(); i-->0; ) {
 			rows.add(invalidModel.getObject(i).getRow());
+		}
+		for(UserData data : selectedAmbiguousDatas) {
+			data.getRow().setValid(true);
+			rows.add(data.getRow());
 		}
 		datas.setRows(rows);
 		addToRunContext("datas", datas);
@@ -353,17 +453,22 @@ public class ValidationStepForm extends StepFormBasicController {
 		}
 	}
 	
-	private static class ValidDataModel extends DefaultFlexiTableDataModel<UserData> {
+	private class ValidDataModel extends DefaultFlexiTableDataModel<UserData> {
 		
 		private static final Cols[] COLS = Cols.values();
+		private final List<UserPropertyHandler> userPropertyHandlers;
 		
-		public ValidDataModel(FlexiTableColumnModel columnModel) {
+		public ValidDataModel(FlexiTableColumnModel columnModel, List<UserPropertyHandler> userPropertyHandlers) {
 			super(columnModel);
+			this.userPropertyHandlers = userPropertyHandlers;
 		}
 
 		@Override
 		public Object getValueAt(int row, int col) {
 			UserData data = getObject(row);
+			if(col >= USER_PROPS_OFFSET) {
+				return userPropertyHandlers.get(col - USER_PROPS_OFFSET).getUserProperty(data.identity.getUser(), getLocale());
+			}
 			return switch(COLS[col]) {
 				case identifier -> data.getAssessedIdentifier();
 				case firstName -> data.getFirstName();

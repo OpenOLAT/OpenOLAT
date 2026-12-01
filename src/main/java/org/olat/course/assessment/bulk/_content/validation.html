@@ -4,7 +4,7 @@
 		$r.translate("validation.error")
 	</p>
 #else 
-	<fieldset>
+	<fieldset class="o_block_large_bottom">
 		<legend>
 			$r.translate("validation.features.title")
 		</legend>
@@ -36,9 +36,22 @@
 	</fieldset>
 	
 	#if ($hasValidItems) 
-	<fieldset>
+	<fieldset class="o_block_large_bottom">
 		<legend>$r.translate("validation.ok.title")</legend>
 		$r.render("validList")
+	</fieldset>
+	#end
+	
+	#if ($hasAmbiguousItems)
+	<fieldset class="o_block_large_bottom">
+		<legend>$r.translate("validation.ambiguous.title")</legend>
+		<p class="o_warning_with_icon">
+			$r.translate("validation.ambiguous.desc")
+		</p>
+		$r.render("ambiguousList")
+		#if ($f.hasError("ambiguousList"))
+			$r.render("ambiguousList", "error")
+		#end
 	</fieldset>
 	#end
 	
