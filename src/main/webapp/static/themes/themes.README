@@ -404,10 +404,17 @@ openolat theme" below.
       --o-scrim          white                      light veil over content
     $table-bg-hover and $table-bg-active default to a step of the scale of the focus colour:
     o-scale-tint($o-focus-color, $o-selection-hover-step) and
-    o-scale-tint($o-focus-color, $o-selection-step), steps 200 and 100 by default. A selected or
-    hovered row has the hue of the focus colour; under the pointer the hover fill wins over the
-    selected fill. $o-table-row-selected-color and $o-table-details-bg default to
-    $table-bg-active. A theme that sets one of these variables keeps its value.
+    o-scale-tint($o-focus-color, $o-selection-step), steps 100 and 200 by default. A selected or
+    hovered row has the hue of the focus colour. Level 1 is the light fill
+    ($o-selection-hover-step): a row under the pointer, the opened row and its details row.
+    Level 2 is the dark fill ($o-selection-step): a selected row, the opened row under the
+    pointer. $o-selection-step is the darker step. The selected fill stays under the pointer:
+    a soft inner shadow at the top and the bottom of the row marks it
+    ($o-table-row-selected-hover-shadow-color, token --o-table-row-selected-hover-shadow,
+    default step 700 of the focus scale; the rule mixes it at 18% with transparent). A table
+    in a details row reacts only to the pointer on its own rows. $o-table-row-selected-color defaults to
+    $table-bg-active, $o-table-details-bg to the level 1 step. A theme that sets one of these
+    variables keeps its value.
     --o-shadow-color, --o-backdrop and --o-scrim are opaque. A rule sets the transparency, e.g.
       box-shadow: 0 4px 16px color-mix(in srgb, var(--o-shadow-color) 10%, transparent);
     The black shadows, the layer behind a dialog or a lightbox and the light veils of the modules
@@ -827,9 +834,10 @@ The usual problems:
 4. Grey body text: $text-color needs 4.5:1 on white, on the subtle background and on the
    row fills ($table-bg-active, $table-bg-hover, see above). #777777 has 4.48:1 on white and
    fails. #595959 has 7.00:1 on white and passes on the default row fills (light: 5.16:1 on
-   the hovered row). A grey up to about #6B6B6B needs lighter row fills:
-     $o-selection-step: 50;
-     $o-selection-hover-step: 100;
+   the selected row). A grey up to about #6B6B6B needs lighter row fills (selected row step
+   100, row under the pointer step 50):
+     $o-selection-step: 100;
+     $o-selection-hover-step: 50;
 5. Navbar text and tools: delete $o-navbar-color and $o-navbar-tools-permanent-color from
    your config, the default is adjusted to your navbar (see above). A value that you set
    needs 4.5:1 on $o-navbar-bg.

@@ -226,7 +226,7 @@ public class ColorTokensTest {
 			Map.entry("popover-bg", "#FFFFFF"), Map.entry("popover-border", "color-mix(in srgb, var(--o-shadow-color) 20%, transparent)"),
 			Map.entry("panel-bg", "#FFFFFF"), Map.entry("progress-bar-fg", "#FFFFFF"),
 			Map.entry("thumbnail-border", "#DDDDDD"), Map.entry("table-border", "#DDDDDD"),
-			Map.entry("table-striped-bg", "#F9FAFB"), Map.entry("table-hover-bg", "#C8DFFF"),
+			Map.entry("table-striped-bg", "#F9FAFB"), Map.entry("table-hover-bg", "#E1EDFF"),
 			Map.entry("alert-close", "#657286"), Map.entry("alert-close-hover", "#4E596D"),
 			Map.entry("message-table-border", "#2A3649"), Map.entry("chart-help-line", "#657286"),
 			Map.entry("content-table-header-bg", "#EAECF0"), Map.entry("editor-media-unavailable", "#8B95A7"),
@@ -454,8 +454,8 @@ public class ColorTokensTest {
 
 	/**
 	 * The new semantic tokens with the Bootstrap values of light: bg-hover
-	 * ($table-bg-hover, theme1-200), bg-selected ($table-bg-active,
-	 * theme1-100), bg-raised
+	 * ($table-bg-hover, theme1-100), bg-selected ($table-bg-active,
+	 * theme1-200), bg-raised
 	 * ($dropdown-bg), border-subtle ($hr-border), text-disabled
 	 * ($btn-link-disabled-color), backdrop ($modal-backdrop-bg). shadow-color
 	 * and scrim have no Sass variable: black and white, the colours of the
@@ -463,11 +463,11 @@ public class ColorTokensTest {
 	 */
 	@Test
 	public void newSemanticTokenDefaults() {
-		// the fills of a selection: steps 200 and 100 of the scale of the
+		// the fills of a selection: steps 100 and 200 of the scale of the
 		// focus colour (theme1-500 in light); the Bootstrap greys read the
 		// neutral scale: #EEEEEE neutral-100, #777777 neutral-500
-		Assert.assertEquals("#C8DFFF", resolve("bg-hover"));
-		Assert.assertEquals("#E1EDFF", resolve("bg-selected"));
+		Assert.assertEquals("#E1EDFF", resolve("bg-hover"));
+		Assert.assertEquals("#C8DFFF", resolve("bg-selected"));
 		Assert.assertEquals("#FFFFFF", resolve("bg-raised"));
 		Assert.assertEquals("#EAECF0", resolve("border-subtle"));
 		Assert.assertEquals("#657286", resolve("text-disabled"));
@@ -485,7 +485,7 @@ public class ColorTokensTest {
 	public void surfaceRulesReadTokens() {
 		String css = CUSTOM_PROPERTY.matcher(read(PaletteTest.LIGHT_THEME_CSS)).replaceAll("");
 		assertRuleReads(css, ".o_highlight_on_hover:hover", "background-color:var(--o-bg-hover)");
-		assertRuleReads(css, ".o_table_wrapper .table-hover>tbody>tr:not(.o_table_row_expanded):hover .o_col_sticky_left",
+		assertRuleReads(css, ".o_table_wrapper .table-hover>tbody>tr:not(.o_table_row_expanded):hover>.o_col_sticky_left",
 				"background-color:var(--o-table-hover-bg)");
 		assertRuleReads(css, "ul.o_dropdown>li>a", "background:var(--o-bg-raised)");
 		assertRuleReads(css, ".o_assistance_accordion .o_item", "border-top:1px solid var(--o-border-subtle)");
@@ -891,7 +891,7 @@ public class ColorTokensTest {
 			assertRuleReads(css, ".has-" + bootstrap + " .input-group-addon", "background-color:var(--o-state-" + state + "-soft-bg)");
 		}
 		assertRuleReads(css, "mark", "background-color:var(--o-state-warning-soft-bg)");
-		assertRuleReads(css, ".o_table_wrapper tr.success .o_col_sticky_left", "background-color:var(--o-state-success-soft-bg) !important");
+		assertRuleReads(css, ".o_table_wrapper tr.success>.o_col_sticky_left", "background-color:var(--o-state-success-soft-bg) !important");
 		// the same rules in content.css (.text-*, .bg-*, mark)
 		String content = CUSTOM_PROPERTY.matcher(read(PaletteTest.LIGHT_THEME_CSS.resolveSibling("content.css"))).replaceAll("");
 		assertRuleReads(content, ".text-danger", "color:var(--o-state-danger-text)");
@@ -1359,7 +1359,8 @@ public class ColorTokensTest {
 		assertRuleReads(css, ".o_page_content_editor .o_page_part.o_page_part_view:hover", "background-color:var(--o-bg-hover)");
 		assertRuleReads(css, ".o_badge_wiz_image_step .o_template_cards .o_template_card.o_selected",
 				"background-color:var(--o-badge-template-selected-bg)");
-		assertRuleReads(css, ".o_table_wrapper .o_scrollable_left .o_col_sticky_left", "background-color:var(--o-table-sticky-col-bg)");
+		assertRuleReads(css, ".o_table_wrapper .o_scrollable_left>:where(.o_scrollable)>:where(table)>*>:where(tr)>.o_col_sticky_left",
+				"background-color:var(--o-table-sticky-col-bg)");
 		// one-time code field
 		assertRuleReads(css, ".o_sel_registration_otp input.o_sel_registration_otp", "--otp-cell-bg-color:var(--o-otp-cell-bg)");
 		assertRuleReads(css, ".o_sel_registration_otp input.o_sel_registration_otp", "--otp-cell-bg-color-focus:var(--o-otp-cell-active-bg)");
@@ -2188,7 +2189,7 @@ public class ColorTokensTest {
 		assertContrast("contact-tracing-claimed-fg", "immunity-proof-claimed-bg", 4.5);
 		// selectus decision rows
 		for (String row : List.of("a", "b", "c")) {
-			String link = ".o_table_wrapper table.table tbody tr.fx_r_" + row + "_decision>td a:not(.btn):not(.o_practice_play):not(.o_link_uncolored):not(.o_table_row_details_container a)";
+			String link = ".o_table_wrapper table.table tbody tr.fx_r_" + row + "_decision>td a:not(.btn):not(.o_practice_play):not(.o_link_uncolored):not(.o_table_row_details_container a:not(.o_table_row_details_container td a))";
 			assertRuleReads(css, link, "color:var(--o-text)");
 			assertRuleReads(css, link, "text-decoration:underline");
 			assertContrast("text", "selectus-decision-" + row + "-bg", 4.5);
@@ -2570,7 +2571,7 @@ public class ColorTokensTest {
 	public void selectusOnHoldRowsWithDecisionReadTheOnHoldDecisionColourInItalic() {
 		String css = CUSTOM_PROPERTY.matcher(read(PaletteTest.LIGHT_THEME_CSS)).replaceAll("");
 		Assert.assertEquals("selectus-onhold-decision", "var(--o-neutral-700)", tokens.get("selectus-onhold-decision"));
-		String links = "a:not(.btn):not(.o_practice_play):not(.o_link_uncolored):not(.o_table_row_details_container a)";
+		String links = "a:not(.btn):not(.o_practice_play):not(.o_link_uncolored):not(.o_table_row_details_container a:not(.o_table_row_details_container td a))";
 		for (String table : List.of("table.o_table", "table.table")) {
 			for (String decision : List.of("a", "b", "c")) {
 				String row = table + " tr.fx_r_onhold.fx_r_" + decision + "_decision";
@@ -2595,74 +2596,102 @@ public class ColorTokensTest {
 
 	/**
 	 * The fills of a selection have the hue of the focus colour, in a light
-	 * version (o-scale-tint()): level 1, step $o-selection-step (100), for the
-	 * selected row and the opened details row; level 2, step
-	 * $o-selection-hover-step (200), for a row under the pointer. In light
-	 * and openolat the focus colour is a step of the brand ramp: the base
-	 * colours read the brand ramp. The table tokens are own customisation
-	 * points that follow the two semantic tokens. Under the pointer level 2
-	 * wins over level 1: on a selected row, on an opened row and its details
-	 * row, on their sticky columns and on a selected video category. Text and
-	 * table links keep 4.5:1 on both levels.
+	 * version (o-scale-tint()): level 1, the light fill, step
+	 * $o-selection-hover-step (100), for a row under the pointer and for the
+	 * opened row and its details row; level 2, the dark fill, step
+	 * $o-selection-step (200), for the selected row and for the opened row
+	 * under the pointer. In light and openolat the focus colour is a step of
+	 * the brand ramp: the base colours read the brand ramp. The hover and the
+	 * selected table tokens follow the two semantic tokens, the fills of the
+	 * opened row read the scale steps. The selected fill stays under the
+	 * pointer: a soft inner shadow (a 2px gradient of the shadow token at 18%,
+	 * top and bottom, !important) marks the selected row, also on its details
+	 * row and on the sticky columns of a scrolled table; the selected video
+	 * category keeps its fill. Text and table links keep 4.5:1 on both
+	 * levels.
 	 */
 	@Test
 	public void selectionFillsFollowTheFocusHue() {
 		Path openolatCss = Path.of("src/main/webapp/static/themes/openolat/theme.css");
 		for (Map<String, String> theme : List.of(tokens, parseTokens(read(openolatCss)))) {
-			Assert.assertEquals("var(--o-theme1-200)", theme.get("base-bg-hover"));
-			Assert.assertEquals("var(--o-theme1-100)", theme.get("base-bg-selected"));
+			Assert.assertEquals("var(--o-theme1-100)", theme.get("base-bg-hover"));
+			Assert.assertEquals("var(--o-theme1-200)", theme.get("base-bg-selected"));
 			Assert.assertEquals("var(--o-bg-hover)", theme.get("table-hover-bg"));
 			Assert.assertEquals("var(--o-bg-selected)", theme.get("table-row-selected-bg"));
-			Assert.assertEquals("var(--o-bg-selected)", theme.get("table-details-bg"));
-			Assert.assertEquals("var(--o-bg-hover)", theme.get("table-details-bg-hover"));
+			Assert.assertEquals("var(--o-theme1-100)", theme.get("table-details-bg"));
+			Assert.assertEquals("var(--o-theme1-200)", theme.get("table-details-bg-hover"));
+			Assert.assertEquals("var(--o-theme1-700)", theme.get("table-row-selected-hover-shadow"));
 		}
-		Assert.assertEquals("#C8DFFF", resolve("bg-hover"));
-		Assert.assertEquals("#E1EDFF", resolve("bg-selected"));
+		Assert.assertEquals("#E1EDFF", resolve("bg-hover"));
+		Assert.assertEquals("#C8DFFF", resolve("bg-selected"));
+		Assert.assertEquals(resolve("theme1-700"), resolve("table-row-selected-hover-shadow"));
 		// the Sass defaults: one function, the scale of the focus colour, the
 		// two steps in one place
 		Path light = Path.of("src/main/webapp/static/themes/light");
 		assertConfigHas(
-				"$o-selection-step				: 100 !default;",
-				"$o-selection-hover-step			: 200 !default;",
+				"$o-selection-step				: 200 !default;",
+				"$o-selection-hover-step			: 100 !default;",
 				"$table-bg-hover					: o-scale-tint($o-focus-color, $o-selection-hover-step) !default;",
 				"$table-bg-active				: o-scale-tint($o-focus-color, $o-selection-step) !default;",
 				"$o-table-row-selected-color     : $table-bg-active !default;",
-				"$o-table-details-bg							: $table-bg-active !default;");
+				"$o-table-row-selected-hover-shadow-color : o-scale-tint($o-focus-color, 700) !default;",
+				"$o-table-details-bg							: o-scale-tint($o-focus-color, $o-selection-hover-step) !default;");
 		assertSourceHas(light.resolve("modules/_tokens.scss"),
 				"\"table-row-selected-bg\":                       ($o-table-row-selected-color, (\"bg-selected\",)),",
-				"\"table-details-bg\":                           ($o-table-details-bg, (\"bg-selected\",)),",
-				"\"table-details-bg-hover\":                     (o-table-details-bg-hover($o-table-details-bg), (\"bg-hover\",)),");
+				"\"table-row-selected-hover-shadow\":             ($o-table-row-selected-hover-shadow-color, ()),",
+				"\"table-details-bg\":                           ($o-table-details-bg, ()),",
+				"\"table-details-bg-hover\":                     (o-table-details-bg-hover($o-table-details-bg), ()),");
 		// the rows under the pointer read the table token
 		String css = CUSTOM_PROPERTY.matcher(read(PaletteTest.LIGHT_THEME_CSS)).replaceAll("");
 		assertRuleReads(css, ".table-hover>tbody>tr:hover", "background-color:var(--o-table-hover-bg)");
-		assertRuleReads(css, ".o_table_wrapper .table-hover>tbody>tr:not(.o_table_row_expanded):hover .o_col_sticky_right",
+		assertRuleReads(css, ".o_table_wrapper .table-hover>tbody>tr:not(.o_table_row_expanded):hover>.o_col_sticky_right",
 				"background-color:var(--o-table-hover-bg)");
-		// level 2 wins over level 1: the selected row and its details row (the
-		// selector lists hold commas: the compiled text is checked)
-		Assert.assertTrue("No hover rule of the selected row", css.contains(
-				".o_table_wrapper .table-hover>tbody>tr.o_row_selected:where(:hover,:has(+.o_table_row_details:hover))>td,"
-				+ ".o_table_wrapper .table-hover>tbody>tr.o_row_selected:where(:hover)+.o_table_row_details>td,"
-				+ ".o_table_wrapper .table-hover>tbody>tr.o_row_selected+.o_table_row_details:where(:hover)>td"
-				+ "{background-color:var(--o-table-hover-bg) !important}"));
+		// the selected row and its details row keep the selected fill: no rule
+		// gives them the hover fill
 		assertRuleReads(css, ".o_table_wrapper .o_row_selected+.o_table_row_details>td",
 				"background-color:var(--o-table-row-selected-bg) !important");
+		assertRuleReads(css, ".o_table_wrapper .o_row_selected>td",
+				"background-color:var(--o-table-row-selected-bg) !important");
+		Matcher selectedRule = RULE.matcher(css);
+		while (selectedRule.find()) {
+			if (selectedRule.group(1).contains("o_row_selected")) {
+				Assert.assertFalse("A selected row reads a hover fill: " + selectedRule.group(1),
+						selectedRule.group(2).matches("(?s).*var\\(--o-(bg-hover|table-hover-bg|table-details-bg-hover)\\).*"));
+			}
+		}
+		// the soft inner shadow of a selected row under the pointer, not with the
+		// pointer on a table in its details row (the selector lists hold
+		// commas: the compiled text is checked)
+		String shadow = "color-mix(in srgb, var(--o-table-row-selected-hover-shadow) 18%, transparent)";
+		String top = "linear-gradient(to bottom, " + shadow + ", transparent 2px)";
+		String bottom = "linear-gradient(to top, " + shadow + ", transparent 2px)";
+		String selected = ".o_table_wrapper .table-hover>tbody>tr.o_row_selected";
+		String pointer = ":where(:hover,:has(+.o_table_row_details:hover):not(:has(+.o_table_row_details table:hover)))";
+		Assert.assertTrue("No shadow of a selected row under the pointer", css.contains(
+				selected + pointer + ">td{background-image:" + top + "," + bottom + " !important}"));
+		Assert.assertTrue("No top shadow of a selected row with a details row", css.contains(
+				selected + ":where(:has(+.o_table_row_details))" + pointer + ">td{background-image:" + top + " !important}"));
+		Assert.assertTrue("No bottom shadow of the details row of a selected row", css.contains(
+				selected + ":where(:hover)+.o_table_row_details>td," + selected + "+.o_table_row_details:where(:hover:not(:has(table:hover)))>td"
+				+ "{background-image:" + bottom + " !important}"));
+		Assert.assertFalse("The selected row has a line again", css.contains("table-row-selected-hover-border"));
 		// the opened row and its details row, and their sticky columns
 		assertRuleReads(css, ".o_table_wrapper .table-striped>tbody>tr.o_table_row_expanded:hover>td",
 				"background-color:var(--o-table-details-bg-hover)");
-		assertRuleReads(css, ".o_table_wrapper .table-striped>tbody>tr.o_table_row_details:hover>td",
+		assertRuleReads(css, ".o_table_wrapper .table-striped>tbody>tr.o_table_row_details:hover:where(:not(:has(table:hover)))>td",
 				"background-color:var(--o-table-details-bg-hover)");
 		for (String side : List.of("right", "left")) {
 			Assert.assertTrue("No hover rule of the sticky column " + side + " of an opened row", css.contains(
-					".o_table_wrapper .o_scrollable_" + side + " .table-striped>tbody>tr:nth-child(odd) .o_col_sticky_" + side
-					+ ":is(.o_table_row_expanded:hover *,.o_table_row_expanded:where(:has(+.o_table_row_details:hover)) *)"
+					".o_table_wrapper .o_scrollable_" + side + ">:where(.o_scrollable)>.table-striped>tbody>tr:nth-child(odd).o_table_row_expanded"
+					+ ":is(:hover,:where(:has(+.o_table_row_details:hover):not(:has(+.o_table_row_details table:hover))))>.o_col_sticky_" + side
 					+ "{background:var(--o-table-details-bg-hover)}"));
 		}
-		// the video category: the hover rule comes after the selected rule
+		// the video category: the selected rule comes after the hover rule
 		String category = ".o_video_segment_category_selection .o_categories .o_category_list .o_category_list_item";
-		int selected = css.indexOf(category + ".o_selected{");
+		int selectedCategory = css.indexOf(category + ".o_selected{");
 		int hover = css.indexOf(category + ":hover{");
-		Assert.assertTrue("No rule of the selected or the hovered video category", selected >= 0 && hover >= 0);
-		Assert.assertTrue("The hover of a video category comes before the selected one", hover > selected);
+		Assert.assertTrue("No rule of the selected or the hovered video category", selectedCategory >= 0 && hover >= 0);
+		Assert.assertTrue("The selected video category comes before the hover rule", selectedCategory > hover);
 		// the striped row and the two levels differ
 		Assert.assertNotEquals(resolve("table-striped-bg"), resolve("table-row-selected-bg"));
 		Assert.assertNotEquals(resolve("table-row-selected-bg"), resolve("table-hover-bg"));
@@ -2674,6 +2703,12 @@ public class ColorTokensTest {
 			assertContrast("table-link", fill, 4.5);
 		}
 		assertContrast("table-striped-link", "table-hover-bg", 4.5);
+		assertContrast("table-striped-link", "table-row-selected-bg", 4.5);
+		assertContrast("badge-row-expanded-link", "table-details-bg", 4.5);
+		assertContrast("badge-row-expanded-link-hover", "table-details-bg-hover", 4.5);
+		// the opened row: the light fill, under the pointer the dark fill
+		Assert.assertEquals(resolve("table-hover-bg"), resolve("table-details-bg"));
+		Assert.assertEquals(resolve("table-row-selected-bg"), resolve("table-details-bg-hover"));
 		// light: the table link is one step darker than the link (theme1-600)
 		Assert.assertEquals("var(--o-theme1-600)", tokens.get("table-link"));
 		// a resting fill never reads a hover token: own tokens with the light
@@ -2701,6 +2736,112 @@ public class ColorTokensTest {
 				Assert.assertTrue("A resting fill reads a hover token: " + rule.group(1), rule.group(1).contains(":hover"));
 			}
 		}
+	}
+
+	/**
+	 * A table in a details row of another table is a table of its own: the
+	 * rules of the selected row, of the row under the pointer, of the striped
+	 * row and of the sticky columns reach only the cells of their own rows
+	 * (child combinators). The rules of a scrolled table reach only the cells
+	 * of the table in its scroll wrapper. A rule that had a descendant
+	 * combinator keeps its specificity with :where(). The pointer on a table
+	 * in a details row changes no fill of the outer table: every rule of a
+	 * details row under the pointer excludes a table under the pointer. The
+	 * links of the inner table read the table link; the striped link does not
+	 * reach them through the details row. The rows of the inner table have no
+	 * stripes: no fill at rest, only the row under the pointer has a fill.
+	 */
+	@Test
+	public void nestedTablesKeepTheirOwnRowFills() {
+		String css = CUSTOM_PROPERTY.matcher(read(PaletteTest.LIGHT_THEME_CSS)).replaceAll("");
+		Matcher rule = RULE.matcher(css);
+		int checked = 0;
+		while (rule.find()) {
+			for (String selector : topLevelSelectors(rule.group(1))) {
+				if (!selector.startsWith(".o_table_wrapper ")) {
+					continue;
+				}
+				String inner = selector.substring(".o_table_wrapper ".length());
+				if (inner.contains("o_col_sticky_") || inner.contains("o_row_selected")) {
+					checked++;
+					Assert.assertFalse("A sticky column rule reaches a nested table: " + selector,
+							inner.matches("(?s).*\\s\\.o_col_sticky_.*"));
+					Assert.assertFalse("A selected row rule reaches a nested table: " + selector,
+							inner.matches("(?s).*o_row_selected[^\\s>+]*\\s.*"));
+				}
+				Assert.assertFalse("A scrolled table rule reaches a nested table: " + selector,
+						inner.matches("(?s).*\\.o_scrollable_(left|right)\\s+[.:].*"));
+			}
+		}
+		Assert.assertTrue("No sticky column or selected row rule", checked > 10);
+		// the pointer on a table in a details row: the outer rows do not react
+		int details = 0;
+		Matcher hoverRule = RULE.matcher(css);
+		while (hoverRule.find()) {
+			for (String selector : topLevelSelectors(hoverRule.group(1))) {
+				if (selector.startsWith(".o_table_wrapper ") && selector.contains("o_table_row_details:hover")) {
+					details++;
+					Assert.assertTrue("The pointer on a nested table changes the outer table: " + selector,
+							selector.contains("table:hover"));
+				}
+			}
+		}
+		Assert.assertTrue("No rule of a details row under the pointer", details >= 6);
+		// the links: a link of a nested table reads the table link, the
+		// striped link does not reach it through the details row
+		String links = "a:not(.btn):not(.o_practice_play):not(.o_link_uncolored):not(.o_table_row_details_container a:not(.o_table_row_details_container td a))";
+		assertRuleReads(css, ".o_table_wrapper td " + links, "color:var(--o-table-link)");
+		assertRuleReads(css, ".o_table_wrapper .table-striped>tbody>tr:nth-of-type(odd):not(.o_table_row_details) " + links,
+				"color:var(--o-table-striped-link)");
+		Assert.assertFalse("A rule excludes the links of a nested table", css.contains(":not(.o_table_row_details_container a)"));
+		// a table in a details row has no stripes: no fill at rest, the hover
+		// fill under the pointer; its sticky columns keep an opaque fill
+		assertRuleReads(css, ".o_table_wrapper .o_table_row_details_container .table-striped>tbody>tr:nth-of-type(odd):not(:hover)",
+				"background-color:rgba(0,0,0,0)");
+		assertRuleReads(css, ".o_table_wrapper .o_table_row_details_container .table-striped>tbody>tr:nth-child(odd):not(.o_table_row_expanded):not(:hover)>.o_col_sticky_left",
+				"background-color:var(--o-table-details-container-bg)");
+		for (String side : List.of("left", "right")) {
+			assertRuleReads(css, ".o_table_wrapper .o_table_row_details_container .o_scrollable_" + side
+					+ ">:where(.o_scrollable)>.table-striped>tbody>tr:nth-child(odd):not(.o_table_row_expanded):not(:hover)>.o_col_sticky_" + side,
+					"background-color:var(--o-table-sticky-col-bg)");
+		}
+		// the sticky columns of a scrolled table keep the specificity of the
+		// descendant rule (the striped and the selected rows win over it)
+		assertRuleReads(css, ".o_table_wrapper .o_scrollable_right>:where(.o_scrollable)>:where(table)>*>:where(tr)>.o_col_sticky_right",
+				"box-shadow:-2px 0 2px -2px var(--o-table-sticky-col-edge)");
+		assertRuleReads(css, ".o_table_wrapper .o_scrollable_left>:where(.o_scrollable)>.table-striped>tbody>tr:nth-child(odd)>.o_col_sticky_left",
+				"background-color:var(--o-table-sticky-col-striped-bg)");
+		assertRuleReads(css, ".o_table_wrapper .o_scrollable_left>:where(.o_scrollable)>.table-striped>tbody>tr:nth-child(odd).o_table_row_expanded>.o_col_sticky_left",
+				"background:var(--o-table-details-bg)");
+		assertRuleReads(css, ".o_table_wrapper .table-striped>tbody>tr:nth-child(odd):not(.o_table_row_expanded)>.o_col_sticky_right",
+				"background-color:var(--o-table-striped-bg)");
+		assertRuleReads(css, ".o_table_wrapper .table-hover>tbody>tr:not(.o_table_row_expanded):hover>.o_col_sticky_left",
+				"background-color:var(--o-table-hover-bg)");
+		assertRuleReads(css, ".o_table_wrapper tr.success>.o_col_sticky_right",
+				"background-color:var(--o-state-success-soft-bg) !important");
+	}
+
+	/**
+	 * @param selectorList A selector list of a compiled rule
+	 * @return The selectors of the list, split at the commas outside of parentheses
+	 */
+	private static List<String> topLevelSelectors(String selectorList) {
+		List<String> selectors = new ArrayList<>();
+		int depth = 0;
+		int start = 0;
+		for (int i = 0; i < selectorList.length(); i++) {
+			char c = selectorList.charAt(i);
+			if (c == '(') {
+				depth++;
+			} else if (c == ')') {
+				depth--;
+			} else if (c == ',' && depth == 0) {
+				selectors.add(selectorList.substring(start, i).trim());
+				start = i + 1;
+			}
+		}
+		selectors.add(selectorList.substring(start).trim());
+		return selectors;
 	}
 
 	/**

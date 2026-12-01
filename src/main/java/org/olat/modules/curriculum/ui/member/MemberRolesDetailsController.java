@@ -407,8 +407,9 @@ public class MemberRolesDetailsController extends FormBasicController {
 		@Override
 		public String getRowCssClass(FlexiTableRendererType type, int pos) {
 			MemberRolesDetailsRow row = tableModel.getObject(pos);
+			// marks the current element: no selection, no fill
 			if(selectedCurriculumElement.equals(row.getCurriculumElement())) {
-				return "o_row_selected";
+				return "o_row_current";
 			}
 			return null;
 		}

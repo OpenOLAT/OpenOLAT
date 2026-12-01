@@ -122,14 +122,16 @@ $o-focus-ring-offset				: 2px !default;
 $dropdown-link-hover-bg			: o-neutral(50) !default;
 /* The fills of a selection have the hue of the focus colour, in a light
    version (o-scale-tint(), _functions.scss): a step of the scale of the
-   focus colour. Level 1, $o-selection-step: the selected row and the opened
-   details row. Level 2, $o-selection-hover-step: a row or an item under the
-   pointer, also on a selected or an opened row. A step is a text step of
-   the palette (50, 100, 200, ...). Light: theme1-100 and theme1-200.
-   $table-bg-active is the default of $o-table-row-selected-color and
-   $o-table-details-bg. */
-$o-selection-step				: 100 !default;
-$o-selection-hover-step			: 200 !default;
+   focus colour. Level 1, the light fill, $o-selection-hover-step: a row or
+   an item under the pointer, the opened row and its details row. Level 2,
+   the dark fill, $o-selection-step: the selected row and item, the opened
+   row and its details row under the pointer. The selected fill stays under
+   the pointer. $o-selection-step is the darker step. A step is a text step
+   of the palette (50, 100, 200, ...). Light: theme1-100 and theme1-200.
+   $table-bg-active is the default of $o-table-row-selected-color. The fills
+   of the opened row read the two steps (_config_modules.scss). */
+$o-selection-step				: 200 !default;
+$o-selection-hover-step			: 100 !default;
 $table-bg-hover					: o-scale-tint($o-focus-color, $o-selection-hover-step) !default;
 $table-bg-active				: o-scale-tint($o-focus-color, $o-selection-step) !default;
 // the placeholder of a field 4.5:1 on the field; the typed text the body

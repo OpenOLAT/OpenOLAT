@@ -38,6 +38,7 @@ import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.form.flexible.FormItem;
 import org.olat.core.gui.components.form.flexible.FormItemContainer;
 import org.olat.core.gui.components.form.flexible.elements.ColorPickerElement;
+import org.olat.core.gui.components.form.flexible.elements.FlexiTableElement;
 import org.olat.core.gui.components.form.flexible.elements.FormLink;
 import org.olat.core.gui.components.form.flexible.elements.MultipleSelectionElement;
 import org.olat.core.gui.components.form.flexible.elements.MultipleSelectionElement.Layout;
@@ -47,12 +48,14 @@ import org.olat.core.gui.components.form.flexible.impl.elements.FormLinkImpl;
 import org.olat.core.gui.components.form.flexible.impl.elements.MultipleSelectionElementImpl;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.CircleCellRenderer;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.DefaultFlexiColumnModel;
+import org.olat.core.gui.components.form.flexible.impl.elements.table.DefaultFlexiTableCssDelegate;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.DefaultFlexiTableDataModel;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiCellRenderer;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiColumnModel;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableColumnModel;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableComponent;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableDataModelFactory;
+import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableRendererType;
 import org.olat.core.gui.control.Controller;
 import org.olat.core.gui.control.Event;
 import org.olat.core.gui.control.WindowControl;
@@ -69,6 +72,26 @@ import org.springframework.beans.factory.annotation.Autowired;
  * @author srosse, stephane.rosse@frentix.com, http://www.frentix.com
  */
 public class GuiDemoFlexiTablesController extends FormBasicController {
+	
+	/**
+	 * The row classes of the theme, one row each: the Bootstrap row variants
+	 * and the row classes of the modules. The module classes with a scoped
+	 * rule need the wrapper classes of flexitable.html (o_curriculum_el_listing,
+	 * o_course_edit_overview_table, o_sel_absence_lectures_table,
+	 * o_im_supervised_list, o_curriculum_import).
+	 */
+	private static final List<String> ROW_CLASSES = List.of(
+			"active", "success", "info", "warning", "danger",
+			"fx_r_a_decision", "fx_r_b_decision", "fx_r_c_decision", "fx_r_onhold", "fx_r_onhold fx_r_a_decision",
+			"fx_r_withdrawn", "fx_r_mail_disabled",
+			"o_im_danger", "o_im_request", "o_im_unread",
+			"o_lecture_warning",
+			"o_curriculum_element_inactive", "o_curriculum_element_deleted", "o_curriculum_element_unfiltered",
+			"o_entry_unpublished", "o_entry_closed", "o_deleted", "o_folder_muted_row",
+			"o_import_new", "o_import_changed", "o_import_ignored", "o_import_error",
+			"o_test_session_error", "o_test_session_cancelled", "o_manual_correction");
+	/** The rows before the first row with a class: plain and striped rows */
+	private static final int PLAIN_ROWS = 4;
 	
 	private SampleFlexiTableModel tableDataModel;
 	
@@ -99,17 +122,24 @@ public class GuiDemoFlexiTablesController extends FormBasicController {
 		tableColumnModel.addFlexiColumnModel(new DefaultFlexiColumnModel("guidemo.table.header8", 7, new CircleCellRenderer()));
 		// column 9 : colored label with the name of the color
 		tableColumnModel.addFlexiColumnModel(new DefaultFlexiColumnModel("guidemo.table.header9", 8, new ColorLabelCellRenderer()));
+		// column 10 : the row class of the theme that colours the row
+		tableColumnModel.addFlexiColumnModel(new DefaultFlexiColumnModel("guidemo.table.row.class", 9));
 
 		tableDataModel = new SampleFlexiTableModel(tableColumnModel);
 		int iEntries = 50;
 		List<ColorCell> colors = initColors();
 		List<Row> entries = new ArrayList<>(iEntries);
 		for (int i=0; i < iEntries; i++) {
-			entries.add(new Row(i, formLayout, colors.get(i % colors.size())));
+			int classIndex = i - PLAIN_ROWS;
+			String rowClass = classIndex >= 0 && classIndex < ROW_CLASSES.size() ? ROW_CLASSES.get(classIndex) : null;
+			entries.add(new Row(i, formLayout, colors.get(i % colors.size()), rowClass));
 		}
 		tableDataModel.setObjects(entries);
 		
-		uifactory.addTableElement(getWindowControl(), "gui-demo", tableDataModel, 24, true, getTranslator(), formLayout);
+		FlexiTableElement tableEl = uifactory.addTableElement(getWindowControl(), "gui-demo", tableDataModel, iEntries, true, getTranslator(), formLayout);
+		tableEl.setMultiSelect(true);
+		tableEl.setSelectAllEnable(true);
+		tableEl.setCssDelegate(new RowClassCssDelegate());
 		uifactory.addFormSubmitButton("ok", formLayout);
 	}
 	
@@ -172,6 +202,7 @@ public class GuiDemoFlexiTablesController extends FormBasicController {
 				case 6: return entry.getCol7();
 				case 7: return entry.getColor().cssClass();
 				case 8: return entry.getColor();
+				case 9: return entry.getRowClass();
 				default: return entry;
 			}
 		}
@@ -186,9 +217,11 @@ public class GuiDemoFlexiTablesController extends FormBasicController {
 		private final Boolean col6;
 		private final FormLink col7;
 		private final ColorCell color;
+		private final String rowClass;
 		
-		public Row(int i, FormItemContainer formContainer, ColorCell color) {
+		public Row(int i, FormItemContainer formContainer, ColorCell color, String rowClass) {
 			this.color = color;
+			this.rowClass = rowClass;
 			// column 1 : string
 			col1 = "Flexi Lorem" + i;
 			// column 2 : string
@@ -246,6 +279,24 @@ public class GuiDemoFlexiTablesController extends FormBasicController {
 
 		public ColorCell getColor() {
 			return color;
+		}
+
+		/**
+		 * @return The row class of the theme, or null for a plain row
+		 */
+		public String getRowClass() {
+			return rowClass;
+		}
+	}
+
+	/**
+	 * Gives a row the row class of the theme, as the data model or the CSS
+	 * delegate of a real table does.
+	 */
+	private class RowClassCssDelegate extends DefaultFlexiTableCssDelegate {
+		@Override
+		public String getRowCssClass(FlexiTableRendererType type, int pos) {
+			return tableDataModel.getObject(pos).getRowClass();
 		}
 	}
 

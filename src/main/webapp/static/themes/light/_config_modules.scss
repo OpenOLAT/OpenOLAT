@@ -73,29 +73,38 @@ $o-content-border-img-padding	: 3px !default;
 $o-font-size-xlarge				: math.ceil(($font-size-base * 1.7)) !default;  // ~24px
 $o-font-size-xsmall				: math.ceil(($font-size-base * 0.71)) !default; // ~10px
 $o-font-size-section-title		: math.ceil(($font-size-base * 1.3)) !default; // ~18px
-// the selected row: the selected fill (level 1 in the hue of the focus colour)
+// the selected row: the selected fill (level 2, the dark fill in the hue of
+// the focus colour)
 $o-table-row-selected-color     : $table-bg-active !default;
+// the soft inner shadow at the top and the bottom of a selected row under
+// the pointer: a dark step of the focus scale; the rule mixes it at 18% with
+// transparent (_table.scss)
+$o-table-row-selected-hover-shadow-color : o-scale-tint($o-focus-color, 700) !default;
 
 $o-table-edit-border			: o-palette("orange", 400) !default;
 $o-table-edit-bg				: o-neutral(25) !default;
 
-// the opened row and its details row: the selected fill (level 1 in the hue
-// of the focus colour); under the pointer o-table-details-bg-hover()
-$o-table-details-bg							: $table-bg-active !default;
+// the opened row and its details row: level 1, the light fill in the hue of
+// the focus colour ($o-selection-hover-step); under the pointer
+// o-table-details-bg-hover()
+$o-table-details-bg							: o-scale-tint($o-focus-color, $o-selection-hover-step) !default;
 // The fill of the opened row and its details row under the pointer (token
-// table-details-bg-hover) for the fill $bg of the details row: the hover
-// fill while $bg is the selected fill, else (a theme colour of
-// $o-table-details-bg) the step of its scale that is 10% darker, or the
-// computed colour for a colour on no scale.
+// table-details-bg-hover) for the fill $bg of the details row: level 2, the
+// dark fill ($o-selection-step), while $bg is the level 1 fill, else (a
+// theme colour of $o-table-details-bg) the step of its scale that is 10%
+// darker, or the computed colour for a colour on no scale.
 @function o-table-details-bg-hover($bg) {
-	@if $bg == $table-bg-active and $table-bg-hover != $table-bg-active {
-		@return $table-bg-hover;
+	$light: o-scale-tint($o-focus-color, $o-selection-hover-step);
+	$dark: o-scale-tint($o-focus-color, $o-selection-step);
+	@if $bg == $light and $dark != $light {
+		@return $dark;
 	}
 	@return o-scale-snap($bg, o-darker($bg, 10%));
 }
 // The darkest fill of a table row: page, striped row, row under the pointer,
 // selected row, opened row and its details row with and without the
-// pointer. A text token of a row is adjusted against it.
+// pointer. A text token of a row is adjusted against it. The shadow of a
+// selected row under the pointer is no fill.
 @function o-table-row-darkest-bg() {
 	@return o-darkest-color(o-opaque-colors($body-bg, $table-bg-accent, $table-bg-hover, $table-bg-active, $o-table-row-selected-color, $o-table-details-bg, o-table-details-bg-hover($o-table-details-bg))...);
 }

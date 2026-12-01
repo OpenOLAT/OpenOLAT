@@ -147,11 +147,11 @@ $o-token-base: (
 	"heading": if(sass(meta.type-of($headings-color) == "color"): $headings-color; else: $text-color),
 	"bg": $body-bg,
 	"bg-subtle": $panel-default-heading-bg,
-	// background of a row or an item under the pointer: level 2 in the hue
-	// of the focus colour ($table-bg-hover, o-scale-tint())
+	// background of a row or an item under the pointer: level 1, the light
+	// fill in the hue of the focus colour ($table-bg-hover, o-scale-tint())
 	"bg-hover": $table-bg-hover,
-	// background of the selected (active) row or item and of the opened
-	// details row: level 1 in the hue of the focus colour ($table-bg-active)
+	// background of the selected (active) row or item: level 2, the dark
+	// fill in the hue of the focus colour ($table-bg-active)
 	"bg-selected": $table-bg-active,
 	// surface above the page: dropdown menu, popover, dialog
 	"bg-raised": $dropdown-bg,
@@ -799,18 +799,24 @@ $o-token-layer-framework: (
 	// pointer, selected, opened)
 	"table-link":                                 (o-scale-a11y-color($link-color, o-table-row-darkest-bg()), ("link-subtle", "link")),
 	"table-striped-link":                         "table-link",
-	// the fill of an opened row and of its details row: the selected fill
-	"table-details-bg":                           ($o-table-details-bg, ("bg-selected",)),
+	// the fill of an opened row and of its details row: level 1, the light
+	// fill of the focus scale. It reads the scale step and follows neither
+	// the hover nor the selected fill.
+	"table-details-bg":                           ($o-table-details-bg, ()),
 	// the fill of an opened row and of its details row under the pointer:
-	// the hover fill, or the 10% darker shade of a theme colour of
-	// $o-table-details-bg (o-table-details-bg-hover(), _config.scss)
-	"table-details-bg-hover":                     (o-table-details-bg-hover($o-table-details-bg), ("bg-hover",)),
+	// level 2, the dark fill of the focus scale, or the 10% darker shade of
+	// a theme colour of $o-table-details-bg (o-table-details-bg-hover(),
+	// _config.scss)
+	"table-details-bg-hover":                     (o-table-details-bg-hover($o-table-details-bg), ()),
 	// the box in a details row, the table in the edit mode (line and fill),
 	// the fill of a selected row, the line of the collapsible filter row
 	"table-details-container-bg":                  ($o-table-details-container-bg, ()),
 	"table-edit-border":                           ($o-table-edit-border, ()),
 	"table-edit-bg":                               ($o-table-edit-bg, ()),
 	"table-row-selected-bg":                       ($o-table-row-selected-color, ("bg-selected",)),
+	// the soft inner shadow at the top and the bottom of a selected row
+	// under the pointer: opaque, the rule mixes it at 18% with transparent
+	"table-row-selected-hover-shadow":             ($o-table-row-selected-hover-shadow-color, ()),
 	"table-filter-collapse-border":                ($o-table-filter-collapse-color, ()),
 	// the border of the box in a details row (width and style
 	// $o-table-details-container-border-width, -style)
@@ -2501,6 +2507,7 @@ $o-token-contrast-pairs: (
 	("content-h5", "bg", 4.5),
 	("content-text", "bg", 4.5),
 	("badge-row-expanded-link", "table-details-bg", 4.5),
+	("badge-row-expanded-link-hover", "table-details-bg-hover", 4.5),
 	("badge-status-danger", "toolbar-bg", 4.5),
 	("badge-status-info", "toolbar-bg", 4.5),
 	("badge-status-success", "toolbar-bg", 4.5),
@@ -2589,6 +2596,7 @@ $o-token-contrast-pairs: (
 	("table-link", "table-hover-bg", 4.5),
 	("table-striped-link", "table-hover-bg", 4.5),
 	("table-link", "table-row-selected-bg", 4.5),
+	("table-striped-link", "table-row-selected-bg", 4.5),
 	("table-link", "table-details-bg", 4.5),
 	("table-link", "table-details-bg-hover", 4.5),
 	("text", "table-hover-bg", 4.5),

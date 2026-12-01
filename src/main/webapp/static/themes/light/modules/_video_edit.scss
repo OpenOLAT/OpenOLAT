@@ -456,13 +456,14 @@
 					cursor: pointer;
 				}
 
-				.o_category_list_item.o_selected {
-					background-color: var(--o-table-row-selected-bg);
-				}
-
-				// after the selected item: the hover fill wins over the selected fill
 				.o_category_list_item:hover {
 					background-color: var(--o-bg-hover);
+				}
+
+				// after the hover rule: the selected fill stays under the pointer,
+				// as on a selected table row
+				.o_category_list_item.o_selected {
+					background-color: var(--o-table-row-selected-bg);
 				}
 
 				.o_category_list_item:active {

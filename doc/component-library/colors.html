@@ -286,7 +286,7 @@ $o-tokens: (
   <div class="cl-component" id="element-tokens">
     <div class="cl-component-header">
       <h3>Element tokens</h3>
-      <p>881 colours of single elements in three layers (<code>modules/_tokens.scss</code>): the global elements of the base layer (<code>$o-token-layer-base</code>, 56), the framework elements (<code>$o-token-layer-framework</code>, 390) and the elements of one feature module (<code>$o-token-layer-component</code>, 435). "Default" shows one of two forms.</p>
+      <p>882 colours of single elements in three layers (<code>modules/_tokens.scss</code>): the global elements of the base layer (<code>$o-token-layer-base</code>, 56), the framework elements (<code>$o-token-layer-framework</code>, 391) and the elements of one feature module (<code>$o-token-layer-component</code>, 435). "Default" shows one of two forms.</p>
       <p>A Sass default (708 tokens) feeds the token, so a client theme that sets the Sass variable keeps working. The token reads the first token of its list whose default has the same colour, else the scale step with the same colour (palette, brand ramp, neutral scale, white), else its base colour <code>--o-base-{name}</code>. For 573 tokens the default is a Sass variable. For 66 tokens it is a fixed scale step without a Sass variable, for example <code>o-palette("yellow", 400)</code> (<code>rating-star</code>), <code>o-neutral(150)</code> (<code>card-border</code>) or <code>o-neutral(950)</code> (<code>selectus-rating-b-fg</code>). For 69 tokens it is a Sass expression:</p>
       <ul>
         <li>a text or an icon that <code>o-a11y-color()</code> adjusts for the background of one rule, also for the navigation bar, the footer or the tree rows (<code>link-subtle</code>, <code>navbar-tab-close</code>, <code>navbar-focus</code>, <code>footer-focus</code>, <code>tree-focus</code>, <code>badge-status-info</code>);</li>
@@ -412,8 +412,8 @@ $o-tokens: (
     ['heading', 'headings, legend, dialog title', [['bg', 4.5]]],
     ['bg', 'page surface', []],
     ['bg-subtle', 'panel heading, striped row', []],
-    ['bg-hover', 'row or item under the pointer: level 2, step $o-selection-hover-step (200) in the hue of the focus colour (o-scale-tint())', []],
-    ['bg-selected', 'selected row or item, opened details row: level 1, step $o-selection-step (100) in the hue of the focus colour', []],
+    ['bg-hover', 'row or item under the pointer: level 1, the light fill, step $o-selection-hover-step (100) in the hue of the focus colour (o-scale-tint())', []],
+    ['bg-selected', 'selected row or item: level 2, the dark fill, step $o-selection-step (200) in the hue of the focus colour', []],
     ['bg-raised', 'dropdown menu, popover, dialog', []],
     ['border', 'panel, divider', []],
     ['border-subtle', 'light separator line', []],
@@ -809,13 +809,14 @@ $o-tokens: (
     ['framework', 'Table', 'table-hover-bg', null, ['bg-hover'], []],
     ['framework', 'Table', 'table-header', null, ['text'], [['bg', 4.5]]],
     ['framework', 'Table', 'table-link', 'o-scale-a11y-color($link-color, o-table-row-darkest-bg())', ['link-subtle', 'link'], [['bg', 4.5], ['table-hover-bg', 4.5], ['table-row-selected-bg', 4.5], ['table-details-bg', 4.5], ['table-details-bg-hover', 4.5]]],
-    ['framework', 'Table', 'table-striped-link', null, ['table-link'], [['table-striped-bg', 4.5], ['table-hover-bg', 4.5]]],
-    ['framework', 'Table', 'table-details-bg', '$o-table-details-bg', ['bg-selected'], []],
-    ['framework', 'Table', 'table-details-bg-hover', 'o-table-details-bg-hover($o-table-details-bg)', ['bg-hover'], []],
+    ['framework', 'Table', 'table-striped-link', null, ['table-link'], [['table-striped-bg', 4.5], ['table-hover-bg', 4.5], ['table-row-selected-bg', 4.5]]],
+    ['framework', 'Table', 'table-details-bg', '$o-table-details-bg', [], []],
+    ['framework', 'Table', 'table-details-bg-hover', 'o-table-details-bg-hover($o-table-details-bg)', [], []],
     ['framework', 'Table', 'table-details-container-bg', '$o-table-details-container-bg', [], []],
     ['framework', 'Table', 'table-edit-border', '$o-table-edit-border', [], []],
     ['framework', 'Table', 'table-edit-bg', '$o-table-edit-bg', [], []],
     ['framework', 'Table', 'table-row-selected-bg', '$o-table-row-selected-color', ['bg-selected'], []],
+    ['framework', 'Table', 'table-row-selected-hover-shadow', '$o-table-row-selected-hover-shadow-color', [], []],
     ['framework', 'Table', 'table-filter-collapse-border', '$o-table-filter-collapse-color', [], []],
     ['framework', 'Table', 'table-details-container-border', 'o-neutral(150)', [], []],
     ['framework', 'Table', 'table-sticky-col-bg', 'o-neutral(25)', [], []],
@@ -895,7 +896,7 @@ $o-tokens: (
     ['component', 'Appointments', 'appointment-confirmed', '$o-ap-confirmed-color', ['state-success-bg'], []],
     ['component', 'Calendar', 'cal-desc-bg', '$o-cal-desc-background-color', [], []],
     ['component', 'Badges', 'badge-row-expanded-link', 'o-scale-a11y-color($link-color, $o-table-details-bg)', ['link'], [['table-details-bg', 4.5]]],
-    ['component', 'Badges', 'badge-row-expanded-link-hover', 'o-scale-a11y-color($link-color, o-table-details-bg-hover($o-table-details-bg))', ['badge-row-expanded-link', 'link'], []],
+    ['component', 'Badges', 'badge-row-expanded-link-hover', 'o-scale-a11y-color($link-color, o-table-details-bg-hover($o-table-details-bg))', ['badge-row-expanded-link', 'link'], [['table-details-bg-hover', 4.5]]],
     ['component', 'Badges', 'badge-status-info', 'o-a11y-color(o-state-color("neutral", "text"), $o-toolbar-bg-color)', ['state-neutral-text'], [['toolbar-bg', 4.5]]],
     ['component', 'Badges', 'badge-status-success', 'o-a11y-color(o-state-color("success", "text"), $o-toolbar-bg-color)', ['state-success-text'], [['toolbar-bg', 4.5]]],
     ['component', 'Badges', 'badge-status-warning', 'o-a11y-color(o-state-color("warning", "text"), $o-toolbar-bg-color)', ['state-warning-text'], [['toolbar-bg', 4.5]]],

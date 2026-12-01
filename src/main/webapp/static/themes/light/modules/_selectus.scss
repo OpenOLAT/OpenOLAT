@@ -57,13 +57,13 @@
 			// selectus-onhold-decision and keep the underline of the decision
 			// rows.
 			&.fx_r_onhold {
-				> td a:not(.btn):not(.o_practice_play):not(.o_link_uncolored):not(.o_table_row_details_container a) {
+				> td a:not(.btn):not(.o_practice_play):not(.o_link_uncolored):not(.o_table_row_details_container a:not(.o_table_row_details_container td a)) {
 					color: var(--o-selectus-onhold);
 				}
 				&.fx_r_a_decision,
 				&.fx_r_b_decision,
 				&.fx_r_c_decision {
-					> td a:not(.btn):not(.o_practice_play):not(.o_link_uncolored):not(.o_table_row_details_container a) {
+					> td a:not(.btn):not(.o_practice_play):not(.o_link_uncolored):not(.o_table_row_details_container a:not(.o_table_row_details_container td a)) {
 						color: var(--o-selectus-onhold-decision);
 					}
 				}
@@ -107,7 +107,7 @@
 			&.fx_r_a_decision,
 			&.fx_r_b_decision,
 			&.fx_r_c_decision {
-				> td a:not(.btn):not(.o_practice_play):not(.o_link_uncolored):not(.o_table_row_details_container a) {
+				> td a:not(.btn):not(.o_practice_play):not(.o_link_uncolored):not(.o_table_row_details_container a:not(.o_table_row_details_container td a)) {
 					color: var(--o-text);
 					text-decoration: underline;
 				}

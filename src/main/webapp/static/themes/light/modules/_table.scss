@@ -7,6 +7,27 @@
 	flex: $index $index 0%;
 }
 
+// The soft inner shadow of a selected row under the pointer, at the top and
+// at the bottom of the cells: the token table-row-selected-hover-shadow at
+// 18%, fading out over 2px. A vertical gradient draws it: an inset
+// box-shadow with a blur also shades the left and the right edge of every
+// cell and shows the column borders.
+$_o-table-shadow: color-mix(in srgb, var(--o-table-row-selected-hover-shadow) 18%, transparent);
+$_o-table-shadow-top: linear-gradient(to bottom, $_o-table-shadow, transparent 2px);
+$_o-table-shadow-bottom: linear-gradient(to top, $_o-table-shadow, transparent 2px);
+// The pointer on a details row, but not on a table in it: a table in a
+// details row reacts only to its own pointer (rules of the details row and
+// of the row before it)
+$_o-table-details-pointer: ":hover:not(:has(table:hover))";
+$_o-table-next-details-hover: ":has(+ .o_table_row_details:hover):not(:has(+ .o_table_row_details table:hover))";
+// The shadow of a sticky column at the edge of a scrolled table
+$_o-table-sticky-edge-left: 2px 0 2px -2px var(--o-table-sticky-col-edge);
+$_o-table-sticky-edge-right: -2px 0 2px -2px var(--o-table-sticky-col-edge);
+// The path from a scroll wrapper to the cells of its own table. A table in
+// a details row has its own wrapper. :where() keeps the specificity of a
+// rule that had a descendant combinator before.
+$_o-table-scroll-cells: "> :where(.o_scrollable) > :where(table) > * > :where(tr) >";
+
 // The rules of this file, included where the file was imported before (OO-9995)
 @mixin o-rules-table {
 	.o_table_wrapper {
@@ -104,19 +125,29 @@
 			margin: $line-height-computed 0;
 		}
 	
-		.o_row_selected + .o_table_row_details > td ,
-		.o_row_selected td { 
-			background-color: var(--o-table-row-selected-bg) !important; 
+		// The selected row and its details row: the selected fill. It wins over
+		// the hover fill and the fills of the opened row. Child combinators: the
+		// cells of a table in the details row keep their own fills.
+		.o_row_selected + .o_table_row_details > td,
+		.o_row_selected > td {
+			background-color: var(--o-table-row-selected-bg) !important;
 		}
-		// The hover fill wins over the selected fill: a selected row and its
-		// details row while the pointer is on one of them. The selected fill has
-		// !important, so this rule has it too. :where() keeps the specificity
-		// below the rows with an own hover fill (selectus decision rows).
+		// A selected row under the pointer, also with the pointer on its details
+		// row (not on a table in it): the selected fill stays, a soft inner
+		// shadow marks the top and the bottom of the row. With a details row,
+		// the top shadow is on the row, the bottom shadow on the details row.
+		// !important: the fills of the sticky columns and of the opened row
+		// (background shorthand) do not remove it.
 		.table-hover > tbody {
-			> tr.o_row_selected:where(:hover, :has(+ .o_table_row_details:hover)) > td,
+			> tr.o_row_selected:where(:hover, #{$_o-table-next-details-hover}) > td {
+				background-image: $_o-table-shadow-top, $_o-table-shadow-bottom !important;
+			}
+			> tr.o_row_selected:where(:has(+ .o_table_row_details)):where(:hover, #{$_o-table-next-details-hover}) > td {
+				background-image: $_o-table-shadow-top !important;
+			}
 			> tr.o_row_selected:where(:hover) + .o_table_row_details > td,
-			> tr.o_row_selected + .o_table_row_details:where(:hover) > td {
-				background-color: var(--o-table-hover-bg) !important;
+			> tr.o_row_selected + .o_table_row_details:where(#{$_o-table-details-pointer}) > td {
+				background-image: $_o-table-shadow-bottom !important;
 			}
 		}
 
@@ -144,7 +175,9 @@
 				text-decoration: none;
 			}
 		}
-		td a:not(.btn):not(.o_practice_play):not(.o_link_uncolored):not(.o_table_row_details_container a) {
+		// the links of a cell, also of a table in a details row; not the other
+		// links of a details row
+		td a:not(.btn):not(.o_practice_play):not(.o_link_uncolored):not(.o_table_row_details_container a:not(.o_table_row_details_container td a)) {
 			/* fix a11y contrast on stipped and non-stryped cols */
 			color: var(--o-table-link);
 		}
@@ -167,12 +200,15 @@
 		.o_col_sticky_left {
 			left: 0;
 		}
-		tr.success .o_col_sticky_left, tr.success .o_col_sticky_right {
+		tr.success > .o_col_sticky_left, tr.success > .o_col_sticky_right {
 			background-color: var(--o-state-success-soft-bg) !important;
 		} 
 	
-		.o_scrollable_left .o_col_sticky_left {
-			box-shadow: 2px 0 2px -2px var(--o-table-sticky-col-edge);
+		// the sticky columns of a scrolled table: only the cells of the table in
+		// the scroll wrapper, not the cells of a table in a details row
+		// ($_o-table-scroll-cells keeps the specificity)
+		.o_scrollable_left #{$_o-table-scroll-cells} .o_col_sticky_left {
+			box-shadow: $_o-table-sticky-edge-left;
 	    	background-color: var(--o-table-sticky-col-bg);
 		}
 		.o_multiselect.o_table_checkall.o_col_sticky_left {
@@ -181,8 +217,8 @@
 		.o_col_sticky_right {
 			right: 0;
 		}
-		.o_scrollable_right .o_col_sticky_right {
-			box-shadow: -2px 0 2px -2px var(--o-table-sticky-col-edge);
+		.o_scrollable_right #{$_o-table-scroll-cells} .o_col_sticky_right {
+			box-shadow: $_o-table-sticky-edge-right;
 	    	background-color: var(--o-table-sticky-col-bg);
 		}
 		
@@ -204,8 +240,8 @@
 								}
 							}
 						}
-						// Case 2: If the details row is hovered ...
-						&:has(+.o_table_row_details:hover) {
+						// Case 2: If the details row is hovered (not a table in it) ...
+						&:has(+ .o_table_row_details:hover):where(:not(:has(+ .o_table_row_details table:hover))) {
 							// ... darken the expanded row...
 							>td {
 								background-color: var(--o-table-details-bg-hover);
@@ -213,7 +249,7 @@
 						}
 					}
 					// ... and the details row.
-					&.o_table_row_details:hover {
+					&.o_table_row_details:hover:where(:not(:has(table:hover))) {
 						>td {
 							background-color: var(--o-table-details-bg-hover);
 						}
@@ -225,47 +261,58 @@
 		/* fix striped and hover bg colors for sticky columns */
 		.table-striped {
 	  		> tbody > tr:nth-child(odd):not(.o_table_row_expanded) {
-	  			.o_col_sticky_right,
-	  			.o_col_sticky_left {		
+	  			> .o_col_sticky_right,
+	  			> .o_col_sticky_left {		
 			    	background-color: var(--o-table-striped-bg);
 			    }
 			}
-			/* fix a11y contrast on stipped cols */
-	 	 	> tbody > tr:nth-of-type(odd) {
-				a:not(.btn):not(.o_practice_play):not(.o_link_uncolored):not(.o_table_row_details_container a) {
+			/* fix a11y contrast on stipped cols; not through a details row: a
+			   table in it has its own stripes */
+	 	 	> tbody > tr:nth-of-type(odd):not(.o_table_row_details) {
+				a:not(.btn):not(.o_practice_play):not(.o_link_uncolored):not(.o_table_row_details_container a:not(.o_table_row_details_container td a)) {
 					color: var(--o-table-striped-link);
 				}
 	 	 	}
 		}
 	
-		.o_scrollable_right .table-striped {
-	  		> tbody > tr:nth-child(odd) {
-	  			.o_col_sticky_right {		
-			    	background-color: var(--o-table-sticky-col-striped-bg);
-					&:is(.o_table_row_expanded *) {
-						background: var(--o-table-details-bg);
-					}
-					// the opened row or its details row under the pointer
-					&:is(.o_table_row_expanded:hover *, .o_table_row_expanded:where(:has(+ .o_table_row_details:hover)) *) {
-						background: var(--o-table-details-bg-hover);
-					}
-			    }
+		// A table in a details row has no stripes: its rows have no fill at rest,
+		// only the row under the pointer gets the hover fill. The sticky columns
+		// keep an opaque fill: the fill of the box, or the fill of a sticky column
+		// of a scrolled table.
+		.o_table_row_details_container .table-striped > tbody > tr:nth-of-type(odd):not(:hover) {
+			background-color: transparent;
+		}
+		.o_table_row_details_container .table-striped > tbody > tr:nth-child(odd):not(.o_table_row_expanded):not(:hover) {
+			> .o_col_sticky_right,
+			> .o_col_sticky_left {
+				background-color: var(--o-table-details-container-bg);
 			}
-	  	}
-		.o_scrollable_left .table-striped {
-	  		> tbody > tr:nth-child(odd) {
-	  			.o_col_sticky_left {		
-			    	background-color: var(--o-table-sticky-col-striped-bg);		    
-					&:is(.o_table_row_expanded *) {
+		}
+		@each $side in ("right", "left") {
+			.o_table_row_details_container .o_scrollable_#{$side} > :where(.o_scrollable) > .table-striped > tbody > tr:nth-child(odd):not(.o_table_row_expanded):not(:hover) > .o_col_sticky_#{$side} {
+				background-color: var(--o-table-sticky-col-bg);
+			}
+		}
+
+		// the sticky columns of a striped row of a scrolled table, of the opened
+		// row and of the opened row under the pointer (also with the pointer on
+		// its details row). Child combinators: a table in a details row keeps
+		// its own fills.
+		@each $side in ("right", "left") {
+			.o_scrollable_#{$side} > :where(.o_scrollable) > .table-striped {
+				> tbody > tr:nth-child(odd) {
+					> .o_col_sticky_#{$side} {
+						background-color: var(--o-table-sticky-col-striped-bg);
+					}
+					&.o_table_row_expanded > .o_col_sticky_#{$side} {
 						background: var(--o-table-details-bg);
 					}
-					// the opened row or its details row under the pointer
-					&:is(.o_table_row_expanded:hover *, .o_table_row_expanded:where(:has(+ .o_table_row_details:hover)) *) {
+					&.o_table_row_expanded:is(:hover, :where(#{$_o-table-next-details-hover})) > .o_col_sticky_#{$side} {
 						background: var(--o-table-details-bg-hover);
 					}
 				}
 			}
-	  	}
+		}
   	
 	  	&.o_table_reduced {
 	  		table.table {
@@ -287,8 +334,8 @@
   	
 	  	.table-hover {
 	  		> tbody > tr:not(.o_table_row_expanded):hover {
-	  			.o_col_sticky_right,
-	  			.o_col_sticky_left {		
+	  			> .o_col_sticky_right,
+	  			> .o_col_sticky_left {		
 	    			background-color: var(--o-table-hover-bg);
 	  			}
 			}
