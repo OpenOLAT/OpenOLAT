@@ -60,9 +60,6 @@ public class ZoomConfigurationController extends FormBasicController implements 
     @Autowired
     private ZoomModule zoomModule;
 
-    @Autowired
-    private ZoomManager zoomManager;
-
     public ZoomConfigurationController(UserRequest ureq, WindowControl wControl) {
         super(ureq, wControl);
         moduleEnabledKV.add(SelectionValues.entry("on", translate("enabled")));

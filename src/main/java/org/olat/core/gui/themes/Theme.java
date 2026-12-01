@@ -25,7 +25,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.color.Palette;
 import org.olat.core.dispatcher.impl.StaticMediaDispatcher;
 import org.olat.core.gui.render.StringOutput;
@@ -71,6 +70,7 @@ public class Theme {
 	private String emailCss;
 	private Palette palette;
 	private File socialPreviewImage;
+	private final GUISettings guiSettings;
 
 	/**
 	 * Theme is cached and shared with all sessions.
@@ -78,7 +78,8 @@ public class Theme {
 	 * @param name
 	 *            The unique theme identifyer
 	 */
-	public Theme(String themeIdentifyer) {
+	public Theme(GUISettings guiSettings, String themeIdentifyer) {
+		this.guiSettings = guiSettings;
 		init(themeIdentifyer);
 	}
 
@@ -301,7 +302,7 @@ public class Theme {
 	private File getThemeFolder() {
 		// 1) lookup theme in release files
 		String staticThemesPath = getThemesFolderPath();
-		String guiThemIdentifyer = CoreSpringFactory.getImpl(GUISettings.class).getGuiThemeIdentifyer();
+		String guiThemIdentifyer = guiSettings.getGuiThemeIdentifyer();
 		File themeFolder = new File(staticThemesPath, guiThemIdentifyer);
 		if (!themeFolder.exists() && Settings.getGuiCustomThemePath() != null) {
 			// 2) fallback to custom themes folder

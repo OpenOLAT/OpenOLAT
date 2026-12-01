@@ -74,8 +74,6 @@ public class ACMethodDAO {
 
 	@Autowired
 	private DB dbInstance;
-	@Autowired
-	private ACOfferToOrganisationDAO offerToOrganisationDAO;
 
 	public void enableAutoMethods(boolean autoEnabled) {
 		enableMethod(ShibbolethAutoAccessMethod.class, autoEnabled);

@@ -23,11 +23,7 @@ import java.util.List;
 import java.util.Objects;
 
 import org.olat.core.commons.services.ai.AiEmbeddingSPI;
-import org.olat.core.commons.services.ai.AiEssayGenerationService;
-import org.olat.core.commons.services.ai.AiEssayGradingService;
 import org.olat.core.commons.services.ai.AiFeature;
-import org.olat.core.commons.services.ai.AiImageDescriptionService;
-import org.olat.core.commons.services.ai.AiMCQuestionService;
 import org.olat.core.commons.services.ai.AiModule;
 import org.olat.core.commons.services.ai.AiSPI;
 import org.olat.core.gui.UserRequest;
@@ -150,14 +146,6 @@ public class AiFeaturesAdminController extends FormBasicController {
 
 	@Autowired
 	private AiModule aiModule;
-	@Autowired
-	private AiMCQuestionService mcQuestionService;
-	@Autowired
-	private AiImageDescriptionService imageDescriptionService;
-	@Autowired
-	private  AiEssayGenerationService aiEssayGenerationService;
-	@Autowired
-	private AiEssayGradingService aiEssayGradingService;
 	@Autowired
 	private TaxonomyMatchingModule taxonomyMatchingModule;
 	@Autowired
@@ -677,9 +665,7 @@ public class AiFeaturesAdminController extends FormBasicController {
 
 	private void ensureTestCtrl(UserRequest ureq) {
 		if (testCtrl == null) {
-			testCtrl = new AiFeaturesTestController(ureq, getWindowControl(),
-					mcQuestionService, imageDescriptionService,
-					aiEssayGenerationService, aiEssayGradingService);
+			testCtrl = new AiFeaturesTestController(ureq, getWindowControl());
 			listenTo(testCtrl);
 		}
 	}

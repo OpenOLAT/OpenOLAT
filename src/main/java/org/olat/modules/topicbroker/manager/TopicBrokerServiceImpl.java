@@ -51,8 +51,8 @@ import org.olat.course.nodes.CourseNode;
 import org.olat.course.nodes.topicbroker.TopicBrokerCourseNodeParticipantCandidates;
 import org.olat.group.BusinessGroup;
 import org.olat.group.BusinessGroupRef;
-import org.olat.group.BusinessGroupService;
 import org.olat.group.BusinessGroupShort;
+import org.olat.group.manager.BusinessGroupDAO;
 import org.olat.group.manager.BusinessGroupRelationDAO;
 import org.olat.group.model.BusinessGroupRefImpl;
 import org.olat.modules.topicbroker.TBAuditLog;
@@ -98,7 +98,7 @@ import org.olat.modules.topicbroker.model.TBTopicImpl;
 import org.olat.modules.topicbroker.ui.events.TBBrokerChangedEvent;
 import org.olat.repository.RepositoryEntry;
 import org.olat.repository.RepositoryEntryRef;
-import org.olat.repository.RepositoryService;
+import org.olat.repository.manager.RepositoryEntryDAO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -142,9 +142,9 @@ public class TopicBrokerServiceImpl implements TopicBrokerService {
 	@Autowired
 	private Coordinator coordinator;
 	@Autowired
-	private RepositoryService repositoryService;
+	private BusinessGroupDAO businessGroupDao;
 	@Autowired
-	private BusinessGroupService businessGroupService;
+	private RepositoryEntryDAO repositoryEntryDao;
 	@Autowired
 	private BusinessGroupRelationDAO businessGroupRelationDao;
 	
@@ -316,7 +316,7 @@ public class TopicBrokerServiceImpl implements TopicBrokerService {
 	
 	@Override
 	public void sendEnrollmentEmails(final TBBroker broker, final List<Identity> identities) {
-		RepositoryEntry repositoryEntry = repositoryService.loadByKey(broker.getRepositoryEntry().getKey());
+		RepositoryEntry repositoryEntry = repositoryEntryDao.loadByKey(broker.getRepositoryEntry().getKey());
 		
 		if (repositoryEntry == null || repositoryEntry.getEntryStatus().decommissioned()) {
 			return;
@@ -517,7 +517,7 @@ public class TopicBrokerServiceImpl implements TopicBrokerService {
 			return List.of();
 		}
 		
-		Map<Long, String> groupKeyToName = businessGroupService.loadShortBusinessGroups(businessGroupKeys).stream()
+		Map<Long, String> groupKeyToName = businessGroupDao.loadShort(businessGroupKeys).stream()
 				.collect(Collectors.toMap(BusinessGroupShort::getKey, BusinessGroupShort::getName));
 		
 		List<TBGroupRestrictionInfo> infos = new ArrayList<>(businessGroupKeys.size());
@@ -1401,7 +1401,7 @@ public class TopicBrokerServiceImpl implements TopicBrokerService {
 		
 		// Update the dates without running the enrollment process to avoid getting the
 		// same broker during the next job run if repository entry is not in a right status.
-		RepositoryEntry repositoryEntry = repositoryService.loadByKey(broker.getRepositoryEntry().getKey());
+		RepositoryEntry repositoryEntry = repositoryEntryDao.loadByKey(broker.getRepositoryEntry().getKey());
 		if (repositoryEntry != null && !repositoryEntry.getEntryStatus().decommissioned()) {
 			
 			TopicBrokerCourseNodeParticipantCandidates participantCandidates = new TopicBrokerCourseNodeParticipantCandidates(null, repositoryEntry, true);

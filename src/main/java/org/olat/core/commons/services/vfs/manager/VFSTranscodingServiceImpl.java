@@ -25,6 +25,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 
+import org.apache.logging.log4j.Logger;
 import org.olat.core.commons.modules.bc.FolderModule;
 import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.services.vfs.VFSMetadata;
@@ -40,7 +41,6 @@ import org.olat.core.util.FileUtils;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.coordinate.CoordinatorManager;
 import org.olat.core.util.event.GenericEventListener;
-import org.olat.core.util.httpclient.HttpClientService;
 import org.olat.core.util.vfs.LocalFileImpl;
 import org.olat.core.util.vfs.VFSContainer;
 import org.olat.core.util.vfs.VFSItem;
@@ -48,8 +48,6 @@ import org.olat.core.util.vfs.VFSLeaf;
 import org.olat.core.util.vfs.VFSStatus;
 import org.olat.modules.audiovideorecording.AVModule;
 import org.olat.modules.video.model.VideoTranscodingMode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.logging.log4j.Logger;
 import org.quartz.JobKey;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
@@ -68,8 +66,6 @@ public class VFSTranscodingServiceImpl implements VFSTranscodingService {
 
 	private final JobKey vfsJobKey = new JobKey("vfsTranscodingJobDetail", Scheduler.DEFAULT_GROUP);
 
-	private static ObjectMapper objectMapper = new ObjectMapper();
-
 	@Autowired
 	private VFSMetadataDAO vfsMetadataDAO;
 
@@ -84,9 +80,6 @@ public class VFSTranscodingServiceImpl implements VFSTranscodingService {
 	
 	@Autowired
 	private AVModule avModule;
-
-	@Autowired
-	private HttpClientService httpClientService;
 	
 	@Autowired
 	private DB dbInstance;

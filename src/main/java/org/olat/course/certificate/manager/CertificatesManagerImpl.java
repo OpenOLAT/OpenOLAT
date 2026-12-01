@@ -165,7 +165,6 @@ import org.olat.repository.RepositoryEntryRef;
 import org.olat.repository.RepositoryEntrySecurity;
 import org.olat.repository.RepositoryEntryStatusEnum;
 import org.olat.repository.RepositoryManager;
-import org.olat.repository.RepositoryService;
 import org.olat.repository.manager.RepositoryEntryDAO;
 import org.olat.resource.OLATResource;
 import org.olat.user.UserDataExportable;
@@ -213,8 +212,6 @@ public class CertificatesManagerImpl implements CertificatesManager, Initializin
 	@Autowired
 	private IdentityRelationshipService identityRelationshipService;
 	@Autowired
-	private RepositoryService repositoryService;
-	@Autowired
 	private RepositoryManager repositoryManager;
 	@Autowired
 	private RepositoryEntryDAO repositoryEntryDao;
@@ -224,8 +221,6 @@ public class CertificatesManagerImpl implements CertificatesManager, Initializin
 	private CoordinatorManager coordinatorManager;
 	@Autowired
 	private NotificationsManager notificationsManager;
-	@Autowired
-	private FolderModule folderModule;
 	@Autowired
 	private CertificatesDAO certificatesDao;
 	@Autowired
@@ -244,9 +239,16 @@ public class CertificatesManagerImpl implements CertificatesManager, Initializin
 	private CertificationProgramMailConfigurationDAO certificationProgramMailConfigurationDao;
 	@Autowired
 	private GradeService gradeService;
-
+	
+	private FolderModule folderModule;
+	
 	private FileStorage usersStorage;
 	private FileStorage templatesStorage;
+	
+	@Autowired
+	public CertificatesManagerImpl(FolderModule folderModule) {
+		this.folderModule = folderModule;
+	}
 	
 	@Override
 	public void afterPropertiesSet() {
@@ -1023,7 +1025,7 @@ public class CertificatesManagerImpl implements CertificatesManager, Initializin
 			Date nextRecertificationDate, File certificateFile, Identity doer) {
 		
 		RepositoryEntry entry = program == null && resource != null
-				? repositoryService.loadByResourceKey(resource.getKey())
+				? repositoryEntryDao.loadByResourceKey(resource.getKey())
 				: null;
 		String serialNumber = getSerialNumber(entry, program);
 		
@@ -1391,7 +1393,7 @@ public class CertificatesManagerImpl implements CertificatesManager, Initializin
 		CertificationProgram certificationProgram = certificate.getCertificationProgram();
 		
 		Identity identity = certificate.getIdentity();
-		RepositoryEntry entry = repositoryService.loadByResourceKey(resource.getKey());
+		RepositoryEntry entry = repositoryEntryDao.loadByResourceKey(resource.getKey());
 		
 		String dir = usersStorage.generateDir();
 		File dirFile = new File(getCertificateRoot(), dir);

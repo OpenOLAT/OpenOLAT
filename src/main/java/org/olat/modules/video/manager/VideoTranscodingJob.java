@@ -69,7 +69,6 @@ public class VideoTranscodingJob extends JobWithDB {
 
 	private void doExecute() {
 		VideoModule videoModule = CoreSpringFactory.getImpl(VideoModule.class);
-		VideoManager videoManager = CoreSpringFactory.getImpl(VideoManager.class);
 
 		if (!videoModule.isTranscodingEnabled()) {
 			log.debug("Skipping execution of video transcoding job, transcoding disabled");
@@ -82,6 +81,7 @@ public class VideoTranscodingJob extends JobWithDB {
 		}
 		
 		if (VideoTranscodingMode.service.equals(videoModule.getVideoTranscodingMode())) {
+			VideoManager videoManager = CoreSpringFactory.getImpl(VideoManager.class);
 			videoManager.postVideoTranscodingJobs();
 			return;
 		}

@@ -35,6 +35,7 @@ import org.olat.core.gui.control.Event;
 import org.olat.core.gui.control.WindowControl;
 import org.olat.core.gui.control.controller.BasicController;
 import org.olat.core.gui.control.generic.closablewrapper.CloseableModalController;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Controller that runs AI feature tests and displays results in a modal dialog.
@@ -275,22 +276,21 @@ public class AiFeaturesTestController extends BasicController {
 			+ "P//Z";
 	static final String IMG_TEST_MIME_TYPE = "image/jpeg";
 
-	private final AiMCQuestionService mcQuestionService;
-	private final AiImageDescriptionService imageDescriptionService;
-	private final AiEssayGenerationService aiEssayGenerationService;
-	private final AiEssayGradingService aiEssayGradingService;
 	private CloseableModalController cmc;
 	private AiEssayGenerationTestController essayGenTestCtrl;
 	private AiEssayGradingTestController essayGradingTestCtrl;
+	
+	@Autowired
+	private AiMCQuestionService mcQuestionService;
+	@Autowired
+	private AiImageDescriptionService imageDescriptionService;
+	@Autowired
+	private  AiEssayGenerationService aiEssayGenerationService;
+	@Autowired
+	private AiEssayGradingService aiEssayGradingService;
 
-	public AiFeaturesTestController(UserRequest ureq, WindowControl wControl,
-			AiMCQuestionService mcQuestionService, AiImageDescriptionService imageDescriptionService,
-			AiEssayGenerationService aiEssayGenerationService, AiEssayGradingService aiEssayGradingService) {
+	public AiFeaturesTestController(UserRequest ureq, WindowControl wControl) {
 		super(ureq, wControl);
-		this.mcQuestionService = mcQuestionService;
-		this.imageDescriptionService = imageDescriptionService;
-		this.aiEssayGenerationService = aiEssayGenerationService;
-		this.aiEssayGradingService = aiEssayGradingService;
 		putInitialPanel(new org.olat.core.gui.components.panel.SimpleStackedPanel("aiTestPanel"));
 	}
 

@@ -73,7 +73,6 @@ import org.olat.core.id.OLATResourceable;
 import org.olat.core.id.context.ContextEntry;
 import org.olat.core.id.context.StateEntry;
 import org.olat.core.util.i18n.I18nManager;
-import org.olat.core.util.i18n.I18nModule;
 import org.olat.core.util.resource.OresHelper;
 import org.olat.modules.taxonomy.Taxonomy;
 import org.olat.modules.taxonomy.TaxonomyLevel;
@@ -81,7 +80,6 @@ import org.olat.modules.taxonomy.TaxonomyLevelManagedFlag;
 import org.olat.modules.taxonomy.TaxonomyLevelType;
 import org.olat.modules.taxonomy.TaxonomySecurityCallback;
 import org.olat.modules.taxonomy.TaxonomyService;
-import org.olat.modules.taxonomy.matching.TaxonomyMatchingService;
 import org.olat.modules.taxonomy.model.TaxonomyLevelSearchParameters;
 import org.olat.modules.taxonomy.ui.TaxonomyTreeTableModel.TaxonomyLevelCols;
 import org.olat.modules.taxonomy.ui.events.DeleteTaxonomyLevelEvent;
@@ -133,10 +131,6 @@ public class TaxonomyTreeTableController extends FormBasicController implements 
 
 	@Autowired
 	private TaxonomyService taxonomyService;
-	@Autowired
-	private TaxonomyMatchingService taxonomyMatchingService;
-	@Autowired
-	private I18nModule i18nModule;
 	@Autowired
 	private I18nManager i18nManager;
 

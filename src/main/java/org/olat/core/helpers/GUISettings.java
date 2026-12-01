@@ -76,7 +76,7 @@ public class GUISettings extends AbstractSpringModule {
 	
 	public synchronized Theme getGuiTheme() {
 		if(guiTheme == null) {
-			guiTheme = new Theme(getGuiThemeIdentifyer());
+			guiTheme = new Theme(this, getGuiThemeIdentifyer());
 		}
 		return guiTheme;
 	}

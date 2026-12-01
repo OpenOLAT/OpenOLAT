@@ -90,7 +90,6 @@ import org.olat.repository.RepositoryEntryRuntimeType;
 import org.olat.repository.RepositoryEntryStatusEnum;
 import org.olat.repository.RepositoryMailing;
 import org.olat.repository.RepositoryManager;
-import org.olat.repository.RepositoryService;
 import org.olat.repository.manager.RepositoryEntryDAO;
 import org.olat.repository.manager.RepositoryEntryRelationDAO;
 import org.olat.resource.OLATResource;
@@ -167,7 +166,7 @@ public class ACFrontendManager implements ACService, UserDataExportable, Organis
 	@Autowired
 	private RepositoryManager repositoryManager;
 	@Autowired
-	private RepositoryService repositoryService;
+	private RepositoryEntryRelationDAO repositoryEntryToGroupDao;
 	@Autowired
 	private AccessControlModule accessModule;
 	@Autowired
@@ -223,7 +222,7 @@ public class ACFrontendManager implements ACService, UserDataExportable, Organis
 		// Already member
 		boolean member;
 		if(knowMember == null) {
-			member = repositoryService.isMember(forId, entry);
+			member = repositoryEntryToGroupDao.isMember(forId, entry);
 		} else {
 			member = knowMember.booleanValue();
 		}
