@@ -46,11 +46,26 @@ public class MediaDataModel extends DefaultFlexiTableDataModel<MediaRow>
 	private final Locale locale;
 	private List<MediaRow> backups;
 	private final Translator translator;
-	
-	public MediaDataModel(FlexiTableColumnModel columnsModel, Translator translator, Locale locale) {
+	private final boolean restrictSelectionToOwnMedia;
+
+	public MediaDataModel(FlexiTableColumnModel columnsModel, Translator translator, Locale locale, boolean restrictSelectionToOwnMedia) {
 		super(columnsModel);
 		this.locale = locale;
 		this.translator = translator;
+		this.restrictSelectionToOwnMedia = restrictSelectionToOwnMedia;
+	}
+
+	/**
+	 * Only the owner of a media item can delete it, so when multi-select is used for the delete 
+	 * batch action, only own rows must be selectable.
+	 */
+	@Override
+	public boolean isSelectable(int row) {
+		if (!restrictSelectionToOwnMedia) {
+			return super.isSelectable(row);
+		}
+		MediaRow media = getObject(row);
+		return media != null && media.isOwnMedia();
 	}
 
 	@Override

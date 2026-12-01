@@ -333,7 +333,7 @@ public class MediaCenterController extends FormBasicController
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(false, MediaCols.platform));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel("select", translate("select"), "select"));
 	
-		model = new MediaDataModel(columnsModel, getTranslator(), getLocale());
+		model = new MediaDataModel(columnsModel, getTranslator(), getLocale(), withMultiSelectDelete);
 		tableEl = uifactory.addTableElement(getWindowControl(), "table", model, 25, false, getTranslator(), formLayout);
 		tableEl.setAvailableRendererTypes(FlexiTableRendererType.custom, FlexiTableRendererType.classic);
 		tableEl.setRendererType(FlexiTableRendererType.custom);
@@ -707,8 +707,9 @@ public class MediaCenterController extends FormBasicController
 				openLink.setIconLeftCSS("o_icon ".concat(iconCssClass));
 				openLink.setEnabled(withMediaSelection);
 				String createdBy = userManager.getUserDisplayName(media.getAuthor());
-				MediaRow row = new MediaRow(media, currentVersion, hasThumbnail, openLink, iconCssClass, createdBy);
-				row.setVersioned(mediaWithVersion.numOfVersions() > 1l);
+				boolean ownMedia = media.getAuthor() != null && media.getAuthor().getKey().equals(getIdentity().getKey());
+				MediaRow row = new MediaRow(media, currentVersion, hasThumbnail, openLink, iconCssClass, createdBy, ownMedia);
+				row.setVersioned(mediaWithVersion.numOfVersions() > 1L);
 				openLink.setUserObject(row);
 				rows.add(row);
 			}
