@@ -68,6 +68,7 @@ import org.olat.course.run.userview.UserCourseEnvironment;
 import org.olat.modules.fo.Forum;
 import org.olat.modules.fo.MessageLight;
 import org.olat.modules.fo.manager.ForumManager;
+import org.olat.modules.fo.ui.ForumContext;
 import org.olat.modules.fo.ui.ForumController;
 import org.olat.repository.RepositoryEntry;
 import org.olat.user.UserManager;
@@ -125,8 +126,8 @@ public class DialogElementController extends BasicController implements Activate
 		
 		RepositoryEntry courseEntry = userCourseEnv.getCourseEnvironment()
 				.getCourseGroupManager().getCourseEntry();
-		forumCtr = new ForumController(ureq, wControl, courseEntry, courseNode.getIdent(),
-				forum, secCallback, !isGuestOnly);
+		ForumContext context = ForumContext.valueOf(courseEntry, courseNode.getIdent());
+		forumCtr = new ForumController(ureq, wControl, context, forum, secCallback, !isGuestOnly);
 		listenTo(forumCtr);
 		
 		mainVC = createVelocityContainer("discussion");

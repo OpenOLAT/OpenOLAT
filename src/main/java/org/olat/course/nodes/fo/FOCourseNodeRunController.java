@@ -41,6 +41,7 @@ import org.olat.course.nodes.TitledWrapperHelper;
 import org.olat.course.run.userview.UserCourseEnvironment;
 import org.olat.modules.fo.Forum;
 import org.olat.modules.fo.ForumCallback;
+import org.olat.modules.fo.ui.ForumContext;
 import org.olat.modules.fo.ui.ForumController;
 import org.olat.repository.RepositoryEntry;
 import org.olat.util.logging.activity.LoggingResourceable;
@@ -74,7 +75,8 @@ public class FOCourseNodeRunController extends BasicController implements Activa
 		addLoggingResourceable(LoggingResourceable.wrap(courseNode));
 		
 		RepositoryEntry courseEntry = userCourseEnv.getCourseEnvironment().getCourseGroupManager().getCourseEntry();
-		forumCtrl = new ForumController(ureq, getWindowControl(), courseEntry, courseNode.getIdent(), forum, foCallback, true);
+		ForumContext context = ForumContext.valueOf(courseEntry, courseNode.getIdent());
+		forumCtrl = new ForumController(ureq, getWindowControl(), context, forum, foCallback, true);
 		listenTo(forumCtrl);
 		Controller titledCtrl = TitledWrapperHelper.getWrapper(ureq, getWindowControl(), forumCtrl, userCourseEnv, courseNode, "o_fo_icon");
 		listenTo(titledCtrl);
