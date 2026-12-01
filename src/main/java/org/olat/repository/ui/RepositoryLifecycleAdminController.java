@@ -500,7 +500,7 @@ public class RepositoryLifecycleAdminController extends FormBasicController impl
 		RepositoryEntryLifeCycleValue autoClose = getValue(toCloseEl, closeValueEl, closeUnitEl);
 		RepositoryEntryLifeCycleValue autoDelete = getValue(toDeleteEl, deleteValueEl, deleteUnitEl);
 		if(autoDelete != null && autoClose != null && autoDelete.compareTo(autoClose) <= 0) {
-			deleteValueEl.setErrorKey("error.lifecycle.after");
+			deleteValueEl.setErrorKey("error.lifecycle.after", translate("change.to.delete"), translate("change.to.close"));
 			allOk &= false;
 		}
 
