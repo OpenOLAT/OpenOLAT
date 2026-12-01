@@ -1883,6 +1883,27 @@ public class UserMgmtTest extends OlatRestTestCase {
 		Assert.assertTrue(reloadRoles.hasRole(OrganisationRoles.user));
 		conn.close();
 	}
+	
+	/**
+	 * A user manager can grant and remove the author role.
+	 */
+	@Test
+	public void updateRoles_selectusManager() throws IOException, URISyntaxException {
+		Identity user = JunitTestHelper.createAndPersistIdentityAsRndUser("user-roles-9");
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection("administrator", "openolat");
+		RolesVO roles = new RolesVO();
+		roles.setSelectusManager(true);
+		roles.setOlatAdmin(true);
+		Assert.assertEquals(200, postRoles(conn, user, roles));
+		
+		Roles newRoles = securityManager.getRoles(user);
+		Assert.assertTrue(newRoles.isSelectusManager());
+		Assert.assertTrue(newRoles.isAdministrator());
+
+		conn.shutdown();
+	}
 
 	/**
 	 * The roles not available in RolesVO stay unchanged.
