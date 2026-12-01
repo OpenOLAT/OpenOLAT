@@ -32,6 +32,7 @@ import org.olat.course.run.userview.UserCourseEnvironment;
 import org.olat.modules.fo.Forum;
 import org.olat.modules.fo.ForumCallback;
 import org.olat.modules.fo.manager.ForumManager;
+import org.olat.modules.fo.ui.ForumContext;
 import org.olat.modules.fo.ui.ForumController;
 import org.olat.repository.RepositoryEntry;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,7 +45,7 @@ import org.springframework.beans.factory.annotation.Autowired;
  */
 public class FOToolController extends BasicController {
 	
-	private static final String SUBSCRIPTION_SUBIDENTIFIER = "forum";
+	public static final String SUBSCRIPTION_SUBIDENTIFIER = "forum";
 
 	private final ForumController forumCtrl;
 
@@ -65,8 +66,9 @@ public class FOToolController extends BasicController {
 		ForumCallback forumCallback = userCourseEnv.isCourseReadOnly() || ureq.getUserSession().getRoles().isGuestOnly()
 				? new ReadOnlyForumCallback(userCourseEnv)
 				: new ToolSecurityCallback(userCourseEnv, forumSubContext);
-				
-		forumCtrl = new ForumController(ureq, wControl, courseEntry, SUBSCRIPTION_SUBIDENTIFIER, forum, forumCallback, true);
+
+		ForumContext context = ForumContext.valueOf(courseEntry, SUBSCRIPTION_SUBIDENTIFIER);
+		forumCtrl = new ForumController(ureq, wControl, context, forum, forumCallback, true);
 		listenTo(forumCtrl);
 		putInitialPanel(forumCtrl.getInitialComponent());
 	}

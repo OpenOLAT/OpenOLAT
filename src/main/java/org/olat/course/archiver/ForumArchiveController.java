@@ -144,7 +144,8 @@ public class ForumArchiveController extends GenericArchiveController {
 			}
 		}
 		
-		ForumReportExportResource foReportExport = new ForumReportExportResource(exportInfosList, course.getCourseTitle(), getTranslator(), beginDate, endDate, selectedOrgaKeys);
+		ForumReportExportResource foReportExport = new ForumReportExportResource(exportInfosList, course.getCourseTitle(), true,
+				beginDate, endDate, selectedOrgaKeys, getTranslator());
 		ureq.getDispatchResult().setResultingMediaResource(foReportExport);
 	}
 

@@ -65,6 +65,7 @@ import org.olat.course.ICourse;
 import org.olat.course.archiver.ForumArchiveController;
 import org.olat.course.archiver.ForumArchiveReportExportController;
 import org.olat.course.nodes.CourseNode;
+import org.olat.course.nodes.fo.FOToolController;
 import org.olat.modules.fo.Forum;
 import org.olat.modules.fo.ForumCallback;
 import org.olat.modules.fo.Message;
@@ -79,7 +80,6 @@ import org.olat.modules.fo.ui.MessageEditController.EditMode;
 import org.olat.modules.fo.ui.ThreadListDataModel.ThreadListCols;
 import org.olat.modules.fo.ui.events.SelectMessageEvent;
 import org.olat.modules.fo.ui.events.SelectUserListEvent;
-import org.olat.repository.RepositoryEntry;
 import org.olat.search.SearchModule;
 import org.olat.search.SearchServiceUIFactory;
 import org.olat.search.SearchServiceUIFactory.DisplayOption;
@@ -108,10 +108,9 @@ public class ThreadListController extends FormBasicController {
 	private ForumArchiveReportExportController forumArchiveReportExportCtrl;
 	
 	private final Forum forum;
-	private final String subIdent;
 	private final boolean guestOnly;
 	private final ForumCallback foCallback;
-	private final RepositoryEntry courseEntry;
+	private final ForumContext forumContext;
 
 	@Autowired
 	private SearchModule searchModule;
@@ -119,14 +118,13 @@ public class ThreadListController extends FormBasicController {
 	private ForumManager forumManager;
 	
 	public ThreadListController(UserRequest ureq, WindowControl wControl,
-			RepositoryEntry courseEntry, String subIdent, Forum forum, ForumCallback foCallback) {
+			ForumContext forumContext, Forum forum, ForumCallback foCallback) {
 		super(ureq, wControl, "threads");
 		setTranslator(Util.createPackageTranslator(Forum.class, getLocale(), getTranslator()));
 
 		this.forum = forum;
-		this.subIdent = subIdent;
 		this.foCallback = foCallback;
-		this.courseEntry = courseEntry;
+		this.forumContext = forumContext;
 		guestOnly = ureq.getUserSession().getRoles().isGuestOnly();
 		
 		initForm(ureq);
@@ -345,19 +343,33 @@ public class ThreadListController extends FormBasicController {
 	}
 
 	private void doExportReport(UserRequest ureq, Date beginDate, Date endDate, List<String> selectedOrgaKeys) {
+		String title;
+		boolean withElements;
 		ForumExportInfos exportInfos;
-		if(courseEntry.getOlatResource().getResourceableTypeName().equals("CourseModule")) {
-			ICourse course = CourseFactory.loadCourse(courseEntry);
-			CourseNode foNode = course.getRunStructure().getNode(subIdent);
-			exportInfos = new ForumExportInfos(forum, foNode.getLongTitle(), subIdent);
+		if(forumContext.businessGroup() != null) {
+			withElements = false;
+			title = forumContext.businessGroup().getName();
+			exportInfos = new ForumExportInfos(forum, forumContext.businessGroup().getName(), "");
+		} else if(forumContext.entry().getOlatResource().getResourceableTypeName().equals("CourseModule")) {
+			ICourse course = CourseFactory.loadCourse(forumContext.entry());
+			if(FOToolController.SUBSCRIPTION_SUBIDENTIFIER.equals(forumContext.subIdent())) {
+				exportInfos = new ForumExportInfos(forum, translate("tools"), forumContext.subIdent());
+			} else {
+				CourseNode foNode = course.getRunStructure().getNode(forumContext.subIdent());
+				exportInfos = new ForumExportInfos(forum, foNode.getLongTitle(), forumContext.subIdent());
+			}
+			withElements = true;
+			title = forumContext.entry().getDisplayname();
 		} else {
-			exportInfos = new ForumExportInfos(forum, courseEntry.getDisplayname(), subIdent);
+			withElements = true;
+			title = forumContext.entry().getDisplayname();
+			exportInfos = new ForumExportInfos(forum, forumContext.entry().getDisplayname(), forumContext.subIdent());
 		}
 		
 		// trigger export and dispatch its result as .xlsx
 		ForumReportExportResource foReportExport =
-				new ForumReportExportResource(List.of(exportInfos), courseEntry.getDisplayname(), Util
-						.createPackageTranslator(ForumArchiveController.class, getLocale()), beginDate, endDate, selectedOrgaKeys);
+				new ForumReportExportResource(List.of(exportInfos), title, withElements, beginDate, endDate, selectedOrgaKeys,
+						Util.createPackageTranslator(ForumArchiveController.class, getLocale()));
 		ureq.getDispatchResult().setResultingMediaResource(foReportExport);
 	}
 

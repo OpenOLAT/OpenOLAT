@@ -95,6 +95,7 @@ import org.olat.modules.assessment.model.AssessmentEntryStatus;
 import org.olat.modules.fo.Forum;
 import org.olat.modules.fo.ForumCallback;
 import org.olat.modules.fo.manager.ForumManager;
+import org.olat.modules.fo.ui.ForumContext;
 import org.olat.modules.fo.ui.ForumController;
 import org.olat.modules.portfolio.PortfolioV2Module;
 import org.olat.modules.portfolio.ui.component.MediaCollectorComponent;
@@ -741,7 +742,8 @@ public class WikiMainController extends BasicController implements Activateable2
 					getWindowControl());
 
 			removeAsListenerAndDispose(forumController);
-			forumController = new ForumController(ureq, bwControl, courseEntry, subIdent, forum, forumCallback, false);
+			ForumContext context = ForumContext.valueOf(courseEntry, subIdent);
+			forumController = new ForumController(ureq, bwControl, context, forum, forumCallback, false);
 			listenTo(forumController);
 			discussionContent.put("articleforum", forumController.getInitialComponent());
 		}
