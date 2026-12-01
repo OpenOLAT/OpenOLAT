@@ -506,7 +506,7 @@ public class UserWebService {
 		if(rolesManager) {
 			changeableRoles.addAll(List.of(OrganisationRoles.groupmanager, OrganisationRoles.poolmanager,
 					OrganisationRoles.curriculummanager, OrganisationRoles.usermanager,
-					OrganisationRoles.learnresourcemanager));
+					OrganisationRoles.learnresourcemanager, OrganisationRoles.selectusmanager));
 		}
 		if(admin) {
 			changeableRoles.addAll(List.of(OrganisationRoles.administrator, OrganisationRoles.sysadmin));
