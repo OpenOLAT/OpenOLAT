@@ -176,7 +176,7 @@ public class ColorSetTest {
 	@Test
 	public void setsWithoutTheme() {
 		// no GUI settings, e.g. in a unit test: the hues only
-		ColorService plain = new ColorServiceImpl();
+		ColorService plain = new ColorServiceImpl(null);
 		assertThat(plain.getColors(ColorSet.S)).containsExactlyElementsOf(S_HUES);
 		assertThat(plain.getColors(ColorSet.M)).containsExactlyElementsOf(HUES);
 		assertThat(plain.getColors(ColorSet.L)).hasSize(70);
@@ -556,7 +556,7 @@ public class ColorSetTest {
 	@Test
 	public void checkColorSetsWithoutTheme() {
 		// no GUI settings, e.g. in a unit test: nothing to check
-		assertThat(new ColorServiceImpl().checkColorSets()).isEmpty();
+		assertThat(new ColorServiceImpl(null).checkColorSets()).isEmpty();
 	}
 
 	/**
@@ -579,7 +579,7 @@ public class ColorSetTest {
 	@Test
 	public void startupCheck() {
 		// checks the form of the keys, needs no theme
-		new ColorServiceImpl().checkColorKeys();
+		new ColorServiceImpl(null).checkColorKeys();
 	}
 
 	/**

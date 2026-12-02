@@ -61,7 +61,7 @@ public class OLATUpgrade_21_2_0Test {
 			"light_green", "lime",
 			"dark_green", "green");
 
-	private final ColorService colorService = new ColorServiceImpl();
+	private final ColorService colorService = new ColorServiceImpl(null);
 
 	@Test
 	public void calendarColors() {

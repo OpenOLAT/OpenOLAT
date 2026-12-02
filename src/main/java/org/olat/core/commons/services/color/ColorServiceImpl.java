@@ -113,13 +113,17 @@ public class ColorServiceImpl implements ColorService, InitializingBean, SmartIn
 	@Value("${color.default:}")
 	private String ignoredDefaultColor;
 	
-	@Autowired
-	private GUISettings guiSettings;
+	private final GUISettings guiSettings;
 	
 	/** The failure to read the palette is logged once */
 	private volatile boolean paletteFailureLogged;
 	/** True if the palette check runs on the first use of the palette, see {@link #getPalette()} */
 	private final AtomicBoolean lazyPaletteCheck = new AtomicBoolean(false);
+	
+	@Autowired
+	public ColorServiceImpl(GUISettings guiSettings) {
+		this.guiSettings = guiSettings;
+	}
 	
 	@Override
 	public List<String> getColors(ColorSet colorSet) {

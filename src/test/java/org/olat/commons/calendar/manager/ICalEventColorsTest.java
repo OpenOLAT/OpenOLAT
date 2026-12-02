@@ -40,7 +40,7 @@ import org.olat.core.commons.services.color.Swatch;
 public class ICalEventColorsTest {
 
 	private final Palette palette = PaletteTest.lightPalette();
-	private final ColorService colorService = new ColorServiceImpl() {
+	private final ColorService colorService = new ColorServiceImpl(null) {
 		@Override
 		public Palette getPalette() {
 			return palette;
@@ -126,7 +126,7 @@ public class ICalEventColorsTest {
 
 	@Test
 	public void withoutPalette() {
-		ColorService noPalette = new ColorServiceImpl() {
+		ColorService noPalette = new ColorServiceImpl(null) {
 			@Override
 			public Palette getPalette() {
 				return null;

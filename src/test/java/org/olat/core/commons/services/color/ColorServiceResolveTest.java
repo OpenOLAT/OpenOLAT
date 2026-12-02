@@ -111,7 +111,7 @@ public class ColorServiceResolveTest {
 	private static final Pattern RULE = Pattern.compile("([^{}]+)\\{([^{}]*)\\}");
 	private static final Pattern SWATCH_TOKEN = Pattern.compile("--o-sw-([a-z-]+):\\s*(#[0-9A-Fa-f]{6})");
 
-	private final ColorService colorService = new ColorServiceImpl();
+	private final ColorService colorService = new ColorServiceImpl(null);
 	private final Palette palette = PaletteTest.lightPalette();
 
 	@Test
