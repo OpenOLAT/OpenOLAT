@@ -316,7 +316,7 @@ public class OpenOLATStatisticsWebService implements Sampler {
 		SessionsStats statsLastMinute = sessionStatsManager.getSessionsStatsLast(60);
 		SessionsStats statsLast5Minutes = sessionStatsManager.getSessionsStatsLast(300);
 		vo.setAuthenticatedClickCountLastMinute(statsLastMinute.getAuthenticatedClickCalls());
-		vo.setAuthenticatedClickCountLastFiveMinutes(statsLast5Minutes.getAuthenticatedPollerCalls());
+		vo.setAuthenticatedClickCountLastFiveMinutes(statsLast5Minutes.getAuthenticatedClickCalls());
 		vo.setAuthenticatedPollCountLastMinute(statsLastMinute.getAuthenticatedPollerCalls());
 		vo.setAuthenticatedPollCountLastFiveMinutes(statsLast5Minutes.getAuthenticatedPollerCalls());
 		vo.setRequestLastMinute(statsLastMinute.getRequests());
