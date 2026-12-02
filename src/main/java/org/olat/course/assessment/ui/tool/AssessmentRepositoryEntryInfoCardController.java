@@ -23,6 +23,7 @@ package org.olat.course.assessment.ui.tool;
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.form.flexible.impl.FormLayoutContainer;
 import org.olat.core.gui.control.WindowControl;
+import org.olat.core.util.StringHelper;
 import org.olat.course.nodes.CourseNode;
 import org.olat.repository.RepositoryEntry;
 import org.olat.repository.ui.RepositoryEntryInfoCardController;
@@ -56,7 +57,7 @@ public class AssessmentRepositoryEntryInfoCardController extends RepositoryEntry
 	}
 
 	private void addCourseNode(FormLayoutContainer itemsCont) {
-		uifactory.addStaticTextElement("course.node", courseNode.getLongTitle(), itemsCont);
+		uifactory.addStaticTextElement("course.node", StringHelper.escapeHtml(courseNode.getLongTitle()), itemsCont);
 	}
 
 }
