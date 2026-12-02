@@ -72,18 +72,23 @@ class EdusharingUsageDAO {
 	}
 	
 	EdusharingUsage loadByIdentifier(String identifier) {
-		if (!StringHelper.containsNonWhitespace(identifier)) return null;
+		List<EdusharingUsage> usages = loadUsagesByIdentifier(identifier);
+		return !usages.isEmpty()? usages.get(0): null;
+	}
+	
+	List<EdusharingUsage> loadUsagesByIdentifier(String identifier) {
+		if (!StringHelper.containsNonWhitespace(identifier)) return new ArrayList<>(0);
 		
 		QueryBuilder sb = new QueryBuilder();
 		sb.append("select usage");
 		sb.append("  from edusharingusage as usage");
 		sb.and().append("usage.identifier = :identifier");
+		sb.append(" order by usage.key");
 		
-		List<EdusharingUsage> usages = dbInstance.getCurrentEntityManager()
+		return dbInstance.getCurrentEntityManager()
 				.createQuery(sb.toString(), EdusharingUsage.class)
 				.setParameter("identifier", identifier)
 				.getResultList();
-		return !usages.isEmpty()? usages.get(0): null;
 	}
 
 	public List<EdusharingUsage> loadByResoureable(OLATResourceable ores, String subPath) {

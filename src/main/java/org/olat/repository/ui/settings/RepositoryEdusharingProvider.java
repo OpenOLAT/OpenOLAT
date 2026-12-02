@@ -20,6 +20,7 @@
 package org.olat.repository.ui.settings;
 
 import org.olat.core.id.OLATResourceable;
+import org.olat.core.util.vfs.VFSItem;
 import org.olat.modules.edusharing.EdusharingProvider;
 import org.olat.modules.edusharing.UsageMetadata;
 import org.olat.repository.RepositoryEntry;
@@ -33,9 +34,17 @@ import org.olat.repository.RepositoryEntry;
 public class RepositoryEdusharingProvider implements EdusharingProvider {
 
 	public static final String SUB_PATH_INFO = "repository-info";
+	public static final String SUB_PATH_NODE_DESCRIPTION = "course-learning-objectives-";
+	public static final String SUB_PATH_NODE_OBJECTIVES = "course-objectives-";
+	public static final String SUB_PATH_NODE_INSTRUCTION = "course-instruction-";
+	public static final String SUB_PATH_NODE_INSTRUCTIONAL_DESIGN = "course-instructional-design-";
 	
 	private final RepositoryEntry repositoryEntry;
 	private final String subPath;
+
+	public static String getSubPath(VFSItem item) {
+		return "file-meta-uuid-" + item.getMetaInfo().getUuid();
+	}
 
 	public RepositoryEdusharingProvider(RepositoryEntry repositoryEntry, String subPath) {
 		this.repositoryEntry = repositoryEntry;

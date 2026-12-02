@@ -137,6 +137,7 @@ import org.olat.modules.assessment.AssessmentEntry;
 import org.olat.modules.assessment.AssessmentService;
 import org.olat.modules.assessment.Role;
 import org.olat.modules.assessment.model.AssessmentObligation;
+import org.olat.modules.edusharing.EdusharingService;
 import org.olat.modules.forms.EvaluationFormProvider;
 import org.olat.modules.forms.EvaluationFormSession;
 import org.olat.modules.forms.handler.EvaluationFormResource;
@@ -973,7 +974,7 @@ public class GTACourseNode extends AbstractAccessableCourseNode
 		gtaManager.createIfNotExists(course.getCourseEnvironment().getCourseGroupManager().getCourseEntry(), this);
 		
 		if(settings.getCopyType() == CopyType.copy) {
-			copyFiles((GTACourseNode)sourceCourseNode, sourceCourse, this, course);
+			copyFiles((GTACourseNode)sourceCourseNode, sourceCourse, this, course, envMapper.getAuthor());
 		}
 
 		getModuleConfiguration().remove(GTACourseNode.GTASK_GROUPS);
@@ -993,11 +994,11 @@ public class GTACourseNode extends AbstractAccessableCourseNode
 	@Override
 	public CourseNode createInstanceForCopy(boolean isNewTitle, ICourse course, Identity author) {
 		GTACourseNode cNode = (GTACourseNode)super.createInstanceForCopy(isNewTitle, course, author);
-		copyFiles(this, course, cNode, course);
+		copyFiles(this, course, cNode, course, author);
 		return cNode;
 	}
 	
-	private static final void copyFiles(GTACourseNode sourceNode, ICourse sourceCourse, GTACourseNode targetNode, ICourse targetCourse) {
+	private static final void copyFiles(GTACourseNode sourceNode, ICourse sourceCourse, GTACourseNode targetNode, ICourse targetCourse, Identity author) {
 		GTAManager gtaManager = CoreSpringFactory.getImpl(GTAManager.class);
 		
 		//copy tasks
@@ -1021,6 +1022,11 @@ public class GTACourseNode extends AbstractAccessableCourseNode
 			File copySolutionDefinitions = new File(copySolutionsDirectory.getParentFile(), GTAManager.SOLUTIONS_DEFINITIONS);
 			FileUtils.copyFileToFile(solutionDefinitions, copySolutionDefinitions, false);
 		}
+		
+		EdusharingService edusharingService = CoreSpringFactory.getImpl(EdusharingService.class);
+		RepositoryEntry courseEntry = targetCourse.getCourseEnvironment().getCourseGroupManager().getCourseEntry();
+		edusharingService.registerUsages(author, gtaManager.getTasksContainer(targetCourse.getCourseEnvironment(), targetNode), courseEntry);
+		edusharingService.registerUsages(author, gtaManager.getSolutionsContainer(targetCourse.getCourseEnvironment(), targetNode), courseEntry);
 	}
 	
 

@@ -147,15 +147,39 @@ public class EdusharingDispatcherAccessTest extends OlatTestCase {
 		assertThat(isAllowed(admin, new UserSession(), usage)).isFalse();
 	}
 	
+	@Test
+	public void shouldLoadUsageOfAllowedEntry() {
+		RepositoryEntry entry = JunitTestHelper.createAndPersistRepositoryEntry();
+		RepositoryEntry allowedEntry = JunitTestHelper.createAndPersistRepositoryEntry();
+		Identity author = JunitTestHelper.createAndPersistIdentityAsRndUser("es-author");
+		Identity participant = JunitTestHelper.createAndPersistIdentityAsRndUser("es-participant");
+		repositoryService.addRole(participant, allowedEntry, GroupRoles.participant.name());
+		String identifier = random();
+		EdusharingUsage usage = createUsage(author, entry, "node", identifier);
+		EdusharingUsage allowedUsage = createUsage(author, allowedEntry, "node", identifier);
+		
+		assertThat(loadUsage(participant, identifier)).isEqualTo(allowedUsage);
+		assertThat(loadUsage(author, identifier)).isEqualTo(usage);
+		assertThat(loadUsage(author, random())).isNull();
+	}
+	
+	private EdusharingUsage loadUsage(Identity identity, String identifier) {
+		return edusharingDispatcher.loadUsage(identity, securityManager.getRoles(identity), new UserSession(), identifier);
+	}
+	
 	private boolean isAllowed(Identity identity, UserSession usess, EdusharingUsage usage) {
 		return edusharingDispatcher.isAllowed(identity, securityManager.getRoles(identity), usess, usage);
 	}
 	
 	private EdusharingUsage createUsage(Identity identity, OLATResourceable ores, String subPath) {
+		return createUsage(identity, ores, subPath, random());
+	}
+	
+	private EdusharingUsage createUsage(Identity identity, OLATResourceable ores, String subPath, String identifier) {
 		EdusharingUsageImpl usage = new EdusharingUsageImpl();
 		usage.setCreationDate(new Date());
 		usage.setLastModified(usage.getCreationDate());
-		usage.setIdentifier(random());
+		usage.setIdentifier(identifier);
 		usage.setResName(ores.getResourceableTypeName());
 		usage.setResId(ores.getResourceableId());
 		usage.setSubPath(subPath);

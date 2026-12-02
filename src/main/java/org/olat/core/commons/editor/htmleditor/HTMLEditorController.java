@@ -65,6 +65,7 @@ import org.olat.core.util.vfs.VFSItem;
 import org.olat.core.util.vfs.VFSLeaf;
 import org.olat.modules.edusharing.EdusharingFilter;
 import org.olat.modules.edusharing.EdusharingModule;
+import org.olat.modules.edusharing.EdusharingService;
 import org.olat.modules.edusharing.VFSEdusharingProvider;
 import org.olat.user.UserManager;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -143,6 +144,8 @@ public class HTMLEditorController extends FormBasicController implements Activat
 	private UserManager userManager;
 	@Autowired
 	private EdusharingModule edusharingModule;
+	@Autowired
+	private EdusharingService edusharingService;
 	@Autowired
 	private VFSRepositoryService vfsRepositoryService;
 
@@ -584,6 +587,10 @@ public class HTMLEditorController extends FormBasicController implements Activat
 			} catch(IOException e) {
 				logError("", e);
 			}
+		}
+		
+		if (edusharingProvider != null) {
+			edusharingService.registerUsages(getIdentity(), fileLeaf);
 		}
 		
 		// Update last modified date in view

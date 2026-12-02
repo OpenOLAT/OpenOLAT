@@ -40,6 +40,7 @@ import org.olat.course.nodes.CourseNodeHelper;
 import org.olat.course.nodes.GenericCourseNode;
 import org.olat.course.run.userview.UserCourseEnvironment;
 import org.olat.repository.ui.settings.LazyRepositoryEdusharingProvider;
+import org.olat.repository.ui.settings.RepositoryEdusharingProvider;
 
 /**
  * Initial date: 19 July 2021<br>
@@ -115,7 +116,7 @@ public class NodeConfigController extends FormBasicController {
 		descriptionEl.getEditorConfiguration().enableEdusharing(getIdentity(),
 				new LazyRepositoryEdusharingProvider(
 						userCourseEnv.getCourseEditorEnv().getCourseGroupManager().getCourseEntry().getKey(),
-						"course-learning-objectives-" + courseNode.getIdent()));
+						RepositoryEdusharingProvider.SUB_PATH_NODE_DESCRIPTION + courseNode.getIdent()));
 		
 		showAdditionalLink = uifactory.addFormLink("show.additional", "nodeConfigForm.show.additional", null, formLayout, Link.LINK);
 		showAdditionalLink.setIconLeftCSS("o_icon o_icon-lg o_icon_open_togglebox");
@@ -129,7 +130,7 @@ public class NodeConfigController extends FormBasicController {
 		objectivesEl.getEditorConfiguration().enableEdusharing(getIdentity(),
 				new LazyRepositoryEdusharingProvider(
 						userCourseEnv.getCourseEditorEnv().getCourseGroupManager().getCourseEntry().getKey(),
-						"course-objectives-" + courseNode.getIdent()));
+						RepositoryEdusharingProvider.SUB_PATH_NODE_OBJECTIVES + courseNode.getIdent()));
 
 		instructionEl = uifactory.addRichTextElementForStringData("nodeConfigForm.instruction",
 				"nodeConfigForm.instruction", courseNode.getInstruction(), 10, -1, false, null, null, formLayout,
@@ -140,7 +141,7 @@ public class NodeConfigController extends FormBasicController {
 		instructionEl.getEditorConfiguration().enableEdusharing(getIdentity(),
 				new LazyRepositoryEdusharingProvider(
 						userCourseEnv.getCourseEditorEnv().getCourseGroupManager().getCourseEntry().getKey(),
-						"course-instruction-" + courseNode.getIdent()));
+						RepositoryEdusharingProvider.SUB_PATH_NODE_INSTRUCTION + courseNode.getIdent()));
 
 		instructionalDesignEl = uifactory.addRichTextElementForStringData("nodeConfigForm.instructional.design",
 				"nodeConfigForm.instructional.design", courseNode.getInstructionalDesign(), 10, -1, false, null, null,
@@ -151,7 +152,7 @@ public class NodeConfigController extends FormBasicController {
 		instructionalDesignEl.getEditorConfiguration().enableEdusharing(getIdentity(),
 				new LazyRepositoryEdusharingProvider(
 						userCourseEnv.getCourseEditorEnv().getCourseGroupManager().getCourseEntry().getKey(),
-						"course-instructional-design-" + courseNode.getIdent()));
+						RepositoryEdusharingProvider.SUB_PATH_NODE_INSTRUCTIONAL_DESIGN + courseNode.getIdent()));
 
 		FormLayoutContainer buttonLayout = FormLayoutContainer.createButtonLayout("buttonLayout", getTranslator());
 		formLayout.add(buttonLayout);

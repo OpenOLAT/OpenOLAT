@@ -34,6 +34,7 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.util.zip.ZipOutputStream;
 
 import org.apache.logging.log4j.Logger;
+import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.persistence.DBFactory;
 import org.olat.core.commons.services.webdav.servlets.RequestUtil;
 import org.olat.core.gui.media.MediaResource;
@@ -54,6 +55,8 @@ import org.olat.repository.RepositoryManager;
 import org.olat.repository.SharedFolderSecurityCallback;
 import org.olat.resource.OLATResource;
 import org.olat.resource.OLATResourceManager;
+import org.olat.resource.references.Reference;
+import org.olat.resource.references.ReferenceManager;
 
 /**
  * Initial Date:  Aug 29, 2005 <br>
@@ -90,6 +93,19 @@ public class SharedFolderManager {
 		}
 		VFSContainer folder = getSharedFolder(re.getOlatResource());
 		return folder == null ? null : new NamedContainerImpl(name, folder);
+	}
+
+	public void linkToCourse(OLATResourceable course, String softKey) {
+		ReferenceManager referenceManager = CoreSpringFactory.getImpl(ReferenceManager.class);
+		for (Reference ref : referenceManager.getReferences(course)) {
+			if (SHAREDFOLDERREF.equals(ref.getUserdata())) {
+				referenceManager.delete(ref);
+			}
+		}
+		RepositoryEntry sharedFolder = CoreSpringFactory.getImpl(RepositoryManager.class).lookupRepositoryEntryBySoftkey(softKey, false);
+		if (sharedFolder != null) {
+			referenceManager.addReference(course, sharedFolder.getOlatResource(), SHAREDFOLDERREF);
+		}
 	}
 
 	public LocalFolderImpl getSharedFolder(OLATResourceable res) {

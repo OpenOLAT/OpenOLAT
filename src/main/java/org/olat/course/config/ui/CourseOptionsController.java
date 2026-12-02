@@ -87,6 +87,7 @@ import org.olat.course.tree.CourseEditorTreeNode;
 import org.olat.fileresource.types.GlossaryResource;
 import org.olat.fileresource.types.SharedFolderFileResource;
 import org.olat.modules.glossary.GlossaryManager;
+import org.olat.modules.edusharing.EdusharingService;
 import org.olat.modules.sharedfolder.SharedFolderManager;
 import org.olat.repository.RepositoryEntry;
 import org.olat.repository.RepositoryEntryManagedFlag;
@@ -147,6 +148,8 @@ public class CourseOptionsController extends FormBasicController {
 
 	@Autowired
 	private ReferenceManager referenceManager;
+	@Autowired
+	private EdusharingService edusharingService;
 	@Autowired
 	private RepositoryManager repositoryManager;
 	@Autowired
@@ -560,6 +563,7 @@ public class CourseOptionsController extends FormBasicController {
 				ThreadLocalUserActivityLogger.log(LearningResourceLoggingAction.REPOSITORY_ENTRY_PROPERTIES_SHARED_FOLDER_REMOVED,
 						getClass(), LoggingResourceable.wrapBCFile(""));
 			}
+			edusharingService.registerSharedFolderUsages(getIdentity(), entry, newFolderSoftKey);
 		}
 		
 		if (!coachFolderConfigIsSame) {

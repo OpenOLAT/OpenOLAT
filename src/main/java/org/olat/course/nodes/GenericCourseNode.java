@@ -114,10 +114,12 @@ import org.olat.group.BusinessGroupRef;
 import org.olat.group.model.BusinessGroupReference;
 import org.olat.modules.ModuleConfiguration;
 import org.olat.modules.assessment.Role;
+import org.olat.modules.edusharing.EdusharingService;
 import org.olat.modules.grade.GradeService;
 import org.olat.repository.RepositoryEntryImportExportLinkEnum;
 import org.olat.repository.RepositoryEntry;
 import org.olat.repository.ui.author.copy.wizard.CopyCourseContext;
+import org.olat.repository.ui.settings.RepositoryEdusharingProvider;
 
 /**
  * Description:<br>
@@ -538,6 +540,7 @@ public abstract class GenericCourseNode extends GenericNode implements CourseNod
 		postImportCopyExceptionalObligations(envMapper);
 		postCopyGradeScale(sourceCourse.getCourseEnvironment().getCourseGroupManager().getCourseEntry(), getIdent(),
 				course.getCourseEnvironment().getCourseGroupManager().getCourseEntry(), getIdent());
+		registerEdusharingUsages(course, envMapper.getAuthor());
 		
 		if (context != null) {
 			ModuleConfiguration config = getModuleConfiguration();
@@ -596,6 +599,20 @@ public abstract class GenericCourseNode extends GenericNode implements CourseNod
 	public void postImport(File importDirectory, ICourse course, CourseEnvironmentMapper envMapper, Processing processType) {
 		postImportCopyConditions(envMapper);
 		postImportCopyExceptionalObligations(envMapper);
+		registerEdusharingUsages(course, envMapper.getAuthor());
+	}
+	
+	private void registerEdusharingUsages(ICourse course, Identity author) {
+		RepositoryEntry courseEntry = course.getCourseEnvironment().getCourseGroupManager().getCourseEntry();
+		EdusharingService edusharingService = CoreSpringFactory.getImpl(EdusharingService.class);
+		edusharingService.registerUsages(author, getDescription(),
+				new RepositoryEdusharingProvider(courseEntry, RepositoryEdusharingProvider.SUB_PATH_NODE_DESCRIPTION + getIdent()));
+		edusharingService.registerUsages(author, getObjectives(),
+				new RepositoryEdusharingProvider(courseEntry, RepositoryEdusharingProvider.SUB_PATH_NODE_OBJECTIVES + getIdent()));
+		edusharingService.registerUsages(author, getInstruction(),
+				new RepositoryEdusharingProvider(courseEntry, RepositoryEdusharingProvider.SUB_PATH_NODE_INSTRUCTION + getIdent()));
+		edusharingService.registerUsages(author, getInstructionalDesign(),
+				new RepositoryEdusharingProvider(courseEntry, RepositoryEdusharingProvider.SUB_PATH_NODE_INSTRUCTIONAL_DESIGN + getIdent()));
 	}
 	
 	/**
@@ -649,6 +666,7 @@ public abstract class GenericCourseNode extends GenericNode implements CourseNod
 	public void postImportCourseNodes(ICourse course, CourseNode sourceCourseNode, ICourse sourceCourse, ImportSettings settings, CourseEnvironmentMapper envMapper) {
 		postImportCourseNodeConditions(sourceCourseNode, envMapper);
 		postCopyCourseStyleImage(sourceCourse, sourceCourseNode, course, this, envMapper.getAuthor());
+		registerEdusharingUsages(course, envMapper.getAuthor());
 	}
 	
 	protected void postImportCourseNodeConditions(CourseNode sourceCourseNode, CourseEnvironmentMapper envMapper) {

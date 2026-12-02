@@ -91,6 +91,8 @@ import org.olat.course.nodes.cal.CalSecurityCallbackFactory;
 import org.olat.course.nodes.cal.CourseCalendars;
 import org.olat.course.run.userview.UserCourseEnvironment;
 import org.olat.course.run.userview.UserCourseEnvironmentImpl;
+import org.olat.modules.edusharing.EdusharingService;
+import org.olat.modules.sharedfolder.SharedFolderManager;
 import org.olat.modules.gotomeeting.restapi.GoToTrainingWebService;
 import org.olat.modules.invitation.restapi.RepositoryEntryInvitationsWebService;
 import org.olat.modules.lecture.restapi.AbsenceNoticesWebService;
@@ -163,6 +165,8 @@ public class CourseWebService {
 		cc.setMaxAge(-1);
 	}
 	
+	@Autowired
+	private EdusharingService edusharingService;
 	@Autowired
 	private BaseSecurity securityManager;
 	@Autowired
@@ -958,6 +962,7 @@ public class CourseWebService {
 		}
 		if(StringHelper.containsNonWhitespace(sharedFolderSoftkey)) {
 			courseConfig.setSharedFolderSoftkey(sharedFolderSoftkey);
+			linkSharedFolder(editedCourse, sharedFolderSoftkey, request);
 		}
 		
 		if(bigBlueButton != null) {
@@ -1022,6 +1027,7 @@ public class CourseWebService {
 		}
 		if(StringHelper.containsNonWhitespace(configuration.getSharedFolderSoftKey())) {
 			courseConfig.setSharedFolderSoftkey(configuration.getSharedFolderSoftKey());
+			linkSharedFolder(editedCourse, configuration.getSharedFolderSoftKey(), request);
 		}
 		
 		if(configuration.getBigBlueButton() != null) {
@@ -1039,6 +1045,12 @@ public class CourseWebService {
 		
 		CourseConfigVO vo = ObjectFactory.getConfig(editedCourse);
 		return Response.ok(vo).build();
+	}
+	
+	private void linkSharedFolder(ICourse course, String softKey, HttpServletRequest request) {
+		SharedFolderManager.getInstance().linkToCourse(course, softKey);
+		edusharingService.registerSharedFolderUsages(getIdentity(request),
+				course.getCourseEnvironment().getCourseGroupManager().getCourseEntry(), softKey);
 	}
 	
 	/**

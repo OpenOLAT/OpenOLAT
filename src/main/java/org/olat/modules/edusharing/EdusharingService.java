@@ -24,7 +24,10 @@ import java.util.Properties;
 
 import org.olat.core.id.Identity;
 import org.olat.core.id.OLATResourceable;
+import org.olat.core.util.vfs.VFSContainer;
+import org.olat.core.util.vfs.VFSItem;
 import org.olat.modules.edusharing.model.About;
+import org.olat.repository.RepositoryEntry;
 
 /**
  * 
@@ -59,20 +62,26 @@ public interface EdusharingService {
 	public EdusharingResponse getRendered(Identity viewer, EdusharingUsage usage, String version, String width,
 			String height, String language) throws EdusharingException;
 	
-	public String getRenderAsWindowUrl(Ticket ticket, Identity viewer, String identifier, String language);
+	public String getRenderAsWindowUrl(Ticket ticket, Identity viewer, EdusharingUsage usage, String language);
 
 	public EdusharingUsage createUsage(Identity identity, EdusharingHtmlElement element, EdusharingProvider provider)
 			throws EdusharingException;
 	
-	public EdusharingUsage loadUsageByIdentifier(String identifier);
+	public void registerUsages(Identity identity, String html, EdusharingProvider provider);
+	
+	public void registerUsages(Identity identity, VFSContainer container, RepositoryEntry courseEntry);
+	
+	public void registerUsages(Identity identity, VFSItem item);
+	
+	public List<EdusharingUsage> loadUsagesByIdentifier(String identifier);
 
 	public List<EdusharingUsage> loadUsages(OLATResourceable ores, String subPath);
 	
 	public void deleteUsage(EdusharingUsage usage) throws EdusharingException;
 
-	public void deleteUsage(Identity identity, String identifier) throws EdusharingException;
-	
 	public void deleteUsages(EdusharingProvider edusharingProvider);
+	
+	public void registerSharedFolderUsages(Identity identity, RepositoryEntry courseEntry, String sharedFolderSoftKey);
 	
 	public void deleteUsages(OLATResourceable ores, String subPath) throws EdusharingException;
 

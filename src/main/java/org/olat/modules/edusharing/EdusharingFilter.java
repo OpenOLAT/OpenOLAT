@@ -64,7 +64,7 @@ public class EdusharingFilter implements Filter {
 		if (edusharingModule.isEnabled()) {
 			// Get all edu-sharing elements from html
 			List<EdusharingHtmlElement> htmlElements = htmlService.parse(original);
-			Map<String, EdusharingHtmlElement> htmlIdentifierToElement = htmlElements.stream().collect(Collectors.toMap(EdusharingHtmlElement::getIdentifier, u -> u));
+			Map<String, EdusharingHtmlElement> htmlIdentifierToElement = htmlElements.stream().collect(Collectors.toMap(EdusharingHtmlElement::getIdentifier, u -> u, (u1, u2) -> u1));
 			Set<String> htmlIdentifiers = htmlIdentifierToElement.keySet();
 			log.debug("edu-sharing filter identifiers in html: " + htmlIdentifiers.toString());
 			
@@ -84,19 +84,6 @@ public class EdusharingFilter implements Filter {
 				} catch (Exception e) {
 					original = htmlService.deleteNode(original, identifier);
 					log.warn("edu-sharing usage creation failed. identifier=" + identifier + ", resType="
-							+ provider.getOlatResourceable().getResourceableTypeName() + ", resId="
-							+ provider.getOlatResourceable().getResourceableId(), e);
-				}
-			}
-			
-			// delete
-			Collection<String> deleteIdentifiers = new HashSet<>(usageIdentifiers);
-			deleteIdentifiers.removeAll(htmlIdentifiers);
-			for (String identifier: deleteIdentifiers) {
-				try {
-					edusharingService.deleteUsage(identity, identifier);
-				} catch (EdusharingException e) {
-					log.warn("edu-sharing usage deletion failed. identifier=" + identifier + ", resType="
 							+ provider.getOlatResourceable().getResourceableTypeName() + ", resId="
 							+ provider.getOlatResourceable().getResourceableId(), e);
 				}

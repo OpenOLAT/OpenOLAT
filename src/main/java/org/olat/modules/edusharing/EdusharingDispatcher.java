@@ -31,6 +31,7 @@ import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.WritableByteChannel;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
 import java.util.Set;
@@ -314,7 +315,7 @@ public class EdusharingDispatcher implements Dispatcher {
 		Locale locale = ureq.getLocale();
 		String language = locale.getLanguage();
 		
-		EdusharingUsage usage = edusharingService.loadUsageByIdentifier(identifier);
+		EdusharingUsage usage = loadUsage(ureq.getIdentity(), ureq.getUserSession().getRoles(), ureq.getUserSession(), identifier);
 		if (usage != null && !isAllowed(ureq.getIdentity(), ureq.getUserSession().getRoles(), ureq.getUserSession(), usage)) {
 			response.setStatus(HttpServletResponse.SC_FORBIDDEN);
 			return;
@@ -356,7 +357,7 @@ public class EdusharingDispatcher implements Dispatcher {
 	 */
 	private void redirectToFrame(UserRequest ureq, HttpServletResponse response) {
 		String identifier = ureq.getParameter("identifier");
-		EdusharingUsage usage = edusharingService.loadUsageByIdentifier(identifier);
+		EdusharingUsage usage = loadUsage(ureq.getIdentity(), ureq.getUserSession().getRoles(), ureq.getUserSession(), identifier);
 		if (!Settings.isContentDomainNameEnabled() || ureq.getUserSession().isContentDelivery() || usage == null) {
 			response.setStatus(HttpServletResponse.SC_NOT_FOUND);
 			return;
@@ -384,7 +385,7 @@ public class EdusharingDispatcher implements Dispatcher {
 			return;
 		}
 		String identifier = ureq.getParameter("identifier");
-		EdusharingUsage usage = edusharingService.loadUsageByIdentifier(identifier);
+		EdusharingUsage usage = loadUsage(ureq.getIdentity(), ureq.getUserSession().getRoles(), ureq.getUserSession(), identifier);
 		if (usage == null) {
 			response.setStatus(HttpServletResponse.SC_NOT_FOUND);
 			return;
@@ -396,13 +397,21 @@ public class EdusharingDispatcher implements Dispatcher {
 		Ticket ticket = edusharingService.getTicket(ureq.getIdentity());
 		Identity viewer = ureq.getUserSession().getIdentity();
 		String language = ureq.getLocale().getLanguage();
-		String url = edusharingService.getRenderAsWindowUrl(ticket, viewer, identifier, language);
+		String url = edusharingService.getRenderAsWindowUrl(ticket, viewer, usage, language);
 		
 		if (!StringHelper.containsNonWhitespace(url)) {
 			url = edusharingModule.getBaseUrl();
 		}
 		log.debug("edu-sharing go to " + url);
 		DispatcherModule.redirectTo(response, url);
+	}
+	
+	EdusharingUsage loadUsage(Identity identity, Roles roles, UserSession usess, String identifier) {
+		List<EdusharingUsage> usages = edusharingService.loadUsagesByIdentifier(identifier);
+		return usages.stream()
+				.filter(usage -> isAllowed(identity, roles, usess, usage))
+				.findFirst()
+				.orElse(usages.isEmpty()? null: usages.get(0));
 	}
 	
 	/**

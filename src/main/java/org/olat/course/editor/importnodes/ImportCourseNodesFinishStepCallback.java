@@ -22,6 +22,7 @@ package org.olat.course.editor.importnodes;
 import java.util.List;
 
 import org.apache.logging.log4j.Logger;
+import org.olat.core.CoreSpringFactory;
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.control.WindowControl;
 import org.olat.core.gui.control.generic.wizard.Step;
@@ -52,6 +53,7 @@ import org.olat.course.nodes.CourseNodeConfiguration;
 import org.olat.course.nodes.CourseNodeFactory;
 import org.olat.course.nodes.CourseNodeHelper;
 import org.olat.course.tree.CourseEditorTreeNode;
+import org.olat.modules.edusharing.EdusharingService;
 import org.olat.repository.RepositoryEntry;
 
 /**
@@ -121,6 +123,7 @@ public class ImportCourseNodesFinishStepCallback implements StepRunnerCallback {
 		} else if(item instanceof VFSLeaf && targetItem == null) {
 			VFSLeaf targetLeaf = targetParent.createChildLeaf(targetFilename);
 			VFSManager.copyContent((VFSLeaf)item, targetLeaf, true, null);
+			CoreSpringFactory.getImpl(EdusharingService.class).registerUsages(envMapper.getAuthor(), targetLeaf);
 			file.setTargetItem(targetLeaf);
 			handleRenamimgCourseFolderFile(file, targetLeaf, targetCourseFolderCont, envMapper); 
 		}

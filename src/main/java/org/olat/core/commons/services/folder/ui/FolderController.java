@@ -189,6 +189,7 @@ import org.olat.core.util.vfs.filters.VFSSystemItemFilter;
 import org.olat.core.util.vfs.lock.LockInfo;
 import org.olat.course.CoursefolderWebDAVNamedContainer;
 import org.olat.modules.audiovideorecording.AVModule;
+import org.olat.modules.edusharing.EdusharingService;
 import org.olat.search.SearchModule;
 import org.olat.user.UserManager;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -310,6 +311,8 @@ public class FolderController extends FormBasicController implements Activateabl
 
 	@Autowired
 	private FolderModule folderModule;
+	@Autowired
+	private EdusharingService edusharingService;
 	@Autowired
 	private VFSVersionModule vfsVersionModule;
 	@Autowired
@@ -2486,6 +2489,7 @@ public class FolderController extends FormBasicController implements Activateabl
 				}
 				if (vfsStatus == VFSSuccess.SUCCESS) {
 					addEvent.addFilename(vfsItemToCopy.getName());
+					edusharingService.registerUsages(getIdentity(), params.getTargetContainer().resolve(vfsItemToCopy.getName()));
 					if (params.isMove() && !fileIgnored) {
 						vfsItemToCopy.deleteSilently();
 					}

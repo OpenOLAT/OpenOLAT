@@ -300,7 +300,7 @@ public class CourseHandler implements RepositoryHandler {
 		if(course.getCourseConfig().hasCustomSharedFolder()) {
 			if(withLinkedReferences == RepositoryEntryImportExportLinkEnum.WITH_REFERENCE) {
 				importSharedFolder(course, initialAuthor, organisation);
-			} else if(withLinkedReferences == RepositoryEntryImportExportLinkEnum.WITH_SOFT_KEY) {
+			} else {
 				importSharedFolderReference(course);
 			}
 		}

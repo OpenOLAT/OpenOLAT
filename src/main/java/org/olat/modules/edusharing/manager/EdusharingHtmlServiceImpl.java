@@ -21,6 +21,7 @@ package org.olat.modules.edusharing.manager;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -55,6 +56,7 @@ public class EdusharingHtmlServiceImpl implements EdusharingHtmlService {
 		return getNodes(html)
 				.stream()
 				.map(this::getHtmlElement)
+				.filter(Objects::nonNull)
 				.collect(Collectors.toList());
 	}
 	

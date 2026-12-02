@@ -33,6 +33,7 @@ import org.apache.logging.log4j.Logger;
 import org.olat.admin.quota.QuotaConstants;
 import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.vfs.VFSRepositoryService;
+import org.olat.core.id.Identity;
 import org.olat.core.id.IdentityEnvironment;
 import org.olat.core.id.OLATResourceable;
 import org.olat.core.logging.AssertException;
@@ -58,6 +59,8 @@ import org.olat.course.run.environment.CourseEnvironment;
 import org.olat.course.run.environment.CourseEnvironmentImpl;
 import org.olat.course.tree.CourseEditorTreeModel;
 import org.olat.course.tree.CourseEditorTreeNode;
+import org.olat.modules.edusharing.EdusharingModule;
+import org.olat.modules.edusharing.EdusharingService;
 import org.olat.repository.RepositoryEntry;
 import org.olat.repository.RepositoryManager;
 import org.olat.repository.handlers.RepositoryHandlerFactory;
@@ -267,6 +270,7 @@ public class PersistingCourseImpl implements ICourse, OLATResourceable, Serializ
 		CourseEditorTreeModel importedEditorModel = getEditorTreeModel();
 		visit(new NodePostCopyVisitor(envMapper, Processing.editor, this, sourceCourse, null), importedEditorModel.getRootNode());
 		saveEditorTreeModel();
+		registerEdusharingUsages(envMapper.getAuthor());
 	}
 	
 	@Override
@@ -278,6 +282,7 @@ public class PersistingCourseImpl implements ICourse, OLATResourceable, Serializ
 		// Save editor tree model and perform post copy actions
 		visit(new NodePostCopyVisitor(envMapper, Processing.editor, this, sourceCourse, context), editorTreeModel.getRootNode());
 		saveEditorTreeModel();
+		registerEdusharingUsages(envMapper.getAuthor());
 		
 		CourseFactory.openCourseEditSession(getResourceableId());
 		
@@ -313,6 +318,21 @@ public class PersistingCourseImpl implements ICourse, OLATResourceable, Serializ
 		CourseEditorTreeModel importedEditorModel = getEditorTreeModel();
 		visit(new NodePostImportVisitor(importDirectory, this, envMapper, Processing.editor), importedEditorModel.getRootNode());
 		saveEditorTreeModel();
+		registerEdusharingUsages(envMapper.getAuthor());
+	}
+	
+	private void registerEdusharingUsages(Identity author) {
+		if (!CoreSpringFactory.getImpl(EdusharingModule.class).isEnabled()) {
+			return;
+		}
+		
+		EdusharingService edusharingService = CoreSpringFactory.getImpl(EdusharingService.class);
+		RepositoryEntry courseEntry = getCourseEnvironment().getCourseGroupManager().getCourseEntry();
+		edusharingService.registerUsages(author, getIsolatedCourseBaseContainer(), courseEntry);
+		if (courseRootContainer.resolve("gtasks") instanceof VFSContainer tasksContainer) {
+			edusharingService.registerUsages(author, tasksContainer, courseEntry);
+		}
+		edusharingService.registerSharedFolderUsages(author, courseEntry, getCourseConfig().getSharedFolderSoftkey());
 	}
 	
 	private void visit(Visitor visitor, INode node) {

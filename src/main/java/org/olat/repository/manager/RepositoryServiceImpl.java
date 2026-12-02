@@ -85,6 +85,7 @@ import org.olat.modules.assessment.manager.AssessmentEntryDAO;
 import org.olat.modules.curriculum.CurriculumModule;
 import org.olat.modules.curriculum.CurriculumService;
 import org.olat.modules.curriculum.manager.CurriculumElementDAO;
+import org.olat.modules.edusharing.EdusharingService;
 import org.olat.modules.grading.GradingService;
 import org.olat.modules.invitation.manager.InvitationDAO;
 import org.olat.modules.lecture.LectureService;
@@ -121,6 +122,7 @@ import org.olat.repository.model.RepositoryEntryStatusChangedEvent;
 import org.olat.repository.model.RepositoryEntryToGroupRelation;
 import org.olat.repository.model.SearchAuthorRepositoryEntryViewParams;
 import org.olat.repository.model.SearchMyRepositoryEntryViewParams;
+import org.olat.repository.ui.settings.RepositoryEdusharingProvider;
 import org.olat.resource.OLATResource;
 import org.olat.resource.OLATResourceManager;
 import org.olat.resource.accesscontrol.ACService;
@@ -221,6 +223,8 @@ public class RepositoryServiceImpl implements RepositoryService, OrganisationDat
 	private ACOfferDAO acOfferDAO;
 	@Autowired
 	private BusinessGroupRelationDAO businessGroupRelationDao;
+	@Autowired
+	private EdusharingService edusharingService;
 
 	@Override
 	public RepositoryEntry create(Identity initialAuthor, String initialAuthorAlt, String resourceName,
@@ -309,6 +313,8 @@ public class RepositoryServiceImpl implements RepositoryService, OrganisationDat
 			RepositoryEntryToOrganisation toOrganisation = repositoryEntryToOrganisationDao.createRelation(organisation, re, false);
 			re.getOrganisations().add(toOrganisation);
 		}
+		edusharingService.registerUsages(initialAuthor, re.getDescription(),
+				new RepositoryEdusharingProvider(re, RepositoryEdusharingProvider.SUB_PATH_INFO));
 
 		autoAccessManager.grantAccess(re);
 		return re;

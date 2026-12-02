@@ -55,6 +55,7 @@ import org.olat.core.util.vfs.VFSManager;
 import org.olat.core.util.vfs.VFSStatus;
 import org.olat.core.util.vfs.VFSSuccess;
 import org.olat.core.util.vfs.callbacks.VFSSecurityCallback;
+import org.olat.modules.edusharing.EdusharingService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
@@ -71,6 +72,8 @@ public class FileBrowserCopyToController extends BasicController {
 	
 	@Autowired
 	private VFSLockManager vfsLockManager;
+	@Autowired
+	private EdusharingService edusharingService;
 	@Autowired
 	private LicenseModule licenseModule;
 	@Autowired
@@ -161,6 +164,7 @@ public class FileBrowserCopyToController extends BasicController {
 				}
 				if (vfsStatus == VFSSuccess.SUCCESS) {
 					addEvent.addFilename(vfsItemToCopy.getName());
+					edusharingService.registerUsages(getIdentity(), targetContainer.resolve(vfsItemToCopy.getName()));
 				}
 			} else {
 				vfsStatus = VFSSuccess.ERROR_FAILED;

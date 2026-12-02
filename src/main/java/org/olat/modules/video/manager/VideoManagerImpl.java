@@ -1158,7 +1158,7 @@ public class VideoManagerImpl implements VideoManager, RepositoryEntryDataDeleta
 		if (repoentryContainer != null) {
 			// repo metadata
 			RepositoryEntryImportExport importExport = new RepositoryEntryImportExport(repoentryContainer.getBasefile());
-			importExport.setRepoEntryPropertiesFromImport(repoEntry);
+			importExport.setRepoEntryPropertiesFromImport(repoEntry, initialAuthor);
 			// video metadata
 			VFSItem videoMetaFile = repoentryContainer.resolve(FILENAME_VIDEO_METADATA_XML); 
 			if(videoMetaFile instanceof VFSLeaf) {

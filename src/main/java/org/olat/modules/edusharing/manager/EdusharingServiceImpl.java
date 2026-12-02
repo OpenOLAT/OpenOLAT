@@ -19,29 +19,44 @@
  */
 package org.olat.modules.edusharing.manager;
 
+import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import jakarta.annotation.PostConstruct;
 
 import org.apache.logging.log4j.Logger;
+import org.olat.core.commons.modules.bc.FolderConfig;
 import org.olat.core.helpers.Settings;
 import org.olat.core.id.Identity;
 import org.olat.core.id.OLATResourceable;
 import org.olat.core.logging.Tracing;
+import org.olat.core.util.FileUtils;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.cache.CacheWrapper;
 import org.olat.core.util.coordinate.CoordinatorManager;
+import org.olat.core.util.resource.OresHelper;
+import org.olat.core.util.vfs.VFSContainer;
+import org.olat.core.util.vfs.VFSItem;
+import org.olat.core.util.vfs.VFSLeaf;
+import org.olat.core.util.vfs.VFSStatus;
+import org.olat.core.util.vfs.filters.VFSSystemItemFilter;
 import org.olat.course.style.CourseStyleService;
 import org.olat.modules.edusharing.CreateUsageParameter;
 import org.olat.modules.edusharing.EdusharingClient;
 import org.olat.modules.edusharing.EdusharingConversionService;
 import org.olat.modules.edusharing.EdusharingException;
 import org.olat.modules.edusharing.EdusharingHtmlElement;
+import org.olat.modules.edusharing.EdusharingHtmlService;
 import org.olat.modules.edusharing.EdusharingModule;
 import org.olat.modules.edusharing.EdusharingProperties;
 import org.olat.modules.edusharing.EdusharingProvider;
@@ -59,8 +74,15 @@ import org.olat.modules.edusharing.model.EdusharingErrorResponse;
 import org.olat.modules.edusharing.model.TicketImpl;
 import org.olat.modules.edusharing.model.Usage;
 import org.olat.modules.edusharing.model.Usages;
+import org.olat.fileresource.types.SharedFolderFileResource;
+import org.olat.modules.sharedfolder.SharedFolderManager;
 import org.olat.repository.RepositoryEntry;
 import org.olat.repository.RepositoryEntryDataDeletable;
+import org.olat.repository.RepositoryManager;
+import org.olat.repository.ui.settings.RepositoryEdusharingProvider;
+import org.olat.resource.OLATResource;
+import org.olat.resource.OLATResourceManager;
+import org.olat.resource.references.ReferenceManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -74,6 +96,8 @@ import org.springframework.stereotype.Service;
 public class EdusharingServiceImpl implements EdusharingService, RepositoryEntryDataDeletable {
 	
 	private static final Logger log = Tracing.createLoggerFor(EdusharingServiceImpl.class);
+	private static final Pattern COURSE_PATH = Pattern.compile("^/course/(\\d+)/");
+	private static final Pattern SHARED_FOLDER_PATH = Pattern.compile("^/repository/(\\d+)/_sharedfolder_/");
 	
 	@Autowired
 	private EdusharingModule edusharingModule;
@@ -87,6 +111,14 @@ public class EdusharingServiceImpl implements EdusharingService, RepositoryEntry
 	private EdusharingSecurityService securityService;
 	@Autowired
 	private EdusharingUserFactory userFactory;
+	@Autowired
+	private EdusharingHtmlService htmlService;
+	@Autowired
+	private RepositoryManager repositoryManager;
+	@Autowired
+	private ReferenceManager referenceManager;
+	@Autowired
+	private OLATResourceManager resourceManager;
 	@Autowired
 	private CoordinatorManager coordinatorManager;
 	
@@ -232,11 +264,11 @@ public class EdusharingServiceImpl implements EdusharingService, RepositoryEntry
 	}
 
 	@Override
-	public String getRenderAsWindowUrl(Ticket ticket, Identity viewer, String identifier, String language) {
-		EdusharingUsage usage = usageDao.loadByIdentifier(identifier);
+	public String getRenderAsWindowUrl(Ticket ticket, Identity viewer, EdusharingUsage usage, String language) {
 		if (usage == null) {
 			return null;
 		}
+		String identifier = usage.getIdentifier();
 
 		NodeIdentifier nodeIdentifier = conversionService.toNodeIdentifier(usage.getObjectUrl());
 		String courseId = conversionService.toEdusharingCourseId(usage.getOlatResourceable());
@@ -268,24 +300,137 @@ public class EdusharingServiceImpl implements EdusharingService, RepositoryEntry
 	public EdusharingUsage createUsage(Identity identity, EdusharingHtmlElement element, EdusharingProvider provider)
 			throws EdusharingException {
 		OLATResourceable ores = provider.getOlatResourceable();
-		CreateUsageParameter parameter = new CreateUsageParameter(
-				element.getIdentifier(),
-				element.getObjectUrl(),
-				userFactory.getUserIdentifier(identity),
-				conversionService.toEdusharingCourseId(ores),
-				conversionService.toNodeIdentifier(element.getObjectUrl())
-				);
-		client.createUsage(getTicket(identity), parameter);
+		// edu-sharing knows one usage per course and identifier. Further places in the same course reuse it.
+		if (!hasUsage(ores, element.getIdentifier())) {
+			CreateUsageParameter parameter = new CreateUsageParameter(
+					element.getIdentifier(),
+					element.getObjectUrl(),
+					userFactory.getUserIdentifier(identity),
+					conversionService.toEdusharingCourseId(ores),
+					conversionService.toNodeIdentifier(element.getObjectUrl())
+					);
+			client.createUsage(getTicket(identity), parameter);
+		}
 		EdusharingUsage usage = usageDao.create(identity, element, ores, provider.getSubPath());
 		
 		log.debug("edu-sharing usage created for identifier: {}, resType={}, resId={}",
 				element.getIdentifier(), ores.getResourceableTypeName(), ores.getResourceableId());
 		return usage;
 	}
+	
+	private boolean hasUsage(OLATResourceable ores, String identifier) {
+		return usageDao.loadUsagesByIdentifier(identifier).stream()
+				.anyMatch(usage -> OresHelper.equals(usage.getOlatResourceable(), ores));
+	}
 
 	@Override
-	public EdusharingUsage loadUsageByIdentifier(String identifier) {
-		return usageDao.loadByIdentifier(identifier);
+	public void registerUsages(Identity identity, String html, EdusharingProvider provider) {
+		if (!edusharingModule.isEnabled() || identity == null || !StringHelper.containsNonWhitespace(html) || !html.contains("es_identifier")) {
+			return;
+		}
+		
+		OLATResourceable ores = provider.getOlatResourceable();
+		Set<String> usageIdentifiers = usageDao.loadByResoureable(ores, provider.getSubPath()).stream()
+				.map(EdusharingUsage::getIdentifier)
+				.collect(Collectors.toSet());
+		for (EdusharingHtmlElement element : htmlService.parse(html)) {
+			if (usageIdentifiers.add(element.getIdentifier())) {
+				try {
+					createUsage(identity, element, provider);
+				} catch (Exception e) {
+					log.warn("edu-sharing usage registration failed. identifier={}, resType={}, resId={}", element.getIdentifier(),
+							ores.getResourceableTypeName(), ores.getResourceableId(), e);
+				}
+			}
+		}
+	}
+	
+	@Override
+	public void registerUsages(Identity identity, VFSContainer container, RepositoryEntry courseEntry) {
+		if (edusharingModule.isEnabled() && identity != null && container != null && container.exists()) {
+			visitHtmlLeafs(container, leaf -> registerUsages(identity, leaf, courseEntry));
+		}
+	}
+	
+	@Override
+	public void registerUsages(Identity identity, VFSItem item) {
+		if (!edusharingModule.isEnabled() || identity == null || item == null) {
+			return;
+		}
+		
+		for (RepositoryEntry courseEntry : getCourseEntries(item)) {
+			if (item instanceof VFSContainer container) {
+				registerUsages(identity, container, courseEntry);
+			} else if (item instanceof VFSLeaf leaf && isHtml(leaf)) {
+				registerUsages(identity, leaf, courseEntry);
+			}
+		}
+	}
+	
+	private List<RepositoryEntry> getCourseEntries(VFSItem item) {
+		String relPath = item.getRelPath();
+		if (!StringHelper.containsNonWhitespace(relPath)) {
+			return List.of();
+		}
+		
+		Matcher courseMatcher = COURSE_PATH.matcher(relPath);
+		if (courseMatcher.find()) {
+			RepositoryEntry courseEntry = repositoryManager.lookupRepositoryEntry(
+					OresHelper.createOLATResourceableInstance("CourseModule", Long.valueOf(courseMatcher.group(1))), false);
+			return courseEntry != null? List.of(courseEntry): List.of();
+		}
+		Matcher sharedFolderMatcher = SHARED_FOLDER_PATH.matcher(relPath);
+		if (sharedFolderMatcher.find()) {
+			OLATResource sharedFolder = resourceManager.findResourceable(Long.valueOf(sharedFolderMatcher.group(1)), SharedFolderFileResource.TYPE_NAME);
+			return sharedFolder != null? referenceManager.getRepositoryReferencesTo(sharedFolder): List.of();
+		}
+		return List.of();
+	}
+	
+	@Override
+	public void registerSharedFolderUsages(Identity identity, RepositoryEntry courseEntry, String sharedFolderSoftKey) {
+		if (!edusharingModule.isEnabled() || !StringHelper.containsNonWhitespace(sharedFolderSoftKey)) {
+			return;
+		}
+		
+		RepositoryEntry sharedFolderEntry = repositoryManager.lookupRepositoryEntryBySoftkey(sharedFolderSoftKey, false);
+		if (sharedFolderEntry != null) {
+			registerUsages(identity, SharedFolderManager.getInstance().getSharedFolder(sharedFolderEntry.getOlatResource()), courseEntry);
+		}
+	}
+	
+	private void visitHtmlLeafs(VFSContainer container, Consumer<VFSLeaf> visitor) {
+		for (VFSItem item : container.getItems(new VFSSystemItemFilter())) {
+			if (item instanceof VFSContainer childContainer) {
+				visitHtmlLeafs(childContainer, visitor);
+			} else if (item instanceof VFSLeaf leaf && isHtml(leaf)) {
+				visitor.accept(leaf);
+			}
+		}
+	}
+	
+	private boolean isHtml(VFSLeaf leaf) {
+		return leaf.getName().matches("(?i).*\\.html?") && leaf.canMeta() == VFSStatus.YES;
+	}
+	
+	private void registerUsages(Identity identity, VFSLeaf leaf, RepositoryEntry courseEntry) {
+		if (leaf.getSize() > FolderConfig.getMaxEditSizeLimit()) {
+			return;
+		}
+		
+		try {
+			String html = FileUtils.load(leaf.getInputStream(), StandardCharsets.ISO_8859_1.name());
+			if (html.contains("es_identifier")) {
+				registerUsages(identity, html, new RepositoryEdusharingProvider(courseEntry, RepositoryEdusharingProvider.getSubPath(leaf)));
+			}
+		} catch (Exception e) {
+			log.warn("edu-sharing usages of file not registered: {}", leaf.getRelPath(), e);
+		}
+	}
+	
+	@Override
+	public List<EdusharingUsage> loadUsagesByIdentifier(String identifier) {
+		return usageDao.loadUsagesByIdentifier(identifier);
 	}
 
 	@Override
@@ -293,14 +438,6 @@ public class EdusharingServiceImpl implements EdusharingService, RepositoryEntry
 		return usageDao.loadByResoureable(ores, subPath);
 	}
 
-	@Override
-	public void deleteUsage(Identity identity, String identifier) throws EdusharingException {
-		EdusharingUsage usage = usageDao.loadByIdentifier(identifier);
-		if (usage == null) return;
-		
-		deleteUsage(usage);
-	}
-	
 	@Override
 	public void deleteUsage(EdusharingUsage usage) {
 		NodeIdentifier nodeIdentifier = conversionService.toNodeIdentifier(usage.getObjectUrl());

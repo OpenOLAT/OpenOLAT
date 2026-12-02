@@ -75,6 +75,8 @@ import org.olat.course.editor.NodeConfigController;
 import org.olat.course.nodeaccess.NodeAccessType;
 import org.olat.course.nodes.CourseNode;
 import org.olat.course.tree.CourseEditorTreeNode;
+import org.olat.modules.edusharing.EdusharingService;
+import org.olat.modules.sharedfolder.SharedFolderManager;
 import org.olat.modules.taxonomy.TaxonomyLevelRef;
 import org.olat.modules.taxonomy.model.TaxonomyLevelRefImpl;
 import org.olat.repository.RepositoryEntryImportExportLinkEnum;
@@ -126,6 +128,8 @@ public class CoursesWebService {
 
 	private static final String VERSION = "1.0";
 	
+	@Autowired
+	private EdusharingService edusharingService;
 	@Autowired
 	private DB dbInstance;
 	@Autowired
@@ -670,7 +674,7 @@ public class CoursesWebService {
 
 			// copy image if available
 			repositoryManager.copyImage(src, preparedEntry, initialAuthor);
-			ICourse course = prepareCourse(preparedEntry, shortTitle, longTitle, courseConfigVO);
+			ICourse course = prepareCourse(preparedEntry, initialAuthor, shortTitle, longTitle, courseConfigVO);
 			handlerFactory.getRepositoryHandler(src).releaseLock(lockResult);
 			
 			log.info(Tracing.M_AUDIT, "Create course {} from template {}", preparedEntry, src);
@@ -749,13 +753,13 @@ public class CoursesWebService {
 			CourseFactory.createCourse(addedEntry, shortTitle, longTitle);
 			CourseFactory.initNodeAccessType(addedEntry, type);
 			log.info(Tracing.M_AUDIT, "Create course: {}", addedEntry);
-			return prepareCourse(addedEntry, shortTitle, longTitle, courseConfigVO);
+			return prepareCourse(addedEntry, initialAuthor, shortTitle, longTitle, courseConfigVO);
 		} catch (Exception e) {
 			throw new WebApplicationException(e);
 		}
 	}
 
-	private ICourse prepareCourse(RepositoryEntry addedEntry, String shortTitle, String longTitle, CourseConfigVO courseConfigVO) {
+	private ICourse prepareCourse(RepositoryEntry addedEntry, Identity initialAuthor, String shortTitle, String longTitle, CourseConfigVO courseConfigVO) {
 		// set root node title
 		String courseShortTitle = null;
 		if(StringHelper.containsNonWhitespace(shortTitle)) {
@@ -778,6 +782,8 @@ public class CoursesWebService {
 			CourseConfig courseConfig = course.getCourseEnvironment().getCourseConfig();
 			if(StringHelper.containsNonWhitespace(courseConfigVO.getSharedFolderSoftKey())) {
 				courseConfig.setSharedFolderSoftkey(courseConfigVO.getSharedFolderSoftKey());
+				SharedFolderManager.getInstance().linkToCourse(course, courseConfigVO.getSharedFolderSoftKey());
+				edusharingService.registerSharedFolderUsages(initialAuthor, addedEntry, courseConfigVO.getSharedFolderSoftKey());
 			}
 			if(courseConfigVO.getCalendar() != null) {
 				courseConfig.setCalendarEnabled(courseConfigVO.getCalendar().booleanValue());

@@ -1033,6 +1033,7 @@ import org.junit.runners.Suite;
 	org.olat.modules.edusharing.manager.EdusharingHttpClientTest.class,
 	org.olat.modules.edusharing.manager.EdusharingRestClientTest.class,
 	org.olat.modules.edusharing.manager.EdusharingSecurityImplTest.class,
+	org.olat.modules.edusharing.manager.EdusharingServiceImplTest.class,
 	org.olat.modules.fo.WordCountTest.class,
 	org.olat.modules.forms.manager.EvaluationFormMangerImplTest.class,
 	org.olat.modules.forms.manager.RubricStatisticCalculatorTest.class,

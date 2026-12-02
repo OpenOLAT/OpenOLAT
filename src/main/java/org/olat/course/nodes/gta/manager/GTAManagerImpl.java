@@ -112,13 +112,11 @@ import org.olat.modules.assessment.AssessmentEntry;
 import org.olat.modules.assessment.AssessmentService;
 import org.olat.modules.assessment.Role;
 import org.olat.modules.assessment.model.AssessmentEntryStatus;
-import org.olat.modules.edusharing.EdusharingService;
 import org.olat.modules.forms.EvaluationFormSurvey;
 import org.olat.repository.RepositoryEntry;
 import org.olat.repository.RepositoryEntryRef;
 import org.olat.repository.RepositoryEntryRelationType;
 import org.olat.repository.manager.RepositoryEntryRelationDAO;
-import org.olat.repository.ui.settings.LazyRepositoryEdusharingProvider;
 import org.olat.resource.OLATResource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -166,8 +164,6 @@ public class GTAManagerImpl implements GTAManager, DeletableGroupData {
 	private AssessmentService assessmentService;
 	@Autowired
 	private CourseAssessmentService courseAssessmentService;
-	@Autowired
-	private EdusharingService edusharingService;
 	@Autowired
 	private DueDateService dueDateService;
 	@Autowired
@@ -258,7 +254,6 @@ public class GTAManagerImpl implements GTAManager, DeletableGroupData {
 				VFSContainer tasksContainer = getTasksContainer(courseEnv, cNode);
 				VFSItem item = tasksContainer.resolve(removedTask.getFilename());
 				if(item != null) {
-					deleteEdusharingUsages(courseEnv, item);
 					transcodingService.deleteMasterFile(item);
 					item.deleteSilently();
 				}
@@ -267,13 +262,6 @@ public class GTAManagerImpl implements GTAManager, DeletableGroupData {
 		});
 	}
 	
-	private void deleteEdusharingUsages(CourseEnvironment courseEnv, VFSItem item) {
-		Long repositoryEntryKey = courseEnv.getCourseGroupManager().getCourseEntry().getKey();
-		LazyRepositoryEdusharingProvider edusharingProvider = new LazyRepositoryEdusharingProvider(repositoryEntryKey);
-		edusharingProvider.setSubPath(item);
-		edusharingService.deleteUsages(edusharingProvider);
-	}
-
 	@Override
 	public void updateTaskDefinition(String currentFilename, TaskDefinition task, CourseEnvironment courseEnv, GTACourseNode cNode) {
 		syncWithTaskList( courseEnv, cNode, () -> {

@@ -61,8 +61,10 @@ import org.olat.core.util.vfs.VFSContainer;
 import org.olat.core.util.vfs.VFSLeaf;
 import org.olat.core.util.vfs.VFSManager;
 import org.olat.core.util.xml.XStreamHelper;
+import org.olat.modules.edusharing.EdusharingService;
 import org.olat.repository.handlers.RepositoryHandler;
 import org.olat.repository.handlers.RepositoryHandlerFactory;
+import org.olat.repository.ui.settings.RepositoryEdusharingProvider;
 
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.security.ExplicitTypePermission;
@@ -330,7 +332,7 @@ public class RepositoryEntryImportExport {
 			}
 		}
 
-		return setRepoEntryPropertiesFromImport(newEntry);
+		return setRepoEntryPropertiesFromImport(newEntry, initialAuthor);
 	}
 
 	/**
@@ -339,7 +341,7 @@ public class RepositoryEntryImportExport {
 	 * @param newEntry
 	 * @return
 	 */
-	public RepositoryEntry setRepoEntryPropertiesFromImport(RepositoryEntry newEntry) {
+	public RepositoryEntry setRepoEntryPropertiesFromImport(RepositoryEntry newEntry, Identity initialAuthor) {
 		if(!propertiesLoaded) {
 			loadConfiguration();
 		}
@@ -355,6 +357,8 @@ public class RepositoryEntryImportExport {
 			newEntry = repositoryManager.setRuntimeType(newEntry, RepositoryEntryRuntimeType.secureValueOf(repositoryProperties.getRuntimeType(), RepositoryEntryRuntimeType.standalone));
 		}
 		
+		CoreSpringFactory.getImpl(EdusharingService.class).registerUsages(initialAuthor, repositoryProperties.getDescription(),
+				new RepositoryEdusharingProvider(newEntry, RepositoryEdusharingProvider.SUB_PATH_INFO));
 		newEntry = repositoryManager.setDescriptionAndName(newEntry, newEntry.getDisplayname(), null,
 				repositoryProperties.getAuthors(), repositoryProperties.getDescription(), repositoryProperties.getTeaser(),
 				repositoryProperties.getObjectives(), repositoryProperties.getRequirements(),
