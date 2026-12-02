@@ -19,18 +19,25 @@
  */
 package org.olat.modules.coach.reports;
 
+import java.util.List;
+
 import org.olat.basesecurity.GroupRoles;
+import org.olat.basesecurity.IdentityRelationshipService;
+import org.olat.basesecurity.IdentityToIdentityRelation;
 import org.olat.basesecurity.OrganisationRoles;
 import org.olat.basesecurity.OrganisationService;
 import org.olat.core.CoreSpringFactory;
 import org.olat.core.id.Identity;
 import org.olat.core.id.Roles;
 import org.olat.modules.coach.RoleSecurityCallback;
+import org.olat.modules.coach.security.AbsenceReportRightProvider;
+import org.olat.modules.coach.security.InvoicesReportRightProvider;
 import org.olat.modules.coach.security.RoleSecurityCallbackFactory;
 import org.olat.modules.curriculum.CurriculumRoles;
 import org.olat.modules.curriculum.manager.CurriculumDAO;
 import org.olat.modules.curriculum.manager.CurriculumElementDAO;
 import org.olat.repository.manager.RepositoryEntryRelationDAO;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Initial date: 2025-02-04<br>
@@ -58,9 +65,15 @@ public class DefaultReportConfigurationAccessSecurityCallback implements ReportC
 	private boolean showAbsencesReports;
 	private boolean showInvoicesReports;
 	
+	@Autowired
+	private OrganisationService organisationService;
+	@Autowired
+	private IdentityRelationshipService identityRelationsService;
+	
 	public DefaultReportConfigurationAccessSecurityCallback(Identity identity, Roles roles, boolean coachingContext,
-															boolean curriculumContext, boolean curriculumRootContext,
-															OrganisationService organisationService) {
+															boolean curriculumContext, boolean curriculumRootContext) {
+		CoreSpringFactory.autowireObject(this);
+		
 		this.roles = roles;
 		this.coachingContext = coachingContext;
 		this.curriculumContext = curriculumContext;
@@ -107,6 +120,23 @@ public class DefaultReportConfigurationAccessSecurityCallback implements ReportC
 			}
 			if (roleSecurityCallback.canViewInvoicesReport()) {
 				showInvoicesReports = true;
+			}
+		}
+		
+		if (showAbsencesReports && showInvoicesReports) {
+			return; // We got what we came here for, no need for more DB queries.
+		}
+		
+		if(coachingContext) {
+			List<IdentityToIdentityRelation> asSourceRelations = identityRelationsService.getRelationsAsSource(identity);
+			if(!asSourceRelations.isEmpty()) {
+				if(!showAbsencesReports && identityRelationsService.hasRight(identity, AbsenceReportRightProvider.RELATION_RIGHT)) {
+					showAbsencesReports = true;
+				}
+				
+				if (!showInvoicesReports && identityRelationsService.hasRight(identity, InvoicesReportRightProvider.RELATION_RIGHT)) {
+					showInvoicesReports = true;
+				}
 			}
 		}
 	}

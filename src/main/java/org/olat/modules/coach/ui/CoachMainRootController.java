@@ -43,6 +43,8 @@ import org.olat.core.id.context.StateEntry;
 import org.olat.core.logging.activity.ThreadLocalUserActivityLogger;
 import org.olat.core.util.resource.OresHelper;
 import org.olat.modules.coach.model.CoachingSecurity;
+import org.olat.modules.coach.security.AbsenceReportRightProvider;
+import org.olat.modules.coach.security.InvoicesReportRightProvider;
 import org.olat.modules.coach.security.PendingCourseBookingsRightProvider;
 import org.olat.modules.coach.ui.component.SearchEvent;
 import org.olat.modules.coach.ui.component.SearchStateEntry;
@@ -145,8 +147,7 @@ public class CoachMainRootController extends BasicController implements Activate
 		coachAssignmentsAvailable = roles.isAdministrator() || roles.isLearnResourceManager() || roles.isPrincipal();
 		showPeopleView = coachingSec.coach() || coachingSec.masterCoach() || coachingSec.owner() || roles.isPrincipal() || roles.isLineManager()
 				||roles.isEducationManager() || !identityRelationsService.getRelationsAsSource(getIdentity()).isEmpty();
-		showPendingConfirmations = curriculumModule.isEnabled() && accessControlModule.isInvoiceEnabled() && (
-				coachingSec.userRelationSource() || canViewPendingCourseBookings());
+		showPendingConfirmations = curriculumModule.isEnabled() && accessControlModule.isInvoiceEnabled() && canViewPendingCourseBookings();
 		mainVC = createVelocityContainer("coaching");
 		putInitialPanel(mainVC);
 		
@@ -163,7 +164,8 @@ public class CoachMainRootController extends BasicController implements Activate
 	}
 
 	private boolean canViewPendingCourseBookings() {
-		return organisationService.hasOrganisationRight(getIdentity(), PendingCourseBookingsRightProvider.RELATION_RIGHT);
+		return organisationService.hasOrganisationRight(getIdentity(), PendingCourseBookingsRightProvider.RELATION_RIGHT)
+				|| (coachingSec.isUserRelationSource() && coachingSec.userToUserRights().contains(PendingCourseBookingsRightProvider.RELATION_RIGHT));
 	}
 
 	private void initNavigation(UserRequest ureq) {
@@ -181,7 +183,8 @@ public class CoachMainRootController extends BasicController implements Activate
 		pendingConfirmationsButton = OverviewNavigationFactory.createLink("pending.confirmations.menu.title", "pending.confirmations.menu.title", getTranslator(), this, "o_icon_pending_confirmations", "o_sel_coaching_pending_confirmations",
 				showPendingConfirmations);
 		reportsButton = OverviewNavigationFactory.createLink("reports.menu.title", "reports.menu.title", getTranslator(), this, "o_icon_chart_simple", "o_sel_coaching_reports",
-				coachingSec.coach() || coachingSec.masterCoach() || coachingSec.owner() || coachingSec.isLineManager() || coachingSec.isEducationManager());
+				coachingSec.coach() || coachingSec.masterCoach() || coachingSec.owner()
+				|| coachingSec.isLineManager() || coachingSec.isEducationManager() || canUserToUserViewReports());
 		ordersAdminButton = OverviewNavigationFactory.createLink("orders.admin.menu.title", "orders.admin.menu.title", getTranslator(), this, "o_icon_courselog", "o_sel_coaching_orders_admin",
 				(gradingModule.isEnabled() && gradingSec.isGradedResourcesManager()) || coachAssignmentsAvailable);
 		
@@ -200,6 +203,12 @@ public class CoachMainRootController extends BasicController implements Activate
 						OverviewNavigationFactory.createItem(reportsButton, translate("reports.menu.desc"))),
 				OverviewNavigationFactory.createGroup(translate("coaching.administration.title"),
 						OverviewNavigationFactory.createItem(ordersAdminButton, translate("orders.admin.menu.desc")))));
+	}
+	
+	private boolean canUserToUserViewReports() {
+		return coachingSec.isUserRelationSource() 
+			&& (coachingSec.userToUserRights().contains(AbsenceReportRightProvider.RELATION_RIGHT)
+					|| coachingSec.userToUserRights().contains(InvoicesReportRightProvider.RELATION_RIGHT));
 	}
 	
 	private boolean canViewImplementations() {

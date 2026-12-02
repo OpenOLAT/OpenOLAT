@@ -39,6 +39,7 @@ import org.olat.core.util.openxml.OpenXMLWorkbook;
 import org.olat.core.util.openxml.OpenXMLWorksheet;
 import org.olat.core.util.openxml.OpenXMLWorksheet.Row;
 import org.olat.core.util.vfs.LocalFileImpl;
+import org.olat.modules.coach.security.AbsenceReportRightProvider;
 import org.olat.modules.lecture.LectureModule;
 import org.olat.modules.lecture.LectureService;
 import org.olat.modules.lecture.model.LectureBlockIdentityStatistics;
@@ -111,7 +112,8 @@ public class AbsencesReportConfiguration extends TimeBoundReportConfiguration {
 			Identity coach, ReportDateRange range) {
 		LectureService lectureService = CoreSpringFactory.getImpl(LectureService.class);
 		LectureStatisticsSearchParameters params = new LectureStatisticsSearchParameters();
-		params.setLimitToRoles(List.of(OrganisationRoles.linemanager, OrganisationRoles.educationmanager));
+		params.setWithRights(new LectureStatisticsSearchParameters
+				.WithRights(List.of(OrganisationRoles.linemanager, OrganisationRoles.educationmanager), AbsenceReportRightProvider.RELATION_RIGHT));
 		// Lecture blocks which start and end within the range: block.endDate <= toExclusive
 		params.setStartDate(range.from());
 		params.setEndDate(range.toExclusive());

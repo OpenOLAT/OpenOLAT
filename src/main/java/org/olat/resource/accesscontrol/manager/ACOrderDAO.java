@@ -802,19 +802,35 @@ public class ACOrderDAO {
 			sb.append(", user.").append(userPropertyHandler.getName()).append(" as p_").append(userPropertyHandler.getName());
 		}
 		sb.append(" from resourcereservation as reservation");
-		sb.append(" inner join bgroupmember membership on membership.identity.key = reservation.identity.key");
-		sb.append(" inner join organisation org on org.group.key = membership.group.key");
-		sb.append(" inner join organisation rootOrg on org.root.key = rootOrg.key");
-		sb.append(" inner join bgroupmember managerMembership on membership.group.key = managerMembership.group.key");
-		sb.append(" inner join organisationroleright rootOrgR2r on (rootOrgR2r.organisation.key = rootOrg.key and rootOrgR2r.role = managerMembership.role)");
 		sb.append(" inner join acorder o on o.delivery.key = reservation.identity.key");
 		sb.append(" inner join o.parts orderPart");
 		sb.append(" inner join orderPart.lines orderLine");
 		sb.append(" inner join orderLine.offer offer");
 		sb.append(" inner join o.delivery.user user");
-		sb.and().append("managerMembership.identity.key = :identityKey");
-		sb.and().append("rootOrgR2r.right = :right");
-		sb.and().append("reservation.resource.key = offer.resource.key");
+		sb.where().append(" reservation.resource.key = offer.resource.key")
+		  .and()
+		  .append("(")
+		  .append(" exists (select membership.key from bgroupmember membership")
+		  .append("   inner join organisation org on org.group.key = membership.group.key")
+		  .append("   inner join organisation rootOrg on org.root.key = rootOrg.key")
+		  .append("   inner join bgroupmember managerMembership on membership.group.key = managerMembership.group.key")
+		  .append("   inner join organisationroleright rootOrgR2r on (rootOrgR2r.organisation.key = rootOrg.key and rootOrgR2r.role = managerMembership.role)")
+		  .append("   where membership.identity.key = reservation.identity.key")
+		  .append("   and managerMembership.identity.key = :identityKey and rootOrgR2r.right = :right)")
+		  .append(" or")
+		  .append(" exists (select mainMembership.key from bgroupmember mainMembership")
+		  .append("   inner join organisation mainOrg on mainOrg.group.key = mainMembership.group.key")
+		  .append("   inner join bgroupmember mainManagerMembership on mainMembership.group.key = mainManagerMembership.group.key")
+		  .append("   inner join organisationroleright mOrgR2r on (mOrgR2r.organisation.key = mainOrg.key and mOrgR2r.role = mainManagerMembership.role)")
+		  .append("   where mainMembership.identity.key = reservation.identity.key")
+		  .append("   and mainManagerMembership.identity.key = :identityKey and mOrgR2r.right = :right)")
+		  .append(" or")
+		  .append(" exists (select identRel.key from identitytoidentity as identRel")
+		  .append("   inner join identRel.role as relRol")
+		  .append("   inner join relRol.rights as relToRights")
+		  .append("   inner join relToRights.right as relRight")
+		  .append("   where identRel.target.key=reservation.identity.key and identRel.source.key=:identityKey and relRight.right=:right)");
+		sb.append(")");
 
 		return dbInstance.getCurrentEntityManager()
 				.createQuery(sb.toString(), Object[].class)

@@ -21,6 +21,7 @@ package org.olat.basesecurity.manager;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -55,6 +56,7 @@ public class RelationRoleDAO {
 		relationRole.setExternalRef(externalRef);
 		relationRole.setExternalId(externalId);
 		relationRole.setManagedFlags(flags);
+		relationRole.setRights(new HashSet<>());
 		dbInstance.getCurrentEntityManager().persist(relationRole);
 		return relationRole;
 	}

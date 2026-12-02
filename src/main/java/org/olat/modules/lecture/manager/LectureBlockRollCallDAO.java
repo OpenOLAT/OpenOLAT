@@ -815,8 +815,8 @@ public class LectureBlockRollCallDAO {
 		if(identity != null && !params.isParticipant(identity)) {
 			if(params.getLimitToRole() != null) {
 				appendCheckAccess(sb, params.getLimitToRole());
-			} else if(params.getLimitToRoles() != null) {
-				appendCheckAccess(sb, params.getLimitToRoles());
+			} else if(params.getWithRights() != null) {
+				appendCheckAccessWithRights(sb);
 			} else {
 				appendCheckAccess(sb);
 			}
@@ -920,6 +920,13 @@ public class LectureBlockRollCallDAO {
 			List<Long> elementKeys = params.getCurriculumElements().stream()
 					.map(CurriculumElementRef::getKey).collect(Collectors.toList());
 			rawQuery.setParameter("curriculumElementKeys", elementKeys);
+		}
+		if(params.getWithRights() != null) {
+			List<String> managerRoles = params.getWithRights().organisationRoles().stream()
+					.map(OrganisationRoles::name)
+					.toList();
+			rawQuery.setParameter("managerRoles", managerRoles);
+			rawQuery.setParameter("right", params.getWithRights().userToUserRight());
 		}
 		
 		for(Map.Entry<String, Object> entry:queryParams.entrySet()) {
@@ -1054,12 +1061,30 @@ public class LectureBlockRollCallDAO {
 		  .append(" )");
 	}
 
-	private void appendCheckAccess(QueryBuilder sb, List<OrganisationRoles> roles) {
-		sb.append(" and exists (select rel from repoentrytogroup as rel, bgroupmember as membership ")
-				.append("     where re.key=rel.entry.key and membership.group.key=rel.group.key and membership.identity.key=:identityKey")
-				.append("     and membership.role").in(roles.toArray(new OrganisationRoles[roles.size()]))
-				.append("     and re.status ").in(RepositoryEntryStatusEnum.publishedAndClosed())
-				.append(" )");
+	private void appendCheckAccessWithRights(QueryBuilder sb) {
+		sb.append(" and (")
+		  .append(" exists (select membership.key from bgroupmember membership")
+		  .append("   inner join organisation org on org.group.key = membership.group.key")
+		  .append("   inner join organisation rootOrg on org.root.key = rootOrg.key")
+		  .append("   inner join bgroupmember managerMembership on membership.group.key = managerMembership.group.key")
+		  .append("   inner join organisationroleright rootOrgR2r on (rootOrgR2r.organisation.key = rootOrg.key and rootOrgR2r.role = managerMembership.role)")
+		  .append("   where membership.identity.key = ident.key")
+		  .append("   and managerMembership.identity.key=:identityKey and rootOrgR2r.right=:right and managerMembership.role in (:managerRoles))")
+		  .append(" or")
+		  .append(" exists (select mainMembership.key from bgroupmember mainMembership")
+		  .append("   inner join organisation mainOrg on mainOrg.group.key = mainMembership.group.key")
+		  .append("   inner join bgroupmember mainManagerMembership on mainMembership.group.key = mainManagerMembership.group.key")
+		  .append("   inner join organisationroleright mOrgR2r on (mOrgR2r.organisation.key = mainOrg.key and mOrgR2r.role = mainManagerMembership.role)")
+		  .append("   where mainMembership.identity.key = ident.key")
+		  .append("   and mainManagerMembership.identity.key=:identityKey and mOrgR2r.right=:right and mainManagerMembership.role in (:managerRoles))")
+		  .append(" or")
+		  .append(" exists (select identRel.key from identitytoidentity as identRel")
+		  .append("   inner join identRel.role as relRol")
+		  .append("   inner join relRol.rights as relToRights")
+		  .append("   inner join relToRights.right as relRight")
+		  .append("   where identRel.target.key=ident.key and identRel.source.key=:identityKey and relRight.right=:right)");
+		sb.append(")")
+		  .append("and re.status ").in(RepositoryEntryStatusEnum.publishedAndClosed());
 	}
 
 	private void appendUsersStatisticsSearchParams(LectureStatisticsSearchParameters params, Map<String,Object> queryParams,

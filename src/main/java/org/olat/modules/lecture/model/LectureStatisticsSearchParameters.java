@@ -53,7 +53,7 @@ public class LectureStatisticsSearchParameters {
 	
 	private String curriculumSearchString;
 	private OrganisationRoles limitToRole;
-	private List<OrganisationRoles> limitToRoles;
+	private WithRights withRights;
 
 	public String getLogin() {
 		return login;
@@ -183,16 +183,20 @@ public class LectureStatisticsSearchParameters {
 	public OrganisationRoles getLimitToRole() {
 		return limitToRole;
 	}
-
-	public void setLimitToRole(OrganisationRoles limitToRole) {
-		this.limitToRole = limitToRole;
+	
+	public void setLimitToRole(OrganisationRoles role) {
+		this.limitToRole = role;
 	}
 
-	public void setLimitToRoles(List<OrganisationRoles> limitToRoles) {
-		this.limitToRoles = limitToRoles;
+	public WithRights getWithRights() {
+		return withRights;
+	}
+	
+	public void setWithRights(WithRights withRights) {
+		this.withRights = withRights;
 	}
 
-	public List<OrganisationRoles> getLimitToRoles() {
-		return limitToRoles;
+	public record WithRights(List<OrganisationRoles> organisationRoles, String userToUserRight) {
+		//
 	}
 }

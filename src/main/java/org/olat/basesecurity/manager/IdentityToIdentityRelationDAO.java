@@ -123,6 +123,37 @@ public class IdentityToIdentityRelationDAO {
 		return usages != null && !usages.isEmpty() ? usages.get(0) : null;
 	}
 	
+	public boolean hasRight(IdentityRef asSource, String right) {
+		String sb = """
+				select identRel.key from identitytoidentity as identRel
+				inner join identRel.role as relRol
+				inner join relRol.rights as relToRights
+				inner join relToRights.right as relRight
+				where identRel.source.key=:identityKey and relRight.right=:right""";
+		
+		List<Long> usages = dbInstance.getCurrentEntityManager()
+			.createQuery(sb.toString(), Long.class)
+			.setParameter("identityKey", asSource.getKey())
+			.setParameter("right", right)
+			.setFirstResult(0)
+			.setMaxResults(1)
+			.getResultList();
+		return usages != null && !usages.isEmpty() && usages.get(0) != null && usages.get(0).longValue() > 0L;
+	}
+	
+	public List<String> getRights(IdentityRef asSource) {
+		String sb = """
+				select distinct relRight.right from identitytoidentity as identRel
+				inner join identRel.role as relRol
+				inner join relRol.rights as relToRights
+				inner join relToRights.right as relRight
+				where identRel.source.key=:identityKey""";
+		return dbInstance.getCurrentEntityManager()
+			.createQuery(sb.toString(), String.class)
+			.setParameter("identityKey", asSource.getKey())
+			.getResultList();
+	}
+	
 	public List<IdentityToIdentityRelation> getRelationsAsSource(IdentityRef source) {
 		StringBuilder sb = new StringBuilder(256);
 		sb.append("select identRel from identitytoidentity as identRel")

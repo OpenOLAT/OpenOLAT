@@ -192,6 +192,21 @@ public class IdentityRelationshipServiceImpl implements IdentityRelationshipServ
 	}
 
 	@Override
+	public boolean hasRelationsAsSource(IdentityRef source) {
+		return identityRelationshipDao.hasRelationsAsSource(source);
+	}
+
+	@Override
+	public boolean hasRight(IdentityRef asSource, String right) {
+		return identityRelationshipDao.hasRight(asSource, right);
+	}
+	
+	@Override
+	public List<String> getRights(IdentityRef asSource) {
+		return identityRelationshipDao.getRights(asSource);
+	}
+
+	@Override
 	public void deleteRelation(IdentityToIdentityRelation relation) {
 		identityRelationshipDao.removeRelation(relation);
 	}

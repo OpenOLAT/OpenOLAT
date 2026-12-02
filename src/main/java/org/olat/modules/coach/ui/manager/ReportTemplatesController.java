@@ -24,7 +24,6 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 
-import org.olat.basesecurity.OrganisationService;
 import org.olat.core.commons.services.export.ArchiveType;
 import org.olat.core.commons.services.export.ExportManager;
 import org.olat.core.gui.UserRequest;
@@ -87,9 +86,6 @@ public class ReportTemplatesController extends FormBasicController {
 
 	@Autowired
 	private List<ReportConfiguration> reportConfigurations;
-
-	@Autowired
-	private OrganisationService organisationService;
 	
 	@Autowired
 	private ExportManager exportManager;
@@ -98,7 +94,7 @@ public class ReportTemplatesController extends FormBasicController {
 		super(ureq, wControl, "report_templates");
 		this.helpUrl = helpUrl;
 		secContext = new DefaultReportConfigurationAccessSecurityCallback(getIdentity(), 
-				ureq.getUserSession().getRoles(), true, false, false, organisationService);
+				ureq.getUserSession().getRoles(), true, false, false);
 
 		initForm(ureq);
 		loadModel();
@@ -116,7 +112,7 @@ public class ReportTemplatesController extends FormBasicController {
 		super(ureq, wControl, "report_templates", translator);
 		this.helpUrl = helpUrl;
 		secContext = new DefaultReportConfigurationAccessSecurityCallback(getIdentity(),
-				ureq.getUserSession().getRoles(), false, true, curriculumRootContext, organisationService);
+				ureq.getUserSession().getRoles(), false, true, curriculumRootContext);
 
 		initForm(ureq);
 		loadModel();

@@ -81,5 +81,11 @@ public interface IdentityRelationshipService {
 	public List<IdentityToIdentityRelation> getRelationsAsSource(IdentityRef asSource);
 	
 	public List<IdentityToIdentityRelation> getRelationsAsTarget(IdentityRef asTarget, RelationSearchParams searchParams);
+	
+	public boolean hasRelationsAsSource(IdentityRef source);
+	
+	public boolean hasRight(IdentityRef asSource, String right);
+	
+	public List<String> getRights(IdentityRef asSource);
 
 }
