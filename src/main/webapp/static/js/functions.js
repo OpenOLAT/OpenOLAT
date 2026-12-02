@@ -1675,7 +1675,7 @@ function o_popover(id, contentId, loc) {
     	html: true,
     	sanitize: false,
     	trigger: 'click',
-    	container: 'body',
+    	container: jQuery('#' + id).closest('dialog').get(0) || 'body',
     	content: function() { return jQuery('#' + contentId).clone().html(); }
 	}).on('shown.bs.popover', function () {
 		const clickListener = function (e) {
@@ -1697,7 +1697,7 @@ function o_popoverWithTitle(id, contentId, title, loc) {
     	sanitize: false,
     	title: title,
     	trigger: 'click',
-    	container: 'body',
+    	container: jQuery('#' + id).closest('dialog').get(0) || 'body',
     	content: function() { return jQuery('#' + contentId).clone().html(); }
 	});
 	popover.on('shown.bs.popover', function () {
