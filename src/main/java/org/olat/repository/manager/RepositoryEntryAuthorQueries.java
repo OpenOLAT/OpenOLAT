@@ -278,7 +278,7 @@ public class RepositoryEntryAuthorQueries {
 			sb.append("  where license.resId=res.resId and license.resName=res.resName");
 			sb.append("    and license.licenseType.key in (:licenseTypeKeys))");
 		}
-		if (params.isEntryOrganisationsDefined()) {
+		if (params.isEntryOrganisationsDefined() && !params.isOwned() && !params.isShared()) {
 			sb.append(" and exists (select reToOrg.key from repoentrytoorganisation as reToOrg")
 			  .append("  where reToOrg.entry.key=v.key and reToOrg.organisation.key in (:organisationKeys))");
 		}
@@ -478,7 +478,7 @@ public class RepositoryEntryAuthorQueries {
 		if (params.isLicenseTypeDefined()) {
 			dbQuery.setParameter("licenseTypeKeys", params.getLicenseTypeKeys());
 		}
-		if(params.isEntryOrganisationsDefined()) {
+		if(params.isEntryOrganisationsDefined() && !params.isOwned() && !params.isShared()) {
 			List<Long> organisationKeys = params.getEntryOrganisation().stream()
 					.map(OrganisationRef::getKey).collect(Collectors.toList());
 			dbQuery.setParameter("organisationKeys", organisationKeys);
