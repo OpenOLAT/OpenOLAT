@@ -150,7 +150,7 @@ public class RepositoryEntryInfoCardController extends FormBasicController {
 		
 		String executionPeriod = null;
 		if (StringHelper.containsNonWhitespace(lifecycle.getLabel())) {
-			executionPeriod = StringHelper.escapeHtml(lifecycle.getLabel());
+			executionPeriod = lifecycle.getLabel();
 		} else if (StringHelper.containsNonWhitespace(lifecycle.getSoftKey())) {
 			executionPeriod = lifecycle.getSoftKey();
 		} else {

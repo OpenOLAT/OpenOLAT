@@ -68,7 +68,7 @@ public class CorrectionIdentityRepositoryEntryPrintController extends Repository
 	}
 
 	private void addCourseNode(FormLayoutContainer itemsCont) {
-		uifactory.addStaticTextElement("print.course.node", courseNode.getLongTitle(), itemsCont);
+		uifactory.addStaticTextElement("print.course.node", StringHelper.escapeHtml(courseNode.getLongTitle()), itemsCont);
 	}
 
 	private void addTest(FormLayoutContainer itemsCont) {
