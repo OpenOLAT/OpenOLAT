@@ -49,6 +49,7 @@ import org.olat.core.gui.control.Event;
 import org.olat.core.gui.control.WindowControl;
 import org.olat.core.gui.control.controller.BasicController;
 import org.olat.core.gui.control.generic.closablewrapper.CloseableModalController;
+import org.olat.core.gui.control.generic.closablewrapper.FooterModalController;
 import org.olat.core.gui.control.generic.modal.DialogBoxController;
 import org.olat.core.gui.control.generic.modal.DialogBoxUIFactory;
 import org.olat.core.id.Organisation;
@@ -62,6 +63,7 @@ import org.olat.core.util.vfs.VFSSuccess;
 import org.olat.core.util.vfs.filters.VFSItemFilter;
 import org.olat.core.util.vfs.filters.VFSSystemItemFilter;
 import org.olat.course.ICourse;
+import org.olat.course.editor.CourseNodeReferenceProvider;
 import org.olat.course.editor.NodeEditController;
 import org.olat.course.groupsandrights.CourseGroupManager;
 import org.olat.course.noderight.ui.NodeRightsController;
@@ -80,6 +82,8 @@ import org.olat.repository.RepositoryService;
 import org.olat.repository.controllers.ReferencableEntriesSearchController;
 import org.olat.repository.handlers.VideoHandler;
 import org.olat.repository.manager.RepositoryEntryLicenseHandler;
+import org.olat.repository.ui.EmptyScreenData;
+import org.olat.repository.ui.RepositoryEntrySelectionController;
 import org.olat.resource.OLATResource;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -110,7 +114,8 @@ public class DocumentConfigController extends BasicController {
 	private NodeRightsController documentRightsCtrl;
 	private DocumentSelectionController selectionCtrl;
 	private FileChooserController fileChooserCtr;
-	private ReferencableEntriesSearchController repoSearchCtrl;
+	private FooterModalController footerCmc;
+	private RepositoryEntrySelectionController selectionRepoCtrl;
 	private CreateDocumentController createCtrl;
 	private DialogBoxController copyToCourseCtrl;
 	private CopyToRepositoryController copyToRepositoryCtrl;
@@ -238,14 +243,14 @@ public class DocumentConfigController extends BasicController {
 				}
 			}
 			cleanUp();
-		} else if (repoSearchCtrl == source) {
+		} else if (selectionRepoCtrl == source) {
 			if (event == ReferencableEntriesSearchController.EVENT_REPOSITORY_ENTRY_SELECTED) {
-				RepositoryEntry entry = repoSearchCtrl.getSelectedEntry();
-				deactivateCmc();
+				RepositoryEntry entry = selectionRepoCtrl.getSelectedEntry();
+				deactivateFooterCmc();
 				cleanUp();
 				doAskCopyToCourse(ureq, entry);
 			} else {
-				deactivateCmc();
+				deactivateFooterCmc();
 				cleanUp();
 			}
 		} else if (source == copyToRepositoryCtrl) {
@@ -288,7 +293,7 @@ public class DocumentConfigController extends BasicController {
 			}
 			deactivateCmc();
 			cleanUp();
-		} else if (source == cmc) {
+		} else if (source == cmc || source == footerCmc) {
 			deactivateCmc();
 			cleanUp();
 		}
@@ -300,22 +305,30 @@ public class DocumentConfigController extends BasicController {
 			cmc.deactivate();
 		}
 	}
-	
+
+	private void deactivateFooterCmc() {
+		if (footerCmc != null) {
+			footerCmc.deactivate();
+		}
+	}
+
 	private void cleanUp() {
 		removeAsListenerAndDispose(copyToRepositoryCtrl);
 		removeAsListenerAndDispose(copyToCourseCtrl);
-		removeAsListenerAndDispose(repoSearchCtrl);
+		removeAsListenerAndDispose(selectionRepoCtrl);
 		removeAsListenerAndDispose(fileChooserCtr);
 		removeAsListenerAndDispose(metadataCtrl);
 		removeAsListenerAndDispose(createCtrl);
 		removeAsListenerAndDispose(cmc);
+		removeAsListenerAndDispose(footerCmc);
 		copyToRepositoryCtrl = null;
 		copyToCourseCtrl = null;
-		repoSearchCtrl = null;
+		selectionRepoCtrl = null;
 		fileChooserCtr = null;
 		metadataCtrl = null;
 		createCtrl = null;
 		cmc = null;
+		footerCmc = null;
 	}
 
 	private void updateUI(UserRequest ureq) {
@@ -373,15 +386,51 @@ public class DocumentConfigController extends BasicController {
 	}
 
 	private void doSelectRepositoryEntry(UserRequest ureq) {
+		removeAsListenerAndDispose(footerCmc);
+		removeAsListenerAndDispose(selectionRepoCtrl);
+
+		List<String> resourceTypes = List.of(FILE_TYPES);
 		List<Organisation> defaultOrganisations = repositoryService.getOrganisations(courseEntry);
-		repoSearchCtrl = new ReferencableEntriesSearchController(getWindowControl(), ureq,
-				FILE_TYPES, defaultOrganisations, translate("select"));
-		listenTo(repoSearchCtrl);
-		
-		cmc = new CloseableModalController(getWindowControl(), translate("close"), repoSearchCtrl.getInitialComponent(),
-				true, translate("config.select.title"));
-		listenTo(cmc);
-		cmc.activate();
+		CourseNodeReferenceProvider referenceProvider = new CourseNodeReferenceProvider(repositoryService,
+				resourceTypes, defaultOrganisations, null, translate("config.select.title"), null) {
+			@Override
+			public boolean useNewSelectionDialog() {
+				return true;
+			}
+
+			@Override
+			public String getMyTabLabel() {
+				return translate("my.documents");
+			}
+
+			@Override
+			public EmptyScreenData getEmptyScreenDataForNoEntriesYet() {
+				return new EmptyScreenData("o_icon_file",
+						translate("select.no.document.yet"),
+						translate("select.no.document.yet.hint"));
+			}
+
+			@Override
+			public EmptyScreenData getEmptyScreenDataForNoEntriesInView() {
+				return new EmptyScreenData("o_icon_file",
+						translate("select.no.documents.in.view"),
+						translate("select.no.documents.in.view.hint"));
+			}
+
+			@Override
+			public String getEnterSearchTermMessage() {
+				return translate("select.enter.search.term");
+			}
+		};
+
+		String tableId = "document-selection-v1";
+		selectionRepoCtrl = new RepositoryEntrySelectionController(ureq, getWindowControl(), tableId,
+				resourceTypes, defaultOrganisations, referenceProvider);
+		listenTo(selectionRepoCtrl);
+		footerCmc = new FooterModalController(getWindowControl(), translate("close"), selectionRepoCtrl.getBodyComponent(),
+				selectionRepoCtrl.getFooterComponent(), translate("config.select.title"));
+		listenTo(footerCmc);
+		footerCmc.activate();
 	}
 	
 	private boolean acceptFile(File file, String fileName) {
