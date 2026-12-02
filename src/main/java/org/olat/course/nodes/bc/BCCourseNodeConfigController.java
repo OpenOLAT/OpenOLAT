@@ -19,16 +19,10 @@
  */
 package org.olat.course.nodes.bc;
 
-import java.io.File;
-
 import org.olat.admin.quota.QuotaConstants;
-import org.olat.core.commons.modules.bc.FolderConfig;
 import org.olat.core.commons.services.folder.ui.FolderController;
 import org.olat.core.commons.services.folder.ui.FolderControllerConfig;
 import org.olat.core.commons.services.folder.ui.FolderEmailFilter;
-import org.olat.core.commons.services.notifications.NotificationsManager;
-import org.olat.core.commons.services.notifications.PublisherData;
-import org.olat.core.commons.services.notifications.SubscriptionContext;
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.Component;
 import org.olat.core.gui.components.form.flexible.FormItem;
@@ -47,7 +41,6 @@ import org.olat.core.gui.control.Event;
 import org.olat.core.gui.control.WindowControl;
 import org.olat.core.gui.control.generic.closablewrapper.CloseableModalController;
 import org.olat.core.util.StringHelper;
-import org.olat.core.util.resource.OresHelper;
 import org.olat.core.util.vfs.Quota;
 import org.olat.core.util.vfs.QuotaManager;
 import org.olat.core.util.vfs.VFSContainer;
@@ -56,7 +49,6 @@ import org.olat.core.util.vfs.VFSManager;
 import org.olat.core.util.vfs.callbacks.FullAccessWithQuotaCallback;
 import org.olat.core.util.vfs.callbacks.ReadOnlyCallback;
 import org.olat.core.util.vfs.callbacks.VFSSecurityCallback;
-import org.olat.course.CourseModule;
 import org.olat.course.ICourse;
 import org.olat.course.editor.NodeEditController;
 import org.olat.course.nodes.BCCourseNode;
@@ -74,6 +66,7 @@ public class BCCourseNodeConfigController extends FormBasicController {
 			.withDisplayWebDAVLinkEnabled(false)
 			.withSearchEnabled(false)
 			.withMail(FolderEmailFilter.never)
+			.withDisplaySubscription(false)
 			.build();
 	
 	private SingleSelection folderTargetChoose;
@@ -96,8 +89,6 @@ public class BCCourseNodeConfigController extends FormBasicController {
 	
 	@Autowired
 	private QuotaManager quotaManager;
-	@Autowired
-	private NotificationsManager notifManager;
 	
 	public BCCourseNodeConfigController(UserRequest ureq, WindowControl wControl, BreadcrumbPanel stackPanel,
 			BCCourseNode bcNode, ICourse course) {
@@ -239,8 +230,6 @@ public class BCCourseNodeConfigController extends FormBasicController {
 				cmc.deactivate();
 				SelectFolderEvent sfe = (SelectFolderEvent)event;
 				String subpath = sfe.getSubpath();
-				VFSContainer selectedContainer = (VFSContainer) course.getCourseFolderContainer().resolve(subpath);
-				updatePublisher(selectedContainer);
 				moduleConfig.setStringValue(BCCourseNode.CONFIG_SUBPATH, subpath);
 				subPath.setValue(subpath);
 				fireEvent(ureq, NodeEditController.NODECONFIG_CHANGED_EVENT);
@@ -256,9 +245,6 @@ public class BCCourseNodeConfigController extends FormBasicController {
 				SelectFolderEvent sfe = (SelectFolderEvent)event;
 				String subpath = sfe.getSubpath();
 				subPath.setValue(subpath);
-
-				VFSContainer selectedContainer = (VFSContainer) course.getCourseFolderContainer().resolve(subpath);
-				updatePublisher(selectedContainer);
 				moduleConfig.setStringValue(BCCourseNode.CONFIG_SUBPATH, subpath);
 				fireEvent(ureq, NodeEditController.NODECONFIG_CHANGED_EVENT);
 			}
@@ -301,17 +287,6 @@ public class BCCourseNodeConfigController extends FormBasicController {
 		chooseForm = null;
 		folderCtrl = null;
 		cmc = null;
-	}
-
-	private void updatePublisher(VFSContainer container){
-		File realFile = VFSManager.getRealFile(container);
-		String relPath = new File(FolderConfig.getCanonicalRoot()).toPath().relativize(realFile.toPath()).toString();
-		SubscriptionContext nodefolderSubContext = CourseModule.createSubscriptionContext(course.getCourseEnvironment(), node);
-
-		String businessPath = getWindowControl().getBusinessControl().getAsString();
-		String data = "/" + relPath;
-		PublisherData pdata = new PublisherData(OresHelper.calculateTypeName(BCCourseNode.class), data, businessPath);
-		notifManager.updatePublisherData(nodefolderSubContext, pdata);
 	}
 	
 	private void doOpenFolder(UserRequest ureq) {
