@@ -141,21 +141,29 @@ public class CoreSpringFactory implements ServletContextAware, BeanFactoryAware 
 			return null;
 		}
 		
-		if(idToBeans.containsKey(interfaceClass)) {
-			String id = idToBeans.get(interfaceClass);
-			T bean = (T)context.getBean(id);
-			if(bean != null) {
-				return bean;
+		String beanName = idToBeans.computeIfAbsent(interfaceClass, (ic) -> {
+			String guessedName = guessBeanName(ic);
+			if(context.containsBean(guessedName) && context.isTypeMatch(guessedName, ic)) {
+				return guessedName;
 			}
-		}
+			String[] m = context.getBeanNamesForType(ic);
+			if (m != null && m.length == 1)  {
+				return m[0];
+			}
+			return null;
+		});
 		
-		String[] m = context.getBeanNamesForType(interfaceClass);
-		if (m != null && m.length == 1)  {
-			String name = m[0];
-			idToBeans.put(interfaceClass, name);
-			return (T)context.getBean(name);
+		if(beanName != null) {
+			return (T)context.getBean(beanName);
 		}
-		throw new OLATRuntimeException("found " + (m == null ? "all" : m.length) + " bean(s) for: "+ interfaceClass +". Calling this method should only find one bean!", null);
+		throw new OLATRuntimeException("found zero or several bean(s) for: "+ interfaceClass +". Calling this method should only find one bean!", null);
+	}
+	
+	private static final String guessBeanName(Class<?> interfaceClass) {
+		String interfaceName = interfaceClass.getSimpleName();
+		String prefix = interfaceName.substring(0, 1).toLowerCase();
+		String suffix = interfaceName.substring(1, interfaceName.length());
+		return prefix.concat(suffix);
 	}
 
 	/**
