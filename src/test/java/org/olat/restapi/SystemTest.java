@@ -26,9 +26,11 @@ import static org.junit.Assert.assertTrue;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.stream.IntStream;
 
 import org.junit.Assert;
 import org.junit.Test;
+import org.olat.admin.sysinfo.manager.SessionStatsManager;
 import org.olat.core.util.StringHelper;
 import org.olat.restapi.system.vo.ClasseStatisticsVO;
 import org.olat.restapi.system.vo.DatabaseVO;
@@ -51,6 +53,7 @@ import org.olat.restapi.system.vo.ThreadsVO;
 import org.olat.restapi.system.vo.UserStatisticsVO;
 import org.olat.restapi.system.vo.VFSStatsVO;
 import org.olat.test.OlatRestTestCase;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -62,6 +65,9 @@ import org.olat.test.OlatRestTestCase;
  * @author srosse, stephane.rosse@frentix.com, http://www.frentix.com
  */
 public class SystemTest extends OlatRestTestCase {
+	
+	@Autowired
+	private SessionStatsManager sessionStatsManager;
 	
 	@Test
 	public void testMonitoringStatus() throws IOException, URISyntaxException, InterruptedException {
@@ -161,6 +167,32 @@ public class SystemTest extends OlatRestTestCase {
 		assertEquals(sessionInfos.getMcpCount(), sessionInfos.getSecureMcpCount());
 		
 		conn.close();	
+	}
+	
+	@Test
+	public void testSystemSessionsClicksAndPolls() throws IOException, URISyntaxException, InterruptedException {
+		RestConnection conn = new RestConnection("administrator", "openolat");
+		URI systemUri = conn.getContextURI().path("system").path("monitoring").path("openolat").path("sessions").build();
+		
+		sessionStatsManager.takeSample();
+		IntStream.range(0, 10000).forEach(i -> sessionStatsManager.incrementAuthenticatedClick());
+		IntStream.range(0, 100).forEach(i -> sessionStatsManager.incrementRequest());
+		sessionStatsManager.takeSample();
+		
+		SessionsVO clickInfos = conn.get(systemUri, SessionsVO.class);
+		assertTrue(clickInfos.getAuthenticatedClickCountLastMinute() > clickInfos.getAuthenticatedPollCountLastMinute());
+		assertTrue(clickInfos.getAuthenticatedClickCountLastFiveMinutes() > clickInfos.getAuthenticatedPollCountLastFiveMinutes());
+		assertTrue(clickInfos.getRequestLastMinute() > 0);
+		assertTrue(clickInfos.getRequestLastFiveMinutes() > 0);
+		
+		IntStream.range(0, 30000).forEach(i -> sessionStatsManager.incrementAuthenticatedPollerClick());
+		sessionStatsManager.takeSample();
+		
+		SessionsVO pollInfos = conn.get(systemUri, SessionsVO.class);
+		assertTrue(pollInfos.getAuthenticatedPollCountLastMinute() > pollInfos.getAuthenticatedClickCountLastMinute());
+		assertTrue(pollInfos.getAuthenticatedPollCountLastFiveMinutes() > pollInfos.getAuthenticatedClickCountLastFiveMinutes());
+		
+		conn.close();
 	}
 	
 	@Test
