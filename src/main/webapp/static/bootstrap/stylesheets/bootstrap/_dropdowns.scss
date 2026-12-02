@@ -43,12 +43,11 @@
     font-size: $font-size-base;
     text-align: left; // Ensures proper alignment if parent has it changed (e.g., modal footer)
     list-style: none;
-    background-color: $dropdown-bg;
+    background-color: var(--o-bg-raised);
     background-clip: padding-box;
-    border: 1px solid $dropdown-fallback-border; // IE8 fallback
-    border: 1px solid $dropdown-border;
+    border: 1px solid var(--o-dropdown-border);
     border-radius: $border-radius-base;
-    @include box-shadow(0 6px 12px rgba(0, 0, 0, .175));
+    // the shadow: _dropdown.scss
 
     // Aligns the dropdown menu to right
     //
@@ -60,7 +59,7 @@
 
     // Dividers (basically an hr) within the dropdown
     .divider {
-      @include nav-divider($dropdown-divider-bg);
+      @include nav-divider(var(--o-dropdown-divider));
     }
 
     // Links within the dropdown menu
@@ -70,14 +69,14 @@
       clear: both;
       font-weight: 400;
       line-height: $line-height-base;
-      color: $dropdown-link-color;
+      color: var(--o-dropdown-link);
       white-space: nowrap; // prevent links from randomly breaking onto new lines
 
       &:hover,
       &:focus {
-        color: $dropdown-link-hover-color;
+        color: var(--o-dropdown-link-hover);
         text-decoration: none;
-        background-color: $dropdown-link-hover-bg;
+        background-color: var(--o-dropdown-link-hover-bg);
       }
     }
   }
@@ -87,9 +86,9 @@
     &,
     &:hover,
     &:focus {
-      color: $dropdown-link-active-color;
+      color: var(--o-dropdown-link-active);
       text-decoration: none;
-      background-color: $dropdown-link-active-bg;
+      background-color: var(--o-dropdown-link-active-bg);
       outline: 0;
     }
   }
@@ -102,7 +101,7 @@
     &,
     &:hover,
     &:focus {
-      color: $dropdown-link-disabled-color;
+      color: var(--o-dropdown-link-disabled);
     }
 
     // Nuke hover/focus effects
@@ -154,7 +153,7 @@
     padding: 3px 20px;
     font-size: $font-size-small;
     line-height: $line-height-base;
-    color: $dropdown-header-color;
+    color: var(--o-dropdown-header);
     white-space: nowrap; // as with > li > a
   }
 

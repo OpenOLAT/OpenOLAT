@@ -10,7 +10,7 @@
     padding-bottom: $jumbotron-padding;
     margin-bottom: $jumbotron-padding;
     color: $jumbotron-color;
-    background-color: $jumbotron-bg;
+    background-color: var(--o-jumbotron-bg);
 
     h1,
     .h1 {
@@ -24,7 +24,7 @@
     }
 
     > hr {
-      border-top-color: o-darker($jumbotron-bg, 10%);
+      border-top-color: var(--o-jumbotron-bg-edge);
     }
 
     .container &,

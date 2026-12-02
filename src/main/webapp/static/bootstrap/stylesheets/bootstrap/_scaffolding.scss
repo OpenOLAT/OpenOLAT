@@ -23,15 +23,15 @@
 
   html {
     font-size: 10px;
-    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     font-family: $font-family-base;
     font-size: $font-size-base;
     line-height: $line-height-base;
-    color: $text-color;
-    background-color: $body-bg;
+    color: var(--o-text);
+    background-color: var(--o-bg);
   }
 
   // Reset fonts for relevant elements
@@ -48,12 +48,12 @@
   // Links
   .o_link, %o_link,
   a {
-    color: $link-color;
+    color: var(--o-link);
     text-decoration: none;
 
     &:hover,
     &:focus {
-      color: $link-hover-color;
+      color: var(--o-link-hover);
       text-decoration: $link-hover-decoration;
     }
 
@@ -95,8 +95,8 @@
   .img-thumbnail {
     padding: $thumbnail-padding;
     line-height: $line-height-base;
-    background-color: $thumbnail-bg;
-    border: 1px solid $thumbnail-border;
+    background-color: var(--o-thumbnail-bg);
+    border: 1px solid var(--o-thumbnail-border);
     border-radius: $thumbnail-border-radius;
     @include transition(all .2s ease-in-out);
 
@@ -116,7 +116,7 @@
     margin-top: $line-height-computed;
     margin-bottom: $line-height-computed;
     border: 0;
-    border-top: 1px solid $hr-border;
+    border-top: 1px solid var(--o-border-subtle);
   }
 
 

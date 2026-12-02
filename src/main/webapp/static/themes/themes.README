@@ -423,7 +423,8 @@ openolat theme" below.
     Bootstrap variable, it gives the default of the token:
       --o-input-fg, --o-input-placeholder       $input-color, $input-color-placeholder
                                                 (light: neutral-750 = --o-text, neutral-500)
-      --o-input-bg, --o-input-disabled-bg       reference "bg", "bg-subtle" (set with $o-tokens)
+      --o-input-bg                              reference "bg" (set with $o-tokens)
+      --o-input-disabled-bg                     $input-bg-disabled (light: --o-bg-subtle)
       --o-table-border, --o-table-striped-bg    $table-border-color, $table-bg-accent
       --o-table-hover-bg                        reference "bg-hover"
       --o-dropdown-link, -link-hover, -link-hover-bg, -divider   $dropdown-*
@@ -432,6 +433,29 @@ openolat theme" below.
       --o-code-block-bg, -fg, -border           $pre-bg, $pre-color, $pre-border-color
       --o-legend, --o-legend-border             $legend-color, $legend-border-color
       --o-panel-bg, --o-progress-bar-fg, --o-thumbnail-border, --o-blockquote-border
+    Every colour of a Bootstrap rule (bootstrap/stylesheets/bootstrap/) reads a token. Each
+    Bootstrap colour variable that a rule needs is the default of a framework token (89 tokens,
+    section "Bootstrap components" in light/modules/_tokens.scss), e.g.
+      --o-panel-footer-bg, --o-panel-inner-border   $panel-footer-bg, $panel-inner-border
+      --o-list-group-border, --o-list-group-link    $list-group-border, $list-group-link-color
+      --o-well-bg, --o-well-border                  $well-bg, $well-border
+      --o-label-default-bg, --o-label-primary-bg    $label-default-bg, $label-primary-bg
+      --o-pagination-fg, -bg, -border, -active-bg   $pagination-*
+      --o-nav-tabs-border, --o-nav-tabs-active-link-border   $nav-tabs-*
+      --o-kbd-bg, --o-tooltip-bg, --o-breadcrumb-bg $kbd-bg, $tooltip-bg, $breadcrumb-bg
+    Keep setting the Bootstrap variable, or set the token with $o-tokens. In the light theme
+    the pure greys read the neutral scale, and a component colour reads its role: the panel
+    footer has the fill of the panel heading, the inner panel border, the list group border
+    and the border of the active tab have the colour of the panel border.
+    79 Bootstrap colour variables that no rule reads any more are removed from
+    bootstrap/_variables.scss (list in doc/openolat-frontend.md, chapter 37), e.g.
+    $alert-*-bg|border|text, $panel-{primary,success,info,warning,danger}-*, $btn-success-bg,
+    $navbar-inverse-link-color, $pager-bg, $code-bg. A config on the module system that still
+    sets one stops with "This variable was not declared with !default": delete the entry.
+    The colour rules of the Bootstrap classes that OpenOLAT does not use are removed:
+    .navbar-default, .navbar-inverse, .bg-primary, .page-header, .panel-primary, .nav-divider,
+    the justified tabs, .list-group-item-text and .list-group-item-heading. A theme that uses
+    one of these classes writes its colours in its own rules with tokens.
     The Bootstrap greys ($gray, $gray-light, $gray-dark, $gray-lighter) that a module reads are
     element tokens of that element, e.g. --o-alert-close, --o-chart-help-line, --o-qti-help.
     Links have four colour families. --o-link and --o-link-hover ($link-color, $link-hover-color)

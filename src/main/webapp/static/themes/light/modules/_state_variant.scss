@@ -13,12 +13,11 @@
  *
  *   colours  @include label-variant($gray-light);
  *            The Bootstrap mixin as it is (meta.get-mixin()), with the
- *            darker colours of darken(). Client themes and the labels
- *            default and primary use it.
+ *            darker colours of darken(). Client themes use it.
  *   tokens   @include label-variant(var(--o-state-success-bg));
- *            _bootstrap.scss and content.scss hand the state tokens to the
- *            Bootstrap import. The states read the shade tokens of the
- *            token ($o-token-shades in _tokens.scss):
+ *            The Bootstrap partials (bootstrap/stylesheets/bootstrap/)
+ *            call the mixins with the tokens (OO-10161). The states read
+ *            the shade tokens of the token ($o-token-shades in _tokens.scss):
  *
  *            mixin                     state colours
  *            label-variant             text {name}-fg (e.g. state-success-fg

@@ -47,17 +47,8 @@
 @include bootstrap-rules-print;
 
 @include bootstrap-rules-scaffolding;
-// The Bootstrap rules of .text-*, .bg-* and mark read the state tokens, as in
-// modules/_bootstrap.scss (OO-10043). The Sass variables keep the token: no
-// rule after the import reads them.
-$state-success-text: var(--o-state-success-text) !global;
-$state-success-bg: var(--o-state-success-soft-bg) !global;
-$state-info-text: var(--o-state-neutral-text) !global;
-$state-info-bg: var(--o-state-neutral-soft-bg) !global;
-$state-warning-text: var(--o-state-warning-text) !global;
-$state-warning-bg: var(--o-state-warning-soft-bg) !global;
-$state-danger-text: var(--o-state-danger-text) !global;
-$state-danger-bg: var(--o-state-danger-soft-bg) !global;
+// The Bootstrap rules read the colour tokens, as in modules/_bootstrap.scss
+// (OO-10161)
 @include bootstrap-rules-type;
 
 

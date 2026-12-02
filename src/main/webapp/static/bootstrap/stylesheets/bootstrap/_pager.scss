@@ -23,7 +23,7 @@
       > a:hover,
       > a:focus {
         text-decoration: none;
-        background-color: $pager-hover-bg;
+        background-color: var(--o-pager-hover-bg);
       }
     }
 
@@ -46,7 +46,7 @@
       > a:hover,
       > a:focus,
       > span {
-        color: $pager-disabled-color;
+        color: var(--o-pager-disabled);
         cursor: $cursor-disabled;
       }
     }

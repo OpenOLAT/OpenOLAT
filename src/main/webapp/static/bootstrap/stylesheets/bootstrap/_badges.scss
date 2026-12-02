@@ -13,11 +13,10 @@
     font-size: $font-size-small;
     font-weight: $badge-font-weight;
     line-height: $badge-line-height;
-    color: $badge-color;
     text-align: center;
     white-space: nowrap;
     vertical-align: middle;
-    background-color: $badge-bg;
+    // text and fill: the state wiring of .badge (_states.scss)
     border-radius: $badge-border-radius;
 
     // Empty badges collapse automatically (not available in IE8)
@@ -42,8 +41,8 @@
     // Account for badges in navs
     .list-group-item.active > &,
     .nav-pills > .active > a > & {
-      color: $badge-active-color;
-      background-color: $badge-active-bg;
+      color: var(--o-badge-active-fg);
+      background-color: var(--o-badge-active-bg);
     }
 
     .list-group-item > & {
@@ -63,7 +62,7 @@
   a.badge {
     &:hover,
     &:focus {
-      color: $badge-link-hover-color;
+      color: var(--o-badge-link-hover);
       text-decoration: none;
       cursor: pointer;
     }

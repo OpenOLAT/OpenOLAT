@@ -2,6 +2,7 @@
 // Typography
 // --------------------------------------------------
 @use "sass:math";
+@use "sass:meta";
 @use "../../../themes/light/config" as *;
 
 // [converter] extracted from `.list-unstyled` for libsass compatibility
@@ -20,13 +21,14 @@
     font-family: $headings-font-family;
     font-weight: $headings-font-weight;
     line-height: $headings-line-height;
-    color: $headings-color;
+    // inherit by default; a colour of the theme is the base of the token heading
+    color: if(sass(meta.type-of($headings-color) == "color"): var(--o-heading); else: $headings-color);
 
     small,
     .small {
       font-weight: 400;
       line-height: 1;
-      color: $headings-small-color;
+      color: var(--o-heading-small);
     }
   }
 
@@ -92,7 +94,7 @@
   mark,
   .mark {
     padding: .2em;
-    background-color: $state-warning-bg;
+    background-color: var(--o-state-warning-soft-bg);
   }
 
   // Alignment
@@ -109,36 +111,30 @@
 
   // Contextual colors
   .text-muted {
-    color: $text-muted;
+    color: var(--o-text-muted);
   }
 
-  @include text-emphasis-variant('.text-primary', $brand-primary);
+  @include text-emphasis-variant('.text-primary', var(--o-text-emphasis-primary));
 
-  @include text-emphasis-variant('.text-success', $state-success-text);
+  @include text-emphasis-variant('.text-success', var(--o-state-success-text));
 
-  @include text-emphasis-variant('.text-info', $state-info-text);
+  @include text-emphasis-variant('.text-info', var(--o-state-neutral-text));
 
-  @include text-emphasis-variant('.text-warning', $state-warning-text);
+  @include text-emphasis-variant('.text-warning', var(--o-state-warning-text));
 
-  @include text-emphasis-variant('.text-danger', $state-danger-text);
+  @include text-emphasis-variant('.text-danger', var(--o-state-danger-text));
 
   // Contextual backgrounds
   // For now we'll leave these alongside the text classes until v4 when we can
   // safely shift things around (per SemVer rules).
-  .bg-primary {
-    // Given the contrast here, this is the only class to have its color inverted
-    // automatically.
-    color: #fff;
-  }
-  @include bg-variant('.bg-primary', $brand-primary);
+  // The soft fills of the states. OpenOLAT does not use .bg-primary: no rule.
+  @include bg-variant('.bg-success', var(--o-state-success-soft-bg));
 
-  @include bg-variant('.bg-success', $state-success-bg);
+  @include bg-variant('.bg-info', var(--o-state-neutral-soft-bg));
 
-  @include bg-variant('.bg-info', $state-info-bg);
+  @include bg-variant('.bg-warning', var(--o-state-warning-soft-bg));
 
-  @include bg-variant('.bg-warning', $state-warning-bg);
-
-  @include bg-variant('.bg-danger', $state-danger-bg);
+  @include bg-variant('.bg-danger', var(--o-state-danger-soft-bg));
 
 
   // Page header
@@ -147,7 +143,6 @@
   .page-header {
     padding-bottom: (($line-height-computed * 0.5) - 1);
     margin: ($line-height-computed * 2) 0 $line-height-computed;
-    border-bottom: 1px solid $page-header-border-color;
   }
 
 
@@ -247,7 +242,7 @@
     padding: ($line-height-computed * 0.5) $line-height-computed;
     margin: 0 0 $line-height-computed;
     font-size: $blockquote-font-size;
-    border-left: 5px solid $blockquote-border-color;
+    border-left: 5px solid var(--o-blockquote-border);
 
     p,
     ul,
@@ -265,7 +260,7 @@
       display: block;
       font-size: 80%; // back to default font-size
       line-height: $line-height-base;
-      color: $blockquote-small-color;
+      color: var(--o-blockquote-small);
 
       &:before {
         content: "\2014 \00A0"; // em dash, nbsp
@@ -281,7 +276,7 @@
     padding-right: 15px;
     padding-left: 0;
     text-align: right;
-    border-right: 5px solid $blockquote-border-color;
+    border-right: 5px solid var(--o-blockquote-border);
     border-left: 0;
 
     // Account for citation

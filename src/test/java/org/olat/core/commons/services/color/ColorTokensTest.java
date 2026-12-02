@@ -210,10 +210,13 @@ public class ColorTokensTest {
 	private static final List<String> LINK_RULE_TOKENS = List.of("toolbar-link", "toolbar-link-hover",
 			"toolbar-link-active", "toolbar-nav-link", "toolbar-nav-link-hover", "tree-link-active-parent",
 			"tree-link-active-parent-hover", "segments-tab-link", "selectus-review-comment-link");
-	// The tokens of the Bootstrap colour variables and greys that the modules read, with the light value. The
-	// greys read the neutral scale: #EEEEEE neutral-100, #F5F5F5 neutral-50, #333333
-	// neutral-800, #262626 neutral-900, #E5E5E5 neutral-150, #555555 neutral-600, #999999 neutral-450,
-	// #777777 neutral-500; the translucent black reads shadow-color
+	// The tokens of the Bootstrap colour variables and greys that the modules and the Bootstrap rules
+	// read, and their shade tokens, with the light value. The greys read the neutral scale: #EEEEEE
+	// neutral-100, #F5F5F5 neutral-50, #333333 neutral-800, #262626 neutral-900, #E5E5E5 neutral-150,
+	// #555555 neutral-600, #999999 neutral-450, #777777 neutral-500, #DDDDDD neutral-200 (table and
+	// thumbnail border); the colours of a component read the colour of their role (OO-10161): the
+	// panel footer the fill of the panel heading, the inner border of a panel, the list group items and
+	// the active tab the panel border; the translucent black reads shadow-color
 	private static final Map<String, String> BOOTSTRAP_COMPONENT_TOKENS = Map.ofEntries(
 			Map.entry("blockquote-border", "#EAECF0"), Map.entry("code-block-bg", "#F6F7FA"),
 			Map.entry("code-block-fg", "#2A3649"), Map.entry("code-block-border", "color-mix(in srgb, var(--o-shadow-color) 10%, transparent)"),
@@ -225,7 +228,7 @@ public class ColorTokensTest {
 			Map.entry("modal-content-border", "#E4E7EC"), Map.entry("modal-header-border", "#E4E7EC"),
 			Map.entry("popover-bg", "#FFFFFF"), Map.entry("popover-border", "color-mix(in srgb, var(--o-shadow-color) 20%, transparent)"),
 			Map.entry("panel-bg", "#FFFFFF"), Map.entry("progress-bar-fg", "#FFFFFF"),
-			Map.entry("thumbnail-border", "#DDDDDD"), Map.entry("table-border", "#DDDDDD"),
+			Map.entry("thumbnail-border", "#D9DDE3"), Map.entry("table-border", "#D9DDE3"),
 			Map.entry("table-striped-bg", "#F9FAFB"), Map.entry("table-hover-bg", "#E1EDFF"),
 			Map.entry("alert-close", "#657286"), Map.entry("alert-close-hover", "#4E596D"),
 			Map.entry("message-table-border", "#2A3649"), Map.entry("chart-help-line", "#657286"),
@@ -233,7 +236,55 @@ public class ColorTokensTest {
 			Map.entry("room-status-inactive", "#657286"), Map.entry("selectus-review-comments-bg", "#FFFFFF"),
 			Map.entry("selectus-review-comments-border", "#EAECF0"), Map.entry("qti-gaptext-alternative-bg", "#EAECF0"),
 			Map.entry("qti-gaptext-alternative-fg", "#4E596D"), Map.entry("qti-help", "#657286"),
-			Map.entry("video-slider-bg", "#4E596D"), Map.entry("videotask-marker-assign-bg", "#2A3649"));
+			Map.entry("video-slider-bg", "#4E596D"), Map.entry("videotask-marker-assign-bg", "#2A3649"),
+			// the Bootstrap rules (OO-10161)
+			Map.entry("badge-active-bg", "#FFFFFF"), Map.entry("badge-active-fg", "#2E6BBF"),
+			Map.entry("badge-link-hover", "#FFFFFF"), Map.entry("blockquote-small", "#657286"),
+			Map.entry("breadcrumb-active", "#657286"), Map.entry("breadcrumb-bg", "#F6F7FA"),
+			Map.entry("breadcrumb-separator", "#C6CCD6"), Map.entry("close-fg", "#000000"),
+			Map.entry("close-shadow", "#FFFFFF"), Map.entry("dropdown-header", "#657286"),
+			Map.entry("dropdown-link-disabled", "#657286"), Map.entry("fieldset-border", "#B1B8C5"),
+			Map.entry("heading-small", "#657286"), Map.entry("help-block", "#657286"),
+			Map.entry("input-border", "#D0D5DD"), Map.entry("input-group-addon-bg", "#F6F7FA"),
+			Map.entry("input-group-addon-border", "#D0D5DD"), Map.entry("jumbotron-bg", "#EAECF0"),
+			Map.entry("jumbotron-bg-edge", "#D0D5DD"), Map.entry("kbd-bg", "#2A3649"),
+			Map.entry("kbd-fg", "#FFFFFF"), Map.entry("label-default-bg", "#657286"),
+			Map.entry("label-default-bg-hover", "#4E596D"), Map.entry("label-default-fg", "#FFFFFF"),
+			Map.entry("label-fg", "#FFFFFF"), Map.entry("label-link-hover", "#FFFFFF"),
+			Map.entry("label-primary-bg", "#2E6BBF"), Map.entry("label-primary-bg-hover", "#2058A4"),
+			Map.entry("label-primary-fg", "#FFFFFF"), Map.entry("list-group-active-bg", "#2E6BBF"),
+			Map.entry("list-group-active-border", "#2E6BBF"), Map.entry("list-group-active-fg", "#FFFFFF"),
+			Map.entry("list-group-bg", "#FFFFFF"), Map.entry("list-group-border", "#E4E7EC"),
+			Map.entry("list-group-disabled", "#657286"), Map.entry("list-group-disabled-bg", "#EAECF0"),
+			Map.entry("list-group-hover-bg", "#F6F7FA"), Map.entry("list-group-link", "#4E596D"),
+			Map.entry("list-group-link-hover", "#4E596D"), Map.entry("mark-fg", "#000000"),
+			Map.entry("modal-content-bg", "#FFFFFF"), Map.entry("modal-footer-border", "#E4E7EC"),
+			Map.entry("nav-disabled-link", "#657286"), Map.entry("nav-disabled-link-hover", "#657286"),
+			Map.entry("nav-link-hover-bg", "#EAECF0"), Map.entry("nav-pills-active-link", "#FFFFFF"),
+			Map.entry("nav-pills-active-link-bg", "#2E6BBF"), Map.entry("nav-tabs-active-link", "#4E596D"),
+			Map.entry("nav-tabs-active-link-bg", "#FFFFFF"), Map.entry("nav-tabs-active-link-border", "#E4E7EC"),
+			Map.entry("nav-tabs-border", "#E4E7EC"), Map.entry("nav-tabs-link-hover-border", "#EAECF0"),
+			Map.entry("pager-disabled", "#657286"), Map.entry("pager-hover-bg", "#EAECF0"),
+			Map.entry("pagination-active-bg", "#2E6BBF"), Map.entry("pagination-active-border", "#2E6BBF"),
+			Map.entry("pagination-active-fg", "#FFFFFF"), Map.entry("pagination-bg", "#FFFFFF"),
+			Map.entry("pagination-border", "#657286"), Map.entry("pagination-disabled-bg", "#FFFFFF"),
+			Map.entry("pagination-disabled-border", "#657286"), Map.entry("pagination-disabled-fg", "#657286"),
+			Map.entry("pagination-fg", "#344054"), Map.entry("pagination-hover-bg", "#EAECF0"),
+			Map.entry("pagination-hover-border", "#657286"), Map.entry("panel-danger-badge-fg", "#FBF6F4"),
+			Map.entry("panel-default-badge-bg", "#2A3649"), Map.entry("panel-default-badge-fg", "#F9FAFB"),
+			Map.entry("panel-default-heading-bg", "#F9FAFB"), Map.entry("panel-default-heading-fg", "#2A3649"),
+			Map.entry("panel-footer-bg", "#F9FAFB"), Map.entry("panel-info-badge-fg", "#F2F8FF"),
+			Map.entry("panel-inner-border", "#E4E7EC"), Map.entry("panel-success-badge-fg", "#F1F9F0"),
+			Map.entry("panel-warning-badge-fg", "#FBF7EA"), Map.entry("popover-arrow", "#FFFFFF"),
+			Map.entry("popover-arrow-outer", "color-mix(in srgb, var(--o-shadow-color) 25%, transparent)"), Map.entry("print-border", "#8B95A7"),
+			Map.entry("print-table-bg", "#FFFFFF"), Map.entry("print-table-border", "#D9DDE3"),
+			Map.entry("print-text", "#000000"), Map.entry("progress-bg", "#F6F7FA"),
+			Map.entry("table-active-bg", "#C8DFFF"), Map.entry("table-active-bg-hover", "#ABCEFF"),
+			Map.entry("table-bg", "transparent"), Map.entry("text-emphasis-primary", "#2E6BBF"),
+			Map.entry("text-emphasis-primary-hover", "#2058A4"), Map.entry("thumbnail-bg", "#FFFFFF"),
+			Map.entry("thumbnail-caption", "#344054"), Map.entry("tooltip-arrow", "#000000"),
+			Map.entry("tooltip-bg", "#000000"), Map.entry("tooltip-fg", "#FFFFFF"),
+			Map.entry("well-bg", "#F6F7FA"), Map.entry("well-border", "#E4E7EC"));
 	private static final Pattern RULE = Pattern.compile("([^{}]+)\\{([^{}]*)\\}");
 	// The compiled themes that emit the tokens (not email.css)
 	private static final List<String> TOKEN_FILES = List.of("light/theme.css", "light/content.css", "light/oo-docs.css",
@@ -426,7 +477,7 @@ public class ColorTokensTest {
 	/**
 	 * The link rules of the compiled theme read the link tokens: the
 	 * Bootstrap rules of a, .btn-link and the pagination hover read --o-link
-	 * and --o-link-hover (_bootstrap.scss hands the tokens to the import),
+	 * and --o-link-hover (the Bootstrap partials read the tokens),
 	 * the linked segments read --o-link, the filter tab row above a table
 	 * reads --o-segments-tab-link (text, underline of the selected tab, line
 	 * under the row), and a rule reads each link token of toolbar, tree and
@@ -1101,7 +1152,8 @@ public class ColorTokensTest {
 				"background-color:color-mix(in srgb, var(--o-backdrop) 60%, transparent)");
 		assertRuleReads(css, ".twentytwenty-wrapper .twentytwenty-container .twentytwenty-handle",
 				"background-color:color-mix(in srgb, var(--o-backdrop) 33%, transparent)");
-		assertRuleReads(css, ".dropdown-menu", "border:1px solid color-mix(in srgb, var(--o-backdrop) 3%, transparent)");
+		assertRuleReads(css, ".dropdown-menu", "border:1px solid var(--o-dropdown-border)");
+		Assert.assertEquals("color-mix(in srgb, var(--o-backdrop) 3%, transparent)", resolve("dropdown-border"));
 		// the translucent default of $o-lp-bg feeds the token lp-bg
 		assertRuleReads(css, ".o_lp_tree.o_tree li.children_visible", "background:var(--o-lp-bg)");
 		Assert.assertEquals("color-mix(in srgb, var(--o-backdrop) 2.5%, transparent)", resolve("lp-bg"));
@@ -1535,7 +1587,7 @@ public class ColorTokensTest {
 				"box-tip-icon", "#034D65", "box-important-icon", "#431D7E",
 				"message-line-warning-bg", "#FFBE80", "message-line-error-fg", "#470A0E", "popover-fallback-border", "#C6CCD6",
 				"dialog-header-bg", "#F9FAFB", "login-help-bg", "#E4E7EC", "widget-subtitle", "#657286",
-				"offcanvas-link", "#B1B8C5", "table-edit-bg", "#F9FAFB", "tree-border", "#DDDDDD",
+				"offcanvas-link", "#B1B8C5", "table-edit-bg", "#F9FAFB", "tree-border", "#E4E7EC",
 				"tree-insertion-source-bg", "#FFBE80", "icon-mandatory", "#C24A00", "lecture-rollcall-pending", "#637286" };
 		for (int i = 0; i < values.length; i += 2) {
 			Assert.assertEquals(values[i], values[i + 1], resolve(values[i]));
@@ -2168,11 +2220,11 @@ public class ColorTokensTest {
 		Assert.assertEquals("var(--o-im-chat-from)", tokens.get("im-chat-date"));
 		assertContrast("im-chat-from", "im-chat-message-me-bg", 4.5);
 		assertContrast("im-chat-date", "im-chat-message-me-bg", 4.5);
-		// fields: the Bootstrap rules compile the same colours as the tokens
+		// fields: the Bootstrap rules read the tokens
 		Assert.assertEquals("#657286", resolve("input-placeholder"));
 		Assert.assertEquals("var(--o-text)", tokens.get("input-fg"));
-		Assert.assertTrue(css.contains(".form-control::-webkit-input-placeholder{color:#657286}"));
-		assertRuleReads(css, ".form-control", "color:#344054");
+		Assert.assertTrue(css.contains(".form-control::-webkit-input-placeholder{color:var(--o-input-placeholder)}"));
+		assertRuleReads(css, ".form-control", "color:var(--o-input-fg)");
 		assertContrast("input-placeholder", "input-bg", 4.5);
 		assertContrast("input-placeholder", "input-disabled-bg", 4.5);
 		// contact tracing confirmation

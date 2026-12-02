@@ -9,10 +9,10 @@
   // Base class
   .panel {
     margin-bottom: $line-height-computed;
-    background-color: $panel-bg;
+    background-color: var(--o-panel-bg);
     border: 1px solid transparent;
     border-radius: $panel-border-radius;
-    @include box-shadow(0 1px 1px rgba(0, 0, 0, .05));
+    // the shadow: _panel.scss
   }
 
   // Panel contents
@@ -51,8 +51,8 @@
   // Optional footer (stays gray in every modifier class)
   .panel-footer {
     padding: $panel-footer-padding;
-    background-color: $panel-footer-bg;
-    border-top: 1px solid $panel-inner-border;
+    background-color: var(--o-panel-footer-bg);
+    border-top: 1px solid var(--o-panel-inner-border);
     @include border-bottom-radius(($panel-border-radius - 1));
   }
 
@@ -168,7 +168,7 @@
     > .panel-body + .table-responsive,
     > .table + .panel-body,
     > .table-responsive + .panel-body {
-      border-top: 1px solid $table-border-color;
+      border-top: 1px solid var(--o-table-border);
     }
     > .table > tbody:first-child > tr:first-child th,
     > .table > tbody:first-child > tr:first-child td {
@@ -240,36 +240,39 @@
 
       + .panel-collapse > .panel-body,
       + .panel-collapse > .list-group {
-        border-top: 1px solid $panel-inner-border;
+        border-top: 1px solid var(--o-panel-inner-border);
       }
     }
 
     .panel-footer {
       border-top: 0;
       + .panel-collapse .panel-body {
-        border-bottom: 1px solid $panel-inner-border;
+        border-bottom: 1px solid var(--o-panel-inner-border);
       }
     }
   }
 
 
-  // Contextual variations
+  // Contextual variations. The states: heading text text, heading fill
+  // soft-bg, borders soft-border. OpenOLAT does not use .panel-primary: no rule.
   .panel-default {
-    @include panel-variant($panel-default-border, $panel-default-text, $panel-default-heading-bg, $panel-default-border);
-  }
-  .panel-primary {
-    @include panel-variant($panel-primary-border, $panel-primary-text, $panel-primary-heading-bg, $panel-primary-border);
+    @include panel-variant(var(--o-panel-default-border), var(--o-panel-default-heading-fg), var(--o-panel-default-heading-bg), var(--o-panel-default-border),
+      var(--o-panel-default-badge-fg), var(--o-panel-default-badge-bg));
   }
   .panel-success {
-    @include panel-variant($panel-success-border, $panel-success-text, $panel-success-heading-bg, $panel-success-border);
+    @include panel-variant(var(--o-state-success-soft-border), var(--o-state-success-text), var(--o-state-success-soft-bg), var(--o-state-success-soft-border),
+      var(--o-panel-success-badge-fg), var(--o-state-success-text));
   }
   .panel-info {
-    @include panel-variant($panel-info-border, $panel-info-text, $panel-info-heading-bg, $panel-info-border);
+    @include panel-variant(var(--o-state-neutral-soft-border), var(--o-state-neutral-text), var(--o-state-neutral-soft-bg), var(--o-state-neutral-soft-border),
+      var(--o-panel-info-badge-fg), var(--o-state-neutral-text));
   }
   .panel-warning {
-    @include panel-variant($panel-warning-border, $panel-warning-text, $panel-warning-heading-bg, $panel-warning-border);
+    @include panel-variant(var(--o-state-warning-soft-border), var(--o-state-warning-text), var(--o-state-warning-soft-bg), var(--o-state-warning-soft-border),
+      var(--o-panel-warning-badge-fg), var(--o-state-warning-text));
   }
   .panel-danger {
-    @include panel-variant($panel-danger-border, $panel-danger-text, $panel-danger-heading-bg, $panel-danger-border);
+    @include panel-variant(var(--o-state-danger-soft-border), var(--o-state-danger-text), var(--o-state-danger-soft-bg), var(--o-state-danger-soft-border),
+      var(--o-panel-danger-badge-fg), var(--o-state-danger-text));
   }
 }

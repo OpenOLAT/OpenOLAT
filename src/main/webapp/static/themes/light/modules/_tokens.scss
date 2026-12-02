@@ -114,7 +114,7 @@
  * rgba($modal-backdrop-bg, 0.5).
  *
  * An override changes every rule that reads the token. A rule that still
- * reads the Sass variable (colour maths, Bootstrap) keeps the Sass value:
+ * reads the Sass variable (colour maths) keeps the Sass value:
  * to change both, set the Sass variable of the theme.
  *
  * Emitted in theme.css, content.css and oo-docs.css (the icons of the
@@ -311,7 +311,7 @@ $o-token-layer-framework: (
 	// Form elements: input fields and legends
 	"input-bg":                                   "bg",
 	"input-fg":                                   ($input-color, ("text",)),
-	"input-disabled-bg":                          "bg-subtle",
+	"input-disabled-bg":                          ($input-bg-disabled, ("bg-subtle",)),
 	"input-placeholder":                          ($input-color-placeholder, ()),
 	"legend":                                     ($legend-color, ()),
 	"legend-border":                              ($legend-border-color, ()),
@@ -342,6 +342,122 @@ $o-token-layer-framework: (
 	"table-border":                               ($table-border-color, ()),
 	"table-striped-bg":                           ($table-bg-accent, ("bg-subtle",)),
 	"table-hover-bg":                             "bg-hover",
+	// The other colours of the Bootstrap rules (bootstrap/stylesheets/bootstrap/):
+	// a token per Bootstrap colour variable. A client theme keeps setting the
+	// Bootstrap variable.
+	// Text: the text of mark (on the soft fill of the warning state), the
+	// small text of a heading and of a blockquote, .text-primary, the help
+	// text under a form field (the body text 25% lighter), the keyboard input
+	// (kbd) and the border of a fieldset (content.css)
+	"mark-fg":                                    (o-neutral(1000), ()),
+	"heading-small":                              ($headings-small-color, ("text-muted",)),
+	"blockquote-small":                           ($blockquote-small-color, ("text-muted",)),
+	"text-emphasis-primary":                      ($brand-primary, ("primary",)),
+	"help-block":                                 (o-scale-snap($text-color, o-lighter($text-color, 25%)), ("text-muted",)),
+	"kbd-fg":                                     ($kbd-color, ()),
+	"kbd-bg":                                     ($kbd-bg, ()),
+	"fieldset-border":                            (o-neutral(400), ()),
+	// Print: text and borders black and grey on white, the cells of a table
+	// with the table border
+	"print-text":                                 (o-neutral(1000), ()),
+	"print-border":                               (o-neutral(450), ()),
+	"print-table-bg":                             (o-neutral(0), ()),
+	"print-table-border":                         "table-border",
+	// Thumbnails and images with .img-thumbnail
+	"thumbnail-bg":                               ($thumbnail-bg, ("bg",)),
+	"thumbnail-caption":                          ($thumbnail-caption-color, ("text",)),
+	// Tables: the fill of a table (transparent) and of a row with .active
+	"table-bg":                                   ($table-bg, ()),
+	"table-active-bg":                            ($table-bg-active, ("bg-selected",)),
+	// Form fields: the border of a field and the add-on of an input group
+	"input-border":                               ($input-border, ("border-strong",)),
+	"input-group-addon-bg":                       ($input-group-addon-bg, ()),
+	"input-group-addon-border":                   ($input-group-addon-border-color, ("input-border",)),
+	// Dropdown menus: a disabled item and a header
+	"dropdown-link-disabled":                     ($dropdown-link-disabled-color, ("text-disabled",)),
+	"dropdown-header":                            ($dropdown-header-color, ("text-muted",)),
+	// Navs, tabs and pills
+	"nav-link-hover-bg":                          ($nav-link-hover-bg, ()),
+	"nav-disabled-link":                          ($nav-disabled-link-color, ("text-disabled",)),
+	"nav-disabled-link-hover":                    ($nav-disabled-link-hover-color, ("nav-disabled-link",)),
+	"nav-tabs-border":                            ($nav-tabs-border-color, ("border",)),
+	"nav-tabs-link-hover-border":                 ($nav-tabs-link-hover-border-color, ("border-subtle",)),
+	"nav-tabs-active-link":                       ($nav-tabs-active-link-hover-color, ()),
+	"nav-tabs-active-link-bg":                    ($nav-tabs-active-link-hover-bg, ("bg",)),
+	"nav-tabs-active-link-border":                ($nav-tabs-active-link-hover-border-color, ("nav-tabs-border",)),
+	"nav-pills-active-link":                      ($nav-pills-active-link-hover-color, ("primary-fg",)),
+	"nav-pills-active-link-bg":                   ($nav-pills-active-link-hover-bg, ("primary",)),
+	// Breadcrumb (.breadcrumb) and pager (.pager)
+	"breadcrumb-bg":                              ($breadcrumb-bg, ()),
+	"breadcrumb-separator":                       ($breadcrumb-color, ()),
+	"breadcrumb-active":                          ($breadcrumb-active-color, ("text-muted",)),
+	"pager-hover-bg":                             ($pager-hover-bg, ()),
+	"pager-disabled":                             ($pager-disabled-color, ("text-disabled",)),
+	// Pagination: the item, the item under the pointer (its text is the
+	// token link-hover), the active and the disabled item
+	"pagination-fg":                              ($pagination-color, ("link", "text")),
+	"pagination-bg":                              ($pagination-bg, ("bg",)),
+	"pagination-border":                          ($pagination-border, ()),
+	"pagination-hover-bg":                        ($pagination-hover-bg, ()),
+	"pagination-hover-border":                    ($pagination-hover-border, ("pagination-border",)),
+	"pagination-active-fg":                       ($pagination-active-color, ("primary-fg",)),
+	"pagination-active-bg":                       ($pagination-active-bg, ("primary",)),
+	"pagination-active-border":                   ($pagination-active-border, ("pagination-active-bg",)),
+	"pagination-disabled-fg":                     ($pagination-disabled-color, ("text-disabled",)),
+	"pagination-disabled-bg":                     ($pagination-disabled-bg, ("pagination-bg",)),
+	"pagination-disabled-border":                 ($pagination-disabled-border, ("pagination-border",)),
+	// Labels (.label-default, .label-primary; the state labels read the state
+	// tokens) and badges
+	"label-fg":                                   ($label-color, ()),
+	"label-link-hover":                           ($label-link-hover-color, ("label-fg",)),
+	"label-default-bg":                           ($label-default-bg, ()),
+	"label-default-fg":                           "label-fg",
+	"label-primary-bg":                           ($label-primary-bg, ("primary",)),
+	"label-primary-fg":                           "label-fg",
+	"badge-active-fg":                            ($badge-active-color, ("link",)),
+	"badge-active-bg":                            ($badge-active-bg, ("bg",)),
+	"badge-link-hover":                           ($badge-link-hover-color, ()),
+	// Jumbotron and the track of a progress bar
+	"jumbotron-bg":                               ($jumbotron-bg, ()),
+	"progress-bg":                                ($progress-bg, ()),
+	// List groups: the item, a disabled, an active item and a link item
+	"list-group-bg":                              ($list-group-bg, ("bg",)),
+	"list-group-border":                          ($list-group-border, ("border",)),
+	"list-group-disabled":                        ($list-group-disabled-color, ("text-disabled",)),
+	"list-group-disabled-bg":                     ($list-group-disabled-bg, ()),
+	"list-group-active-fg":                       ($list-group-active-color, ("primary-fg",)),
+	"list-group-active-bg":                       ($list-group-active-bg, ("primary",)),
+	"list-group-active-border":                   ($list-group-active-border, ("list-group-active-bg",)),
+	"list-group-link":                            ($list-group-link-color, ()),
+	"list-group-link-hover":                      ($list-group-link-hover-color, ("list-group-link",)),
+	"list-group-hover-bg":                        ($list-group-hover-bg, ()),
+	// Panels: the default panel (heading and its badge), the footer with the
+	// fill of the heading, the inner border with the colour of the panel
+	// border, and the badge in the heading of a state panel (the soft fill of
+	// the state as text)
+	"panel-default-heading-fg":                   ($panel-default-text, ()),
+	"panel-default-heading-bg":                   ($panel-default-heading-bg, ("bg-subtle",)),
+	"panel-default-badge-fg":                     "panel-default-heading-bg",
+	"panel-default-badge-bg":                     "panel-default-heading-fg",
+	"panel-footer-bg":                            ($panel-footer-bg, ("panel-default-heading-bg",)),
+	"panel-inner-border":                         ($panel-inner-border, ("panel-default-border",)),
+	"panel-success-badge-fg":                     "state-success-soft-bg",
+	"panel-info-badge-fg":                        "state-neutral-soft-bg",
+	"panel-warning-badge-fg":                     "state-warning-soft-bg",
+	"panel-danger-badge-fg":                      "state-danger-soft-bg",
+	// Wells and the close icon (.close: the text and its light text shadow)
+	"well-bg":                                    ($well-bg, ()),
+	"well-border":                                ($well-border, ("border",)),
+	"close-fg":                                   ($close-color, ()),
+	"close-shadow":                               (o-neutral(0), ()),
+	// Modal dialogs, tooltips and the arrows of a popover
+	"modal-content-bg":                           ($modal-content-bg, ("bg-raised",)),
+	"modal-footer-border":                        ($modal-footer-border-color, ("modal-header-border",)),
+	"tooltip-bg":                                 ($tooltip-bg, ()),
+	"tooltip-fg":                                 ($tooltip-color, ()),
+	"tooltip-arrow":                              ($tooltip-arrow-color, ("tooltip-bg",)),
+	"popover-arrow-outer":                        ($popover-arrow-outer-color, ()),
+	"popover-arrow":                              ($popover-arrow-color, ("popover-bg",)),
 	// Alert and message boxes: the close icon ($gray-light, $gray) and
 	// the border of a bordered table in a message box ($gray-dark)
 	"alert-close":                                ($gray-light, ()),
@@ -1814,7 +1930,15 @@ $o-token-shades: (
 	"state-neutral-text-hover":                   ("state-neutral-text", 10%),
 	"state-success-text-hover":                   ("state-success-text", 10%),
 	"state-warning-text-hover":                   ("state-warning-text", 10%),
-	"state-danger-text-hover":                    ("state-danger-text", 10%)
+	"state-danger-text-hover":                    ("state-danger-text", 10%),
+	// The other Bootstrap rules: the hover of .text-primary links (10%), of the
+	// labels default and primary (10%) and of a table row with .active (5%),
+	// and the line (hr) in a jumbotron (10%)
+	"text-emphasis-primary-hover":                ("text-emphasis-primary", 10%),
+	"label-default-bg-hover":                     ("label-default-bg", 10%),
+	"label-primary-bg-hover":                     ("label-primary-bg", 10%),
+	"table-active-bg-hover":                      ("table-active-bg", 5%),
+	"jumbotron-bg-edge":                          ("jumbotron-bg", 10%)
 );
 
 // The buttons whose text can be dark (a light primary colour): the hover and
@@ -2098,6 +2222,24 @@ $o-token-contrast-pairs: (
 	("btn-danger-fg", "btn-danger-bg", 4.5),
 	("btn-danger-fg", "btn-danger-bg-hover", 4.5),
 	("btn-danger-fg", "btn-danger-bg-active", 4.5),
+	// the text on the fills of the Bootstrap components
+	("label-default-fg", "label-default-bg", 4.5),
+	("label-default-fg", "label-default-bg-hover", 4.5),
+	("label-primary-fg", "label-primary-bg", 4.5),
+	("label-primary-fg", "label-primary-bg-hover", 4.5),
+	("text-emphasis-primary", "bg", 4.5),
+	("pagination-fg", "pagination-bg", 4.5),
+	("pagination-active-fg", "pagination-active-bg", 4.5),
+	("list-group-link", "list-group-bg", 4.5),
+	("list-group-link-hover", "list-group-hover-bg", 4.5),
+	("list-group-active-fg", "list-group-active-bg", 4.5),
+	("nav-tabs-active-link", "nav-tabs-active-link-bg", 4.5),
+	("nav-pills-active-link", "nav-pills-active-link-bg", 4.5),
+	("panel-default-heading-fg", "panel-default-heading-bg", 4.5),
+	("thumbnail-caption", "thumbnail-bg", 4.5),
+	("dropdown-header", "bg-raised", 4.5),
+	("kbd-fg", "kbd-bg", 4.5),
+	("tooltip-fg", "tooltip-bg", 4.5),
 	// the ghost button and the light buttons of _helpers.scss, the text of the
 	// state on the hover and the pressed fill too
 	("btn-ghost-fg", "bg", 4.5),

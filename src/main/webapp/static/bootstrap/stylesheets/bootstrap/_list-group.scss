@@ -15,7 +15,7 @@
     margin-bottom: 20px;
 
     &.o_month {
-      border-top: 1px solid #e7e7e7;
+      border-top: 1px solid var(--o-list-group-border);
     }
   }
 
@@ -30,8 +30,8 @@
     padding: 10px 15px;
     // Place the border on the list items and negative margin up for better styling
     margin-bottom: -1px;
-    background-color: $list-group-bg;
-    border: 1px solid $list-group-border;
+    background-color: var(--o-list-group-bg);
+    border: 1px solid var(--o-list-group-border);
 
     // Round the first and last items
     &:first-child {
@@ -51,16 +51,14 @@
     &.disabled,
     &.disabled:hover,
     &.disabled:focus {
-      color: $list-group-disabled-color;
+      color: var(--o-list-group-disabled);
       cursor: $cursor-disabled;
-      background-color: $list-group-disabled-bg;
+      background-color: var(--o-list-group-disabled-bg);
 
-      // Force color to inherit for custom content
+      // Force color to inherit for custom content (OpenOLAT does not use
+      // .list-group-item-text: no rule)
       .list-group-item-heading {
         color: inherit;
-      }
-      .list-group-item-text {
-        color: $list-group-disabled-text-color;
       }
     }
 
@@ -69,18 +67,15 @@
     &.active:hover,
     &.active:focus {
       z-index: 2; // Place active items above their siblings for proper border styling
-      color: $list-group-active-color;
-      background-color: $list-group-active-bg;
-      border-color: $list-group-active-border;
+      color: var(--o-list-group-active-fg);
+      background-color: var(--o-list-group-active-bg);
+      border-color: var(--o-list-group-active-border);
 
       // Force color to inherit for custom content
       .list-group-item-heading,
       .list-group-item-heading > small,
       .list-group-item-heading > .small {
         color: inherit;
-      }
-      .list-group-item-text {
-        color: $list-group-active-text-color;
       }
     }
   }
@@ -93,18 +88,14 @@
 
   a.list-group-item,
   button.list-group-item {
-    color: $list-group-link-color;
-
-    .list-group-item-heading {
-      color: $list-group-link-heading-color;
-    }
+    color: var(--o-list-group-link);
 
     // Hover state
     &:hover,
     &:focus {
-      color: $list-group-link-hover-color;
+      color: var(--o-list-group-link-hover);
       text-decoration: none;
-      background-color: $list-group-hover-bg;
+      background-color: var(--o-list-group-hover-bg);
     }
   }
 
@@ -119,10 +110,10 @@
   // Add modifier classes to change text and background color on individual items.
   // Organizationally, this must come after the `:hover` states.
 
-  @include list-group-item-variant(success, $state-success-bg, $state-success-text);
-  @include list-group-item-variant(info, $state-info-bg, $state-info-text);
-  @include list-group-item-variant(warning, $state-warning-bg, $state-warning-text);
-  @include list-group-item-variant(danger, $state-danger-bg, $state-danger-text);
+  @include list-group-item-variant(success, var(--o-state-success-soft-bg), var(--o-state-success-text));
+  @include list-group-item-variant(info, var(--o-state-neutral-soft-bg), var(--o-state-neutral-text));
+  @include list-group-item-variant(warning, var(--o-state-warning-soft-bg), var(--o-state-warning-text));
+  @include list-group-item-variant(danger, var(--o-state-danger-soft-bg), var(--o-state-danger-text));
 
 
   // Custom content options

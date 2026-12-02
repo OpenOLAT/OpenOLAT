@@ -165,3 +165,23 @@ $modal-backdrop-bg				: o-neutral(1000) !default;
 $modal-header-border-color		: o-neutral(150) !default;
 $pre-bg							: o-neutral(50) !default;
 $pre-border-color				: color-mix(in srgb, var(--o-shadow-color) 10%, transparent) !default;
+
+/* The Bootstrap colours that a token reads (OO-10161): the pure greys on the
+   nearest step of the neutral scale, the colours of a component on the colour
+   of their role. The panel footer has the fill of the panel heading, the inner
+   border of a panel, the items of a list group and the active tab have the
+   colour of the panel border. */
+$table-border-color				: o-neutral(200) !default;
+$thumbnail-border				: o-neutral(200) !default;
+$kbd-bg							: o-neutral(800) !default;
+$breadcrumb-bg					: o-neutral(50) !default;
+$breadcrumb-color				: o-neutral(300) !default;
+$progress-bg					: o-neutral(50) !default;
+$list-group-border				: $panel-default-border !default;
+$list-group-link-color			: o-neutral(600) !default;
+$list-group-hover-bg			: o-neutral(50) !default;
+$panel-footer-bg				: $panel-default-heading-bg !default;
+$panel-inner-border				: $panel-default-border !default;
+$nav-tabs-active-link-hover-border-color	: $nav-tabs-border-color !default;
+$well-bg						: o-neutral(50) !default;
+$well-border					: o-neutral(150) !default;

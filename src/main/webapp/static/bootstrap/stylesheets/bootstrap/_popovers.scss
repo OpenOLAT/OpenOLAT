@@ -18,12 +18,11 @@
     // So reset our font and text properties to avoid inheriting weird values.
     @include reset-text;
     font-size: $font-size-base;
-    background-color: $popover-bg;
+    background-color: var(--o-popover-bg);
     background-clip: padding-box;
-    border: 1px solid $popover-fallback-border-color;
-    border: 1px solid $popover-border-color;
+    border: 1px solid var(--o-popover-border);
     border-radius: $border-radius-large;
-    @include box-shadow(0 5px 10px rgba(0, 0, 0, .2));
+    @include box-shadow(0 5px 10px color-mix(in srgb, var(--o-shadow-color) 20%, transparent));
 
     // Offset the popover to account for the popover arrow
     &.top { margin-top: -$popover-arrow-width; }
@@ -56,14 +55,13 @@
       bottom: -$popover-arrow-outer-width;
       left: 50%;
       margin-left: -$popover-arrow-outer-width;
-      border-top-color: $popover-arrow-outer-fallback-color; // IE8 fallback
-      border-top-color: $popover-arrow-outer-color;
+      border-top-color: var(--o-popover-arrow-outer);
       border-bottom-width: 0;
       &:after {
         bottom: 1px;
         margin-left: -$popover-arrow-width;
         content: " ";
-        border-top-color: $popover-arrow-color;
+        border-top-color: var(--o-popover-arrow);
         border-bottom-width: 0;
       }
     }
@@ -71,14 +69,13 @@
       top: 50%;
       left: -$popover-arrow-outer-width;
       margin-top: -$popover-arrow-outer-width;
-      border-right-color: $popover-arrow-outer-fallback-color; // IE8 fallback
-      border-right-color: $popover-arrow-outer-color;
+      border-right-color: var(--o-popover-arrow-outer);
       border-left-width: 0;
       &:after {
         bottom: -$popover-arrow-width;
         left: 1px;
         content: " ";
-        border-right-color: $popover-arrow-color;
+        border-right-color: var(--o-popover-arrow);
         border-left-width: 0;
       }
     }
@@ -87,14 +84,13 @@
       left: 50%;
       margin-left: -$popover-arrow-outer-width;
       border-top-width: 0;
-      border-bottom-color: $popover-arrow-outer-fallback-color; // IE8 fallback
-      border-bottom-color: $popover-arrow-outer-color;
+      border-bottom-color: var(--o-popover-arrow-outer);
       &:after {
         top: 1px;
         margin-left: -$popover-arrow-width;
         content: " ";
         border-top-width: 0;
-        border-bottom-color: $popover-arrow-color;
+        border-bottom-color: var(--o-popover-arrow);
       }
     }
 
@@ -103,14 +99,13 @@
       right: -$popover-arrow-outer-width;
       margin-top: -$popover-arrow-outer-width;
       border-right-width: 0;
-      border-left-color: $popover-arrow-outer-fallback-color; // IE8 fallback
-      border-left-color: $popover-arrow-outer-color;
+      border-left-color: var(--o-popover-arrow-outer);
       &:after {
         right: 1px;
         bottom: -$popover-arrow-width;
         content: " ";
         border-right-width: 0;
-        border-left-color: $popover-arrow-color;
+        border-left-color: var(--o-popover-arrow);
       }
     }
   }
@@ -119,8 +114,8 @@
     padding: 8px 14px;
     margin: 0; // reset heading margin
     font-size: $font-size-base;
-    background-color: $popover-title-bg;
-    border-bottom: 1px solid o-darker($popover-title-bg, 5%);
+    background-color: var(--o-popover-title-bg);
+    border-bottom: 1px solid var(--o-popover-title-bg-edge);
     border-radius: ($border-radius-large - 1) ($border-radius-large - 1) 0 0;
   }
 

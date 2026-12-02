@@ -53,12 +53,11 @@
   // Actual modal
   .modal-content {
     position: relative;
-    background-color: $modal-content-bg;
+    background-color: var(--o-modal-content-bg);
     background-clip: padding-box;
-    border: 1px solid $modal-content-fallback-border-color; //old browsers fallback (ie8 etc)
-    border: 1px solid $modal-content-border-color;
+    border: 1px solid var(--o-modal-content-border);
     border-radius: $border-radius-large;
-    @include box-shadow(0 3px 9px rgba(0, 0, 0, .5));
+    @include box-shadow(0 3px 9px color-mix(in srgb, var(--o-shadow-color) 50%, transparent));
     // Remove focus outline from opened modal
     outline: 0;
   }
@@ -71,7 +70,7 @@
     bottom: 0;
     left: 0;
     z-index: $zindex-modal-background;
-    background-color: $modal-backdrop-bg;
+    background-color: var(--o-backdrop);
     // Fade for backdrop
     &.fade { @include opacity(0); }
     &.in { @include opacity($modal-backdrop-opacity); }
@@ -81,7 +80,7 @@
   // Top section of the modal w/ title and dismiss
   .modal-header {
     padding: $modal-title-padding;
-    border-bottom: 1px solid $modal-header-border-color;
+    border-bottom: 1px solid var(--o-modal-header-border);
     @include clearfix;
   }
   // Close icon
@@ -106,7 +105,7 @@
   .modal-footer {
     padding: $modal-inner-padding;
     text-align: right; // right align buttons
-    border-top: 1px solid $modal-footer-border-color;
+    border-top: 1px solid var(--o-modal-footer-border);
     @include clearfix; // clear it in case folks use .pull-* classes on buttons
 
     // Properly space out buttons
@@ -141,7 +140,7 @@
       margin: 30px auto;
     }
     .modal-content {
-      @include box-shadow(0 5px 15px rgba(0, 0, 0, .5));
+      @include box-shadow(0 5px 15px color-mix(in srgb, var(--o-shadow-color) 50%, transparent));
     }
 
     // Modal sizes

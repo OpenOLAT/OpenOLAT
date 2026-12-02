@@ -1,6 +1,11 @@
 // Panels
+//
+// The badge in the heading: by default the colours of the heading, swapped.
+// The light theme passes own text and fill tokens (_panels.scss): a fill token
+// is never a text colour.
 
-@mixin panel-variant($border, $heading-text-color, $heading-bg-color, $heading-border) {
+@mixin panel-variant($border, $heading-text-color, $heading-bg-color, $heading-border,
+    $badge-color: $heading-bg-color, $badge-bg: $heading-text-color) {
   border-color: $border;
 
   & > .panel-heading {
@@ -12,8 +17,8 @@
       border-top-color: $border;
     }
     .badge {
-      color: $heading-bg-color;
-      background-color: $heading-text-color;
+      color: $badge-color;
+      background-color: $badge-bg;
     }
   }
   & > .panel-footer {

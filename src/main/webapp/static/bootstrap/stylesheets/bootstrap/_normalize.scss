@@ -149,9 +149,9 @@
   // Address styling not present in IE 8/9.
   //
 
+  // the fill of mark is the soft fill of the warning state (_type.scss)
   mark {
-    background: #ff0;
-    color: #000;
+    color: var(--o-mark-fg);
   }
 
   //
@@ -381,7 +381,7 @@
   //
 
   fieldset {
-    border: 1px solid #c0c0c0;
+    border: 1px solid var(--o-fieldset-border);
     margin: 0 2px;
     padding: 0.35em 0.625em 0.75em;
   }
