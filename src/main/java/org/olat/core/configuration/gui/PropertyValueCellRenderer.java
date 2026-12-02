@@ -72,6 +72,7 @@ public class PropertyValueCellRenderer implements FlexiCellRenderer{
 		"vc.openmeetings.adminpassword",
 		"vc.teams.api.key",
 		"vc.teams.api.secret",		
+		"vc.teams.recording.token.key",
 		"vc.vitero.adminpassword",
 		"websms.password",
 		"youtube.api.key",
