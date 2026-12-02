@@ -22,13 +22,13 @@ package org.olat.course.assessment.manager;
 import java.util.Date;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.olat.course.assessment.CourseAssessmentService;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -41,12 +41,15 @@ public class AssessmentEvaluateStartOverJob extends JobWithDB {
 	
 	private static final Logger logger = Tracing.createLoggerFor(AssessmentEvaluateStartOverJob.class);
 
+	@Autowired
+	private CourseAssessmentService courseAssessmentService;
+	
 	@Override
 	public void executeWithDB(JobExecutionContext context)
 	throws JobExecutionException {
 		try {
 			Date now = new Date();
-			CoreSpringFactory.getImpl(CourseAssessmentService.class).evaluateStartOver(now);
+			courseAssessmentService.evaluateStartOver(now);
 			logger.debug("AssessmentEvaluateStartOverJob run.");
 		} catch (Exception e) {
 			logger.error("", e);

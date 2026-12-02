@@ -34,7 +34,6 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.logging.Tracing;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.crypto.RandomUtils;
@@ -45,6 +44,7 @@ import org.olat.search.SearchServiceStatus;
 import org.olat.search.service.SearchServiceFactory;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.quartz.QuartzJobBean;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -64,9 +64,13 @@ public class ProcSamplerJob extends QuartzJobBean {
 
 	private static final Logger log = Tracing.createLoggerFor(ProcSamplerJob.class);
 
+	@Autowired
+	private MonitoringModule monitoringModule;
+	@Autowired
+	private MonitoringService monitoringService;
+	
 	@Override
 	protected void executeInternal(JobExecutionContext context)  {
-		MonitoringModule monitoringModule = CoreSpringFactory.getImpl(MonitoringModule.class);
 		if(monitoringModule != null && StringHelper.containsNonWhitespace(monitoringModule.getProcFile())) {
 			File xmlFile = new File(monitoringModule.getProcFile());
 			if(!xmlFile.exists()) {
@@ -94,7 +98,7 @@ public class ProcSamplerJob extends QuartzJobBean {
 	
 	public void writeProcFile(File xmlFile) {
 		try {
-			Statistics statistics = CoreSpringFactory.getImpl(MonitoringService.class).getStatistics();
+			Statistics statistics = monitoringService.getStatistics();
 			Document doc = loadDocument(xmlFile);
 			if(doc == null) return;
 			

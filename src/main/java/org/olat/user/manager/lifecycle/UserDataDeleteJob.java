@@ -19,7 +19,6 @@
  */
 package org.olat.user.manager.lifecycle;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.user.UserDataDeleteManager;
 import org.quartz.DisallowConcurrentExecution;
@@ -27,6 +26,7 @@ import org.quartz.InterruptableJob;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
 import org.quartz.UnableToInterruptJobException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -36,10 +36,12 @@ import org.quartz.UnableToInterruptJobException;
  */
 @DisallowConcurrentExecution
 public class UserDataDeleteJob extends JobWithDB implements InterruptableJob {
+	
+	@Autowired
+	private UserDataDeleteManager fileDeleteManager;
 
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		UserDataDeleteManager fileDeleteManager = CoreSpringFactory.getImpl(UserDataDeleteManager.class);
 		boolean started = fileDeleteManager.startAll();
 		if(!started) {// not start both exactly at the same time, but they can run concurrently
 			fileDeleteManager.startResources();
@@ -48,6 +50,6 @@ public class UserDataDeleteJob extends JobWithDB implements InterruptableJob {
 
 	@Override
 	public void interrupt() throws UnableToInterruptJobException {
-		CoreSpringFactory.getImpl(UserDataDeleteManager.class).interrupt();
+		fileDeleteManager.interrupt();
 	}
 }

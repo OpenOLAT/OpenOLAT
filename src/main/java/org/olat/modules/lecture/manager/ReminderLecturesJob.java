@@ -19,12 +19,12 @@
  */
 package org.olat.modules.lecture.manager;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.modules.lecture.LectureService;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * A job which send reminders.
@@ -35,9 +35,12 @@ import org.quartz.JobExecutionException;
  */
 @DisallowConcurrentExecution
 public class ReminderLecturesJob extends JobWithDB {
+	
+	@Autowired
+	private LectureService lectureService;
 
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		CoreSpringFactory.getImpl(LectureService.class).sendReminders();
+		lectureService.sendReminders();
 	}
 }

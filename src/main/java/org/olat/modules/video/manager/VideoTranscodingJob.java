@@ -30,8 +30,7 @@ import java.util.List;
 
 import org.apache.logging.log4j.Logger;
 import org.hibernate.ObjectDeletedException;
-import org.olat.core.CoreSpringFactory;
-import org.olat.core.commons.persistence.DBFactory;
+import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.services.image.Size;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.commons.services.video.MovieService;
@@ -48,6 +47,7 @@ import org.olat.resource.OLATResource;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -61,6 +61,15 @@ public class VideoTranscodingJob extends JobWithDB {
 	private static final Logger log = Tracing.createLoggerFor(VideoTranscodingJob.class);
 	private final List<String> resolutionsWithProfile = new ArrayList<>(Arrays.asList("1080", "720", "480"));
 
+	@Autowired
+	private DB dbInstance;
+	@Autowired
+	private VideoModule videoModule;
+	@Autowired
+	private VideoManager videoManager;
+	@Autowired
+	private MovieService movieService;
+	
 	@Override
 	public void executeWithDB(JobExecutionContext context) throws JobExecutionException {
 		// uses StatefulJob interface to prevent concurrent job execution
@@ -68,7 +77,6 @@ public class VideoTranscodingJob extends JobWithDB {
 	}
 
 	private void doExecute() {
-		VideoModule videoModule = CoreSpringFactory.getImpl(VideoModule.class);
 
 		if (!videoModule.isTranscodingEnabled()) {
 			log.debug("Skipping execution of video transcoding job, transcoding disabled");
@@ -81,7 +89,6 @@ public class VideoTranscodingJob extends JobWithDB {
 		}
 		
 		if (VideoTranscodingMode.service.equals(videoModule.getVideoTranscodingMode())) {
-			VideoManager videoManager = CoreSpringFactory.getImpl(VideoManager.class);
 			videoManager.postVideoTranscodingJobs();
 			return;
 		}
@@ -98,12 +105,10 @@ public class VideoTranscodingJob extends JobWithDB {
 	}
 	
 	private void optimize(OLATResource videoResource) {
-		VideoManager videoManager = CoreSpringFactory.getImpl(VideoManager.class);
 		videoManager.optimizeMemoryForVideo(videoResource);
 	}
 
 	private VideoTranscoding getNextVideo() {
-		VideoManager videoManager = CoreSpringFactory.getImpl(VideoManager.class);
 		List<VideoTranscoding> videoTranscodings = videoManager.getVideoTranscodingsPendingAndInProgress();
 		VideoTranscoding videoTranscoding = null;
 		for (VideoTranscoding videoTrans : videoTranscodings) {
@@ -131,8 +136,6 @@ public class VideoTranscodingJob extends JobWithDB {
 	 */
 	private boolean forkTranscodingProcess(VideoTranscoding videoTranscoding) {
 		OLATResource video = videoTranscoding.getVideoResource();
-		VideoModule videoModule = CoreSpringFactory.getImpl(VideoModule.class);
-		VideoManager videoManager = CoreSpringFactory.getImpl(VideoManager.class);
 		File masterFile = videoManager.getVideoFile(video);
 		if(masterFile == null) {
 			VideoMeta meta = videoManager.getVideoMetadata(videoTranscoding.getVideoResource());
@@ -229,8 +232,6 @@ public class VideoTranscodingJob extends JobWithDB {
 	}
 	
 	private boolean updateStatus(VideoTranscoding videoTranscoding, File transcodedFile, int exitCode) {
-		VideoManager videoManager = CoreSpringFactory.getImpl(VideoManager.class);
-		MovieService movieService = CoreSpringFactory.getImpl(MovieService.class);
 		videoTranscoding = videoManager.getVideoTranscoding(videoTranscoding.getKey());
 		
 		Size videoSize = movieService.getSize(new LocalFileImpl(transcodedFile), VideoManagerImpl.FILETYPE_MP4);
@@ -253,7 +254,7 @@ public class VideoTranscodingJob extends JobWithDB {
 			videoTranscoding.setStatus(VideoTranscoding.TRANSCODING_STATUS_ERROR);
 		}
 		videoTranscoding = videoManager.updateVideoTranscoding(videoTranscoding);
-		DBFactory.getInstance().commitAndCloseSession();
+		dbInstance.commitAndCloseSession();
 		return exitCode == 0;
 	}
 	
@@ -265,7 +266,6 @@ public class VideoTranscodingJob extends JobWithDB {
 	 * @return false if the transcoding object was deleted
 	 */
 	private boolean updateStatus(Process proc, VideoTranscoding videoTranscoding) {
-		VideoManager videoManager = CoreSpringFactory.getImpl(VideoManager.class);
 		try(InputStream stdout = proc.getInputStream();
 			InputStreamReader isr = new InputStreamReader(stdout);
 			BufferedReader br = new BufferedReader(isr)) {
@@ -285,7 +285,7 @@ public class VideoTranscodingJob extends JobWithDB {
 						try {
 							videoTranscoding.setStatus(Integer.parseInt(percent));
 							videoTranscoding = videoManager.updateVideoTranscoding(videoTranscoding);
-							DBFactory.getInstance().commitAndCloseSession();							
+							dbInstance.commitAndCloseSession();							
 						} catch (ObjectDeletedException e) {
 							// deleted by other process
 							proc.destroy();

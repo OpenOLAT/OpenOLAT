@@ -24,8 +24,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
-import org.olat.core.commons.persistence.DBFactory;
+import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.olat.course.certificate.Certificate;
@@ -36,6 +35,7 @@ import org.olat.course.certificate.model.CertificateImpl;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -47,24 +47,31 @@ import org.quartz.JobExecutionException;
 public class CertificatesGenerationJob extends JobWithDB {
 	
 	private static final Logger log = Tracing.createLoggerFor(CertificatesGenerationJob.class);
+	
+	@Autowired
+	private DB dbInstance;
+	@Autowired
+	private CertificatesDAO certificatesDao;
+	@Autowired
+	private CertificatesModule certificatesModule;
+	@Autowired
+	private CertificatesManager certificatesManager;
 
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
 		log.debug("Check certificates to generate");
-		CertificatesManager certificatesManager = CoreSpringFactory.getImpl(CertificatesManager.class);
-		CertificatesModule certificatesModule = CoreSpringFactory.getImpl(CertificatesModule.class);
-		
+
 		int circuitBreakerFailures = certificatesModule.getCertificateGenerationCircuitBreakerFailures();
 		
 		int errors = 0;
 		List<Long> pendingCertificatesKey = certificatesManager.getPendingCertificatesToProcess();		
 		List<Long> certificatesToReprocessKeys = certificatesManager.getCertificatesToReprocess(LocalDateTime.now());
 		pendingCertificatesKey.addAll(certificatesToReprocessKeys);
-		DBFactory.getInstance().commitAndCloseSession();
+		dbInstance.commitAndCloseSession();
 		
 		for(Long pendingCertificateKey:pendingCertificatesKey) {
 			boolean ok = generateCertificate(pendingCertificateKey, certificatesManager);
-			DBFactory.getInstance().commitAndCloseSession();
+			dbInstance.commitAndCloseSession();
 			if(!ok) {
 				errors++;
 			} else {
@@ -96,18 +103,18 @@ public class CertificatesGenerationJob extends JobWithDB {
 	}
 	
 	private void failedCertificate(Long certificateKey, CertificatesManager certificatesManager) {
-		DBFactory.getInstance().rollbackAndCloseSession();
+		dbInstance.rollbackAndCloseSession();
 		
 		try {
 			Certificate certificate = certificatesManager.getCertificateById(certificateKey);
 			if(certificate.getStatus() != CertificateStatus.ok) {
 				((CertificateImpl)certificate).setStatus(CertificateStatus.failed);
-				CoreSpringFactory.getImpl(CertificatesDAO.class).updateCertificate(certificate);
+				certificatesDao.updateCertificate(certificate);
 			}
 		} catch (Exception e) {
 			log.error("Error processing certificate: {}", certificateKey, e);
 		} finally {
-			DBFactory.getInstance().commitAndCloseSession();
+			dbInstance.commitAndCloseSession();
 		}
 	}
 }

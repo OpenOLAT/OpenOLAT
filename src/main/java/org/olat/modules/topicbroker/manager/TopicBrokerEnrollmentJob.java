@@ -20,13 +20,13 @@
 package org.olat.modules.topicbroker.manager;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.olat.modules.topicbroker.TopicBrokerService;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -39,11 +39,14 @@ public class TopicBrokerEnrollmentJob extends JobWithDB {
 	
 	private static final Logger logger = Tracing.createLoggerFor(TopicBrokerEnrollmentJob.class);
 
+	@Autowired
+	private TopicBrokerService topicBrokerService;
+	
 	@Override
 	public void executeWithDB(JobExecutionContext context)
 	throws JobExecutionException {
 		try {
-			CoreSpringFactory.getImpl(TopicBrokerService.class).enrollAutomatically();
+			topicBrokerService.enrollAutomatically();
 		} catch (Exception e) {
 			logger.error("", e);
 		}

@@ -19,12 +19,12 @@
  */
 package org.olat.modules.curriculum.manager;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.modules.curriculum.CurriculumAutomationService;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Initial date: 2026-06-26<br>
@@ -32,10 +32,12 @@ import org.quartz.JobExecutionException;
  */
 @DisallowConcurrentExecution
 public class CurriculumAutomationJob extends JobWithDB {
+	
+	@Autowired
+	private CurriculumAutomationService automationService;
 
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		CurriculumAutomationService automationService = CoreSpringFactory.getImpl(CurriculumAutomationService.class);
 		automationService.execute();
 	}
 
