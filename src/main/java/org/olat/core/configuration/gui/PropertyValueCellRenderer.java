@@ -41,13 +41,19 @@ import org.olat.core.util.StringHelper;
 public class PropertyValueCellRenderer implements FlexiCellRenderer{
 	
 	private static final String[] protectedKeys = {
+		"ai.anthropic.api.key",
+		"ai.generic.preset.api.key",
+		"ai.openai.api.key",
 		"azure.adfs.client.secret",
 		"db.pass",
+		"http.proxy.pwd",
 		"instanceIdentifyer",
+		"ldap.ldapSystemPW",
 		"ldap.trustStorePwd",
 		"mediasite.enterprise.secret",				
 		"minimalhome.ext.password",
 		"oauth.datenlotsen.client.secret",		
+		"oauth.generic.clientSecret",
 		"oauth.keycloak.client.secret",
 		"oauth.panther.appSecret",
 		"switch.eduid.client.secret",
@@ -64,9 +70,11 @@ public class PropertyValueCellRenderer implements FlexiCellRenderer{
 		"vc.bigbluebutton.shared.secret",			
 		"vc.bigbluebutton.secret",			
 		"vc.openmeetings.adminpassword",
+		"vc.teams.api.key",
 		"vc.teams.api.secret",		
 		"vc.vitero.adminpassword",
 		"websms.password",
+		"youtube.api.key",
 		"admin.login.oauth.clientsecret"
 	};
 	
@@ -76,37 +84,20 @@ public class PropertyValueCellRenderer implements FlexiCellRenderer{
 		URLBuilder ubu, Translator translator) {
 		Object content = source.getFormItem().getTableDataModel().getObject(row);
 		
-		if (content instanceof OlatPropertiesTableContentRow) {
-			if (cellValue instanceof String) {	
-				if (renderer != null) {
-					OlatPropertiesTableContentRow contentRow = (OlatPropertiesTableContentRow) content;
-					
-					if (StringHelper.containsNonWhitespace((String)cellValue)) {
-						if(Arrays.asList(protectedKeys).stream().anyMatch(contentRow.getPropertyKey()::contains)) {
-							renderSecret(target, (String)cellValue);
-						} else {
-							renderRegulat(target, (String)cellValue);
-						}
-					}
-				} else {
-					target.append((String) cellValue);
-				}
-			}
-		} else if (content instanceof ConfigurationPropertiesContentRow) {
-			if (cellValue instanceof String) {	
-				if (renderer != null) {
-					ConfigurationPropertiesContentRow contentRow = (ConfigurationPropertiesContentRow) content;
-					
-					if (StringHelper.containsNonWhitespace((String)cellValue)) {
-						if(Arrays.asList(protectedKeys).stream().anyMatch(contentRow.getKey()::contains)) {
-							renderSecret(target, (String)cellValue);
-						} else {
-							renderRegulat(target, (String)cellValue);
-						}
-					}
-				} else {
-					target.append((String) cellValue);
-				}
+		String key = null;
+		if (content instanceof OlatPropertiesTableContentRow contentRow) {
+			key = contentRow.getPropertyKey();
+		} else if (content instanceof ConfigurationPropertiesContentRow contentRow) {
+			key = contentRow.getKey();
+		}
+		
+		if (key != null && cellValue instanceof String value && StringHelper.containsNonWhitespace(value)) {
+			if (Arrays.stream(protectedKeys).anyMatch(key::contains)) {
+				renderSecret(target, value);
+			} else if (renderer == null) {
+				target.append(value);
+			} else {
+				renderRegulat(target, value);
 			}
 		}
 	}
