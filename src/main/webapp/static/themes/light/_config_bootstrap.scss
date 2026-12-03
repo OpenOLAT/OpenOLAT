@@ -96,6 +96,20 @@ $btn-primary-bg					: $brand-primary !default;
 // text gets lighter hover and pressed fills ($o-token-state-text-buttons).
 $btn-primary-color				: o-a11y-color(o-neutral(0), $btn-primary-bg) !default;
 $btn-primary-border				: o-scale-snap($btn-primary-bg, o-darker($btn-primary-bg, 5%)) !default;
+// The text of the active entry of a dropdown, a list group and a pagination,
+// and of a progress bar: white, or the colour with 4.5:1 on its fill, as the
+// text of the primary button. Before the Bootstrap defaults, which set white
+// with !default. A text colour of the theme config stays when it has 4.5:1.
+$component-active-bg			: $brand-primary !default;
+$component-active-color			: o-a11y-color(o-neutral(0), $component-active-bg) !default;
+$dropdown-link-active-bg		: $component-active-bg !default;
+$dropdown-link-active-color		: o-a11y-color($component-active-color, $dropdown-link-active-bg) !default;
+$list-group-active-bg			: $component-active-bg !default;
+$list-group-active-color		: o-a11y-color($component-active-color, $list-group-active-bg) !default;
+$pagination-active-bg			: $brand-primary !default;
+$pagination-active-color		: o-a11y-color(o-neutral(0), $pagination-active-bg) !default;
+$progress-bar-bg				: $brand-primary !default;
+$progress-bar-color				: o-a11y-color(o-neutral(0), $progress-bar-bg) !default;
 
 /* Focus ring of every control (OO-10043): outline of
    $o-focus-ring-width in the colour of the token focus, $o-focus-ring-offset

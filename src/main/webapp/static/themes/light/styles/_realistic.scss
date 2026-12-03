@@ -432,10 +432,6 @@ $o-realistic-button-color-layer: 0.25;
 	.panel > .panel-heading {
 		box-shadow: o-realistic-soft-top();
 	}
-	// the white text of the primary panel heading: the black layer
-	.panel-primary > .panel-heading {
-		@include o-realistic-body;
-	}
 
 	/* Wells: recessed */
 	.well {

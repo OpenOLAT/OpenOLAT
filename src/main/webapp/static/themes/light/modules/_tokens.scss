@@ -306,7 +306,7 @@ $o-token-layer-framework: (
 	"dropdown-border":                            ($dropdown-border, ()),
 	// the text and the fill of the active item of a dropdown menu with a
 	// label (Bootstrap variables)
-	"dropdown-link-active":                        ($dropdown-link-active-color, ()),
+	"dropdown-link-active":                        ($dropdown-link-active-color, ("primary-fg",)),
 	"dropdown-link-active-bg":                     ($dropdown-link-active-bg, ("primary",)),
 	// Form elements: input fields and legends
 	"input-bg":                                   "bg",
@@ -334,7 +334,7 @@ $o-token-layer-framework: (
 	"panel-bg":                                   ($panel-bg, ("bg",)),
 	// the line between two bodies of a panel ($panel-default-border)
 	"panel-default-border":                        ($panel-default-border, ()),
-	"progress-bar-fg":                            ($progress-bar-color, ()),
+	"progress-bar-fg":                            ($progress-bar-color, ("primary-fg",)),
 	"progress-bar-bg":                            ($progress-bar-bg, ("primary",)),
 	"progress-bar-neutral-bg":                    ($progress-bar-neutral-bg, ()),
 	"thumbnail-border":                           ($thumbnail-border, ()),

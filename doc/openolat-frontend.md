@@ -1841,7 +1841,7 @@ The light theme has these defaults. "Sass default" is `-` for a token with a ref
 | Dropdown menus | `--o-dropdown-link-hover-bg` | `$dropdown-link-hover-bg` | `var(--o-neutral-50)` |
 | Dropdown menus | `--o-dropdown-divider` | `$dropdown-divider-bg` | `var(--o-neutral-150)` |
 | Dropdown menus | `--o-dropdown-border` | `$dropdown-border` | `var(--o-base-dropdown-border)` |
-| Dropdown menus | `--o-dropdown-link-active` | `$dropdown-link-active-color` | `var(--o-white)` |
+| Dropdown menus | `--o-dropdown-link-active` | `$dropdown-link-active-color` | `var(--o-primary-fg)` |
 | Dropdown menus | `--o-dropdown-link-active-bg` | `$dropdown-link-active-bg` | `var(--o-primary)` |
 | Empty state and indicators | `--o-box-plot-values` | - | `var(--o-primary)` |
 | Empty state and indicators | `--o-box-plot-quartile-fill` | `$o-box-plot-quartile-fill` | `var(--o-theme1-100)` |
@@ -2088,7 +2088,7 @@ The light theme has these defaults. "Sass default" is `-` for a token with a ref
 | Offcanvas menu | `--o-offcanvas-border` | `$o-offcanvas-border` | `var(--o-neutral-950)` |
 | Panels, progress bars and thumbnails | `--o-panel-bg` | `$panel-bg` | `var(--o-bg)` |
 | Panels, progress bars and thumbnails | `--o-panel-default-border` | `$panel-default-border` | `var(--o-neutral-150)` |
-| Panels, progress bars and thumbnails | `--o-progress-bar-fg` | `$progress-bar-color` | `var(--o-white)` |
+| Panels, progress bars and thumbnails | `--o-progress-bar-fg` | `$progress-bar-color` | `var(--o-primary-fg)` |
 | Panels, progress bars and thumbnails | `--o-progress-bar-bg` | `$progress-bar-bg` | `var(--o-primary)` |
 | Panels, progress bars and thumbnails | `--o-progress-bar-neutral-bg` | `$progress-bar-neutral-bg` | `var(--o-blue-600)` |
 | Panels, progress bars and thumbnails | `--o-thumbnail-border` | `$thumbnail-border` | `var(--o-neutral-200)` |
@@ -3734,7 +3734,7 @@ The compile does not check a Sass value of the theme config (`$btn-primary-color
 | Problem | Ratio | Fix | Compile stops |
 |---|---|---|---|
 | Login button on a navbar in or near the primary colour | edge 3:1 on `navbar-bg`, text 4.5:1 | `navbar-login-bg`, `navbar-login-fg`, `navbar-login-border` in `$o-tokens`: `"white"` with `"navbar-bg"` (the navbar colour has 4.5:1 on `neutral-250`), `"white"` with `"neutral-900"`, or `"neutral-900"` with `"white"` (light navbar) | text yes, edge no |
-| Light primary colour | 4.5:1 | keep the dark default of `$btn-primary-color`; for white text a darker `$btn-primary-bg`; a darker `$link-color` | no |
+| Light primary colour | 4.5:1 | keep the dark defaults of `$btn-primary-color`, `$component-active-color` (active entry of a dropdown, a list group and the nav pills), `$pagination-active-color` and `$progress-bar-color`: white, or the colour with 4.5:1 on the fill (`o-a11y-color()`, `_config_bootstrap.scss`); for white text a darker `$btn-primary-bg`; a darker `$link-color` | no |
 | Own fill of the course start button (`$o-coursesite-start-bg`) | 4.5:1 | keep the default of `$o-coursesite-start-color`: on the primary fill the text of the primary button, on an own fill white, or a dark text when white has less than 4.5:1 (as `$btn-primary-color`) | no |
 | Black primary colour | state visible | `primary-hover`, `btn-primary-border-hover`, `table-filter-fg-hover`: `"neutral-800"`; `table-filter-fg-active`: `"neutral-700"` | no |
 | Grey body text | 4.5:1 on `bg`, `bg-subtle`, `bg-selected`, `bg-hover` | `#595959` or darker; up to about `#6B6B6B` with `$o-selection-step: 100` and `$o-selection-hover-step: 50` | no |

@@ -1531,6 +1531,33 @@ public class ColorTokensTest {
 	}
 
 	/**
+	 * The text of the active entry of a dropdown, a list group and a
+	 * pagination, and of a progress bar: white, or the colour with 4.5:1 on
+	 * its fill, as the text of the primary button. With a light primary
+	 * colour the text gets dark; the Bootstrap defaults set white. With the
+	 * default fills the tokens read the text token of the primary fill. The
+	 * primary panel has no rule: no code uses it.
+	 */
+	@Test
+	public void activeEntryTextHasContrastOnItsFill() {
+		assertConfigHas("$component-active-color			: o-a11y-color(o-neutral(0), $component-active-bg) !default;",
+				"$dropdown-link-active-color		: o-a11y-color($component-active-color, $dropdown-link-active-bg) !default;",
+				"$list-group-active-color		: o-a11y-color($component-active-color, $list-group-active-bg) !default;",
+				"$pagination-active-color		: o-a11y-color(o-neutral(0), $pagination-active-bg) !default;",
+				"$progress-bar-color				: o-a11y-color(o-neutral(0), $progress-bar-bg) !default;");
+		for (String token : List.of("dropdown-link-active", "list-group-active-fg", "pagination-active-fg", "progress-bar-fg")) {
+			Assert.assertEquals(token, "var(--o-primary-fg)", tokens.get(token));
+		}
+		String css = CUSTOM_PROPERTY.matcher(read(PaletteTest.LIGHT_THEME_CSS)).replaceAll("");
+		assertRuleReads(css, ".dropdown-menu>.active>a", "color:var(--o-dropdown-link-active)");
+		assertRuleReads(css, ".list-group-item.active", "color:var(--o-list-group-active-fg)");
+		assertRuleReads(css, ".pagination>.active>a", "color:var(--o-pagination-active-fg)");
+		assertRuleReads(css, ".progress-bar", "color:var(--o-progress-bar-fg)");
+		Assert.assertFalse("The theme has a rule of the primary panel", css.contains(".panel-primary"));
+		assertSourceLacks(ThemeColorRatchetTest.LIGHT_MODULES.getParent().resolve("styles/_realistic.scss"), ".panel-primary");
+	}
+
+	/**
 	 * The radar chart: the rules read the radar chart tokens for the grid,
 	 * the axes and the texts, the script sets no colour of its own (the
 	 * default series colours read the palette tokens). The light values

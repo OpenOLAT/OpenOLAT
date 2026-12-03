@@ -2463,7 +2463,7 @@ $mytheme-red: #AA0000;
 <tr><td>Dropdown menus</td><td><code>--o-dropdown-link-hover-bg</code></td><td><code>$dropdown-link-hover-bg</code></td><td><code>var(--o-neutral-50)</code></td></tr>
 <tr><td>Dropdown menus</td><td><code>--o-dropdown-divider</code></td><td><code>$dropdown-divider-bg</code></td><td><code>var(--o-neutral-150)</code></td></tr>
 <tr><td>Dropdown menus</td><td><code>--o-dropdown-border</code></td><td><code>$dropdown-border</code></td><td><code>var(--o-base-dropdown-border)</code></td></tr>
-<tr><td>Dropdown menus</td><td><code>--o-dropdown-link-active</code></td><td><code>$dropdown-link-active-color</code></td><td><code>var(--o-white)</code></td></tr>
+<tr><td>Dropdown menus</td><td><code>--o-dropdown-link-active</code></td><td><code>$dropdown-link-active-color</code></td><td><code>var(--o-primary-fg)</code></td></tr>
 <tr><td>Dropdown menus</td><td><code>--o-dropdown-link-active-bg</code></td><td><code>$dropdown-link-active-bg</code></td><td><code>var(--o-primary)</code></td></tr>
 <tr><td>Empty state and indicators</td><td><code>--o-box-plot-values</code></td><td>-</td><td><code>var(--o-primary)</code></td></tr>
 <tr><td>Empty state and indicators</td><td><code>--o-box-plot-quartile-fill</code></td><td><code>$o-box-plot-quartile-fill</code></td><td><code>var(--o-theme1-100)</code></td></tr>
@@ -2710,7 +2710,7 @@ $mytheme-red: #AA0000;
 <tr><td>Offcanvas menu</td><td><code>--o-offcanvas-border</code></td><td><code>$o-offcanvas-border</code></td><td><code>var(--o-neutral-950)</code></td></tr>
 <tr><td>Panels, progress bars and thumbnails</td><td><code>--o-panel-bg</code></td><td><code>$panel-bg</code></td><td><code>var(--o-bg)</code></td></tr>
 <tr><td>Panels, progress bars and thumbnails</td><td><code>--o-panel-default-border</code></td><td><code>$panel-default-border</code></td><td><code>var(--o-neutral-150)</code></td></tr>
-<tr><td>Panels, progress bars and thumbnails</td><td><code>--o-progress-bar-fg</code></td><td><code>$progress-bar-color</code></td><td><code>var(--o-white)</code></td></tr>
+<tr><td>Panels, progress bars and thumbnails</td><td><code>--o-progress-bar-fg</code></td><td><code>$progress-bar-color</code></td><td><code>var(--o-primary-fg)</code></td></tr>
 <tr><td>Panels, progress bars and thumbnails</td><td><code>--o-progress-bar-bg</code></td><td><code>$progress-bar-bg</code></td><td><code>var(--o-primary)</code></td></tr>
 <tr><td>Panels, progress bars and thumbnails</td><td><code>--o-progress-bar-neutral-bg</code></td><td><code>$progress-bar-neutral-bg</code></td><td><code>var(--o-blue-600)</code></td></tr>
 <tr><td>Panels, progress bars and thumbnails</td><td><code>--o-thumbnail-border</code></td><td><code>$thumbnail-border</code></td><td><code>var(--o-neutral-200)</code></td></tr>
@@ -4477,7 +4477,7 @@ if (itemDeleted) {
 <thead><tr><th>Problem</th><th>Ratio</th><th>Fix</th><th>Compile stops</th></tr></thead>
 <tbody>
 <tr><td>Login button on a navbar in or near the primary colour</td><td>edge 3:1 on <code>navbar-bg</code>, text 4.5:1</td><td><code>navbar-login-bg</code>, <code>navbar-login-fg</code>, <code>navbar-login-border</code> in <code>$o-tokens</code>: <code>"white"</code> with <code>"navbar-bg"</code> (the navbar colour has 4.5:1 on <code>neutral-250</code>), <code>"white"</code> with <code>"neutral-900"</code>, or <code>"neutral-900"</code> with <code>"white"</code> (light navbar)</td><td>text yes, edge no</td></tr>
-<tr><td>Light primary colour</td><td>4.5:1</td><td>keep the dark default of <code>$btn-primary-color</code>; for white text a darker <code>$btn-primary-bg</code>; a darker <code>$link-color</code></td><td>no</td></tr>
+<tr><td>Light primary colour</td><td>4.5:1</td><td>keep the dark defaults of <code>$btn-primary-color</code>, <code>$component-active-color</code> (active entry of a dropdown, a list group and the nav pills), <code>$pagination-active-color</code> and <code>$progress-bar-color</code>: white, or the colour with 4.5:1 on the fill (<code>o-a11y-color()</code>, <code>_config_bootstrap.scss</code>); for white text a darker <code>$btn-primary-bg</code>; a darker <code>$link-color</code></td><td>no</td></tr>
 <tr><td>Own fill of the course start button (<code>$o-coursesite-start-bg</code>)</td><td>4.5:1</td><td>keep the default of <code>$o-coursesite-start-color</code>: on the primary fill the text of the primary button, on an own fill white, or a dark text when white has less than 4.5:1 (as <code>$btn-primary-color</code>)</td><td>no</td></tr>
 <tr><td>Black primary colour</td><td>state visible</td><td><code>primary-hover</code>, <code>btn-primary-border-hover</code>, <code>table-filter-fg-hover</code>: <code>"neutral-800"</code>; <code>table-filter-fg-active</code>: <code>"neutral-700"</code></td><td>no</td></tr>
 <tr><td>Grey body text</td><td>4.5:1 on <code>bg</code>, <code>bg-subtle</code>, <code>bg-selected</code>, <code>bg-hover</code></td><td><code>#595959</code> or darker; up to about <code>#6B6B6B</code> with <code>$o-selection-step: 100</code> and <code>$o-selection-hover-step: 50</code></td><td>no</td></tr>
