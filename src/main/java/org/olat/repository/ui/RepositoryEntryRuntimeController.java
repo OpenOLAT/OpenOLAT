@@ -890,7 +890,7 @@ public class RepositoryEntryRuntimeController extends MainLayoutBasicController 
 		// because the we do not have the ureq when catching the event.
 		// We close the tab when the user clicks the next time.
 		if (permanentlyDeleted) {
-			doClose(ureq);
+			closeTab(ureq);
 			return true;
 		}
 		return false;
@@ -1022,7 +1022,7 @@ public class RepositoryEntryRuntimeController extends MainLayoutBasicController 
 				EntryChangedEvent e = new EntryChangedEvent(getRepositoryEntry(), getIdentity(), Change.deleted, "runtime");
 				ureq.getUserSession().getSingleUserEventCenter().fireEventToListenersOf(e, RepositoryService.REPOSITORY_EVENT_ORES);
 
-				doClose(ureq);
+				closeTab(ureq);
 				cleanUp();
 			}
 		} else if (source == copyWrapperCtrl) {
@@ -1176,6 +1176,16 @@ public class RepositoryEntryRuntimeController extends MainLayoutBasicController 
 	}
 	
 	protected void doClose(UserRequest ureq) {
+		closeTab(ureq);
+	}
+
+	/**
+	 * Closes the dynamic tab unconditionally. Unlike {@link #doClose(UserRequest)},
+	 * this is not meant to be overridden: it is used where the resource must close
+	 * regardless of any resource-type-specific "smooth close" behavior (e.g. after
+	 * deleting or restoring the resource, or once it was permanently deleted).
+	 */
+	protected final void closeTab(UserRequest ureq) {
 		// Now try to go back to place that is attacked to (optional) root back business path
 		getWindowControl().getWindowBackOffice().getWindow().getDTabs()
 			.closeDTab(ureq, re.getOlatResource(), launchedFromPoint);
@@ -1408,7 +1418,7 @@ public class RepositoryEntryRuntimeController extends MainLayoutBasicController 
 
 		EntryChangedEvent e = new EntryChangedEvent(reloadedEntry, getIdentity(), Change.restored, "runtime");
 		ureq.getUserSession().getSingleUserEventCenter().fireEventToListenersOf(e, RepositoryService.REPOSITORY_EVENT_ORES);
-		doClose(ureq);
+		closeTab(ureq);
 	}
 	
 	protected void launchContent(UserRequest ureq) {

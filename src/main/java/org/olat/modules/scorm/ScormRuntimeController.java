@@ -122,10 +122,8 @@ public class ScormRuntimeController extends RepositoryEntryRuntimeController {
 	@Override
 	protected void doClose(UserRequest ureq) {
 		Controller runCtrl = getRuntimeController();
-		if(permanentlyDeleted) {
-			super.doClose(ureq);
-		} else if(runCtrl instanceof ScormAPIandDisplayController displayController) {
+		if(runCtrl instanceof ScormAPIandDisplayController displayController) {
 			displayController.doBack(ureq);
-		} 
+		}
 	}
 }
