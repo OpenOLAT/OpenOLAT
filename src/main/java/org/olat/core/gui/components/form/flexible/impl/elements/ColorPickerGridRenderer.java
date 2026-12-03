@@ -43,8 +43,21 @@ import org.olat.core.util.StringHelper;
  * move between the cells, Home and End to the first and last cell of the
  * row (with Ctrl of the grid), Page Up and Page Down to the first and last
  * cell of the column. Enter and Space pick the cell. Escape closes the
- * callout. The selected cell has aria-selected true. A cell has no visible
- * name: its accessible name is the name of the entry.
+ * callout. The selected cell has aria-selected true.
+ * <p>
+ * A cell has no visible name. Its content is the name of the entry as
+ * screen reader text and the letter "a" hidden from screen readers. The name
+ * is the content and no aria-label: screen readers (VoiceOver above all)
+ * announce the content of a gridcell and often ignore its aria-label, then
+ * only the position ("row 3, column 6") is announced. The letter has the
+ * name as title and fills the cell: the tooltip shows the name to mouse users.
+ * The title is not on the cell: there it would become the description of the
+ * cell, and screen readers would announce the name twice.
+ * <p>
+ * The heading of a group stands in the heading row above its columns,
+ * aligned to the end of the group. A heading wider than its group extends
+ * over the headings of the columns before it, which are empty. A group in
+ * the first column aligns its heading to its start.
  *
  * Initial date: 25 Nov 2026<br>
  * @author gnaegi, https://www.frentix.com
@@ -77,26 +90,37 @@ class ColorPickerGridRenderer {
 
 		sb.append("<div class='o_color_picker_grid_scroll'>");
 
-		// The headings of the groups, e.g. "Theme colors" above the theme colours,
-		// one span per column. The cells of a group name the heading as description.
+		// The headings of the groups, e.g. "Theme colors" above the theme colours:
+		// one span per column, the heading in the span of the last column of the
+		// group (the first column for a group in the first column). The cells of
+		// a group name the heading as description.
 		String[] headingIds = new String[columns.size()];
 		boolean hasGroups = columns.stream().anyMatch(column -> column.group() != null);
 		if (hasGroups) {
 			sb.append("<div class='o_color_picker_grid_groups' aria-hidden='true'>");
 			int numOfGroups = 0;
+			int groupStart = 0;
 			String headingId = null;
 			for (int i = 0; i < columns.size(); i++) {
 				Column column = columns.get(i);
-				sb.append("<span class='o_color_picker_grid_group").append(" o_color_picker_grid_gap", isGapBefore(columns, i)).append("'");
 				if (isGroupStart(columns, i)) {
 					numOfGroups++;
+					groupStart = i;
 					headingId = popupId + "_g" + numOfGroups;
-					sb.append(" id='").append(headingId).append("'>").append(ColorPickerRenderer.text(column.group()));
-				} else {
-					sb.append(">");
+				}
+				headingIds[i] = column.group() == null ? null : headingId;
+				boolean headingAtStart = groupStart == 0;
+				boolean heading = column.group() != null && (headingAtStart ? i == groupStart : isGroupEnd(columns, i));
+				sb.append("<span class='o_color_picker_grid_group")
+						.append(" o_color_picker_grid_gap", isGapBefore(columns, i))
+						.append(" o_color_picker_grid_group_start", heading && headingAtStart)
+						.append(" o_color_picker_grid_group_end", heading && !headingAtStart)
+						.append("'>");
+				if (heading) {
+					sb.append("<span id='").append(headingId).append("' class='o_color_picker_grid_group_label'>")
+							.append(ColorPickerRenderer.text(column.group())).append("</span>");
 				}
 				sb.append("</span>");
-				headingIds[i] = column.group() == null ? null : headingId;
 			}
 			sb.append("</div>");
 		}
@@ -154,13 +178,15 @@ class ColorPickerGridRenderer {
 				.append(" o_selected", selected)
 				.append("' role='gridcell' tabindex='").append(tabStop ? "0" : "-1").append("'")
 				.append(" autofocus", tabStop)
-				.append(" aria-selected='").append(selected)
-				.append("' aria-label='").append(ColorPickerRenderer.attribute(color.translatedName())).append("'");
+				.append(" aria-selected='").append(selected).append("'");
 		if (headingId != null) {
 			sb.append(" aria-describedby='").append(headingId).append("'");
 		}
-		sb.append(" data-color='").append(ColorPickerRenderer.attribute(color.id()))
-				.append("'><span aria-hidden='true'>a</span></div>");
+		// the name is the content of the cell, the title is on the letter, see the class comment
+		String name = color.translatedName();
+		sb.append(" data-color='").append(ColorPickerRenderer.attribute(color.id())).append("'>")
+				.append("<span class='sr-only'>").append(ColorPickerRenderer.text(name)).append("</span>")
+				.append("<span aria-hidden='true' title='").append(ColorPickerRenderer.attribute(name)).append("'>a</span></div>");
 	}
 
 	/**
@@ -250,6 +276,11 @@ class ColorPickerGridRenderer {
 	private static boolean isGroupStart(List<Column> columns, int index) {
 		Column column = columns.get(index);
 		return column.group() != null && (index == 0 || !Objects.equals(column.group(), columns.get(index - 1).group()));
+	}
+
+	private static boolean isGroupEnd(List<Column> columns, int index) {
+		Column column = columns.get(index);
+		return column.group() != null && (index == columns.size() - 1 || !Objects.equals(column.group(), columns.get(index + 1).group()));
 	}
 
 	/**

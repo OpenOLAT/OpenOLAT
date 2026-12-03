@@ -1449,7 +1449,13 @@
 			gap: $o-picker-grid-gap;
 		}
 
+		// The heading of a group is in the span of the last column of the group
+		// and aligned to its end: a heading wider than the column extends to the
+		// start, over the empty headings of the columns before (flex-end lets a
+		// wider item overflow on the start side). A group in the first column
+		// aligns its heading to the start.
 		.o_color_picker_grid_group {
+			display: flex;
 			flex: 0 0 $o-picker-grid-cell-size;
 			width: $o-picker-grid-cell-size;
 			margin-bottom: 2px;
@@ -1459,12 +1465,20 @@
 			white-space: nowrap;
 			overflow: visible;
 		}
+		.o_color_picker_grid_group_end {
+			justify-content: flex-end;
+		}
+		.o_color_picker_grid_group_label {
+			flex: none;
+		}
 
 		.o_color_picker_grid_gap {
 			margin-left: $o-picker-grid-group-gap;
 		}
 
 		.o_color_picker_cell {
+			// holds the screen reader text with the name (.sr-only, absolute)
+			position: relative;
 			flex: 0 0 $o-picker-grid-cell-size;
 			width: $o-picker-grid-cell-size;
 			height: $o-picker-grid-cell-size;
@@ -1489,6 +1503,10 @@
 			}
 			&:focus-visible {
 				@include o-focus-ring-on-fill;
+			}
+			// the letter fills the cell: its title is the tooltip of the cell
+			> span[aria-hidden] {
+				display: block;
 			}
 		}
 

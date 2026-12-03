@@ -53,8 +53,9 @@
 		border-color: var(--o-sw-soft-border);
 	}
 
-	// Border of the colour picker swatch: the border role of the swatch,
-	// 3:1 on white. Works for every chooser class that sets the tokens
+	// Border of the colour picker swatch: the border role of the swatch. The
+	// border has no contrast rule on white, the text on the fill carries the
+	// contrast. Works for every chooser class that sets the tokens
 	// (o_color_, o_cal_, o_swatch_, ...), else the text colour.
 	.o_color_contrast_border {
 		border-color: var(--o-sw-border, currentColor);

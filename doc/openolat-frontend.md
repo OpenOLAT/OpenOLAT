@@ -1134,8 +1134,8 @@ Rich selection controls that render as visual cards instead of plain radio butto
 | `o_color_picker_popup` | The colours in the callout (`ColorPickerPopupRenderer`), `o_color_picker_popup_list` or `o_color_picker_popup_grid`; the callout content has no padding |
 | `o_color_picker_list`, `o_color_picker_link` | List presentation in the callout: one entry per line, the selected entry (`li.o_selected`) on `--o-primary`, max. 13.5 entries high (the cut entry shows that more follow), scrolls |
 | `o_color_picker_grid`, `o_color_picker_grid_row` | Grid of the colour cells: one column per colour, one row per variant, soft at the top, dark at the bottom |
-| `o_color_picker_grid_group`, `o_color_picker_grid_gap` | Heading of a group of columns and the gap before it (the theme colours) |
-| `o_color_picker_cell` | Colour cell (28px) with the swatch roles `--o-sw-bg`, `--o-sw-fg`, `--o-sw-border`; `o_selected` has a ring in `--o-primary` outside the cell |
+| `o_color_picker_grid_group`, `o_color_picker_grid_gap` | Heading of a group of columns and the gap before it (the theme colours); the heading text (`o_color_picker_grid_group_label`) is in the span of the last column of the group (`o_color_picker_grid_group_end`, aligned to the end, extends over the empty headings before it), for a group in the first column in its first span (`o_color_picker_grid_group_start`) |
+| `o_color_picker_cell` | Colour cell (28px) with the swatch roles `--o-sw-bg`, `--o-sw-fg`, `--o-sw-border`; `o_selected` has a ring in `--o-primary` outside the cell. Content: the name as `sr-only` text (the accessible name, no `aria-label`) and the letter "a" (`aria-hidden`, fills the cell, the name as `title` for the tooltip) |
 | `o_color_picker_grid_unselect` | Button "no colour" below the grid |
 
 ## 23. Table Classes

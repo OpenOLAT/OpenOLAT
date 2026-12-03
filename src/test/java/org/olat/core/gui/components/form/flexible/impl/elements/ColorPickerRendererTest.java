@@ -56,7 +56,7 @@ public class ColorPickerRendererTest {
 			Pattern.DOTALL);
 	private static final Pattern ROW = Pattern.compile("<div class='o_color_picker_grid_row' role='row'>(.*?)</div>(?=<div class='o_color_picker_grid_row'|$)",
 			Pattern.DOTALL);
-	private static final Pattern CELL = Pattern.compile("<div class='o_color_picker_cell[^']*'[^>]*?(?: data-color='([^']*)'[^>]*)?>(?:<span aria-hidden='true'>a</span>)?</div>");
+	private static final Pattern CELL = Pattern.compile("<div class='o_color_picker_cell[^']*'[^>]*?(?: data-color='([^']*)'[^>]*)?>(?:<span class='sr-only'>[^<]*</span><span aria-hidden='true' title='[^']*'>a</span>)?</div>");
 
 	@Test
 	public void button() {
@@ -295,20 +295,26 @@ public class ColorPickerRendererTest {
 				.doesNotContain("o_color_picker_list", "<li ");
 		// one row per variant, light to dark, one cell per colour
 		assertThat(cellsPerRow(html)).containsExactly("[red-soft][blue-soft][theme1-soft]", "[red][blue][theme1]");
-		// the cell: swatch classes, the name as accessible name, the letter
+		// the cell: swatch classes, the name as screen reader text (the accessible name
+		// from the content, no aria-label), the letter with the name as title (no
+		// title on the cell: it would be the description of the cell)
 		assertThat(html).contains("<div class='o_color_picker_cell o_swatch_red o_swatch_soft' role='gridcell' tabindex='-1'"
-				+ " aria-selected='false' aria-label='Red soft' data-color='red-soft'>"
-				+ "<span aria-hidden='true'>a</span></div>");
+				+ " aria-selected='false' data-color='red-soft'>"
+				+ "<span class='sr-only'>Red soft</span><span aria-hidden='true' title='Red soft'>a</span></div>")
+				.doesNotContain("aria-label='");
 		// the selected cell is the tab stop and has the focus when the callout opens
 		assertThat(html).contains("<div class='o_color_picker_cell o_swatch_blue o_selected' role='gridcell' tabindex='0' autofocus"
-				+ " aria-selected='true' aria-label='Blue'");
+				+ " aria-selected='true' data-color='blue'><span class='sr-only'>Blue</span>");
 		assertThat(html).containsOnlyOnce("tabindex='0'").containsOnlyOnce("aria-selected='true'").containsOnlyOnce(" autofocus ");
-		// the theme colours after a gap, with the heading as description
+		// the theme colours after a gap, with the heading as description; the heading
+		// is aligned to the end of its group
 		assertThat(html).contains("<div class='o_color_picker_grid_groups' aria-hidden='true'>"
 				+ "<span class='o_color_picker_grid_group'></span><span class='o_color_picker_grid_group'></span>"
-				+ "<span class='o_color_picker_grid_group o_color_picker_grid_gap' id='o_fi1_P_g1'>Theme colors</span></div>");
+				+ "<span class='o_color_picker_grid_group o_color_picker_grid_gap o_color_picker_grid_group_end'>"
+				+ "<span id='o_fi1_P_g1' class='o_color_picker_grid_group_label'>Theme colors</span></span></div>");
 		assertThat(html).contains("<div class='o_color_picker_cell o_swatch_theme1 o_color_picker_grid_gap' role='gridcell' tabindex='-1'"
-				+ " aria-selected='false' aria-label='Theme' aria-describedby='o_fi1_P_g1' data-color='theme1'");
+				+ " aria-selected='false' aria-describedby='o_fi1_P_g1' data-color='theme1'>"
+				+ "<span class='sr-only'>Theme</span><span aria-hidden='true' title='Theme'>a</span></div>");
 		// the grid is named by the button without a label
 		assertThat(html).contains("role='grid' aria-labelledby='o_fi1_B'");
 		// the grid keys
@@ -319,6 +325,38 @@ public class ColorPickerRendererTest {
 		String listButton = renderButton(pickerEl);
 		when(pickerEl.getPresentation()).thenReturn(Presentation.GRID);
 		assertThat(renderButton(pickerEl)).isEqualTo(listButton);
+	}
+
+	@Test
+	public void gridGroupHeadings() {
+		// a group of two columns between other columns: the heading in the span of
+		// its last column, aligned to the end; the cells of both columns name it
+		ColorPickerElementImpl pickerEl = mockGridPicker(List.of(
+				new Color("red", "Red", "o_swatch_red"),
+				new Color("theme1", "Theme 1", "o_swatch_theme1", "Theme colors"),
+				new Color("theme2", "Theme 2", "o_swatch_theme2", "Theme colors"),
+				new Color("blue", "Blue", "o_swatch_blue")));
+		String html = renderPopup(pickerEl);
+		assertThat(html).contains("<div class='o_color_picker_grid_groups' aria-hidden='true'>"
+				+ "<span class='o_color_picker_grid_group'></span>"
+				+ "<span class='o_color_picker_grid_group o_color_picker_grid_gap'></span>"
+				+ "<span class='o_color_picker_grid_group o_color_picker_grid_group_end'>"
+				+ "<span id='o_fi1_P_g1' class='o_color_picker_grid_group_label'>Theme colors</span></span>"
+				+ "<span class='o_color_picker_grid_group o_color_picker_grid_gap'></span></div>")
+				.contains("aria-describedby='o_fi1_P_g1' data-color='theme1'", "aria-describedby='o_fi1_P_g1' data-color='theme2'")
+				.containsOnlyOnce("id='o_fi1_P_g1'");
+
+		// a group in the first column: the heading in the span of its first column,
+		// aligned to the start (no columns before it to extend over)
+		pickerEl = mockGridPicker(List.of(
+				new Color("theme1", "Theme 1", "o_swatch_theme1", "Theme colors"),
+				new Color("theme2", "Theme 2", "o_swatch_theme2", "Theme colors"),
+				new Color("red", "Red", "o_swatch_red")));
+		assertThat(renderPopup(pickerEl)).contains("<div class='o_color_picker_grid_groups' aria-hidden='true'>"
+				+ "<span class='o_color_picker_grid_group o_color_picker_grid_group_start'>"
+				+ "<span id='o_fi1_P_g1' class='o_color_picker_grid_group_label'>Theme colors</span></span>"
+				+ "<span class='o_color_picker_grid_group'></span>"
+				+ "<span class='o_color_picker_grid_group o_color_picker_grid_gap'></span></div>");
 	}
 
 	@Test
@@ -348,7 +386,7 @@ public class ColorPickerRendererTest {
 		assertThat(html).doesNotContain("o_color_picker_grid_groups", "o_color_picker_grid_gap", "aria-describedby");
 		assertThat(cellsPerRow(html)).containsExactly("[red][blue]");
 		// nothing selected: the first cell is the tab stop
-		assertThat(html).contains("aria-label='Red' data-color='red'").containsOnlyOnce("tabindex='0'")
+		assertThat(html).contains("data-color='red'><span class='sr-only'>Red</span><span aria-hidden='true' title='Red'>a</span>").containsOnlyOnce("tabindex='0'")
 				.contains("o_swatch_red' role='gridcell' tabindex='0' autofocus aria-selected='false'");
 	}
 
@@ -399,9 +437,11 @@ public class ColorPickerRendererTest {
 		String html = renderPopup(pickerEl);
 
 		assertThat(html).doesNotContain("<script>alert", "onmouseover='", "blue onmouseover", "x=\"", "x' ", "<b>", "<i>None");
-		assertThat(html).contains("aria-label='&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;'")
+		assertThat(html).contains("title='&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;'")
+				.contains("<span class='sr-only'>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;</span>")
 				.contains("data-color='x&#39; onmouseover=&#39;alert(1)'")
-				.contains("aria-label='Rot &amp; Gr&uuml;n'")
+				.contains("title='Rot &amp; Gr&uuml;n'")
+				.contains("<span class='sr-only'>Rot &amp; Gr&uuml;n</span>")
 				.contains(">&lt;b&gt;Group&lt;/b&gt;</span>")
 				.contains(">&lt;i&gt;None&lt;/i&gt;</button>");
 		// an invalid class renders no class
