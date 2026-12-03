@@ -23,13 +23,15 @@ package org.olat.resource.accesscontrol;
 import java.util.Date;
 import java.util.List;
 
+import org.olat.core.id.CreateInfo;
 import org.olat.core.id.Identity;
+import org.olat.core.id.ModifiedInfo;
 
 /**
  * Initial Date:  19 avr. 2011 <br>
  * @author srosse, stephane.rosse@frentix.com, http://www.frentix.com
  */
-public interface Order {
+public interface Order extends CreateInfo, ModifiedInfo {
 	
 	public Long getKey();
 	

@@ -46,7 +46,6 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.Parameter;
 import org.olat.basesecurity.IdentityImpl;
 import org.olat.core.id.Identity;
-import org.olat.core.id.ModifiedInfo;
 import org.olat.core.id.Persistable;
 import org.olat.core.util.StringHelper;
 import org.olat.resource.accesscontrol.BillingAddress;
@@ -67,7 +66,7 @@ import org.olat.resource.accesscontrol.Price;
  */
 @Entity(name="acorder")
 @Table(name="o_ac_order")
-public class OrderImpl implements Persistable, Order, ModifiedInfo {
+public class OrderImpl implements Persistable, Order {
 
 	private static final long serialVersionUID = 2982829081818496553L;
 	

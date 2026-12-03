@@ -23,30 +23,21 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.olat.basesecurity.GroupMembershipStatus;
-import org.olat.core.id.User;
-import org.olat.modules.assessment.AssessmentEntry;
-import org.olat.modules.lecture.model.LectureBlockIdentityStatistics;
-import org.olat.resource.accesscontrol.BillingAddress;
-import org.olat.resource.accesscontrol.Order;
-import org.olat.resource.accesscontrol.model.AccessMethod;
+import org.olat.modules.coach.model.AbstractBookingOrder;
 
 /**
  * Initial date: 2025-02-07<br>
  *
  * @author cpfranger, christoph.pfranger@frentix.com, <a href="https://www.frentix.com">https://www.frentix.com</a>
  */
-public class BookingOrder {
-	User user;
-	Order order;
-	private Long identityKey;
+public class BookingOrder extends AbstractBookingOrder {
+	
 	private List<String> identityProps;
 	private Long curriculumKey;
 	private String curriculumName;
 	private String curriculumIdentifier;
 	private String curriculumOrgId;
 	private String curriculumOrgName;
-	private Long implementationKey;
 	private String implementationName;
 	private String implementationIdentifier;
 	private String implementationType;
@@ -58,49 +49,11 @@ public class BookingOrder {
 	private String offerType;
 	private String offerCostCenter;
 	private String offerAccount;
-	private BillingAddress billingAddress;
 	private String billingAddressOrgId;
 	private String billingAddressOrgName;
 	private String billingAddressOrgCustomerNumber;
-	private AccessMethod accessMethod;
-	private String transactionStatus;
-	private String paypalTransactionStatus;
-	private String checkoutTransactionStatus;
+
 	private String implementationLocation;
-	private GroupMembershipStatus ordererMembershipStatus;
-	
-	private Date nextCertificationDate;
-	private List<Long> certificateKeys;
-	private List<AssessmentEntry> assessmentEntries;
-	
-	private Date firstVisit;
-	private Date lastVisit;
-	
-	private LectureBlockIdentityStatistics lectureBlockStatistics;
-
-	public User getUser() {
-		return user;
-	}
-
-	public void setUser(User user) {
-		this.user = user;
-	}
-
-	public Order getOrder() {
-		return order;
-	}
-
-	public void setOrder(Order order) {
-		this.order = order;
-	}
-	
-	public Long getIdentityKey() {
-		return identityKey;
-	}
-	
-	public void setIdentityKey(Long identityKey) {
-		this.identityKey = identityKey;
-	}
 
 	public void setIdentityProp(int index, String value) {
 		if (identityProps == null) {
@@ -161,14 +114,6 @@ public class BookingOrder {
 
 	public String getCurriculumOrgName() {
 		return curriculumOrgName;
-	}
-
-	public Long getImplementationKey() {
-		return implementationKey;
-	}
-
-	public void setImplementationKey(Long implementationKey) {
-		this.implementationKey = implementationKey;
 	}
 
 	public void setImplementationName(String implementationName) {
@@ -267,14 +212,6 @@ public class BookingOrder {
 		return offerAccount;
 	}
 
-	public void setBillingAddress(BillingAddress billingAddress) {
-		this.billingAddress = billingAddress;
-	}
-
-	public BillingAddress getBillingAddress() {
-		return billingAddress;
-	}
-
 	public String getBillingAddressOrgId() {
 		return billingAddressOrgId;
 	}
@@ -297,96 +234,5 @@ public class BookingOrder {
 	
 	public void setBillingAddressOrgCustomerNumber(String billingAddressOrgCustomerNumber) {
 		this.billingAddressOrgCustomerNumber = billingAddressOrgCustomerNumber;
-	}
-	
-	public void setAccessMethod(AccessMethod accessMethod) {
-		this.accessMethod = accessMethod;
-	}
-
-	public AccessMethod getAccessMethod() {
-		return accessMethod;
-	}
-
-	public void setTransactionStatus(String transactionStatus) {
-		this.transactionStatus = transactionStatus;
-	}
-
-	public String getTransactionStatus() {
-		return transactionStatus;
-	}
-
-	public void setPaypalTransactionStatus(String paypalTransactionStatus) {
-		this.paypalTransactionStatus = paypalTransactionStatus;
-	}
-
-	public String getPaypalTransactionStatus() {
-		return paypalTransactionStatus;
-	}
-
-	public void setCheckoutTransactionStatus(String checkoutTransactionStatus) {
-		this.checkoutTransactionStatus = checkoutTransactionStatus;
-	}
-
-	public String getCheckoutTransactionStatus() {
-		return checkoutTransactionStatus;
-	}
-
-	public void setOrdererMembershipStatus(GroupMembershipStatus ordererMembershipStatus) {
-		this.ordererMembershipStatus = ordererMembershipStatus;
-	}
-
-	public GroupMembershipStatus getOrdererMembershipStatus() {
-		return ordererMembershipStatus;
-	}
-
-	public List<Long> getCertificateKeys() {
-		return certificateKeys;
-	}
-
-	public void addCertificateKey(Long certificateKey) {
-		if(certificateKeys == null) {
-			certificateKeys = new ArrayList<>(3);
-		}
-		certificateKeys.add(certificateKey);
-	}
-
-	public Date getNextCertificationDate() {
-		return nextCertificationDate;
-	}
-
-	public void setNextCertificationDate(Date nextCertificationDate) {
-		this.nextCertificationDate = nextCertificationDate;
-	}
-
-	public Date getFirstVisit() {
-		return firstVisit;
-	}
-
-	public void setFirstVisit(Date firstVisit) {
-		this.firstVisit = firstVisit;
-	}
-
-	public Date getLastVisit() {
-		return lastVisit;
-	}
-
-	public void setLastVisit(Date lastVisit) {
-		this.lastVisit = lastVisit;
-	}
-
-	public List<AssessmentEntry> getAssessmentEntries() {
-		return assessmentEntries;
-	}
-
-	public void setAssessmentEntries(List<AssessmentEntry> assessmentEntries) {
-		this.assessmentEntries = assessmentEntries;
-	}
-
-	public LectureBlockIdentityStatistics getLectureBlockStatistics() {
-		return lectureBlockStatistics;
-	}
-
-	public void setLectureBlockStatistics(LectureBlockIdentityStatistics lectureBlockStatistics) {
-		this.lectureBlockStatistics = lectureBlockStatistics;
 	}
 }

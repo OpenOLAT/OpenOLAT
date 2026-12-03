@@ -25,6 +25,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import jakarta.persistence.TypedQuery;
 
@@ -34,6 +35,7 @@ import org.olat.core.commons.persistence.QueryBuilder;
 import org.olat.core.util.StringHelper;
 import org.olat.course.assessment.handler.AssessmentConfig.Mode;
 import org.olat.modules.assessment.AssessmentEntry;
+import org.olat.modules.coach.model.AbstractBookingOrder;
 import org.olat.modules.curriculum.CurriculumRef;
 import org.olat.modules.curriculum.model.CurriculumAccountingSearchParams;
 import org.olat.resource.accesscontrol.BillingAddress;
@@ -54,11 +56,9 @@ public class CurriculumAccountingDAO {
 	@Autowired
 	private DB dbInstance;
 
-	private Map<String, GroupMembershipStatus> getImplementationAndIdentityToMembership(CurriculumAccountingSearchParams searchParams) {
-		HashMap<String, GroupMembershipStatus> result = new HashMap<>();
-
+	public List<BookingMembership> getImplementationAndIdentityToMembership(CurriculumAccountingSearchParams searchParams) {
 		if (searchParams == null) {
-			return result;
+			return List.of();
 		}
 		
 		boolean specifyCurriculum = (searchParams.getCurriculums() != null && !searchParams.getCurriculums().isEmpty()) 
@@ -67,7 +67,7 @@ public class CurriculumAccountingDAO {
 		boolean specifyCurriculumElement = searchParams.getCurriculumElement() != null;
 		
 		if (!specifyCurriculum && !specifyCurriculumElement) {
-			return result;
+			return List.of();
 		}
 		
 		QueryBuilder sb = new QueryBuilder(1024);
@@ -126,24 +126,22 @@ public class CurriculumAccountingDAO {
 			query.setParameter("curriculumElementKey", searchParams.getCurriculumElement().getKey());			
 		}
 
-		query.getResultStream().forEach(row -> addToMembershipMap(result, row));
-		
-		return result;
+		return query.getResultStream()
+			.map(row -> addToMembershipMap(row))
+			.collect(Collectors.toList());
 	}
 
-	private void addToMembershipMap(HashMap<String, GroupMembershipStatus> result, Object[] row) {
-		if (row.length < 3) {
-			return;
+	private BookingMembership addToMembershipMap(Object[] row) {
+		if (row.length >= 3
+				&& row[0] instanceof Long curriculumElementKey
+				&& row[1] instanceof Long identityKey
+				&& row[2] instanceof GroupMembershipStatus status) {
+			return new BookingMembership(curriculumElementKey, identityKey, status);
 		}
-		if (row[0] instanceof Number curriculumElementKey && row[1] instanceof Number identityKey && 
-				row[2] instanceof GroupMembershipStatus status) {
-			result.put(curriculumElementKey + "_" + identityKey, status);
-		}
+		return null;
 	}
 	
 	public List<BookingOrder> bookingOrders(CurriculumAccountingSearchParams searchParams, List<UserPropertyHandler> userPropertyHandlers) {
-		Map<String, GroupMembershipStatus> implementationAndIdentityToMembership = getImplementationAndIdentityToMembership(searchParams);
-		
 		QueryBuilder sb = new QueryBuilder(1024);
 		sb.append("select distinct cur.key, cur.displayName, cur.identifier, ");
 		sb.append(" curOrg.identifier, curOrg.displayName, ");
@@ -151,7 +149,7 @@ public class CurriculumAccountingDAO {
 		sb.append(" o, billingAddress, billingAddressOrg.identifier, billingAddressOrg.displayName, billingAddressOrg.customerNumber, ");
 		sb.append(" trx.statusStr, p_trx.status, c_trx.status, m, ");
 		sb.append(" offer.label, offer.resourceTypeName, offerCostCenter.name, offerCostCenter.account, ");
-		sb.append(" orderer.key ");
+		sb.append(" orderer.key, user.lastModified ");
 		for (UserPropertyHandler userPropertyHandler : userPropertyHandlers) {
 			sb.append(", user.").append(userPropertyHandler.getName()).append(" as p_").append(userPropertyHandler.getName());
 		}
@@ -233,12 +231,11 @@ public class CurriculumAccountingDAO {
 		}
 		
 		return query.getResultList().stream()
-				.map(objects -> mapToBookingOrder(objects, userPropertyHandlers, implementationAndIdentityToMembership))
+				.map(objects -> mapToBookingOrder(objects, userPropertyHandlers))
 				.toList();
 	}
 	
-	private BookingOrder mapToBookingOrder(Object[] objects, List<UserPropertyHandler> userPropertyHandlers, 
-										   Map<String, GroupMembershipStatus> implementationAndIdentityToMembership) {
+	private BookingOrder mapToBookingOrder(Object[] objects, List<UserPropertyHandler> userPropertyHandlers) {
 		BookingOrder bookingOrder = new BookingOrder();
 
 		int srcIdx = 0;
@@ -347,10 +344,10 @@ public class CurriculumAccountingDAO {
 		// orderer
 		if (objects[srcIdx++] instanceof Number ordererKey) {
 			bookingOrder.setIdentityKey(ordererKey.longValue());
-			String implementationAndIdentityKey = bookingOrder.getImplementationKey() + "_" + ordererKey;
-			if (implementationAndIdentityToMembership.containsKey(implementationAndIdentityKey)) {
-				bookingOrder.setOrdererMembershipStatus(implementationAndIdentityToMembership.get(implementationAndIdentityKey));
-			}
+		}
+		
+		if (objects[srcIdx++] instanceof Date userLastModified) {
+			bookingOrder.setUserLastModified(userLastModified);
 		}
 		
 		for (int dstIdx = 0; dstIdx < userPropertyHandlers.size() && srcIdx < objects.length; dstIdx++, srcIdx++) {
@@ -363,11 +360,11 @@ public class CurriculumAccountingDAO {
 	}
 	
 
-	public void loadAssessmentsInfos(List<BookingOrder> bookingOrders, CurriculumAccountingSearchParams searchParams) {
-		Map<BookingKey,List<BookingOrder>> ordersMap = new HashMap<>();
-		for(BookingOrder order:bookingOrders) {
+	public void loadAssessmentsInfos(List<? extends AbstractBookingOrder> bookingOrders, CurriculumAccountingSearchParams searchParams) {
+		Map<BookingKey,List<AbstractBookingOrder>> ordersMap = new HashMap<>();
+		for(AbstractBookingOrder order:bookingOrders) {
 			BookingKey key = new BookingKey(order.getImplementationKey(), order.getIdentityKey());
-			ordersMap.computeIfAbsent(key, k -> new ArrayList<>(2))
+			ordersMap.computeIfAbsent(key, _ -> new ArrayList<>(2))
 				.add(order);
 		}
 		
@@ -388,8 +385,7 @@ public class CurriculumAccountingDAO {
 		  .append(" left join certificate as certificate on (certificate.identity.key=participant.key and certificate.olatResource.key=re.olatResource.key and certificate.last=true)")
 		  .append(" left join assessmententry as ae2 on (participant.key=ae2.identity.key and ae2.repositoryEntry.key=re.key and ae2.entryRoot=true)")
 		  .append(" left join courseelement rootElement on (rootElement.repositoryEntry.key=re.key and rootElement.subIdent=ae2.subIdent)");
-		  
-		  ;
+
 		if(searchParams.getCurriculum() != null || (searchParams.getCurriculums() != null && !searchParams.getCurriculums().isEmpty())) {
 			sb.and().append(" curEl.curriculum.key in (:curriculumKeys)");
 		}
@@ -434,11 +430,11 @@ public class CurriculumAccountingDAO {
 		}
 	}
 	
-	private void loadAssessmentsInfos(List<BookingOrder> orders, AssessmentEntry assessmentEntry,
+	private void loadAssessmentsInfos(List<? extends AbstractBookingOrder> orders, AssessmentEntry assessmentEntry,
 			Long certificateKey, Date nextRecertificationDate, Date initialLaunch, Date recentLaunch) {
 		if(orders == null || orders.isEmpty()) return;
 		
-		for(BookingOrder order:orders) {
+		for(AbstractBookingOrder order:orders) {
 			if(certificateKey != null) {
 				order.addCertificateKey(certificateKey);
 			}

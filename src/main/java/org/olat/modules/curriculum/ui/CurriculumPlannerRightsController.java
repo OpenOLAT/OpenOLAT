@@ -34,6 +34,8 @@ import org.olat.core.gui.components.util.SelectionValues;
 import org.olat.core.gui.control.Controller;
 import org.olat.core.gui.control.WindowControl;
 import org.olat.core.util.Util;
+import org.olat.modules.coach.security.CourseProgressAndStatusRightProvider;
+import org.olat.modules.coach.security.LecturesAndAbsencesRightProvider;
 import org.olat.modules.coach.security.ViewCreditPointsRightProvider;
 import org.olat.modules.curriculum.CurriculumModule;
 import org.olat.user.ui.role.EditRelationRoleController;
@@ -52,7 +54,11 @@ public class CurriculumPlannerRightsController extends FormBasicController {
 	@Autowired
 	private CurriculumModule curriculumModule;
 	@Autowired
-	private ViewCreditPointsRightProvider relationRight;
+	private ViewCreditPointsRightProvider viewCreditPointsrelationRight;
+	@Autowired
+	private CourseProgressAndStatusRightProvider courseProgressAndStatusRight;
+	@Autowired
+	private LecturesAndAbsencesRightProvider lecturesAndAbsencesRightProvider;
 	
 	private List<RightProvider> relationRights;
 
@@ -60,7 +66,9 @@ public class CurriculumPlannerRightsController extends FormBasicController {
 		super(ureq, wControl);
 		setTranslator(Util.createPackageTranslator(EditRelationRoleController.class, getLocale(), getTranslator()));
 		relationRights = new ArrayList<>();
-		relationRights.add(relationRight);
+		relationRights.add(viewCreditPointsrelationRight);
+		relationRights.add(courseProgressAndStatusRight);
+		relationRights.add(lecturesAndAbsencesRightProvider);
 		
 		initForm(ureq);
 	}
@@ -75,9 +83,6 @@ public class CurriculumPlannerRightsController extends FormBasicController {
 		SelectionValues rightsKeyValues = new SelectionValues();
 		for(int i=0; i < relationRights.size(); i++) {
 			RightProvider provider = relationRights.get(i);
-			if (provider.getParent() != null) {
-				cssClasses[i] = "o_checkbox_indented";
-			}
 			String val = provider.getTranslatedName(getLocale());
 			rightsKeyValues.add(SelectionValues.entry(provider.getRight(), val));
 		}

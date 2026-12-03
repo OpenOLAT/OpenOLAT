@@ -155,15 +155,13 @@ public class CurriculumAccountingDAOTest extends OlatTestCase {
 		AccessResult accessResult = createOrder(id, element.getResource(), null, true);
 		Assert.assertTrue(accessResult.isAccessible());
 		
-		List<UserPropertyHandler> handlers = new ArrayList<>();
 		CurriculumAccountingSearchParams searchParams = new CurriculumAccountingSearchParams();
 		searchParams.setCurriculum(curriculum);
-		List<BookingOrder> bookingOrders = curriculumAccountingDao.bookingOrders(searchParams, handlers);
-		Assertions.assertThat(bookingOrders)
-			.hasSize(1)
-			.map(BookingOrder::getOrder)
-			.containsExactly(accessResult.getOrder());
-		Assert.assertEquals(GroupMembershipStatus.active, (bookingOrders.get(0).getOrdererMembershipStatus()));
+		List<BookingMembership> memberships = curriculumAccountingDao.getImplementationAndIdentityToMembership(searchParams);
+		
+		Assertions.assertThat(memberships)
+			.hasSize(1);
+		Assert.assertEquals(GroupMembershipStatus.active, (memberships.get(0).status()));
 	}
 	
 	@Test
@@ -182,15 +180,12 @@ public class CurriculumAccountingDAOTest extends OlatTestCase {
 		AccessResult accessResult = createOrder(id, element.getResource(), null, true);
 		Assert.assertTrue(accessResult.isAccessible());
 		
-		List<UserPropertyHandler> handlers = new ArrayList<>();
 		CurriculumAccountingSearchParams searchParams = new CurriculumAccountingSearchParams();
 		searchParams.setCurriculumElement(element);
-		List<BookingOrder> bookingOrders = curriculumAccountingDao.bookingOrders(searchParams, handlers);
-		Assertions.assertThat(bookingOrders)
-			.hasSize(1)
-			.map(BookingOrder::getOrder)
-			.containsExactly(accessResult.getOrder());
-		Assert.assertEquals(GroupMembershipStatus.active, (bookingOrders.get(0).getOrdererMembershipStatus()));
+		List<BookingMembership> memberships = curriculumAccountingDao.getImplementationAndIdentityToMembership(searchParams);
+		Assertions.assertThat(memberships)
+			.hasSize(1);
+		Assert.assertEquals(GroupMembershipStatus.active, (memberships.get(0).status()));
 	}
 	
 	/**

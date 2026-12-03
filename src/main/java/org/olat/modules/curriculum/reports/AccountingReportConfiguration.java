@@ -24,7 +24,6 @@ import static org.olat.core.util.openxml.OpenXMLUtils.truncateForCell;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -47,7 +46,7 @@ import org.olat.core.util.openxml.OpenXMLWorkbook;
 import org.olat.core.util.openxml.OpenXMLWorksheet;
 import org.olat.core.util.openxml.OpenXMLWorksheet.Row;
 import org.olat.core.util.vfs.VFSLeaf;
-import org.olat.modules.assessment.AssessmentEntry;
+import org.olat.modules.coach.reports.AbstractBookingReportConfiguration;
 import org.olat.modules.coach.reports.AbstractReportConfiguration;
 import org.olat.modules.coach.reports.ReportConfigurationAccessSecurityCallback;
 import org.olat.modules.coach.reports.ReportDateRange;
@@ -55,7 +54,6 @@ import org.olat.modules.coach.reports.ReportGenerationException;
 import org.olat.modules.coach.reports.ReportParameterDefinition;
 import org.olat.modules.coach.reports.ReportParameters;
 import org.olat.modules.coach.reports.ReportTimeRange;
-import org.olat.modules.coach.reports.TimeBoundReportConfiguration;
 import org.olat.modules.coach.security.CourseProgressAndStatusRightProvider;
 import org.olat.modules.coach.security.LecturesAndAbsencesRightProvider;
 import org.olat.modules.curriculum.Curriculum;
@@ -66,7 +64,7 @@ import org.olat.modules.curriculum.CurriculumModule;
 import org.olat.modules.curriculum.CurriculumRef;
 import org.olat.modules.curriculum.CurriculumReportConfiguration;
 import org.olat.modules.curriculum.CurriculumService;
-import org.olat.modules.curriculum.manager.BookingKey;
+import org.olat.modules.curriculum.manager.BookingMembership;
 import org.olat.modules.curriculum.manager.BookingOrder;
 import org.olat.modules.curriculum.manager.CurriculumAccountingDAO;
 import org.olat.modules.curriculum.model.CurriculumAccountingSearchParams;
@@ -74,10 +72,6 @@ import org.olat.modules.curriculum.model.CurriculumElementRefImpl;
 import org.olat.modules.curriculum.model.CurriculumRefImpl;
 import org.olat.modules.curriculum.model.CurriculumSearchParameters;
 import org.olat.modules.curriculum.ui.CurriculumManagerRootController;
-import org.olat.modules.lecture.LectureService;
-import org.olat.modules.lecture.model.LectureBlockIdentityStatistics;
-import org.olat.modules.lecture.model.LectureStatisticsSearchParameters;
-import org.olat.repository.RepositoryEntry;
 import org.olat.repository.RepositoryEntryEducationalType;
 import org.olat.repository.RepositoryManager;
 import org.olat.repository.RepositoryService;
@@ -99,7 +93,7 @@ import org.olat.user.propertyhandlers.UserPropertyHandler;
  *
  * @author cpfranger, christoph.pfranger@frentix.com, <a href="https://www.frentix.com">https://www.frentix.com</a>
  */
-public class AccountingReportConfiguration extends TimeBoundReportConfiguration implements CurriculumReportConfiguration {
+public class AccountingReportConfiguration extends AbstractBookingReportConfiguration implements CurriculumReportConfiguration {
 
 	@Override
 	public boolean hasAccess(ReportConfigurationAccessSecurityCallback secCallback) {
@@ -136,7 +130,6 @@ public class AccountingReportConfiguration extends TimeBoundReportConfiguration 
 
 	@Override
 	protected int generateCustomHeaderColumns(Row header, int pos, Translator translator) {
-		boolean customerNumberEnabled = CoreSpringFactory.getImpl(OrganisationModule.class).isCustomerNumberEnabled();
 		header.addCell(pos++, translator.translate("report.header.membership.status"));
 		header.addCell(pos++, translator.translate("report.header.curriculum"));
 		header.addCell(pos++, translator.translate("report.header.ext.ref"));
@@ -159,9 +152,11 @@ public class AccountingReportConfiguration extends TimeBoundReportConfiguration 
 		header.addCell(pos++, translator.translate("report.header.po.number"));
 		header.addCell(pos++, translator.translate("report.header.order.comment"));
 		header.addCell(pos++, translator.translate("report.header.order.date"));
+		header.addCell(pos++, translator.translate("report.header.last.modified"));
 		header.addCell(pos++, translator.translate("report.header.price"));
 		header.addCell(pos++, translator.translate("report.header.cancellation.fee"));
 		header.addCell(pos++, translator.translate("report.header.billing.address"));
+		boolean customerNumberEnabled = CoreSpringFactory.getImpl(OrganisationModule.class).isCustomerNumberEnabled();
 		if(customerNumberEnabled) {
 			header.addCell(pos++, translator.translate("report.header.billing.address.customer.number"));
 		}
@@ -185,24 +180,11 @@ public class AccountingReportConfiguration extends TimeBoundReportConfiguration 
 		CurriculumModule curriculumModule = CoreSpringFactory.getImpl(CurriculumModule.class);
 		List<String> selectedRights = curriculumModule.getUserOverviewRightList();
 		if(selectedRights.contains(CourseProgressAndStatusRightProvider.RELATION_RIGHT)) {
-			header.addCell(pos++, translator.translate("report.header.statement.score"));
-			header.addCell(pos++, translator.translate("report.header.statement.status"));
-			header.addCell(pos++, translator.translate("report.header.statement.passed"));
-			header.addCell(pos++, translator.translate("report.header.statement.not.passed"));
-			header.addCell(pos++, translator.translate("report.header.statement.undefined"));
-			header.addCell(pos++, translator.translate("report.header.statement.progress"));
-			header.addCell(pos++, translator.translate("report.header.statement.certificate"));
-			header.addCell(pos++, translator.translate("report.header.statement.certificate.validity"));
-			header.addCell(pos++, translator.translate("report.header.statement.first.visit"));
-			header.addCell(pos++, translator.translate("report.header.statement.last.visit"));
+			pos = generateAssessmentHeaderColumns(header, pos, translator);
 		}
 		
 		if(selectedRights.contains(LecturesAndAbsencesRightProvider.RELATION_RIGHT)) {
-			header.addCell(pos++, translator.translate("report.header.absence.units"));
-			header.addCell(pos++, translator.translate("report.header.absence.attended"));
-			header.addCell(pos++, translator.translate("report.header.absence.not.excused"));
-			header.addCell(pos++, translator.translate("report.header.absence.authorized"));
-			header.addCell(pos++, translator.translate("report.header.absence.dispensed"));
+			pos = generateLectureBlocksHeaderColumns(header, pos, translator);
 		}
 		
 		return pos;
@@ -233,6 +215,9 @@ public class AccountingReportConfiguration extends TimeBoundReportConfiguration 
 			loadAbsences(bookingOrders);
 		}
 		
+		List<BookingMembership> memberships = curriculumAccountingDao.getImplementationAndIdentityToMembership(searchParams);
+		loadMemberships(memberships, bookingOrders);
+		
 		Map<String, String> accessTypeToName = getAccessTypeToName(bookingOrders, locale);
 		for (BookingOrder bookingOrder : bookingOrders) {
 			generateDataRow(workbook, sheet, userPropertyHandlers, bookingOrder, accessTypeToName,
@@ -247,44 +232,6 @@ public class AccountingReportConfiguration extends TimeBoundReportConfiguration 
 		searchParams.setToDate(range.toExclusive());
 		if (params != null && params.getChangedSince() != null) {
 			searchParams.setChangedSince(DateUtils.getStartOfDay(params.getChangedSince()));
-		}
-	}
-	
-	private void loadAbsences(List<BookingOrder> bookingOrders) {
-		CurriculumService curriculumService = CoreSpringFactory.getImpl(CurriculumService.class);
-		LectureService lectureService = CoreSpringFactory.getImpl(LectureService.class);
-		
-		Set<CurriculumElementRef> elements = new HashSet<>();
-		Map<BookingKey,List<BookingOrder>> ordersMap = new HashMap<>();
-		for(BookingOrder order:bookingOrders) {
-			BookingKey key = new BookingKey(order.getImplementationKey(), order.getIdentityKey());
-			ordersMap.computeIfAbsent(key, _ -> new ArrayList<>(2))
-				.add(order);
-			if(order.getImplementationKey() != null) {
-				elements.add(new CurriculumElementRefImpl(order.getImplementationKey()));
-			}
-		}
-		
-		for(CurriculumElementRef element:elements) {
-			CurriculumElement curriculumElement = curriculumService.getCurriculumElement(element);
-			List<RepositoryEntry> entries = curriculumService
-						.getRepositoryEntriesWithLectures(curriculumElement, null, true);
-			if(!entries.isEmpty()) {
-				LectureStatisticsSearchParameters params = new LectureStatisticsSearchParameters();
-				params.setEntries(entries);
-				List<LectureBlockIdentityStatistics> rawStatistics = lectureService
-						.getLecturesStatistics(params, List.of(), null);
-				List<LectureBlockIdentityStatistics> aggregatedStatistics = lectureService.groupByIdentity(rawStatistics);
-				Map<Long,LectureBlockIdentityStatistics> aggregatedStatisticsMap = aggregatedStatistics.stream()
-						.collect(Collectors.toMap(LectureBlockIdentityStatistics::getIdentityKey, u -> u, (u, _) -> u));
-				
-				for(BookingOrder order:bookingOrders) {
-					if(element.getKey().equals(order.getImplementationKey())) {
-						LectureBlockIdentityStatistics statistics = aggregatedStatisticsMap.get(order.getIdentityKey());
-						order.setLectureBlockStatistics(statistics);
-					}
-				}
-			}
 		}
 	}
 
@@ -309,8 +256,9 @@ public class AccountingReportConfiguration extends TimeBoundReportConfiguration 
 								 Translator statusTranslator, Translator curriculumTranslator) {
 		OpenXMLWorksheet.Row row = sheet.newRow();
 		int pos = 0;
+		row.addCell(pos++, bookingOrder.getIdentityKey(), null);
 		for (int i = 0; i < userPropertyHandlers.size(); i++) {
-			row.addCell(pos, bookingOrder.getIdentityProp(pos));
+			row.addCell(pos, bookingOrder.getIdentityProp(i));
 			pos++;
 		}
 		row.addCell(pos++, getMembershipStatusString(bookingOrder, curriculumTranslator));
@@ -326,7 +274,7 @@ public class AccountingReportConfiguration extends TimeBoundReportConfiguration 
 		row.addCell(pos++, bookingOrder.getBeginDate(), workbook.getStyles().getDateTimeStyle());
 		row.addCell(pos++, bookingOrder.getEndDate(), workbook.getStyles().getDateTimeStyle());
 		row.addCell(pos++, bookingOrder.getImplementationLocation());
-		row.addCell(pos++, "" + bookingOrder.getOrder().getKey());
+		row.addCell(pos++, bookingOrder.getOrder().getOrderNr());
 		row.addCell(pos++, getStatusString(bookingOrder, statusTranslator));
 		row.addCell(pos++, bookingOrder.getOfferName());
 		row.addCell(pos++, getOfferType(bookingOrder, accessTypeToName));
@@ -335,6 +283,7 @@ public class AccountingReportConfiguration extends TimeBoundReportConfiguration 
 		row.addCell(pos++, bookingOrder.getOrder().getPurchaseOrderNumber());
 		row.addCell(pos++, truncateForCell(bookingOrder.getOrder().getComment()));
 		row.addCell(pos++, bookingOrder.getOrder().getCreationDate(), workbook.getStyles().getDateTimeStyle());
+		row.addCell(pos++, bookingOrder.getLastModified(), workbook.getStyles().getDateTimeStyle());
 		row.addCell(pos++, PriceFormat.fullFormat(bookingOrder.getOrder().getTotal()));
 		row.addCell(pos++, PriceFormat.fullFormat(bookingOrder.getOrder().getCancellationFees()));
 		
@@ -366,127 +315,6 @@ public class AccountingReportConfiguration extends TimeBoundReportConfiguration 
 		if(withAbsences) {
 			generateAbsencesDataRow(row, pos, bookingOrder);
 		}
-	}
-
-	private int generateAbsencesDataRow(OpenXMLWorksheet.Row row, int pos, BookingOrder bookingOrder) {
-		LectureBlockIdentityStatistics statistics = bookingOrder.getLectureBlockStatistics();
-		if(statistics == null) {
-			for(int i=5; i-->0; ) {
-				row.addCell(pos++, 0l, null);
-			}
-		} else {
-			row.addCell(pos++, statistics.getTotalPersonalPlannedLectures(), null);
-			row.addCell(pos++, statistics.getTotalAttendedLectures(), null);
-			row.addCell(pos++, statistics.getTotalAbsentLectures(), null);
-			row.addCell(pos++, statistics.getTotalAuthorizedAbsentLectures(), null);
-			row.addCell(pos++, statistics.getTotalDispensationLectures(), null);
-		}
-		return pos;
-	}
-	
-	private int generateStatementDataRow(OpenXMLWorkbook workbook, OpenXMLWorksheet.Row row, int pos, BookingOrder bookingOrder,
-			Translator translator) {
-		List<AssessmentEntry> assessmentEntries = bookingOrder.getAssessmentEntries();
-		if(assessmentEntries == null || assessmentEntries.isEmpty()) {
-			pos += 6;
-		} else if(assessmentEntries.size() == 1) {
-			AssessmentEntry assessmentEntry = assessmentEntries.get(0);
-			row.addCell(pos++, assessmentEntry.getScore(), workbook.getStyles().getDoubleStyle());
-
-			if(assessmentEntry.getPassed() == null) {
-				pos = successStatus(row, pos, translator.translate("report.undefined"), 0l, 0l, 1l);
-			} else if(assessmentEntry.getPassed().booleanValue()) {
-				pos = successStatus(row, pos, translator.translate("report.passed"), 1l, 0l, 0l);
-			} else {
-				pos = successStatus(row, pos, translator.translate("report.not.passed"), 0l, 1l, 0l);
-			}
-			
-			if(assessmentEntry.getCompletion() == null) {
-				pos++;
-			} else {
-				row.addCell(pos++, assessmentEntry.getCompletion(), workbook.getStyles().getPercent0DecimalsStyle());
-			}
-		} else {
-			BigDecimal score = null;
-			long passed = 0l;
-			long notPassed = 0l;
-			long undefined = 0l;
-			
-			int numOfCompletion = 0;
-			Double totalCompletion = null;
-			for(AssessmentEntry assessmentEntry:assessmentEntries) {
-				if(assessmentEntry.getScore() != null) {
-					if(score == null) {
-						score = assessmentEntry.getScore();
-					} else if(assessmentEntry.getScore() != null) {
-						score = score.add(assessmentEntry.getScore());
-					}
-				}
-				if(assessmentEntry.getPassed() != null && assessmentEntry.getPassed().booleanValue()) {
-					passed++;
-				} else if(assessmentEntry.getPassed() != null && !assessmentEntry.getPassed().booleanValue()) {
-					notPassed++;
-				} else {
-					undefined++;
-				}
-				if(assessmentEntry.getCompletion() != null) {
-					numOfCompletion++;
-					if(totalCompletion == null) {
-						totalCompletion = assessmentEntry.getCompletion();
-					} else {
-						totalCompletion = totalCompletion.doubleValue() + assessmentEntry.getCompletion().doubleValue();
-					}
-				}
-			}
-			
-			if(score == null) {
-				pos++;
-			} else {
-				row.addCell(pos++, score, null);
-			}
-			
-			if(passed > 0l && notPassed == 0l && undefined == 0l) {
-				pos = successStatus(row, pos, translator.translate("report.passed"), passed, notPassed, undefined);
-			} else if(notPassed > 0l) {
-				pos = successStatus(row, pos, translator.translate("report.not.passed"), passed, notPassed, undefined);
-			} else if(passed > 0l && notPassed == 0l && undefined > 0l) {
-				pos = successStatus(row, pos, translator.translate("report.passed.mixed"), passed, notPassed, undefined);
-			} else if(passed == 0l && notPassed == 0l && undefined > 0l) {
-				pos = successStatus(row, pos, translator.translate("report.undefined"), passed, notPassed, undefined);
-			} else {
-				pos = successStatus(row, pos, null, passed, notPassed, undefined);
-			}
-			
-			if(totalCompletion == null || numOfCompletion == 0) {
-				pos++;
-			} else {
-				double averageCompletion = totalCompletion.doubleValue() / numOfCompletion;
-				row.addCell(pos++, Double.valueOf(averageCompletion), workbook.getStyles().getPercent0DecimalsStyle());
-			}
-		}
-		
-		if(bookingOrder.getCertificateKeys() == null || bookingOrder.getCertificateKeys().isEmpty()) {
-			pos++;
-		} else if(bookingOrder.getCertificateKeys().size() == 1) {
-			row.addCell(pos++, "1");
-		} else {
-			row.addCell(pos++, translator.translate("report.several"));
-		}
-		
-		row.addCell(pos++, bookingOrder.getNextCertificationDate(), workbook.getStyles().getDateStyle());
-		
-		row.addCell(pos++, bookingOrder.getFirstVisit(), workbook.getStyles().getDateTimeStyle());
-		row.addCell(pos++, bookingOrder.getLastVisit(), workbook.getStyles().getDateTimeStyle());
-
-		return pos;
-	}
-	
-	private int successStatus(OpenXMLWorksheet.Row row, int pos, String status, long passed, long notPassed, long undefined) {
-		row.addCell(pos++, status);
-		row.addCell(pos++, passed, null);
-		row.addCell(pos++, notPassed, null);
-		row.addCell(pos++, undefined, null);
-		return pos;
 	}
 	
 	private String getStatusString(BookingOrder bookingOrder, Translator statusTranslator) {
@@ -619,7 +447,7 @@ public class AccountingReportConfiguration extends TimeBoundReportConfiguration 
 		for(Map.Entry<String, String> entry: accessTypeToName.entrySet()) {
 			sheetDefs.add(new SheetDefinition(entry.getKey(), entry.getValue()));
 		}
-		Collections.sort(sheetDefs);
+		Collections.sort(sheetDefs, new SheetDefinitionComparator());
 		sheetDefs.add(0, new SheetDefinition(null, translator.translate("report.booking.all")));
 		
 		List<String> worksheetNames = new ArrayList<>(sheetDefs.stream().map(SheetDefinition::name).toList());
@@ -630,8 +458,10 @@ public class AccountingReportConfiguration extends TimeBoundReportConfiguration 
 		try (OpenXMLWorkbook workbook = new OpenXMLWorkbook(out, worksheetNames.size(), worksheetNames)) {
 			for(SheetDefinition sheetDef:sheetDefs) {
 				List<BookingOrder> typedBookingOrders = sheetDef.type() == null
-						? bookingOrders
+						? new ArrayList<>(bookingOrders)
 						: filterBookingOrders(bookingOrders, sheetDef.type());
+				
+				Collections.sort(typedBookingOrders, new BookingComparator());
 			
 				OpenXMLWorksheet sheet = workbook.nextWorksheet();
 				sheet.setHeaderRows(1);
