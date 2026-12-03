@@ -554,7 +554,7 @@ public class AuthorListController extends FormBasicController implements Activat
 					FlexiColumnModel.ALIGNMENT_LEFT, new TypeRenderer()));
 		}
 
-		if (tableConfiguration == null || tableConfiguration.showTechnicalTypeColumn()) {
+		if (tableConfiguration == null || tableConfiguration.showTechnicalType()) {
 			DefaultFlexiColumnModel technicalTypeColumnModel = new DefaultFlexiColumnModel(false, Cols.technicalType.i18nKey(), Cols.technicalType.ordinal(),
 					true, OrderBy.technicalType.name());
 			technicalTypeColumnModel.setCellRenderer(new TechnicalTypeRenderer());
@@ -929,18 +929,6 @@ public class AuthorListController extends FormBasicController implements Activat
 				filters.add(new FlexiTableMultiSelectionFilter(translate("cif.type"),
 						AuthorSourceFilter.TYPE.name(), resourceValues, true));
 			}
-			
-			// technical type
-			if (tableConfiguration == null || tableConfiguration.showTechnicalTypeColumn()) {
-				SelectionValues technicalTypeKV = new SelectionValues();
-				for (NodeAccessProviderIdentifier identifier : nodeAccessService.getNodeAccessProviderIdentifer()) {
-					String name = identifier.getDisplayName(getLocale());
-					technicalTypeKV.add(entry(identifier.getType(), name));
-				}
-				technicalTypeKV.sort(SelectionValues.VALUE_ASC);
-				filters.add(new FlexiTableMultiSelectionFilter(translate("cif.technical.type"),
-						AuthorSourceFilter.TECHNICALTYPE.name(), technicalTypeKV, true));
-			}
 
 			// educational type
 			SelectionValues educationalTypeKV = new SelectionValues();
@@ -950,19 +938,33 @@ public class AuthorListController extends FormBasicController implements Activat
 			filters.add(new FlexiTableMultiSelectionFilter(translate("cif.educational.type"),
 					AuthorSourceFilter.EDUCATIONALTYPE.name(), educationalTypeKV, true));
 		}
-		
-		// Life-cycle
-		if (lifecycleModule.isEnabled()) {
-			SelectionValues timePeriodKV = new SelectionValues();
-			List<RepositoryEntryLifecycle> cycles = repositoryEntryLifecycleDao.loadPublicLifecycle();
-			for(RepositoryEntryLifecycle lifecycle:cycles) {
-				timePeriodKV.add(SelectionValues.entry(lifecycle.getKey().toString(), StringHelper.escapeHtml(lifecycle.getLabel())));
+
+		// technical type
+		if (tableConfiguration == null || tableConfiguration.showTechnicalType()) {
+			SelectionValues technicalTypeKV = new SelectionValues();
+			for (NodeAccessProviderIdentifier identifier : nodeAccessService.getNodeAccessProviderIdentifer()) {
+				String name = identifier.getDisplayName(getLocale());
+				technicalTypeKV.add(entry(identifier.getType(), name));
 			}
-			filters.add(new FlexiTableMultiSelectionFilter(translate("filter.time.period"),
-					AuthorSourceFilter.TIME_PERIOD.name(), timePeriodKV, false));
+			technicalTypeKV.sort(SelectionValues.VALUE_ASC);
+			filters.add(new FlexiTableMultiSelectionFilter(translate("cif.technical.type"),
+					AuthorSourceFilter.TECHNICALTYPE.name(), technicalTypeKV, true));
 		}
-		filters.add(new FlexiTableDateRangeFilter(translate("filter.execution.period"), AuthorSourceFilter.EXECUTION_PERIOD.name(), false, false,
-				getLocale()));
+		
+		if (!configuration.isRedesignedSelectionDialog()) {
+			// Life-cycle
+			if (lifecycleModule.isEnabled()) {
+				SelectionValues timePeriodKV = new SelectionValues();
+				List<RepositoryEntryLifecycle> cycles = repositoryEntryLifecycleDao.loadPublicLifecycle();
+				for(RepositoryEntryLifecycle lifecycle:cycles) {
+					timePeriodKV.add(SelectionValues.entry(lifecycle.getKey().toString(), StringHelper.escapeHtml(lifecycle.getLabel())));
+				}
+				filters.add(new FlexiTableMultiSelectionFilter(translate("filter.time.period"),
+						AuthorSourceFilter.TIME_PERIOD.name(), timePeriodKV, false));
+			}
+			filters.add(new FlexiTableDateRangeFilter(translate("filter.execution.period"), AuthorSourceFilter.EXECUTION_PERIOD.name(), false, false,
+					getLocale()));
+		}
 		
 		// runtime type
 		if (tableConfiguration == null || (tableConfiguration.showUsageColumn() && tableConfiguration.showUsageFilter())) {
@@ -1046,7 +1048,7 @@ public class AuthorListController extends FormBasicController implements Activat
 			}
 		}
 		
-		if(repositoryModule.isManagedRepositoryEntries() && repositoryService.isManagedRepositoryEntries()) {
+		if(!configuration.isRedesignedSelectionDialog() && repositoryModule.isManagedRepositoryEntries() && repositoryService.isManagedRepositoryEntries()) {
 			SelectionValues managedKV = new SelectionValues();
 			managedKV.add(SelectionValues.entry("true", translate("filter.managed.true")));
 			managedKV.add(SelectionValues.entry("false", translate("filter.managed.false")));

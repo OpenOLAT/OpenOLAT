@@ -74,6 +74,10 @@ public interface RepositoryEntryReferenceProvider {
 		return TableConfiguration.DEFAULT;
 	}
 
+	public default boolean isSharedWithMeTabEnabled() {
+		return true;
+	}
+
 	public default String getMyTabLabel() {
 		return null;
 	}

@@ -100,7 +100,7 @@ public class RepositoryEntrySelectionController extends BasicController {
 		this.multiSelect = multiSelect;
 
 		AuthorListConfiguration configuration = AuthorListConfiguration.selectRessource(tableId, resourceTypes);
-		configuration.setSharedWithMeTab(true);
+		configuration.setSharedWithMeTab(referenceProvider.isSharedWithMeTabEnabled());
 		configuration.setSharedWithMeRuntimeTypes(referenceProvider.getSharedWithMeRuntimeTypes());
 		configuration.setTableConfiguration(referenceProvider.getTableConfiguration());
 		configuration.setMyTabLabel(referenceProvider.getMyTabLabel());

@@ -83,6 +83,7 @@ import org.olat.repository.controllers.ReferencableEntriesSearchController;
 import org.olat.repository.ui.EmptyScreenData;
 import org.olat.repository.ui.RepositoryEntryACColumnDescriptor;
 import org.olat.repository.ui.RepositoryEntrySelectionController;
+import org.olat.repository.ui.TableConfiguration;
 import org.olat.repository.ui.author.AccessRenderer;
 import org.olat.repository.ui.author.GuestAccessRenderer;
 import org.olat.repository.ui.author.ModifyStatusController;
@@ -448,6 +449,16 @@ class CurriculumElementResourceListController extends FormBasicController implem
 
 		public CurriculumCourseReferenceProvider(RepositoryService repositoryService) {
 			super(repositoryService, List.of("CourseModule"), null, null, null, null);
+		}
+
+		@Override
+		public TableConfiguration getTableConfiguration() {
+			return TableConfiguration.WITH_TECHNICAL_TYPE;
+		}
+
+		@Override
+		public boolean isSharedWithMeTabEnabled() {
+			return false;
 		}
 
 		@Override
