@@ -35,6 +35,10 @@ CORE_DIR=$(pwd -P)
 # Minimum Dart Sass version: the theme colours use the colour space functions (since 1.79.0, OO-10000),
 # the theme sources use the CSS if() syntax (since 1.95.0, 1.97.1 fixes a bug of that syntax)
 SASS_MIN_VERSION="1.97.1"
+# Reference Dart Sass version: the committed CSS of light, openolat and the client themes is compiled
+# with it. Another version can write some values in another notation (e.g. -0 in place of 0), and the
+# committed CSS changes on each compile with another version (themes.README, "Install SASS").
+SASS_REF_VERSION="1.108.2"
 
 # Stop when sass is missing or older than SASS_MIN_VERSION
 checkSassVersion () {
@@ -51,6 +55,10 @@ checkSassVersion () {
 		exit 1
 	fi
 	echo "Dart Sass $SASS_VERSION"
+	if [ "$SASS_VERSION" != "$SASS_REF_VERSION" ];
+	then
+		echo "WARNING: Dart Sass $SASS_VERSION is not the reference version $SASS_REF_VERSION: the CSS can differ from the committed CSS, see themes.README" >&2
+	fi
 }
 
 # Helper method to add theme to array

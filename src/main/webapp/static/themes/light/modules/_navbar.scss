@@ -490,12 +490,13 @@
 	// next to the active item of the "More" dropdown (OO-10043): width
 	// $o-navbar-tab-indicator-width (default 0: no bar), colour
 	// navbar-tab-indicator. An inset shadow: the height of the items does not
-	// change.
+	// change. (0 - width), not (-1 * width): Dart Sass 1.108.2 prints
+	// -1 * 0 as -0, 1.103.1 as 0.
 	.o_navbar_sites, .o_navbar_tabs, #o_navbar_more {
 		> li.active > a,
 		> li > a:hover,
 		> li > a:focus {
-			box-shadow: inset 0 (-1 * $o-navbar-tab-indicator-width) 0 var(--o-navbar-tab-indicator);
+			box-shadow: inset 0 (0 - $o-navbar-tab-indicator-width) 0 var(--o-navbar-tab-indicator);
 		}
 	}
 	#o_navbar_more .dropdown-menu {

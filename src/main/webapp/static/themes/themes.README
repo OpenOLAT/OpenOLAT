@@ -920,12 +920,16 @@ OpenOlat requires Dart Sass 1.97.1 or later. The theme colours use the colour sp
 of that syntax, which evaluated values whose condition did not match (Dart Sass changelog,
 version 1.97.1).
 
-The committed CSS of the light and openolat themes is compiled with Dart Sass 1.103.1, the
-reference version. Another version from 1.97.1 can write some colours in another notation,
-e.g. rgb() with decimals in place of percentages. The colours are the same. To compare the CSS
-byte by byte with the committed CSS, compile with 1.103.1.
+The committed CSS of the light, openolat and client themes is compiled with Dart Sass 1.108.2,
+the reference version (SASS_REF_VERSION in compiletheme.sh). compiletheme.sh warns when another
+version is installed. Another version from 1.97.1 can write some values in another notation,
+e.g. -0 in place of 0 or rgb() with decimals in place of percentages. The result looks the same,
+but the committed CSS changes on each compile with another version. Compile with 1.108.2.
 
-Install on macOS with brew:
+Install the reference version with npm:
+npm install -g sass@1.108.2
+
+Install on macOS with brew (installs the latest version):
 brew install sass/sass/sass
 
 Install on Windows with choco:
