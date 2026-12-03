@@ -20,6 +20,7 @@
 package org.olat.core.helpers;
 
 import org.olat.core.configuration.AbstractSpringModule;
+import org.olat.core.dispatcher.impl.StaticMediaDispatcher;
 import org.olat.core.gui.themes.Theme;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.coordinate.CoordinatorManager;
@@ -48,9 +49,18 @@ public class GUISettings extends AbstractSpringModule {
 	@Value("${layout.theme:light}")
 	private String guiThemeIdentifyer;
 	
+	/**
+	 * Enforce creation of the beans used by the theme.
+	 * 
+	 * @param coordinatorManager Coordinator need by the module
+	 * @param staticDispatcher Called by the theme
+	 * @param settings Called by the theme
+	 */
 	@Autowired
-	public GUISettings(CoordinatorManager coordinatorManager) {
+	public GUISettings(CoordinatorManager coordinatorManager, StaticMediaDispatcher staticDispatcher, Settings settings) {
 		super(coordinatorManager, "org.olat.core.helpers.Settings");
+		assert settings != null;
+		assert staticDispatcher != null;
 	}
 
 	@Override
