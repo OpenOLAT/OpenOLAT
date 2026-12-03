@@ -849,7 +849,30 @@ public class BinderDAO {
 			.getResultList();
 		return counter == null || counter.isEmpty() || counter.get(0) == null ? 0 : counter.get(0).intValue();
 	}
-	
+
+	public int getTemplateUsage(RepositoryEntryRef templateEntry, RepositoryEntryRef courseEntry, String subIdent) {
+		StringBuilder sb = new StringBuilder(128);
+		sb.append("select count(binder.key) from pfbinder as binder")
+		  .append(" inner join binder.template as template")
+		  .append(" inner join template.olatResource as res")
+		  .append(" inner join repositoryentry as v on (res.key=v.olatResource.key)")
+		  .append(" where v.key=:entryKey and binder.entry.key=:courseEntryKey");
+		if(StringHelper.containsNonWhitespace(subIdent)) {
+			sb.append(" and binder.subIdent=:subIdent");
+		}
+
+		TypedQuery<Long> query = dbInstance.getCurrentEntityManager()
+			.createQuery(sb.toString(), Long.class)
+			.setParameter("entryKey", templateEntry.getKey())
+			.setParameter("courseEntryKey", courseEntry.getKey());
+		if(StringHelper.containsNonWhitespace(subIdent)) {
+			query.setParameter("subIdent", subIdent);
+		}
+
+		List<Long> counter = query.getResultList();
+		return counter == null || counter.isEmpty() || counter.get(0) == null ? 0 : counter.get(0).intValue();
+	}
+
 	public Binder getBinder(Identity owner, BinderRef template, RepositoryEntryRef entry, String subIdent) {
 		StringBuilder sb = new StringBuilder();
 		sb.append("select binder from pfbinder as binder")

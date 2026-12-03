@@ -201,7 +201,7 @@ public class PortfolioConfigController extends BasicController implements Refere
 	}
 
 	private void updateReferenceContentUI(RepositoryEntry mapEntry) {
-		int usage = portfolioService.getTemplateUsage(mapEntry);
+		int usage = portfolioService.getTemplateUsage(mapEntry, courseEntry, courseNode.getIdent());
 
 		List<IconPanelLabelTextContent.LabelText> labelTexts = new ArrayList<>(1);
 		labelTexts.add(new IconPanelLabelTextContent.LabelText(translate("num.collected"), String.valueOf(usage)));

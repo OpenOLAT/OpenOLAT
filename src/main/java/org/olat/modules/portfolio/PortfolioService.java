@@ -392,6 +392,14 @@ public interface PortfolioService {
 	public int getTemplateUsage(RepositoryEntryRef templateEntry);
 
 	/**
+	 * @param templateEntry The resource of the template
+	 * @param courseEntry The course in which the template is used
+	 * @param subIdent The course node identifier, or null
+	 * @return The number of binder which copy this template, collected for the given course element
+	 */
+	public int getTemplateUsage(RepositoryEntryRef templateEntry, RepositoryEntryRef courseEntry, String subIdent);
+
+	/**
 	 * assign a templateBinder to an identity (e.g. participant), as soon as they collect that Binder
 	 *
 	 * @param owner identity to which is should be assigned

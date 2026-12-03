@@ -789,6 +789,11 @@ public class PortfolioServiceImpl implements PortfolioService {
 	}
 
 	@Override
+	public int getTemplateUsage(RepositoryEntryRef templateEntry, RepositoryEntryRef courseEntry, String subIdent) {
+		return binderDao.getTemplateUsage(templateEntry, courseEntry, subIdent);
+	}
+
+	@Override
 	public Binder getBinder(Identity owner, BinderRef templateBinder, RepositoryEntryRef courseEntry, String subIdent) {
 		return binderDao.getBinder(owner, templateBinder, courseEntry, subIdent);
 	}
