@@ -277,7 +277,7 @@
 				margin: 0;
 				width: 0;
 				&:checked+label {
-					color: $o-video-controls-selected;
+					color: $o-video-controls-selected; // o-color-keep(vendor-copy)
 				}
 			}
 		}	
@@ -311,7 +311,7 @@
 				margin: 0;
 				width: 0;
 				&:checked+label {
-					color: $o-video-controls-selected;
+					color: $o-video-controls-selected; // o-color-keep(vendor-copy)
 				}
 			}
 		}	

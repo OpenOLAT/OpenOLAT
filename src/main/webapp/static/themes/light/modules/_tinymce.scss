@@ -18,7 +18,7 @@
 
 	figure.image {
 	    display: inline-block;
-	    border: 1px solid gray;
+	    border: 1px solid gray; // o-color-keep(stored-content)
 	    margin: 0 2px 0 1px;
 	    background: #f5f2f0; // o-color-keep(stored-content)
 	}
@@ -46,7 +46,7 @@
 
 	/* Basic styles for Table of Contents plugin (toc) */
 	.tox-toc {
-	    border: 1px solid gray;
+	    border: 1px solid gray; // o-color-keep(stored-content)
 	}
 
 	.tox-toc h2 {

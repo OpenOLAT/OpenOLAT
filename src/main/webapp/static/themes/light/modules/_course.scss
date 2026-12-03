@@ -275,7 +275,7 @@
 
 	/* Bages */
 	.badge {
-		&.o_midlpexob         { background-color: $o-course-node-locked;}
+		&.o_midlpexob         { background-color: var(--o-course-node-locked);}
 		&:before {
 			content: none;
 		}
@@ -339,23 +339,23 @@
 	
 		/* Learning path status default */
 		li.o_lp_status {
-			@include alert-tree-path-variant($o-lp-default, 'circle', $o-lp-default, solid, false);
+			@include alert-tree-path-variant(var(--o-lp-default), 'circle', var(--o-lp-default), solid, false);
 		}
 		/* learning path status specific coloring */
 		li.o_lp_not_accessible {
-			@include alert-tree-path-variant($o-lp-not-accessible, 'ban', $o-lp-not-accessible, dotted, true);
+			@include alert-tree-path-variant(var(--o-lp-not-accessible), 'ban', var(--o-lp-not-accessible), dotted, true);
 		}
 		li.o_lp_ready {
-			@include alert-tree-path-variant($o-lp-ready, 'circle', $o-lp-not-accessible, dotted, false);
+			@include alert-tree-path-variant(var(--o-lp-ready), 'circle', var(--o-lp-not-accessible), dotted, false);
 		}
 		li.o_lp_in_progress {
-			@include alert-tree-path-variant($o-lp-in-progress, 'play-circle', $o-lp-in-progress, solid, false);
+			@include alert-tree-path-variant(var(--o-lp-in-progress), 'play-circle', var(--o-lp-in-progress), solid, false);
 		}
 		li.o_lp_in_review {
-			@include alert-tree-path-variant($o-lp-in-review, 'highlighter', $o-lp-in-review, solid, true);
+			@include alert-tree-path-variant(var(--o-lp-in-review), 'highlighter', var(--o-lp-in-review), solid, true);
 			&:after {
 				font-size: 46%;
-				border: $o-lp-in-review solid 1.3px;
+				border: var(--o-lp-in-review) solid 1.3px;
 				border-radius: 50%;
 				display: grid;
 				align-items: center;
@@ -363,11 +363,11 @@
 			}
 		}
 		li.o_lp_done {
-			@include alert-tree-path-variant($o-lp-done, 'check-circle', $o-lp-done, solid, true);
+			@include alert-tree-path-variant(var(--o-lp-done), 'check-circle', var(--o-lp-done), solid, true);
 		}
 		li.o_lp_status.o_lp_obli_root_completed {
 			&:after {
-				color: $o-lp-done;
+				color: var(--o-lp-done);
 			}
 		}
 	
@@ -417,31 +417,31 @@
 			li.o_lp_not_in_sequence:not(:last-child):not(.o_last_node):before,
 			li.o_lp_contains_no_sequence.children_visible:not(.o_last_node):before,
 			li.o_lp_contains_no_sequence.children_visible:not(.o_last_node) li.o_lp_not_in_sequence:not(.o_last_node):before {
-				 border-left: $o-lp-path-width solid $o-lp-default; 
+				 border-left: $o-lp-path-width solid var(--o-lp-default); 
 			}
 		}
 	}
 
 	.o_lp_list {
 		i.o_status.o_lp_not_accessible {
-			color: $o-lp-not-accessible;
+			color: var(--o-lp-not-accessible);
 			@include o-add-icon('ban');
 		}
 		i.o_status.o_lp_ready {
 			@include o-add-icon('circle', false);
-			color: $o-lp-not-accessible;
+			color: var(--o-lp-not-accessible);
 		}
 		i.o_status.o_lp_in_progress {
 			@include o-add-icon('play-circle', false);
-			color: $o-lp-in-progress;
+			color: var(--o-lp-in-progress);
 		}
 		i.o_status.o_lp_in_review {
 			@include o-add-icon('highlighter');
-			color: $o-lp-in-review;
+			color: var(--o-lp-in-review);
 		}
 		i.o_status.o_lp_done {
 			@include o-add-icon('check-circle');
-			color: $o-lp-done;
+			color: var(--o-lp-done);
 		}
 	}
 

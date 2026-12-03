@@ -1151,8 +1151,8 @@
 			width:auto;
 		}
 	
-		div.bar_green { background-color: $o-qti-bar-green; }
-		div.bar_red { background-color: $o-qti-bar-red; }
+		div.bar_green { background-color: var(--o-qti-bar-green); }
+		div.bar_red { background-color: var(--o-qti-bar-red); }
 	
 		.has-success input {
 			border-color: var(--o-state-success-border);
@@ -1535,7 +1535,7 @@
 	.o_assessmentitem .mathEntryInteraction {
 		border: 1px solid var(--o-border);
 		background-color: var(--o-bg-subtle);
-		background: linear-gradient(to top, var(--o-bg-subtle) 0%, var(--o-neutral-50) 100%);
+		background: linear-gradient(to top, var(--o-bg-subtle) 0%, var(--o-qti-math-entry-gradient) 100%);
 		border-radius: $border-radius-base;
 		padding: 20px 0;
 
@@ -2048,7 +2048,7 @@
 			font-size: 18px;
 		}
 		div.o_offline_test_block {
-			border-top: 1px black solid;
+			border-top: 1px black solid; // o-color-keep(print)
 			margin: 0.3em 0;
 		}
 	

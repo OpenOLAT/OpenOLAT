@@ -385,7 +385,7 @@
 		gap: 0.5em;
 	
 		.o_re_access_denied_cross {
-			fill: $o-repo-access-denied-cross-fill;
+			fill: var(--o-repo-access-denied-cross);
 		}
 		.o_re_access_denied_message {
 			text-align: center;

@@ -483,6 +483,10 @@ $o-token-layer-framework: (
 	"box-error-border":                           ($o-box-error-color, ("state-danger-soft-border",)),
 	"box-error-text":                             (o-own-or($o-box-error-color, o-state-color("danger", "soft-border"), o-state-color("danger", "text")), ("state-danger-text",)),
 	"box-error-icon":                             (o-own-or($o-box-error-color, o-state-color("danger", "soft-border"), o-state-color("danger", "soft-fg")), ("state-danger-soft-fg",)),
+	// the headings h2 to h5 in a message box: the text colour ($text-color).
+	// email.css has no tokens: there the mixin o-make-message-box keeps the
+	// Sass value (modules/_mixins.scss)
+	"box-heading":                                ($text-color, ("text",)),
 	// the fill of the message boxes ($o-box-*-bg): the soft fill of the state,
 	// neutral 25 (near white) for info, cyan 50 for tip, violet 50 for important; the
 	// grey, green, yellow and red tables have shade tokens of it (border,
@@ -522,6 +526,10 @@ $o-token-layer-framework: (
 	"chart-help-line":                            ($gray-light, ()),
 	"chart-bar-light":                            ($o-d3chart-light, ()),
 	"chart-bar-dark":                             ($o-d3chart-dark, ()),
+	// the default colour of the bars and the lines of the D3 charts: bar and
+	// bubble chart, evaluation form bars, grade scale and topic broker
+	// function lines ($o-d3chart-default, the brand colour by default)
+	"chart-default":                              ($o-d3chart-default, ("primary",)),
 	// the radar chart (.radarChart): the circles of the levels (stroke and
 	// translucent fill), the lines of the axes on the circles, the values
 	// of the levels, the names of the axes, the texts of the legend and the
@@ -810,6 +818,8 @@ $o-token-layer-framework: (
 	"tree-focus":                                 (o-a11y-color($o-focus-color, o-darkest-color(o-opaque-colors($body-bg, $o-tree-bg, $o-tree-link-bg, $o-tree-link-hover-bg, $o-tree-link-active-hover-bg)...), 3), ("focus",)),
 	// the drop target while an item is dragged: a fixed yellow
 	"tree-dnd-over-bg":                           (o-palette("yellow", 300), ()),
+	// the proxy of an item while it is dragged ($o-tree-dnd-hover)
+	"tree-dnd-hover-bg":                          ($o-tree-dnd-hover, ("state-warning-bg",)),
 	// the border of the tree, of its items and of the drag proxy
 	"tree-border":                                 ($o-tree-border-color, ()),
 	// the move dialog of a tree: a disabled control, the item to move
@@ -992,6 +1002,11 @@ $o-token-layer-framework: (
 	// $o-swiper-button-border-width, -style)
 	"swiper-theme":                                ($o-swiper-color, ("btn-primary-bg",)),
 	"swiper-button-border":                        ($btn-default-border, ("btn-default-border",)),
+	// the shadow of a swiper button under the pointer: the default of
+	// $o-swiper-button-hover-box-shadow mixes it at 50% with transparent.
+	// The opaque colour of $btn-default-border, as rgba($btn-default-border, 0.5)
+	// before: a theme with a transparent button border keeps a black shadow
+	"swiper-button-hover-shadow":                  (color.change($btn-default-border, $alpha: 1), ("btn-default-border",)),
 	"timeline-path":                              "border",
 	// the fill of a row of the vertical timeline
 	"timeline-row-bg":                             ($o-v-timeline-row-bg, ()),
@@ -1168,6 +1183,11 @@ $o-token-layer-component: (
 	// the border of an image with the style shadow: the rule mixes it at 15%
 	// with transparent ($gray)
 	"editor-image-shadow-border":                 ($gray, ()),
+	// the title of an image with the title style dark or bright, on the
+	// image ($o-editor-title-dark, $o-editor-title-bright); no contrast pair:
+	// the background is the image
+	"editor-title-dark":                          ($o-editor-title-dark, ()),
+	"editor-title-bright":                        ($o-editor-title-bright, ()),
 	// the editor of a page: the border of a container, its toolbar, the
 	// inspector, the inner lines of a layout (dashed
 	// horizontal, solid vertical; width and style
@@ -1222,6 +1242,9 @@ $o-token-layer-component: (
 	"course-file-box-border":                     ($o-dialog-cn-box-border-color, ("border",)),
 	// text of a deleted course element in the editor overview
 	"course-node-deleted":                        ($o-course-node-deleted, ("text-disabled",)),
+	// the fill of the badge of a course element with an exceptional
+	// obligation in the editor ($o-course-node-locked)
+	"course-node-locked":                         ($o-course-node-locked, ("state-neutral-text",)),
 	// the translucent fill behind the text of a cover image (color-mix() of
 	// scrim by default); the outline label of the educational type of a
 	// course, one per type (border and text)
@@ -1237,6 +1260,15 @@ $o-token-layer-component: (
 	// the colour of a learning path step in progress ($o-lp-in-progress); the
 	// fill of the pagination mixes it at 20% with transparent
 	"lp-in-progress":                             ($o-lp-in-progress, ("state-neutral-text",)),
+	// the icon and the path line of the other learning path states in the
+	// menu tree and the step list: no state, not accessible, ready, in
+	// review, done ($o-lp-default, $o-lp-not-accessible, $o-lp-ready,
+	// $o-lp-in-review, $o-lp-done)
+	"lp-default":                                 ($o-lp-default, ()),
+	"lp-not-accessible":                          ($o-lp-not-accessible, ("state-inactive-text",)),
+	"lp-ready":                                   ($o-lp-ready, ("state-warning-text",)),
+	"lp-in-review":                               ($o-lp-in-review, ("state-warning-text",)),
+	"lp-done":                                    ($o-lp-done, ("state-success-text",)),
 	"lp-pagination-in-progress-border":           "state-neutral-text",
 	"lp-pagination-in-progress-icon":             "state-neutral-text",
 	"lp-pagination-in-progress-icon-hover":       "state-neutral-text",
@@ -1284,6 +1316,10 @@ $o-token-layer-component: (
 	// ($o-base-green-color, $o-base-blue-color)
 	"certification-certified":                     ($o-base-green-color, ()),
 	"certification-certifying":                    ($o-base-blue-color, ()),
+	// the fill of a disabled field of the next certificate value
+	"certification-input-disabled-bg":             (o-neutral(100), ()),
+	// Coaching: the dot of a course without a passed or failed state
+	"coaching-success-undefined-bg":               (o-neutral(50), ()),
 	// Course site and repository
 	"coursesite-start-bg":                        ($o-coursesite-start-bg, ("btn-primary-bg", "primary")),
 	"coursesite-start-fg":                        ($o-coursesite-start-color, ()),
@@ -1322,6 +1358,9 @@ $o-token-layer-component: (
 	// -style
 	"repo-info-border":                            (o-neutral(250), ()),
 	"repo-info-separator-border":                  (o-neutral(250), ()),
+	// the cross of the access denied picture of a learning resource
+	// ($o-repo-access-denied-cross-fill, the brand colour by default)
+	"repo-access-denied-cross":                    ($o-repo-access-denied-cross-fill, ("primary",)),
 	// the billing address: the fill, the border (width and style
 	// $o-ac-ba-border-width, -style) and the fill of a temporary
 	// address
@@ -1375,6 +1414,12 @@ $o-token-layer-component: (
 	// a file card
 	"folder-row-thumbnail-image-border":           (o-neutral(150), ()),
 	"folder-card-thumbnail-icon":                  ($o-folder-card-thumbnail-icon-color, ()),
+	// the size icon of a large file in the administration: below the lower
+	// limit, between the limits, above the upper limit ($o-files-size-okay,
+	// $o-files-size-warning, $o-files-size-large)
+	"files-size-okay":                             ($o-files-size-okay, ()),
+	"files-size-warning":                          ($o-files-size-warning, ()),
+	"files-size-large":                            ($o-files-size-large, ()),
 	// Forum
 	"forum-message-footer-bg":                    "forum-message-header-bg",
 	"forum-message-footer-border":                "forum-message-header-border",
@@ -1592,6 +1637,13 @@ $o-token-layer-component: (
 	"qti-gaptext-alternative-fg":                 ($gray, ()),
 	// help text of the item container ($gray-light)
 	"qti-help":                                   ($gray-light, ()),
+	// the correct and the wrong bar of the match interaction
+	// ($o-qti-bar-green, $o-qti-bar-red)
+	"qti-bar-green":                              ($o-qti-bar-green, ("state-success-border",)),
+	"qti-bar-red":                                ($o-qti-bar-red, ("state-danger-border",)),
+	// the top colour of the gradient of the math entry field (MathAssess);
+	// the bottom colour is bg-subtle
+	"qti-math-entry-gradient":                    (o-neutral(50), ()),
 	// the match interaction: the selected source, the border of an accepting
 	// drop place, the true/false and kprim cells
 	"qti-match-selected-bg":                      ($o-qti-match-selected-bg, ()),
@@ -1732,7 +1784,11 @@ $o-token-layer-component: (
 	"video-correct-segments":                      ($o-video-correct-segments-color, ("state-success-text",)),
 	"video-notcorrect-segments":                   ($o-video-notcorrect-segments-color, ("state-danger-text",)),
 	// marker of an assigned segment ($gray-dark)
-	"videotask-marker-assign-bg":                 ($gray-dark, ())
+	"videotask-marker-assign-bg":                 ($gray-dark, ()),
+	// the trophy icon (.o_icon_trophy, the end of a video task practice): a
+	// fixed decorative yellow, the scale step nearest to the CSS colour gold;
+	// no contrast pair
+	"icon-trophy":                                (o-palette("yellow", 300), ())
 );
 
 $o-token-elements: map.merge(map.merge($o-token-layer-base, $o-token-layer-framework), $o-token-layer-component);
@@ -2397,6 +2453,13 @@ $o-token-contrast-pairs: (
 	("text", "box-error-bg", 4.5),
 	("text", "box-tip-bg", 4.5),
 	("text", "box-important-bg", 4.5),
+	("box-heading", "box-info-bg", 4.5),
+	("box-heading", "box-note-bg", 4.5),
+	("box-heading", "box-success-bg", 4.5),
+	("box-heading", "box-warning-bg", 4.5),
+	("box-heading", "box-error-bg", 4.5),
+	("box-heading", "box-tip-bg", 4.5),
+	("box-heading", "box-important-bg", 4.5),
 	("box-info-text", "box-info-bg", 4.5),
 	("box-success-text", "box-success-bg", 4.5),
 	("box-warning-text", "box-warning-bg", 4.5),
@@ -2804,6 +2867,13 @@ $o-token-contrast-pairs: (
 	("radar-chart-axis-label", "bg", 4.5),
 	("radar-chart-legend", "bg", 4.5),
 	("radar-chart-tooltip", "bg", 4.5),
+	// the icons of the learning path states in the step list
+	("lp-default", "bg", 3),
+	("lp-not-accessible", "bg", 3),
+	("lp-ready", "bg", 3),
+	("lp-in-progress", "bg", 3),
+	("lp-in-review", "bg", 3),
+	("lp-done", "bg", 3),
 	// the icon of a media without preview on the media card (page, dialog)
 	("editor-media-unavailable", "bg", 3),
 	("editor-media-unavailable", "bg-raised", 3)

@@ -286,8 +286,8 @@ $o-tokens: (
   <div class="cl-component" id="element-tokens">
     <div class="cl-component-header">
       <h3>Element tokens</h3>
-      <p>971 colours of single elements in three layers (<code>modules/_tokens.scss</code>): the global elements of the base layer (<code>$o-token-layer-base</code>, 56), the framework elements (<code>$o-token-layer-framework</code>, 486) and the elements of one feature module (<code>$o-token-layer-component</code>, 435). "Default" shows one of two forms.</p>
-      <p>A Sass default (790 tokens) feeds the token, so a client theme that sets the Sass variable keeps working. The token reads the first token of its list whose default has the same colour, else the scale step with the same colour (palette, brand ramp, neutral scale, white), else its base colour <code>--o-base-{name}</code>. For 648 tokens the default is a Sass variable. For 72 tokens it is a fixed scale step without a Sass variable, for example <code>o-palette("yellow", 400)</code> (<code>rating-star</code>), <code>o-neutral(150)</code> (<code>card-border</code>) or <code>o-neutral(950)</code> (<code>selectus-rating-b-fg</code>). For 70 tokens it is a Sass expression:</p>
+      <p>999 colours of single elements in three layers (<code>modules/_tokens.scss</code>): the global elements of the base layer (<code>$o-token-layer-base</code>, 56), the framework elements (<code>$o-token-layer-framework</code>, 490) and the elements of one feature module (<code>$o-token-layer-component</code>, 453). "Default" shows one of two forms.</p>
+      <p>A Sass default (813 tokens) feeds the token, so a client theme that sets the Sass variable keeps working. The token reads the first token of its list whose default has the same colour, else the scale step with the same colour (palette, brand ramp, neutral scale, white), else its base colour <code>--o-base-{name}</code>. For 665 tokens the default is a Sass variable. For 77 tokens it is a fixed scale step without a Sass variable, for example <code>o-palette("yellow", 400)</code> (<code>rating-star</code>), <code>o-neutral(150)</code> (<code>card-border</code>) or <code>o-neutral(950)</code> (<code>selectus-rating-b-fg</code>). For 71 tokens it is a Sass expression:</p>
       <ul>
         <li>a text or an icon that <code>o-a11y-color()</code> adjusts for the background of one rule, also for the navigation bar, the footer or the tree rows (<code>link-subtle</code>, <code>navbar-tab-close</code>, <code>navbar-focus</code>, <code>footer-focus</code>, <code>tree-focus</code>, <code>badge-status-info</code>);</li>
         <li>a text that reads the nearest scale step with the ratio (<code>o-scale-a11y-color()</code>, <code>o-scale-on-color()</code>: <code>toggle-text</code>, <code>badge-row-expanded-link-hover</code>);</li>
@@ -295,9 +295,10 @@ $o-tokens: (
         <li>the text of a hover or pressed state on its fill (<code>o-contrast-shade-text()</code>: the light buttons, the table filters, the scope toggle);</li>
         <li>a new default that applies only while the theme keeps the light value of an older variable (<code>o-own-or()</code>: <code>box-*-text</code>, <code>box-*-icon</code>, <code>box-tip-icon</code>, <code>box-important-icon</code>, <code>form-error-border</code>, <code>editor-media-unavailable</code>), or the text of a state while the Sass variable has its default (<code>evaluation-*-text</code>);</li>
         <li>a state colour (<code>activity-add-border</code>, <code>lecture-rollcall-pending</code>, <code>user-status-inactive-border</code>, <code>qpool-arrow-draft-border</code>), or a swatch role (<code>figure-card-icon-blue</code>, <code>activity-remove-border</code>);</li>
-        <li>a computed fill that reads the nearest scale step (<code>o-scale-snap()</code>: <code>page-code-box-bg</code>, <code>help-block</code>), or the colour of an older variable when the theme sets it, else the text colour (<code>highscore-position-title</code>).</li>
+        <li>a computed fill that reads the nearest scale step (<code>o-scale-snap()</code>: <code>page-code-box-bg</code>, <code>help-block</code>), or the colour of an older variable when the theme sets it, else the text colour (<code>highscore-position-title</code>);</li>
+        <li>the opaque colour of a translucent Sass value (<code>color.change($btn-default-border, $alpha: 1)</code>: <code>swiper-button-hover-shadow</code>).</li>
       </ul>
-      <p>A token name in quotes (181 tokens) is a reference to another token: <code>"primary"</code> gives <code>var(--o-primary)</code>. There is no Sass variable for it; a client theme sets it with <code>$o-tokens</code>. "Contrast" shows each contrast pair of the token in <code>$o-token-contrast-pairs</code>: 4.5:1 for a text, 3:1 for an icon, a border or a focus ring. The compile checks the pairs for the defaults and for an override. 4 tokens do not reach their limit with the light defaults and have no pair: the decorative icons <code>folder-card-thumbnail-icon</code>, <code>practice-icon</code>, <code>empty-icon</code> and the fill <code>rating-star</code> (its shade token <code>rating-star-edge</code> has the pair). Disabled texts and texts on a client value, on a <code>color-mix()</code> background or on a swatch colour have no pair either, nor the solid state fills of the selectus rating marks (<code>selectus-rating-a-mark</code>, <code>-b-mark</code>, <code>-c-mark</code>) on the rows: the border of the mark <code>btn-default-border</code> has the pairs on the rows.</p>
+      <p>A token name in quotes (186 tokens) is a reference to another token: <code>"primary"</code> gives <code>var(--o-primary)</code>. There is no Sass variable for it; a client theme sets it with <code>$o-tokens</code>. "Contrast" shows each contrast pair of the token in <code>$o-token-contrast-pairs</code>: 4.5:1 for a text, 3:1 for an icon, a border or a focus ring. The compile checks the pairs for the defaults and for an override. 8 tokens do not reach their limit with the light defaults and have no pair: the decorative icons <code>folder-card-thumbnail-icon</code>, <code>practice-icon</code>, <code>empty-icon</code>, the fill <code>rating-star</code> (its shade token <code>rating-star-edge</code> has the pair) and the size icons of the large files <code>files-size-okay</code>, <code>files-size-warning</code>, <code>files-size-large</code> (the size is written next to the icon), and the decorative trophy icon <code>icon-trophy</code>. Disabled texts and texts on a client value, on a <code>color-mix()</code> background or on a swatch colour have no pair either, nor the solid state fills of the selectus rating marks (<code>selectus-rating-a-mark</code>, <code>-b-mark</code>, <code>-c-mark</code>) on the rows: the border of the mark <code>btn-default-border</code> has the pairs on the rows.</p>
       <div class="cl-classes">
         <code>$o-token-layer-base</code> <code>$o-token-layer-framework</code> <code>$o-token-layer-component</code> <code>--o-{element}-{part}</code> <code>--o-base-{name}</code>
       </div>
@@ -515,6 +516,7 @@ $o-tokens: (
     ['framework', 'Charts', 'chart-help-line', '$gray-light', [], []],
     ['framework', 'Charts', 'chart-bar-light', '$o-d3chart-light', [], []],
     ['framework', 'Charts', 'chart-bar-dark', '$o-d3chart-dark', [], []],
+    ['framework', 'Charts', 'chart-default', '$o-d3chart-default', ['primary'], []],
     ['framework', 'Charts', 'radar-chart-grid', 'o-neutral(300)', [], []],
     ['framework', 'Charts', 'radar-chart-axis', null, ['bg'], []],
     ['framework', 'Charts', 'radar-chart-level', null, ['text-muted'], [['bg', 4.5]]],
@@ -700,6 +702,7 @@ $o-tokens: (
     ['framework', 'Menu tree', 'tree-link-active-parent-hover', '$o-tree-link-active-parent-hover-color', ['tree-link-hover'], [['tree-link-hover-bg', 4.5]]],
     ['framework', 'Menu tree', 'tree-focus', 'o-a11y-color($o-focus-color, o-darkest-color(o-opaque-colors($body-bg, $o-tree-bg, $o-tree-link-bg, $o-tree-link-hover-bg, $o-tree-link-active-hover-bg)...), 3)', ['focus'], [['tree-link-hover-bg', 3], ['tree-link-active-hover-bg', 3]]],
     ['framework', 'Menu tree', 'tree-dnd-over-bg', 'o-palette("yellow", 300)', [], []],
+    ['framework', 'Menu tree', 'tree-dnd-hover-bg', '$o-tree-dnd-hover', ['state-warning-bg'], []],
     ['framework', 'Menu tree', 'tree-border', '$o-tree-border-color', [], []],
     ['framework', 'Menu tree', 'tree-insertion-disabled', '$o-tree-insertion-disabled-color', [], []],
     ['framework', 'Menu tree', 'tree-insertion-source-border', '$o-tree-insertion-source-border', [], []],
@@ -736,6 +739,7 @@ $o-tokens: (
     ['framework', 'Message boxes', 'box-important-border', '$o-box-important-color', [], []],
     ['framework', 'Message boxes', 'box-tip-icon', 'o-own-or($o-box-tip-color, o-palette("cyan", 100), o-own-or($o-color-tip, o-neutral(600), o-palette("cyan", 700)))', [], [['box-tip-bg', 3]]],
     ['framework', 'Message boxes', 'box-important-icon', 'o-own-or($o-box-important-color, o-swatch-color("violet", "soft-border"), o-own-or($o-color-important, o-swatch-color("violet", "text"), o-palette("violet", 800)))', [], [['box-important-bg', 3]]],
+    ['framework', 'Message boxes', 'box-heading', '$text-color', ['text'], [['box-info-bg', 4.5], ['box-note-bg', 4.5], ['box-success-bg', 4.5], ['box-warning-bg', 4.5], ['box-error-bg', 4.5], ['box-tip-bg', 4.5], ['box-important-bg', 4.5]]],
     ['framework', 'Message boxes', 'message-line-warning-bg', '$o-line-warning-bg', [], []],
     ['framework', 'Message boxes', 'message-line-warning-fg', '$o-line-warning-color', [], [['message-line-warning-bg', 4.5]]],
     ['framework', 'Message boxes', 'message-line-error-bg', '$o-line-error-bg', [], []],
@@ -856,6 +860,7 @@ $o-tokens: (
     ['framework', 'Timeline and swiper', 'swiper-button-hover', null, ['primary'], [['swiper-button-bg', 3]]],
     ['framework', 'Timeline and swiper', 'swiper-theme', '$o-swiper-color', ['btn-primary-bg'], []],
     ['framework', 'Timeline and swiper', 'swiper-button-border', '$btn-default-border', ['btn-default-border'], []],
+    ['framework', 'Timeline and swiper', 'swiper-button-hover-shadow', 'color.change($btn-default-border, $alpha: 1)', ['btn-default-border'], []],
     ['framework', 'Timeline and swiper', 'timeline-path', null, ['border'], []],
     ['framework', 'Timeline and swiper', 'timeline-row-bg', '$o-v-timeline-row-bg', [], []],
     ['framework', 'Toolbar and breadcrumb', 'toolbar-breadcrumb-bg', '$o-toolbar-breadcrumb-bg-color', ['bg-subtle'], []],
@@ -1015,6 +1020,7 @@ $o-tokens: (
     ['component', 'To-dos', 'todo-overdue', '$o-todo-overdue-color', ['state-danger-text'], [['bg', 4.5]]],
     ['component', 'Certification', 'certification-certified', '$o-base-green-color', [], [['bg', 3]]],
     ['component', 'Certification', 'certification-certifying', '$o-base-blue-color', [], [['bg', 3]]],
+    ['component', 'Certification', 'certification-input-disabled-bg', 'o-neutral(100)', [], []],
     ['component', 'Chat', 'im-summary-bg', '$o-im-summary-bg', [], []],
     ['component', 'Chat', 'im-buddies-link', null, ['link'], [['bg', 4.5]]],
     ['component', 'Chat', 'im-buddies-link-hover', null, ['link-hover'], [['bg', 4.5]]],
@@ -1036,6 +1042,7 @@ $o-tokens: (
     ['component', 'Chat', 'im-status-available', '$o-im-status-available-color', ['state-success-text'], [['bg', 3]]],
     ['component', 'Chat', 'im-status-dnd', '$o-im-status-dnd-color', ['state-critical-text'], [['bg', 3]]],
     ['component', 'Chat', 'im-status-unavailable', '$o-im-status-unavailable-color', ['state-danger-text'], [['bg', 3]]],
+    ['component', 'Coaching', 'coaching-success-undefined-bg', 'o-neutral(50)', [], []],
     ['component', 'Competences', 'competence-selected', 'o-a11y-color($o-button-dirty-color, darken(o-neutral(0), 15%))', ['tag-selected-fg'], [['competence-bg', 4.5], ['competence-bg-hover', 4.5], ['competence-bg-active', 4.5]]],
     ['component', 'Competences', 'competence-selected-border', '$o-competences-selected-border-color', ['btn-dirty-border'], []],
     ['component', 'Competences', 'competence-bg', 'o-neutral(0)', [], []],
@@ -1048,6 +1055,8 @@ $o-tokens: (
     ['component', 'Content editor', 'editor-media-unavailable', 'o-own-or($gray-lighter, o-neutral(100), o-neutral(450))', [], [['bg', 3], ['bg-raised', 3]]],
     ['component', 'Content editor', 'editor-part-toolbar-link', 'o-neutral(0)', [], []],
     ['component', 'Content editor', 'editor-image-shadow-border', '$gray', [], []],
+    ['component', 'Content editor', 'editor-title-dark', '$o-editor-title-dark', [], []],
+    ['component', 'Content editor', 'editor-title-bright', '$o-editor-title-bright', [], []],
     ['component', 'Content editor', 'editor-border', '$o-editor-border-color', [], []],
     ['component', 'Content editor', 'editor-inspector-border', '$o-editor-inspector-border-color', ['editor-border'], []],
     ['component', 'Content editor', 'editor-layout-inner-h-border', '$o-editor-border-color', ['editor-border'], []],
@@ -1078,6 +1087,7 @@ $o-tokens: (
     ['component', 'Course', 'course-state-unknown', null, ['state-warning-text'], [['bg', 4.5]]],
     ['component', 'Course', 'course-file-box-border', '$o-dialog-cn-box-border-color', ['border'], []],
     ['component', 'Course', 'course-node-deleted', '$o-course-node-deleted', ['text-disabled'], []],
+    ['component', 'Course', 'course-node-locked', '$o-course-node-locked', ['state-neutral-text'], []],
     ['component', 'Course', 'course-style-cover-text-bg', '$o-cn-style-cover-text-bg', [], []],
     ['component', 'Course', 'edu-type-standard-course', '$o-edu-type-standard-course-color', [], [['bg', 4.5]]],
     ['component', 'Course', 'edu-type-exam-course', '$o-edu-type-exam-course-color', [], [['bg', 4.5]]],
@@ -1087,7 +1097,12 @@ $o-tokens: (
     ['component', 'Course', 'edu-type-lecture-course', '$o-edu-type-lecture-course-color', [], [['bg', 4.5]]],
     ['component', 'Course', 'edu-type-blendedlearning-course', '$o-edu-type-blendedlearning-course-color', [], [['bg', 4.5]]],
     ['component', 'Course', 'edu-type-selfstudy-course', '$o-edu-type-selfstudy-course-color', [], [['bg', 4.5]]],
-    ['component', 'Course', 'lp-in-progress', '$o-lp-in-progress', ['state-neutral-text'], []],
+    ['component', 'Course', 'lp-in-progress', '$o-lp-in-progress', ['state-neutral-text'], [['bg', 3]]],
+    ['component', 'Course', 'lp-default', '$o-lp-default', [], [['bg', 3]]],
+    ['component', 'Course', 'lp-not-accessible', '$o-lp-not-accessible', ['state-inactive-text'], [['bg', 3]]],
+    ['component', 'Course', 'lp-ready', '$o-lp-ready', ['state-warning-text'], [['bg', 3]]],
+    ['component', 'Course', 'lp-in-review', '$o-lp-in-review', ['state-warning-text'], [['bg', 3]]],
+    ['component', 'Course', 'lp-done', '$o-lp-done', ['state-success-text'], [['bg', 3]]],
     ['component', 'Course', 'lp-pagination-in-progress-border', null, ['state-neutral-text'], []],
     ['component', 'Course', 'lp-pagination-in-progress-icon', null, ['state-neutral-text'], [['lp-pagination-in-progress-icon-bg', 3]]],
     ['component', 'Course', 'lp-pagination-in-progress-icon-hover', null, ['state-neutral-text'], [['lp-pagination-in-progress-icon-bg', 3]]],
@@ -1141,6 +1156,7 @@ $o-tokens: (
     ['component', 'Course site and repository', 'catalog-header-box-bg', '$o-cat2-header-box-bg-color', [], []],
     ['component', 'Course site and repository', 'repo-info-border', 'o-neutral(250)', [], []],
     ['component', 'Course site and repository', 'repo-info-separator-border', 'o-neutral(250)', [], []],
+    ['component', 'Course site and repository', 'repo-access-denied-cross', '$o-repo-access-denied-cross-fill', ['primary'], []],
     ['component', 'Course site and repository', 'ac-billing-address-bg', '$o-ac-ba-bg-color', [], []],
     ['component', 'Course site and repository', 'ac-billing-address-border', 'o-neutral(250)', [], []],
     ['component', 'Course site and repository', 'ac-billing-address-temporary-bg', '$o-ac-ba-no-ident-bg-color', [], []],
@@ -1172,6 +1188,9 @@ $o-tokens: (
     ['component', 'Folder', 'folder-row-thumbnail-folder-icon', null, ['primary'], [['bg', 3]]],
     ['component', 'Folder', 'folder-row-thumbnail-image-border', 'o-neutral(150)', [], []],
     ['component', 'Folder', 'folder-card-thumbnail-icon', '$o-folder-card-thumbnail-icon-color', [], []],
+    ['component', 'Folder', 'files-size-okay', '$o-files-size-okay', [], []],
+    ['component', 'Folder', 'files-size-warning', '$o-files-size-warning', [], []],
+    ['component', 'Folder', 'files-size-large', '$o-files-size-large', [], []],
     ['component', 'Forum', 'forum-message-footer-bg', null, ['forum-message-header-bg'], []],
     ['component', 'Forum', 'forum-message-footer-border', null, ['forum-message-header-border'], []],
     ['component', 'Forum', 'forum-message-header-bg', '$o-forum-message-header-bg', ['bg-subtle'], []],
@@ -1327,6 +1346,9 @@ $o-tokens: (
     ['component', 'Tests and question pool', 'qti-status-invalid', '$o-qti-status-invalid-color', ['state-danger-text'], [['bg', 3]]],
     ['component', 'Tests and question pool', 'qti-status-not-presented', '$o-qti-status-notPresented-color', [], [['bg', 3]]],
     ['component', 'Tests and question pool', 'qti-status-not-answered', '$o-qti-status-notAnswered-color', ['state-critical-text'], [['bg', 3]]],
+    ['component', 'Tests and question pool', 'qti-bar-green', '$o-qti-bar-green', ['state-success-border'], []],
+    ['component', 'Tests and question pool', 'qti-bar-red', '$o-qti-bar-red', ['state-danger-border'], []],
+    ['component', 'Tests and question pool', 'qti-math-entry-gradient', 'o-neutral(50)', [], []],
     ['component', 'Tests and question pool', 'qti-bad-response-warning', '$o-qti-badResponse-warning-color', ['state-warning-text'], [['#FFFFFF', 4.5]]],
     ['component', 'Tests and question pool', 'qti-bad-response', '$o-qti-badResponse-color', ['state-danger-text'], [['bg', 4.5]]],
     ['component', 'Tests and question pool', 'qti-success-bg', '$o-qti-success', ['state-success-bg'], []],
@@ -1407,7 +1429,8 @@ $o-tokens: (
     ['component', 'Video task', 'video-recording-info-fg', '$o-color-note', [], [['video-recording-info-bg', 4.5]]],
     ['component', 'Video task', 'video-correct-segments', '$o-video-correct-segments-color', ['state-success-text'], [['bg', 4.5]]],
     ['component', 'Video task', 'video-notcorrect-segments', '$o-video-notcorrect-segments-color', ['state-danger-text'], [['bg', 4.5]]],
-    ['component', 'Video task', 'videotask-marker-assign-bg', '$gray-dark', [], []]
+    ['component', 'Video task', 'videotask-marker-assign-bg', '$gray-dark', [], []],
+    ['component', 'Video task', 'icon-trophy', 'o-palette("yellow", 300)', [], []]
   ];
   // shade tokens ($o-token-shades): [layer, element, percent of -bg-active when not 17 (o-token-active-percent()), true when the fills take o-contrast-shade-amount() (at most the percent, the text keeps 4.5:1)], each element has the 4 shades of SHADE_PARTS
   var SHADE_ELEMENTS = [

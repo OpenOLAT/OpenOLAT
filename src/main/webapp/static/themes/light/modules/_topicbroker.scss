@@ -337,7 +337,7 @@
 	}
 	.o_tb_function_chart_line {
 		stroke-width: 2;
-		stroke: $o-d3chart-default;
+		stroke: var(--o-chart-default);
 		fill: none;
 		&.o_tb_help_line {
 			stroke: var(--o-chart-help-line);

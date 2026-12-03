@@ -1,18 +1,26 @@
 @use "sass:map";
 @use "sass:math";
+@use "sass:meta";
 @use "sass:color";
 @use "sass:string";
 @use "../variables" as *;
 @use "../../../font-awesome/scss/mixins" as *;
 
-// $color: the border and the icon; $iconcolor: another colour for the icon
+// $color: the border and the icon; $iconcolor: another colour for the icon.
+// The headings: a token argument (theme.css, content.css) reads the token
+// box-heading. A colour argument (email.css) keeps the Sass value: email.css
+// has no tokens, and MailManagerImpl puts it into the head of the mail.
 @mixin o-make-message-box($bgcolor, $color, $boxicon:false, $iconcolor:null){
 	margin: $o-box-margin 0;
 	padding: $o-box-padding;
 	border: $o-box-border-size solid $color;
 	border-radius: $o-box-border-radius;
 	background-color: $bgcolor;
-	h2, h3, h4, h5 { color: $text-color;} // o-color-keep(email)
+	@if meta.type-of($bgcolor) == "color" {
+		h2, h3, h4, h5 { color: $text-color;} // o-color-keep(email)
+	} @else {
+		h2, h3, h4, h5 { color: var(--o-box-heading);}
+	}
 	
 	@if $boxicon {
 		position: relative;

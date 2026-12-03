@@ -35,18 +35,19 @@
 
 	// Secondary colour: the calendar colour on an event with its own colour,
 	// e.g. "o_cal_navy o_cal_sec o_cal_olive_sec". The element carries the
-	// tokens of the event colour, the calendar colour is set as a value.
+	// tokens --o-sw-* of the event colour, the calendar colour reads the
+	// palette step of its fill (o-swatch-token()).
 	@each $class, $alias in $o-swatch-aliases {
 		@if string.index($class, "o_cal_") == 1 {
-			.o_cal_sec.#{$class}_sec { border-left: $o-cal-sec-border-width solid o-swatch-alias-color($class); }
+			.o_cal_sec.#{$class}_sec { border-left: $o-cal-sec-border-width solid var(--o-#{o-swatch-alias-token($class)}); }
 		}
 	}
 	// The calendar colour of a key of the chooser sets, e.g. "o_cal_sec o_cal_sec_blue"
 	// or "o_cal_sec o_cal_sec_blue-light" (KalendarRenderWrapper.getSecondaryCssClass())
 	@each $key, $swatch in $o-swatches {
-		.o_cal_sec.o_cal_sec_#{$key} { border-left: $o-cal-sec-border-width solid o-hex(map.get($swatch, "bg")); }
+		.o_cal_sec.o_cal_sec_#{$key} { border-left: $o-cal-sec-border-width solid var(--o-#{o-swatch-token($key, "bg")}); }
 		@each $variant in ("soft", "light", "tint", "dark") {
-			.o_cal_sec.o_cal_sec_#{$key}-#{$variant} { border-left: $o-cal-sec-border-width solid o-hex(map.get($swatch, "#{$variant}-bg")); }
+			.o_cal_sec.o_cal_sec_#{$key}-#{$variant} { border-left: $o-cal-sec-border-width solid var(--o-#{o-swatch-token($key, "#{$variant}-bg")}); }
 		}
 	}
 

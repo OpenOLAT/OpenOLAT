@@ -633,7 +633,7 @@
 	.o_icon_triangle_exclamation { @include o-add-icon('triangle-exclamation');}
 	.o_icon_translation_item { @include o-add-icon('file-code', false);}
 	.o_icon_translation_package { @include o-add-icon('folder-open', false);}
-	.o_icon_trophy { @include o-add-icon('trophy'); color: gold;}
+	.o_icon_trophy { @include o-add-icon('trophy'); color: var(--o-icon-trophy);}
 	.o_icon_unlocked { @include o-add-icon('unlock');}
 	.o_icon_unselected { @include o-add-icon('question');}
 	.o_icon_undo { @include o-add-icon('undo');}

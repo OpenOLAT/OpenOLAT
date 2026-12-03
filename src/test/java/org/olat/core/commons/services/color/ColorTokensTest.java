@@ -1521,7 +1521,12 @@ public class ColorTokensTest {
 		Assert.assertFalse("The config has $o-curriculum-widget-template-label-border",
 				ThemeColorRatchetTest.withoutComments(readConfig()).contains("$o-curriculum-widget-template-label-border"));
 		Assert.assertFalse("The compiled theme has a selectus status class b_*", css.contains(".b_preparation") || css.contains(".b_closed"));
-		assertSourceHas(modules.resolve("_portfolio_v2.scss"), "pink");
+		// the trophy icon reads its token (yellow 300, the step nearest to
+		// gold), the pink shadow of the portfolio listing is removed
+		assertSourceLacks(modules.resolve("_portfolio_v2.scss"), "pink");
+		assertSourceLacks(modules.resolve("_icons.scss"), "gold");
+		assertRuleReads(css, ".o_icon_trophy", "color:var(--o-icon-trophy)");
+		Assert.assertEquals("var(--o-yellow-300)", tokens.get("icon-trophy"));
 		assertConfigHas("$o-video-controls-selected", "$o-video-controls-bg");
 	}
 

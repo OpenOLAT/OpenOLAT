@@ -1455,7 +1455,8 @@ $o-swiper-button-font-size					: 20px !default;
 $o-swiper-button-border-width		: 1px !default;
 $o-swiper-button-border-style		: solid !default;
 $o-swiper-button-border-radius				: $border-radius-base !default;
-$o-swiper-button-hover-box-shadow			: 0px 2px 6px rgba($btn-default-border, 0.5) !default;
+// the shadow under the pointer: the token swiper-button-hover-shadow (the opaque btn-default-border) at 50%
+$o-swiper-button-hover-box-shadow			: 0px 2px 6px color-mix(in srgb, var(--o-swiper-button-hover-shadow) 50%, transparent) !default;
 $o-swiper-button-disabled-opacity			: .35 !default;
 
 /* Glossary */

@@ -1196,10 +1196,10 @@
 			// o-color-keep-end
 
 			.o_image_title_dark {
-				color: $o-editor-title-dark;
+				color: var(--o-editor-title-dark);
 			}
 			.o_image_title_bright {
-				color: $o-editor-title-bright;
+				color: var(--o-editor-title-bright);
 			}
 
 			.o_image_title {

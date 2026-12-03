@@ -280,11 +280,11 @@
 	}
 
 	.d3chart {
-		.o_eva_bar { fill: $o-d3chart-default; }
+		.o_eva_bar { fill: var(--o-chart-default); }
 		.o_rubric_sufficient { fill: var(--o-evaluation-sufficient); }
 		.o_rubric_neutral { fill: var(--o-evaluation-neutral); }
 		.o_rubric_insufficient { fill: var(--o-evaluation-insufficient); }
-		.o_rubric_unrated { fill: $o-d3chart-default; }
+		.o_rubric_unrated { fill: var(--o-chart-default); }
 	}
 
 	.o_qual_hm_legend {

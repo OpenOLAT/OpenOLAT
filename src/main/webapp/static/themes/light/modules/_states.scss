@@ -48,7 +48,7 @@
 			%o_state_#{$state}_#{$style} {
 				@extend %o_swatch_#{$hue};
 				@if $style == "text" {
-					background-color: #FFFFFF;
+					background-color: var(--o-white);
 					color: var(--o-sw-text);
 					border-color: var(--o-sw-text);
 					// a status label as link (.o_empty is a drop down button without a menu),
@@ -68,14 +68,14 @@
 					border-color: var(--o-sw-border);
 					&:is(a):not(.o_empty):hover,
 					.dropdown-toggle:not(.o_empty):hover > & {
-						background-color: color-mix(in srgb, var(--o-sw-bg), #000 10%);
+						background-color: color-mix(in srgb, var(--o-sw-bg), #000 10%); // o-color-keep(shade-mix)
 						color: var(--o-sw-fg);
-						border-color: color-mix(in srgb, var(--o-sw-border), #000 12%);
+						border-color: color-mix(in srgb, var(--o-sw-border), #000 12%); // o-color-keep(shade-mix)
 					}
 				}
 				// caret of a labeled dropdown (DropdownRenderer): sibling of the label, so the colour is set here
 				& + .o_label + .o_icon_caret {
-					color: o-hex(map.get($o-swatches, $hue, if(sass($style == "solid"): "fg"; else: if(sass($style == "text"): "text"; else: "#{$style}-fg"))));
+					color: var(--o-#{o-swatch-token($hue, if(sass($style == "solid"): "fg"; else: if(sass($style == "text"): "text"; else: "#{$style}-fg")))});
 				}
 			}
 		}

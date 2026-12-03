@@ -6,7 +6,7 @@
 	.d3chart {
 		.bar { shape-rendering: crispEdges; }
 		.bar_default_light { fill: var(--o-chart-bar-light); }
-		.bar_default, .bubble_default { fill: $o-d3chart-default; }
+		.bar_default, .bubble_default { fill: var(--o-chart-default); }
 		.bar_default_dark { fill: var(--o-chart-bar-dark); }
 		.bar_green { fill: var(--o-state-success-border); }
 		.bar_red { fill: var(--o-state-danger-border); }

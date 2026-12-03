@@ -169,7 +169,7 @@
 			}
 			.o_dnd_proxy {
 				@include opacity(.4);
-				background-color: $o-tree-dnd-hover;
+				background-color: var(--o-tree-dnd-hover-bg);
 				padding: 5px 10px 5px 10px;
 				border: 1px solid var(--o-tree-border);
 				@include border-top-radius($o-tree-border-radius);

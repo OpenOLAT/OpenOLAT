@@ -443,7 +443,26 @@ $o-states: (
 	@if $color == #FFFFFF {
 		@return "white";
 	}
+	// the text of a theme colour can be black (o-theme-swatch())
+	@if $color == #000000 {
+		@return "neutral-1000";
+	}
 	@error "o-swatch-token: the role '#{$role}' of '#{$key}' (#{$color}) is no step of '#{$key}'";
+}
+
+// The palette token of a role of a legacy class, e.g.
+// o-swatch-alias-token("o_cal_navy") is the token of the dark-bg of blue
+// (o-swatch-alias-color(), o-swatch-token()).
+@function o-swatch-alias-token($class, $role: "bg") {
+	@if not map.has-key($o-swatch-aliases, $class) {
+		@error "o-swatch-alias-token: unknown legacy class '#{$class}'";
+	}
+	$alias: map.get($o-swatch-aliases, $class);
+	$variant: list.nth($alias, 2);
+	@if $variant != "solid" and list.index(("bg", "fg", "border"), $role) {
+		$role: "#{$variant}-#{$role}";
+	}
+	@return o-swatch-token(list.nth($alias, 1), $role);
 }
 
 // Colour for text and borders on white of a swatch, e.g.

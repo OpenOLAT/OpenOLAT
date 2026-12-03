@@ -2023,13 +2023,13 @@ $o-figure-card-icon-names: "blue", "green", "yellow", "orange", "red", "grey";
 
 	/* files and folders */
 	.o_files_size_okay {
-		color: $o-files-size-okay;
+		color: var(--o-files-size-okay);
 	}
 	.o_files_size_warning {
-		color: $o-files-size-warning;
+		color: var(--o-files-size-warning);
 	}
 	.o_files_size_large {
-		color: $o-files-size-large;
+		color: var(--o-files-size-large);
 	}
 
 	/* Tags */
@@ -2105,7 +2105,7 @@ $o-figure-card-icon-names: "blue", "green", "yellow", "orange", "red", "grey";
 	}
 	.o_gr_scale_chart_line {
 		stroke-width: 2;
-		stroke: $o-d3chart-default;
+		stroke: var(--o-chart-default);
 		fill: none;
 		&.o_gr_passed {
 			stroke: var(--o-course-state-passed);

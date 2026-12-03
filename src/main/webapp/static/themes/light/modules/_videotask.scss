@@ -24,7 +24,7 @@
 	.o_videotask_categories .btn.btn-default.o_disabled:hover,
 	.o_videotask_marker,
 	.o_videotask_segment {
-		color: var(--o-neutral-0);
+		color: var(--o-white);
 		border-color: var(--o-video-border);
 
 		// o_video_marker_<key> sets the swatch tokens --o-sw-* through $o-swatch-aliases,
