@@ -25,4 +25,29 @@
 			fill: var(--o-state-success-border);
 		}
 	}
+
+	/* radar chart (jquery.statistics.radarchart.js): the script sets the
+	opacities, the series colours and the font sizes, the rules the colours
+	of the grid and of the texts */
+	.radarChart {
+		.gridCircle {
+			fill: var(--o-radar-chart-grid);
+			stroke: var(--o-radar-chart-grid);
+		}
+		.axis line {
+			stroke: var(--o-radar-chart-axis);
+		}
+		.axisLabel {
+			fill: var(--o-radar-chart-level);
+		}
+		.axis text {
+			fill: var(--o-radar-chart-axis-label);
+		}
+		g.legend text {
+			fill: var(--o-radar-chart-legend);
+		}
+		text.tooltip {
+			fill: var(--o-radar-chart-tooltip);
+		}
+	}
 }

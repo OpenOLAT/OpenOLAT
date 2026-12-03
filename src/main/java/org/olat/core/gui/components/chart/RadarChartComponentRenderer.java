@@ -20,7 +20,10 @@
 package org.olat.core.gui.components.chart;
 
 import java.util.List;
+import java.util.function.Supplier;
 
+import org.olat.core.CoreSpringFactory;
+import org.olat.core.commons.services.color.ColorService;
 import org.olat.core.gui.components.Component;
 import org.olat.core.gui.components.DefaultComponentRenderer;
 import org.olat.core.gui.components.chart.RadarSeries.RadarPoint;
@@ -56,7 +59,7 @@ public class RadarChartComponentRenderer extends DefaultComponentRenderer {
 		  .append("  var radarWidth = (placeholderWidth - margin.right - margin.left);\n")
 		  .append("  var radarHeight = radarWidth * (6.0 / 8.0);\n");
 		
-		renderColorRange(sb, series);
+		boolean colorRange = renderColorRange(sb, series);
 		sb.append("  jQuery('#d").append(cmpId).append("d3holder').ooRadarChart({\n")
 		  .append("    w: radarWidth,\n")
 		  .append("    h: radarHeight,\n")
@@ -66,8 +69,10 @@ public class RadarChartComponentRenderer extends DefaultComponentRenderer {
 		  .append("    levels: ").append(soc.getLevels()).append(",\n")
 		  .append("    roundStrokes: true,\n")
 		  .append("    wrapWidth: 100,\n")
-		  .append("    format: '").append(soc.getFormat().format()).append("',")
-		  .append("    color: color,\n");
+		  .append("    format: '").append(soc.getFormat().format()).append("',\n");
+		if(colorRange) {
+			sb.append("    color: color,\n");
+		}
 		if(soc.getAxis() != null && !soc.getAxis().isEmpty()) {
 			sb.append("    axis: ");
 			renderAxis(sb, soc.getAxis());
@@ -88,29 +93,46 @@ public class RadarChartComponentRenderer extends DefaultComponentRenderer {
 		  .append("</script>");
 	}
 	
-	private void renderColorRange(StringOutput sb, List<RadarSeries> series) {
-		int hasColor = 0;
-		for(RadarSeries serie:series) {
-			if(StringHelper.containsNonWhitespace(serie.getColor())) {
-				hasColor++;
-			}
+	/**
+	 * Renders the variable color with the colours of the series.
+	 * 
+	 * @return true if the variable is rendered, false if the chart keeps
+	 * 		the default colours of the script
+	 */
+	private boolean renderColorRange(StringOutput sb, List<RadarSeries> series) {
+		List<String> colors = colorRange(series, () -> {
+			ColorService colorService = CoreSpringFactory.getImpl(ColorService.class);
+			return colorService == null ? List.of() : colorService.getSeriesColors();
+		});
+		if(colors.isEmpty()) {
+			return false;
 		}
 		
-		int numOfSeries = series.size();
-		if(hasColor == numOfSeries) {
-			sb.append("  var color = d3.scaleOrdinal().range([");
-			for(int i=0;i<numOfSeries; i++) {
-				if(i > 0) {
-					sb.append(",");
-				}
-				sb.append("\"").append(series.get(i).getColor()).append("\"");
+		sb.append("  var color = d3.scaleOrdinal().range([");
+		for(int i=0; i<colors.size(); i++) {
+			if(i > 0) {
+				sb.append(",");
 			}
-			sb.append("]);\n");
-		} else if(numOfSeries < 4) {
-			sb.append("  var color = d3.scaleOrdinal().range([\"#EDC951\",\"#CC333F\",\"#00A0B0\"]);\n");
-		} else {
-			sb.append("  var color = d3.scaleOrdinal(d3.schemeCategory10);\n");
+			sb.append("\"").append(StringHelper.escapeJavaScript(colors.get(i))).append("\"");
 		}
+		sb.append("]);\n");
+		return true;
+	}
+	
+	/**
+	 * @param series The series of the chart
+	 * @param seriesColors The series colours of the palette of the theme
+	 * @return The colour of each series if every series has one, else the
+	 * 		series colours of the palette (empty if there is no palette)
+	 */
+	static List<String> colorRange(List<RadarSeries> series, Supplier<List<String>> seriesColors) {
+		boolean allColors = !series.isEmpty() && series.stream()
+				.allMatch(serie -> StringHelper.containsNonWhitespace(serie.getColor()));
+		if(allColors) {
+			return series.stream().map(RadarSeries::getColor).toList();
+		}
+		List<String> colors = seriesColors.get();
+		return colors == null ? List.of() : colors;
 	}
 	
 	private void renderAxis(StringOutput sb, List<String> axis) {

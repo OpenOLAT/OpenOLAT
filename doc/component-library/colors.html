@@ -286,7 +286,7 @@ $o-tokens: (
   <div class="cl-component" id="element-tokens">
     <div class="cl-component-header">
       <h3>Element tokens</h3>
-      <p>971 colours of single elements in three layers (<code>modules/_tokens.scss</code>): the global elements of the base layer (<code>$o-token-layer-base</code>, 56), the framework elements (<code>$o-token-layer-framework</code>, 480) and the elements of one feature module (<code>$o-token-layer-component</code>, 435). "Default" shows one of two forms.</p>
+      <p>971 colours of single elements in three layers (<code>modules/_tokens.scss</code>): the global elements of the base layer (<code>$o-token-layer-base</code>, 56), the framework elements (<code>$o-token-layer-framework</code>, 486) and the elements of one feature module (<code>$o-token-layer-component</code>, 435). "Default" shows one of two forms.</p>
       <p>A Sass default (790 tokens) feeds the token, so a client theme that sets the Sass variable keeps working. The token reads the first token of its list whose default has the same colour, else the scale step with the same colour (palette, brand ramp, neutral scale, white), else its base colour <code>--o-base-{name}</code>. For 648 tokens the default is a Sass variable. For 72 tokens it is a fixed scale step without a Sass variable, for example <code>o-palette("yellow", 400)</code> (<code>rating-star</code>), <code>o-neutral(150)</code> (<code>card-border</code>) or <code>o-neutral(950)</code> (<code>selectus-rating-b-fg</code>). For 70 tokens it is a Sass expression:</p>
       <ul>
         <li>a text or an icon that <code>o-a11y-color()</code> adjusts for the background of one rule, also for the navigation bar, the footer or the tree rows (<code>link-subtle</code>, <code>navbar-tab-close</code>, <code>navbar-focus</code>, <code>footer-focus</code>, <code>tree-focus</code>, <code>badge-status-info</code>);</li>
@@ -515,6 +515,12 @@ $o-tokens: (
     ['framework', 'Charts', 'chart-help-line', '$gray-light', [], []],
     ['framework', 'Charts', 'chart-bar-light', '$o-d3chart-light', [], []],
     ['framework', 'Charts', 'chart-bar-dark', '$o-d3chart-dark', [], []],
+    ['framework', 'Charts', 'radar-chart-grid', 'o-neutral(300)', [], []],
+    ['framework', 'Charts', 'radar-chart-axis', null, ['bg'], []],
+    ['framework', 'Charts', 'radar-chart-level', null, ['text-muted'], [['bg', 4.5]]],
+    ['framework', 'Charts', 'radar-chart-axis-label', null, ['text'], [['bg', 4.5]]],
+    ['framework', 'Charts', 'radar-chart-legend', null, ['text-muted'], [['bg', 4.5]]],
+    ['framework', 'Charts', 'radar-chart-tooltip', null, ['text'], [['bg', 4.5]]],
     ['framework', 'Context help', 'chelp-bg', '$o-chelp-bg', ['btn-primary-bg'], []],
     ['framework', 'Context help', 'chelp-border', '$o-chelp-border', ['btn-primary-border'], []],
     ['framework', 'Context help', 'chelp-fg', null, ['btn-primary-fg'], [['chelp-bg', 4.5], ['chelp-bg-hover', 4.5]]],

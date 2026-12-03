@@ -24,12 +24,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Stream;
 
 import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.color.ColorService;
 import org.olat.core.commons.services.color.Palette;
-import org.olat.core.commons.services.color.Swatch;
 import org.olat.core.gui.translator.Translator;
 import org.olat.core.id.Identity;
 import org.olat.core.util.StringHelper;
@@ -46,12 +44,6 @@ import org.olat.modules.forms.EvaluationFormSession;
 public class ReportHelper {
 
 	private static final String DEFAULT_COLOR = "#777";
-	/** Hues of the series, the solid swatch of each hue is used */
-	private static final String[] SERIES_HUES = {
-			"blue", "orange", "green", "violet", "red",
-			"cyan", "yellow", "pink", "lime", "brown",
-			"teal", "magenta", "slate"
-	};
 	
 	private final Legend anonymousLegend;
 	private final ColorGenerator colorGenerator;
@@ -163,10 +155,11 @@ public class ReportHelper {
 	}
 	
 	/**
-	 * @return The palette hues of the series, in the order of use
+	 * @return The palette hues of the series, in the order of use, see
+	 * 		{@link ColorService#SERIES_HUES}
 	 */
 	public static List<String> getSeriesHues() {
-		return List.of(SERIES_HUES);
+		return ColorService.SERIES_HUES;
 	}
 
 	/**
@@ -174,14 +167,8 @@ public class ReportHelper {
 	 * 		default colour if there is no palette
 	 */
 	static String[] seriesColors(Palette palette) {
-		if (palette == null) {
-			return new String[] { DEFAULT_COLOR };
-		}
-		String[] colors = Stream.of(SERIES_HUES)
-				.filter(hue -> palette.getHues().contains(hue))
-				.map(hue -> palette.bg(new Swatch(hue, Swatch.SOLID)))
-				.toArray(String[]::new);
-		return colors.length == 0 ? new String[] { DEFAULT_COLOR } : colors;
+		List<String> colors = ColorService.seriesColors(palette);
+		return colors.isEmpty() ? new String[] { DEFAULT_COLOR } : colors.toArray(String[]::new);
 	}
 	
 	public static class Builder {

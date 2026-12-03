@@ -1526,6 +1526,53 @@ public class ColorTokensTest {
 	}
 
 	/**
+	 * The radar chart: the rules read the radar chart tokens for the grid,
+	 * the axes and the texts, the script sets no colour of its own (the
+	 * default series colours read the palette tokens). The light values
+	 * are the nearest steps of the former literals (#CDCDCD, white,
+	 * #737373, black); the texts pass 4.5:1 on the page background.
+	 */
+	@Test
+	public void radarChartReadsTokens() {
+		String css = CUSTOM_PROPERTY.matcher(read(PaletteTest.LIGHT_THEME_CSS)).replaceAll("");
+		assertRuleReads(css, ".radarChart .gridCircle", "fill:var(--o-radar-chart-grid)");
+		assertRuleReads(css, ".radarChart .gridCircle", "stroke:var(--o-radar-chart-grid)");
+		assertRuleReads(css, ".radarChart .axis line", "stroke:var(--o-radar-chart-axis)");
+		assertRuleReads(css, ".radarChart .axisLabel", "fill:var(--o-radar-chart-level)");
+		assertRuleReads(css, ".radarChart .axis text", "fill:var(--o-radar-chart-axis-label)");
+		assertRuleReads(css, ".radarChart g.legend text", "fill:var(--o-radar-chart-legend)");
+		assertRuleReads(css, ".radarChart text.tooltip", "fill:var(--o-radar-chart-tooltip)");
+
+		Assert.assertEquals("var(--o-neutral-300)", tokens.get("radar-chart-grid"));
+		Assert.assertEquals("var(--o-bg)", tokens.get("radar-chart-axis"));
+		Assert.assertEquals("var(--o-text-muted)", tokens.get("radar-chart-level"));
+		Assert.assertEquals("var(--o-text)", tokens.get("radar-chart-axis-label"));
+		Assert.assertEquals("var(--o-text-muted)", tokens.get("radar-chart-legend"));
+		Assert.assertEquals("var(--o-text)", tokens.get("radar-chart-tooltip"));
+		String[] values = { "radar-chart-grid", "#C6CCD6", "radar-chart-axis", "#FFFFFF",
+				"radar-chart-level", "#657286", "radar-chart-axis-label", "#344054",
+				"radar-chart-legend", "#657286", "radar-chart-tooltip", "#344054" };
+		for (int i = 0; i < values.length; i += 2) {
+			Assert.assertEquals(values[i], values[i + 1], resolve(values[i]));
+		}
+		for (String text : List.of("radar-chart-level", "radar-chart-axis-label", "radar-chart-legend", "radar-chart-tooltip")) {
+			assertContrast(text, "bg", 4.5);
+		}
+
+		String script = read(Path.of("src/main/webapp/static/js/jquery/openolat/jquery.statistics.radarchart.js"));
+		Assert.assertFalse("The radar chart script has a hex colour", HEX_LITERAL.matcher(script).find());
+		Assert.assertFalse("The radar chart script has a white stroke", script.contains("\"white\""));
+		Assert.assertFalse("The radar chart script has the colours of d3", script.contains("schemeCategory10"));
+		Matcher palette = Pattern.compile("var\\(--o-([a-z]+-\\d+)\\)").matcher(script);
+		int count = 0;
+		while (palette.find()) {
+			Assert.assertTrue("No palette token --o-" + palette.group(1), tokens.containsKey(palette.group(1)));
+			count++;
+		}
+		Assert.assertEquals("Default series colours", ColorService.SERIES_HUES.size(), count);
+	}
+
+	/**
 	 * The framework modules (dialog, login page, cards,
 	 * navbar, table, tree, icons, helpers): the rules read element tokens fed
 	 * by the Sass variables of the theme config, no colour changes. The message

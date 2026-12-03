@@ -522,6 +522,16 @@ $o-token-layer-framework: (
 	"chart-help-line":                            ($gray-light, ()),
 	"chart-bar-light":                            ($o-d3chart-light, ()),
 	"chart-bar-dark":                             ($o-d3chart-dark, ()),
+	// the radar chart (.radarChart): the circles of the levels (stroke and
+	// translucent fill), the lines of the axes on the circles, the values
+	// of the levels, the names of the axes, the texts of the legend and the
+	// tooltip of a point
+	"radar-chart-grid":                           (o-neutral(300), ()),
+	"radar-chart-axis":                           "bg",
+	"radar-chart-level":                          "text-muted",
+	"radar-chart-axis-label":                     "text",
+	"radar-chart-legend":                         "text-muted",
+	"radar-chart-tooltip":                        "text",
 	// Bookmarks
 	"bookmark":                                   ($o-bookmark-color, ()),
 	// Comments: the glow around a highlighted comment, the fill of the
@@ -2788,6 +2798,12 @@ $o-token-contrast-pairs: (
 	// the edge of a rating star: the shape of the star (a control) 3:1
 	("rating-star-edge", "bg", 3),
 	("rating-star-edge", "table-striped-bg", 3),
+	// the texts of the radar chart; the circles and the axes are a
+	// reference grid without a contrast pair
+	("radar-chart-level", "bg", 4.5),
+	("radar-chart-axis-label", "bg", 4.5),
+	("radar-chart-legend", "bg", 4.5),
+	("radar-chart-tooltip", "bg", 4.5),
 	// the icon of a media without preview on the media card (page, dialog)
 	("editor-media-unavailable", "bg", 3),
 	("editor-media-unavailable", "bg-raised", 3)

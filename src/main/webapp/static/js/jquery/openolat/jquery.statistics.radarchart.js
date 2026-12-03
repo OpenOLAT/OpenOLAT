@@ -15,7 +15,12 @@
 			strokeWidth: 2, 		//The width of the stroke around each blob
 			roundStrokes: false,	//If true the area and stroke will follow a round path (cardinal-closed)
 			format: '%',
-			color: d3.scaleOrdinal(d3.schemeCategory10),
+			// the series hues of the palette of the theme, solid fill (the
+			// renderer sets the colours of the palette of the current theme)
+			color: d3.scaleOrdinal(["var(--o-blue-500)", "var(--o-orange-500)", "var(--o-green-500)",
+				"var(--o-violet-500)", "var(--o-red-500)", "var(--o-cyan-500)", "var(--o-yellow-300)",
+				"var(--o-pink-500)", "var(--o-lime-500)", "var(--o-brown-500)", "var(--o-teal-500)",
+				"var(--o-magenta-500)", "var(--o-slate-500)"]),
 			legendOptions: [],
 			axis: [],
 			values: []
@@ -94,8 +99,6 @@
 			.append("circle")
 			 .attr("class", "gridCircle")
 			 .attr("r", function(d, i){return radius/cfg.levels*d;})
-			 .style("fill", "#CDCDCD")
-			 .style("stroke", "#CDCDCD")
 			 .style("fill-opacity", cfg.opacityCircles)
 			 .style("filter" , "url(#glow)");
 
@@ -108,7 +111,6 @@
 	    		.attr("y", function(d){return -d*radius/cfg.levels;})
 	    		.attr("dy", "0.4em")
 	    		.style("font-size", "10px")
-	    		.attr("fill", "#737373")
 	    		.text(function(d,i) { return Format(maxValue * d/cfg.levels); });
 
 		/////////////////////////////////////////////////////////
@@ -128,7 +130,6 @@
 			.attr("x2", function(d, i){ return rScale(maxValue*1.1) * Math.cos(angleSlice*i - Math.PI/2); })
 			.attr("y2", function(d, i){ return rScale(maxValue*1.1) * Math.sin(angleSlice*i - Math.PI/2); })
 			.attr("class", "line")
-			.style("stroke", "white")
 			.style("stroke-width", "2px");
 
 		//Append the labels at each axis
@@ -292,7 +293,6 @@
 				.attr("x", width - 192)
 				.attr("y", function(d, i){ return i * 20 + 9;})
 				.attr("font-size", "11px")
-				.attr("fill", "#737373")
 				.text(function(d) { return d; })
 				.on('mouseover', function (d,i){
 					//Dim all blobs

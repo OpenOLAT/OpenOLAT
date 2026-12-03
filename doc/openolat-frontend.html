@@ -2088,7 +2088,7 @@ $mytheme-red: #AA0000;
 
 <p>The palette steps come from <code>_palette.scss</code>, <code>_palette_theme.scss</code>, <code>_palette_neutral.scss</code> and <code>modules/_palette_vars.scss</code>. All other tokens come from <code>modules/_tokens.scss</code>.</p>
 
-<p>An <strong>element token</strong> is a token of the maps <code>$o-token-layer-base</code>, <code>$o-token-layer-framework</code> and <code>$o-token-layer-component</code>: 971 tokens <code>--o-{element}-{part}</code>. A <strong>shade token</strong> is the darker or lighter colour of an element token or a semantic token for a state, an edge or a tint, e.g. <code>--o-btn-primary-bg-hover</code> (26.5). The layer of a shade token is the layer of its token. The tokens read colours only from three scales: the palette (12 chromatic hues), the neutral scale with white and the brand ramp <code>theme{n}</code> (OO-10043). Every token is a <code>var()</code> reference: to a semantic token, to a scale step, to another token or to its base colour. A literal value remains only for the own colour of a client theme; in light no token holds a literal colour.</p>
+<p>An <strong>element token</strong> is a token of the maps <code>$o-token-layer-base</code>, <code>$o-token-layer-framework</code> and <code>$o-token-layer-component</code>: 977 tokens <code>--o-{element}-{part}</code>. A <strong>shade token</strong> is the darker or lighter colour of an element token or a semantic token for a state, an edge or a tint, e.g. <code>--o-btn-primary-bg-hover</code> (26.5). The layer of a shade token is the layer of its token. The tokens read colours only from three scales: the palette (12 chromatic hues), the neutral scale with white and the brand ramp <code>theme{n}</code> (OO-10043). Every token is a <code>var()</code> reference: to a semantic token, to a scale step, to another token or to its base colour. A literal value remains only for the own colour of a client theme; in light no token holds a literal colour.</p>
 
 <p>Goal: the modules read every colour with <code>var(--o-*)</code>. A client theme changes a colour with one CSS line, a dark mode redefines the semantic tokens, and the removal of Bootstrap ports modules that already read tokens. Spec and module inventory: OO-10043.</p>
 
@@ -2223,7 +2223,7 @@ $mytheme-red: #AA0000;
 
 <p><strong>State tokens:</strong> <code>--o-state-{state}-{role}</code> for the 8 states of <code>$o-states</code> (26.2) and the roles <code>text</code>, <code>bg</code>, <code>fg</code>, <code>border</code>, <code>soft-bg</code>, <code>soft-fg</code>, <code>soft-border</code> (56 tokens). Each one reads the palette step of its hue, e.g. <code>--o-state-success-bg: var(--o-green-500)</code>, <code>--o-state-danger-fg: var(--o-white)</code>. The word "neutral" names two things: the state <code>neutral</code> (<code>--o-state-neutral-*</code>, blue: information, planned, running; the Bootstrap name is <code>info</code>) and the neutral scale of greys (<code>--o-neutral-{step}</code>, 6.1). The prefix <code>state-</code> keeps them apart.</p>
 
-<p><strong>Element tokens:</strong> <code>--o-{element}-{part}</code> holds the colour of one element: a global element (base layer), a framework element or a component element (26.1). 971 tokens in <code>$o-token-layer-base</code>, <code>$o-token-layer-framework</code> and <code>$o-token-layer-component</code> of <code>modules/_tokens.scss</code>. The default of an element token has one of two forms:</p>
+<p><strong>Element tokens:</strong> <code>--o-{element}-{part}</code> holds the colour of one element: a global element (base layer), a framework element or a component element (26.1). 977 tokens in <code>$o-token-layer-base</code>, <code>$o-token-layer-framework</code> and <code>$o-token-layer-component</code> of <code>modules/_tokens.scss</code>. The default of an element token has one of two forms:</p>
 
 <table>
 <thead><tr><th>Default</th><th>Tokens</th><th>Meaning</th><th>Example</th></tr></thead>
@@ -2309,7 +2309,7 @@ $mytheme-red: #AA0000;
 </tbody>
 </table>
 
-<p><strong>Framework layer</strong> (<code>$o-token-layer-framework</code>, 480 tokens: 406 with a Sass default, 74 with a reference default):</p>
+<p><strong>Framework layer</strong> (<code>$o-token-layer-framework</code>, 486 tokens: 407 with a Sass default, 79 with a reference default):</p>
 
 <table>
 <thead><tr><th>Group</th><th>Token</th><th>Sass default</th><th>Default in light</th></tr></thead>
@@ -2431,6 +2431,12 @@ $mytheme-red: #AA0000;
 <tr><td>Charts</td><td><code>--o-chart-help-line</code></td><td><code>$gray-light</code></td><td><code>var(--o-neutral-500)</code></td></tr>
 <tr><td>Charts</td><td><code>--o-chart-bar-light</code></td><td><code>$o-d3chart-light</code></td><td><code>var(--o-theme1-450)</code></td></tr>
 <tr><td>Charts</td><td><code>--o-chart-bar-dark</code></td><td><code>$o-d3chart-dark</code></td><td><code>var(--o-theme1-700)</code></td></tr>
+<tr><td>Charts</td><td><code>--o-radar-chart-grid</code></td><td><code>o-neutral(300)</code></td><td><code>var(--o-neutral-300)</code></td></tr>
+<tr><td>Charts</td><td><code>--o-radar-chart-axis</code></td><td>-</td><td><code>var(--o-bg)</code></td></tr>
+<tr><td>Charts</td><td><code>--o-radar-chart-level</code></td><td>-</td><td><code>var(--o-text-muted)</code></td></tr>
+<tr><td>Charts</td><td><code>--o-radar-chart-axis-label</code></td><td>-</td><td><code>var(--o-text)</code></td></tr>
+<tr><td>Charts</td><td><code>--o-radar-chart-legend</code></td><td>-</td><td><code>var(--o-text-muted)</code></td></tr>
+<tr><td>Charts</td><td><code>--o-radar-chart-tooltip</code></td><td>-</td><td><code>var(--o-text)</code></td></tr>
 <tr><td>Context help</td><td><code>--o-chelp-bg</code></td><td><code>$o-chelp-bg</code></td><td><code>var(--o-btn-primary-bg)</code></td></tr>
 <tr><td>Context help</td><td><code>--o-chelp-border</code></td><td><code>$o-chelp-border</code></td><td><code>var(--o-btn-primary-border)</code></td></tr>
 <tr><td>Context help</td><td><code>--o-chelp-fg</code></td><td>-</td><td><code>var(--o-btn-primary-fg)</code></td></tr>
@@ -3689,6 +3695,7 @@ $mytheme-red: #AA0000;
 <tr><td><code>login-lead</code>, <code>login-lead-header</code></td><td><code>bg</code></td><td>4.5:1</td></tr>
 <tr><td><code>login-help-link</code></td><td><code>login-help-bg</code></td><td>4.5:1</td></tr>
 <tr><td><code>widget-figure-desc</code></td><td><code>bg</code></td><td>4.5:1</td></tr>
+<tr><td><code>radar-chart-level</code>, <code>radar-chart-axis-label</code>, <code>radar-chart-legend</code>, <code>radar-chart-tooltip</code></td><td><code>bg</code></td><td>4.5:1</td></tr>
 <tr><td><code>navbar-logout</code></td><td><code>bg-raised</code></td><td>4.5:1</td></tr>
 <tr><td><code>offcanvas-link</code></td><td><code>$o-offcanvas-bg</code>, <code>offcanvas-dropdown-bg</code></td><td>4.5:1</td></tr>
 <tr><td><code>offcanvas-link-active</code></td><td><code>offcanvas-link-active-bg</code></td><td>4.5:1</td></tr>

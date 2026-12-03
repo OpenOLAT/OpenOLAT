@@ -27,6 +27,7 @@ import java.util.Locale;
 import org.junit.Before;
 import org.junit.Test;
 import org.olat.basesecurity.IdentityImpl;
+import org.olat.core.commons.services.color.ColorService;
 import org.olat.core.commons.services.color.PaletteTest;
 import org.olat.core.id.Identity;
 import org.olat.modules.ceditor.PageBody;
@@ -137,6 +138,14 @@ public class ReportHelperTest {
 		assertThat(legend1.getName()).isEqualTo(executorName1);
 		assertThat(legend2.getName()).isEqualTo(executorName2);
 		assertThat(legend2.getColor()).isNotEqualTo(legend1.getColor());
+	}
+
+	@Test
+	public void shouldTakeTheSeriesColorsOfTheColorService() {
+		assertThat(ReportHelper.seriesColors(PaletteTest.lightPalette()))
+				.containsExactlyElementsOf(ColorService.seriesColors(PaletteTest.lightPalette()));
+		assertThat(ReportHelper.seriesColors(null)).containsExactly("#777");
+		assertThat(ReportHelper.getSeriesHues()).isEqualTo(ColorService.SERIES_HUES);
 	}
 
 	@Test

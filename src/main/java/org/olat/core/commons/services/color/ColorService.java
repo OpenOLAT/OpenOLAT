@@ -311,4 +311,40 @@ public interface ColorService {
 	 * @return The fill colour of the swatch in the palette of the current GUI theme
 	 */
 	String getBackgroundColor(Swatch swatch, String fallback);
+
+	/**
+	 * The hues of the series of a chart, in the order of use, e.g. the
+	 * participants of an evaluation form report or the series of a radar
+	 * chart. A series has the solid fill of its hue, see
+	 * {@link #seriesColors(Palette)}.
+	 */
+	List<String> SERIES_HUES = List.of(
+			"blue", "orange", "green", "violet", "red",
+			"cyan", "yellow", "pink", "lime", "brown",
+			"teal", "magenta", "slate");
+
+	/**
+	 * @param palette The palette, may be null
+	 * @return The solid fill of each hue of {@link #SERIES_HUES} that the
+	 * 		palette has, in the order of the hues. Empty if the palette is
+	 * 		null or has none of these hues.
+	 */
+	static List<String> seriesColors(Palette palette) {
+		if (palette == null) {
+			return List.of();
+		}
+		return SERIES_HUES.stream()
+				.filter(hue -> palette.getHues().contains(hue))
+				.map(hue -> palette.bg(new Swatch(hue, Swatch.SOLID)))
+				.toList();
+	}
+
+	/**
+	 * @return The colours of the series of a chart in the palette of the
+	 * 		current GUI theme, see {@link #seriesColors(Palette)}. Empty if
+	 * 		no palette is available.
+	 */
+	default List<String> getSeriesColors() {
+		return seriesColors(getPalette());
+	}
 }

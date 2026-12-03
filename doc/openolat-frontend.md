@@ -1490,7 +1490,7 @@ Every colour token belongs to one of three layers. The layer tells which code ow
 
 The palette steps come from `_palette.scss`, `_palette_theme.scss`, `_palette_neutral.scss` and `modules/_palette_vars.scss`. All other tokens come from `modules/_tokens.scss`.
 
-An **element token** is a token of the maps `$o-token-layer-base`, `$o-token-layer-framework` and `$o-token-layer-component`: 971 tokens `--o-{element}-{part}`. A **shade token** is the darker or lighter colour of an element token or a semantic token for a state, an edge or a tint, e.g. `--o-btn-primary-bg-hover` (26.5). The layer of a shade token is the layer of its token. The tokens read colours only from three scales: the palette (12 chromatic hues), the neutral scale with white and the brand ramp `theme{n}` (OO-10043). Every token is a `var()` reference: to a semantic token, to a scale step, to another token or to its base colour. A literal value remains only for the own colour of a client theme; in light no token holds a literal colour.
+An **element token** is a token of the maps `$o-token-layer-base`, `$o-token-layer-framework` and `$o-token-layer-component`: 977 tokens `--o-{element}-{part}`. A **shade token** is the darker or lighter colour of an element token or a semantic token for a state, an edge or a tint, e.g. `--o-btn-primary-bg-hover` (26.5). The layer of a shade token is the layer of its token. The tokens read colours only from three scales: the palette (12 chromatic hues), the neutral scale with white and the brand ramp `theme{n}` (OO-10043). Every token is a `var()` reference: to a semantic token, to a scale step, to another token or to its base colour. A literal value remains only for the own colour of a client theme; in light no token holds a literal colour.
 
 Goal: the modules read every colour with `var(--o-*)`. A client theme changes a colour with one CSS line, a dark mode redefines the semantic tokens, and the removal of Bootstrap ports modules that already read tokens. Spec and module inventory: OO-10043.
 
@@ -1610,7 +1610,7 @@ The base colours `bg-hover` and `bg-selected` search the scale of the focus colo
 
 **State tokens:** `--o-state-{state}-{role}` for the 8 states of `$o-states` (26.2) and the roles `text`, `bg`, `fg`, `border`, `soft-bg`, `soft-fg`, `soft-border` (56 tokens). Each one reads the palette step of its hue, e.g. `--o-state-success-bg: var(--o-green-500)`, `--o-state-danger-fg: var(--o-white)`. The word "neutral" names two things: the state `neutral` (`--o-state-neutral-*`, blue: information, planned, running; the Bootstrap name is `info`) and the neutral scale of greys (`--o-neutral-{step}`, 6.1). The prefix `state-` keeps them apart.
 
-**Element tokens:** `--o-{element}-{part}` holds the colour of one element: a global element (base layer), a framework element or a component element (26.1). 971 tokens in `$o-token-layer-base`, `$o-token-layer-framework` and `$o-token-layer-component` of `modules/_tokens.scss`. The default of an element token has one of two forms:
+**Element tokens:** `--o-{element}-{part}` holds the colour of one element: a global element (base layer), a framework element or a component element (26.1). 977 tokens in `$o-token-layer-base`, `$o-token-layer-framework` and `$o-token-layer-component` of `modules/_tokens.scss`. The default of an element token has one of two forms:
 
 | Default | Tokens | Meaning | Example |
 |---|---|---|---|
@@ -1688,7 +1688,7 @@ The light theme has these defaults. "Sass default" is `-` for a token with a ref
 | Content text and headings | `--o-content-table-bordered-header-bg` | `$gray-base` | `var(--o-neutral-1000)` |
 | Links | `--o-link-subtle` | `o-a11y-color($link-color, $panel-default-heading-bg)` | `var(--o-link)` |
 
-**Framework layer** (`$o-token-layer-framework`, 480 tokens: 406 with a Sass default, 74 with a reference default):
+**Framework layer** (`$o-token-layer-framework`, 486 tokens: 407 with a Sass default, 79 with a reference default):
 
 | Group | Token | Sass default | Default in light |
 |---|---|---|---|
@@ -1809,6 +1809,12 @@ The light theme has these defaults. "Sass default" is `-` for a token with a ref
 | Charts | `--o-chart-help-line` | `$gray-light` | `var(--o-neutral-500)` |
 | Charts | `--o-chart-bar-light` | `$o-d3chart-light` | `var(--o-theme1-450)` |
 | Charts | `--o-chart-bar-dark` | `$o-d3chart-dark` | `var(--o-theme1-700)` |
+| Charts | `--o-radar-chart-grid` | `o-neutral(300)` | `var(--o-neutral-300)` |
+| Charts | `--o-radar-chart-axis` | - | `var(--o-bg)` |
+| Charts | `--o-radar-chart-level` | - | `var(--o-text-muted)` |
+| Charts | `--o-radar-chart-axis-label` | - | `var(--o-text)` |
+| Charts | `--o-radar-chart-legend` | - | `var(--o-text-muted)` |
+| Charts | `--o-radar-chart-tooltip` | - | `var(--o-text)` |
 | Context help | `--o-chelp-bg` | `$o-chelp-bg` | `var(--o-btn-primary-bg)` |
 | Context help | `--o-chelp-border` | `$o-chelp-border` | `var(--o-btn-primary-border)` |
 | Context help | `--o-chelp-fg` | - | `var(--o-btn-primary-fg)` |
@@ -3032,6 +3038,7 @@ The drop shadow below the navigation bar has no token: its geometry differs per 
 | `login-lead`, `login-lead-header` | `bg` | 4.5:1 |
 | `login-help-link` | `login-help-bg` | 4.5:1 |
 | `widget-figure-desc` | `bg` | 4.5:1 |
+| `radar-chart-level`, `radar-chart-axis-label`, `radar-chart-legend`, `radar-chart-tooltip` | `bg` | 4.5:1 |
 | `navbar-logout` | `bg-raised` | 4.5:1 |
 | `offcanvas-link` | `$o-offcanvas-bg`, `offcanvas-dropdown-bg` | 4.5:1 |
 | `offcanvas-link-active` | `offcanvas-link-active-bg` | 4.5:1 |
