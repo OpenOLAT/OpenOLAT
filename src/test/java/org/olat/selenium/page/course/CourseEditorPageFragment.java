@@ -452,10 +452,10 @@ public class CourseEditorPageFragment {
 	 */	
 	public CourseEditorPageFragment chooseResource(By chooseButton, String resourceTitle) {
 		By landingBy = By.xpath("//div[@class='o_re_reference']//div[@class='o_icon_panel_header']/h4[text()[contains(.,'" + resourceTitle + "')]]");
-		return chooseResourceV2(chooseButton, resourceTitle, landingBy);
+		return chooseResource(chooseButton, resourceTitle, landingBy);
 	}
 	
-	private CourseEditorPageFragment chooseResourceV2(By chooseButton, String resourceTitle, By landingBy) {
+	public CourseEditorPageFragment chooseResource(By chooseButton, String resourceTitle, By landingBy) {
 		browser.findElement(chooseButton).click();
 		OOGraphene.waitModalDialog(browser);
 	

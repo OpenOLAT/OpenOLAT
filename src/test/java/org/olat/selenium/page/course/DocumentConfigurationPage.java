@@ -52,29 +52,35 @@ public class DocumentConfigurationPage {
 		return assertOnPreview(file.getName());
 	}
 	
-
 	public DocumentConfigurationPage selectDocument(String name) {
-		By inputBy = By.cssSelector("fieldset.o_sel_document_settings_upload a.o_sel_doc_select_repository_entry");
-		OOGraphene.waitElement(inputBy, browser).click();
+		By selectResourceBy = By.cssSelector("fieldset.o_sel_document_settings_upload a.o_sel_doc_select_repository_entry");
+		OOGraphene.waitElement(selectResourceBy, browser).click();
 		OOGraphene.waitModalDialog(browser);
-		
-		By referenceableEntriesBy = By.xpath("//div[contains(@class,'o_sel_search_referenceable_entries')]//div[contains(@class,'o_segments_content')]");
-		OOGraphene.waitElement(referenceableEntriesBy, browser);
-		By myReferenceableEntriesBy = By.xpath("//div[contains(@class,'o_sel_search_referenceable_entries')]//div[contains(@class,'o_segments_content')]/a[contains(@class,'o_sel_repo_popup_my_resources')][contains(@class,'btn-primary')]");
-		if(!browser.findElements(myReferenceableEntriesBy).isEmpty()) {
-			browser.findElement(By.cssSelector("a.o_sel_repo_popup_my_resources")).click();
-			OOGraphene.waitElement(myReferenceableEntriesBy, browser);
+	
+		By entriesBy = By.cssSelector(".o_sel_author_env .o_table_tabs > ul.o_segments_tab > li > a.o_sel_author_all.btn");
+		OOGraphene.waitElement(entriesBy, browser);
+		// Use the "All" tab, not "My <resource>": a freshly created/imported resource
+		// is in Preparation status, which the "My ..." tab of this dialog excludes.
+		By allEntriesBy = By.cssSelector(".o_sel_author_env .o_table_tabs > ul.o_segments_tab > li > a.o_sel_author_all.btn.btn-primary");
+		if(browser.findElements(allEntriesBy).isEmpty()) {
+			browser.findElement(By.cssSelector(".o_sel_author_env .o_table_tabs > ul.o_segments_tab > li > a.o_sel_author_all.btn")).click();
+			OOGraphene.waitElement(allEntriesBy, browser);
 		}
 
-		//find the row
-		By rowBy = By.xpath("//div[contains(@class,'o_sel_search_referenceable_entries')]//div[contains(@class,'o_segments_content')]//table[contains(@class,'o_table')]//tr/td/a[text()[contains(.,'" + name + "')]]");
-		OOGraphene.waitElement(rowBy, browser).click();
-		OOGraphene.waitBusy(browser);
+		// Wait the table
+		By rowsBy = By.xpath("//div[@class='o_sel_author_env']//div[contains(@class,'o_coursetable')]//table[contains(@class,'table')]");
+		OOGraphene.waitElement(rowsBy, browser);
+		By selectRowBy = By.xpath("//div[@class='o_sel_author_env']//div[contains(@class,'o_coursetable')]//table[contains(@class,'table')]//tr[td[text()[contains(.,'" + name + "')]]]/td[contains(@class,'o_singleselect')]/input[@type='radio']");
+		OOGraphene.waitElement(selectRowBy, browser);
+		OOGraphene.click(selectRowBy, browser);
+		
+		By selectBy = By.cssSelector(".o_modal_selection .modal-footer .o_button_group a.btn-primary.o_sel_re_selection_select");
+		OOGraphene.waitElement(selectBy, browser).click();
 		
 		//confirm
 		By confirmBy = By.xpath("//div[contains(@class,'modal-dialog')]//a[contains(@onclick,'link_0')]");
 		OOGraphene.waitElement(confirmBy, browser).click();
-		OOGraphene.waitBusy(browser);
+		OOGraphene.waitModalDialogDisappears(browser);
 		
 		return assertOnPreview(name);
 	}
