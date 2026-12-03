@@ -19,9 +19,8 @@
 package org.olat.core.configuration.gui;
 
 
-import java.util.Arrays;
-
 import org.apache.commons.lang3.StringUtils;
+import org.olat.core.configuration.SecretPropertyKeys;
 import org.olat.core.configuration.model.ConfigurationPropertiesContentRow;
 import org.olat.core.configuration.model.OlatPropertiesTableContentRow;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiCellRenderer;
@@ -40,47 +39,6 @@ import org.olat.core.util.StringHelper;
  */
 public class PropertyValueCellRenderer implements FlexiCellRenderer{
 	
-	private static final String[] protectedKeys = {
-		"ai.anthropic.api.key",
-		"ai.generic.preset.api.key",
-		"ai.openai.api.key",
-		"azure.adfs.client.secret",
-		"bulksms.token.secret",
-		"db.pass",
-		"http.proxy.pwd",
-		"instanceIdentifyer",
-		"ldap.ldapSystemPW",
-		"ldap.trustStorePwd",
-		"mediasite.enterprise.secret",				
-		"minimalhome.ext.password",
-		"oauth.datenlotsen.client.secret",		
-		"oauth.generic.clientSecret",
-		"oauth.keycloak.client.secret",
-		"oauth.panther.appSecret",
-		"switch.eduid.client.secret",
-		"onlyoffice.jwt.secret",
-		"opencast.api.password",
-		"opencast.lti.secret",				
-		"paypal.security.password",
-		"paypal.checkout.v2.client.secret",				
-		"performx.server.password",
-		"qti21.digital.signature.certificate.password",
-		"secret_key",
-		"smtp.pwd",
-		"switch.eduid.client.secret",		
-		"vc.adobe.adminpassword",
-		"vc.bigbluebutton.shared.secret",			
-		"vc.bigbluebutton.secret",			
-		"vc.gotomeetings.training.consumerSecret",
-		"vc.openmeetings.adminpassword",
-		"vc.teams.api.key",
-		"vc.teams.api.secret",		
-		"vc.teams.recording.token.key",
-		"vc.vitero.adminpassword",
-		"websms.password",
-		"youtube.api.key",
-		"admin.login.oauth.clientsecret"
-	};
 	
 	
 	@Override
@@ -96,7 +54,7 @@ public class PropertyValueCellRenderer implements FlexiCellRenderer{
 		}
 		
 		if (key != null && cellValue instanceof String value && StringHelper.containsNonWhitespace(value)) {
-			if (Arrays.stream(protectedKeys).anyMatch(key::contains)) {
+			if (SecretPropertyKeys.isSecret(key) && !"true".equals(value) && !"false".equals(value)) {
 				renderSecret(target, value);
 			} else if (renderer == null) {
 				target.append(value);

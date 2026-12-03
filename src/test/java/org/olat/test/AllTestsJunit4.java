@@ -109,6 +109,8 @@ import org.junit.runners.Suite;
 	org.olat.core.util.xml.XMLDigitalSignatureUtilTest.class,
 	org.olat.core.util.xml.XStreamHelperTest.class,
 	org.olat.core.configuration.EDConfigurationTest.class,
+	org.olat.core.configuration.SecretPropertyKeysTest.class,
+	org.olat.core.configuration.SecretPropertyKeysGuardTest.class,
 	org.olat.core.id.context.BusinessControlFactoryTest.class,
 	org.olat.core.id.context.HistoryManagerTest.class,
 	org.olat.core.id.IdentityEnvironmentTest.class,
