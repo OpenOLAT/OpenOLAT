@@ -24,6 +24,7 @@ import java.util.List;
 
 import org.olat.core.util.StringHelper;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import dev.langchain4j.model.output.structured.Description;
@@ -37,6 +38,10 @@ import dev.langchain4j.model.output.structured.Description;
  * @author gnaegi@frentix.com, https://www.frentix.com
  *
  */
+// The model may add fields of its own, e.g. "bloomLevel" when the prompt
+// asks for Bloom levels. Ignore them instead of failing the whole response
+// (OO-10071).
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class MCQuestionData {
 	@JsonProperty(required = true)
 	@Description("Short descriptive title for the question topic, max 10 words")
@@ -67,6 +72,7 @@ public class MCQuestionData {
 	 * Jackson requires a no-arg constructor and standard getters/setters so that
 	 * LangChain4j can deserialise the structured AI response.
 	 */
+	@JsonIgnoreProperties(ignoreUnknown = true)
 	public static class McAnswerOption {
 		@JsonProperty(required = true)
 		@Description("The answer text shown to the learner.")

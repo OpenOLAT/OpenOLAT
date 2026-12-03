@@ -285,15 +285,10 @@ public class QuizRunController extends BasicController implements PageRunElement
 
 		mainVC.contextPut("quizOutcomeClass", "");
 		String rawTitle = quizPart.getSettings().getTitle();
-		String aiState = "";
-		String displayTitle = rawTitle;
-		if (rawTitle != null && rawTitle.startsWith(EssayGenerationQuizPartSinkImpl.GENERATING_TITLE_MARKER)) {
-			aiState = "generating";
-			displayTitle = rawTitle.substring(EssayGenerationQuizPartSinkImpl.GENERATING_TITLE_MARKER.length()).trim();
-		} else if (rawTitle != null && rawTitle.startsWith(EssayGenerationQuizPartSinkImpl.FAILED_TITLE_MARKER)) {
-			aiState = "failed";
-			displayTitle = rawTitle.substring(EssayGenerationQuizPartSinkImpl.FAILED_TITLE_MARKER.length()).trim();
-		}
+		// The partial states are author information only: the run view treats
+		// them like a normal quiz, with the marker removed from the title.
+		String aiState = EssayGenerationQuizPartSinkImpl.getAiState(rawTitle);
+		String displayTitle = EssayGenerationQuizPartSinkImpl.stripAiMarker(rawTitle);
 		if ("generating".equals(aiState) && aiGenerationPollTimedOut) {
 			// Client-side poll cap reached: render the stalled hint without the
 			// poll link so the JS interval self-clears. The job may still finish
@@ -401,7 +396,7 @@ public class QuizRunController extends BasicController implements PageRunElement
 	private void updateResultUI(UserRequest ureq) {
 		updateImage(ureq);
 		mainVC.contextPut("quizOutcomeClass", "");
-		mainVC.contextPut("title", quizPart.getSettings().getTitle());
+		mainVC.contextPut("title", EssayGenerationQuizPartSinkImpl.stripAiMarker(quizPart.getSettings().getTitle()));
 		retryButton = LinkFactory.createButton("quiz.retry", mainVC, this);
 		retryButton.setIconLeftCSS("o_icon o_icon-fw o_icon_retry");
 		retryButton.setPrimary(true);

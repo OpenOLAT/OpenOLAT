@@ -30,6 +30,10 @@
 	#else
 		#if($aiState == "failed")
 			<div class="o_ai_generation_failed o_warning" role="status">$r.translate("ai.generation.failed.editor")</div>
+		#elseif($aiState == "partial-mc")
+			<div class="o_ai_generation_partial o_warning" role="status">$r.translate("ai.generation.partial.mc.editor")</div>
+		#elseif($aiState == "partial-essay")
+			<div class="o_ai_generation_partial o_warning" role="status">$r.translate("ai.generation.partial.essay.editor")</div>
 		#end
 	<div class="o_quiz_questions">
 		$r.render("quiz.questions")

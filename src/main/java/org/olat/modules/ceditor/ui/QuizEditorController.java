@@ -325,7 +325,7 @@ public class QuizEditorController extends FormBasicController implements PageEle
 	@Override
 	protected void formInnerEvent(UserRequest ureq, FormItem source, FormEvent event) {
 		if (aiGenerationPollLink != null && source == aiGenerationPollLink) {
-			doPollAiGeneration();
+			doPollAiGeneration(ureq);
 		} else if (addQuestionButton == source) {
 			doAddQuestion(ureq);
 		} else if (commandsButton == source) {
@@ -353,15 +353,8 @@ public class QuizEditorController extends FormBasicController implements PageEle
 
 	private void updateUI() {
 		String rawTitle = quizPart.getSettings().getTitle();
-		String aiState = "";
-		String displayTitle = rawTitle;
-		if (rawTitle != null && rawTitle.startsWith(EssayGenerationQuizPartSinkImpl.GENERATING_TITLE_MARKER)) {
-			aiState = "generating";
-			displayTitle = rawTitle.substring(EssayGenerationQuizPartSinkImpl.GENERATING_TITLE_MARKER.length()).trim();
-		} else if (rawTitle != null && rawTitle.startsWith(EssayGenerationQuizPartSinkImpl.FAILED_TITLE_MARKER)) {
-			aiState = "failed";
-			displayTitle = rawTitle.substring(EssayGenerationQuizPartSinkImpl.FAILED_TITLE_MARKER.length()).trim();
-		}
+		String aiState = EssayGenerationQuizPartSinkImpl.getAiState(rawTitle);
+		String displayTitle = EssayGenerationQuizPartSinkImpl.stripAiMarker(rawTitle);
 		if ("generating".equals(aiState) && aiGenerationPollTimedOut) {
 			// Client-side poll cap reached: render the stalled hint without the
 			// poll script so the timer is not re-armed. The job may still finish
@@ -400,11 +393,17 @@ public class QuizEditorController extends FormBasicController implements PageEle
 	/** Poll tick — invoked by the hidden link clicked from a JS setTimeout
 	 *  while the placeholder marker is still on the title. Re-fetches the
 	 *  QuizPart from the DB and refreshes the editor. */
-	private void doPollAiGeneration() {
+	private void doPollAiGeneration(UserRequest ureq) {
 		aiGenerationPollAttempts++;
 		QuizPart fresh = dbInstance.getCurrentEntityManager().find(QuizPart.class, quizPart.getKey());
 		if (fresh != null) {
 			quizPart = fresh;
+			// Generation finished: hand the current part to the page editor
+			// and the inspector, they still hold the placeholder (OO-10071).
+			if (!EssayGenerationQuizPartSinkImpl.AI_STATE_GENERATING.equals(
+					EssayGenerationQuizPartSinkImpl.getAiState(quizPart.getSettings().getTitle()))) {
+				fireEvent(ureq, new ChangePartEvent(quizPart));
+			}
 		}
 		if (aiGenerationPollAttempts >= MAX_AI_GEN_POLL_ATTEMPTS) {
 			// Client-side cap: stop re-arming the poll timer but don't fake a

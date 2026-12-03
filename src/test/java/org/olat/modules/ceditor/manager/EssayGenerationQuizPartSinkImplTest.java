@@ -58,4 +58,40 @@ public class EssayGenerationQuizPartSinkImplTest {
 		Assert.assertEquals("[AI:failed] My Quiz",
 				EssayGenerationQuizPartSinkImpl.failedTitle("[AI:failed] My Quiz"));
 	}
+
+	@Test
+	public void partialTitle_replacesGeneratingMarker() {
+		Assert.assertEquals("[AI:partial:mc] My Quiz",
+				EssayGenerationQuizPartSinkImpl.partialTitle("[AI:generating] My Quiz", true));
+		Assert.assertEquals("[AI:partial:essay] My Quiz",
+				EssayGenerationQuizPartSinkImpl.partialTitle("My Quiz", false));
+		Assert.assertEquals("[AI:partial:mc]",
+				EssayGenerationQuizPartSinkImpl.partialTitle(null, true));
+	}
+
+	@Test
+	public void failedTitle_replacesPartialMarker() {
+		Assert.assertEquals("[AI:failed] My Quiz",
+				EssayGenerationQuizPartSinkImpl.failedTitle("[AI:partial:mc] My Quiz"));
+	}
+
+	@Test
+	public void getAiState_readsEveryMarker() {
+		Assert.assertEquals("generating", EssayGenerationQuizPartSinkImpl.getAiState("[AI:generating] Q"));
+		Assert.assertEquals("failed", EssayGenerationQuizPartSinkImpl.getAiState("[AI:failed] Q"));
+		Assert.assertEquals("partial-mc", EssayGenerationQuizPartSinkImpl.getAiState("[AI:partial:mc] Q"));
+		Assert.assertEquals("partial-essay", EssayGenerationQuizPartSinkImpl.getAiState("[AI:partial:essay] Q"));
+		Assert.assertEquals("", EssayGenerationQuizPartSinkImpl.getAiState("Q"));
+		Assert.assertEquals("", EssayGenerationQuizPartSinkImpl.getAiState(null));
+	}
+
+	@Test
+	public void stripAiMarker_removesEveryMarker() {
+		Assert.assertEquals("Q", EssayGenerationQuizPartSinkImpl.stripAiMarker("[AI:generating] Q"));
+		Assert.assertEquals("Q", EssayGenerationQuizPartSinkImpl.stripAiMarker("[AI:failed] Q"));
+		Assert.assertEquals("Q", EssayGenerationQuizPartSinkImpl.stripAiMarker("[AI:partial:mc] Q"));
+		Assert.assertEquals("Q", EssayGenerationQuizPartSinkImpl.stripAiMarker("[AI:partial:essay] Q"));
+		Assert.assertEquals("Q", EssayGenerationQuizPartSinkImpl.stripAiMarker("Q"));
+		Assert.assertNull(EssayGenerationQuizPartSinkImpl.stripAiMarker(null));
+	}
 }

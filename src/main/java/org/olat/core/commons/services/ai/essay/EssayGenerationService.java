@@ -373,11 +373,7 @@ public class EssayGenerationService {
 			// ------------------------------------------------------------------
 			boolean bothLegsSkippedByRequest = essaySkippedByRequest
 					&& (wantsMc ? mcSkippedByRequest : true);
-			boolean everythingFailed = !bothLegsSkippedByRequest
-					&& acceptedDrafts.isEmpty() && acceptedMcQuestions.isEmpty()
-					&& (essayFailure != null || !wantsMc)
-					&& (!wantsMc || mcFailure != null);
-			if (everythingFailed) {
+			if (isNothingGenerated(bothLegsSkippedByRequest, acceptedDrafts, acceptedMcQuestions)) {
 				String reason = "essay=" + (essayFailure == null ? "none" : essayFailure)
 						+ "; mc=" + (mcFailure == null ? "n/a" : mcFailure);
 				notifySinkFailed(request, reason);
@@ -393,10 +389,16 @@ public class EssayGenerationService {
 						requester.getKey(), rejectionReasons);
 			}
 
+			// A requested leg without any accepted question failed, whether by
+			// an error or by an empty / invalid model response (OO-10071).
+			boolean essayLegFailed = !essaySkippedByRequest && acceptedDrafts.isEmpty();
+			boolean mcLegFailed = wantsMc && !mcSkippedByRequest && acceptedMcQuestions.isEmpty();
+
 			// Optional hand-off: attach accepted drafts + MC questions to the
 			// destination sink (ceditor QuizPart, question pool, or no-op
 			// for the legacy author-drawer flow).
-			notifySinkDone(request, acceptedDrafts, draftToGrading, acceptedMcQuestions);
+			notifySinkDone(request, acceptedDrafts, draftToGrading, acceptedMcQuestions,
+					mcLegFailed, essayLegFailed);
 
 		} catch (AiEssayGenerationException e) {
 			// Sink already notified — re-throw so the task executor marks the
@@ -419,10 +421,11 @@ public class EssayGenerationService {
 	 */
 	private void notifySinkDone(GenerationRequest request, List<EssayItemDraft> acceptedDrafts,
 			java.util.Map<EssayItemDraft, EssayAiGrading> draftToGrading,
-			List<MCQuestionData> acceptedMcQuestions) {
+			List<MCQuestionData> acceptedMcQuestions, boolean mcLegFailed, boolean essayLegFailed) {
 		if (request == null) return;
 		switch (request.destination()) {
-			case QUIZ_PART -> notifyQuizPartSinkDone(request, acceptedDrafts, draftToGrading, acceptedMcQuestions);
+			case QUIZ_PART -> notifyQuizPartSinkDone(request, acceptedDrafts, draftToGrading, acceptedMcQuestions,
+					mcLegFailed, essayLegFailed);
 			case POOL -> notifyPoolSinkDone(request, acceptedDrafts, draftToGrading, acceptedMcQuestions);
 			case DRAWER -> { /* no-op — author drawer flow */ }
 		}
@@ -484,7 +487,7 @@ public class EssayGenerationService {
 	 */
 	private void notifyQuizPartSinkDone(GenerationRequest request, List<EssayItemDraft> acceptedDrafts,
 			java.util.Map<EssayItemDraft, EssayAiGrading> draftToGrading,
-			List<MCQuestionData> acceptedMcQuestions) {
+			List<MCQuestionData> acceptedMcQuestions, boolean mcLegFailed, boolean essayLegFailed) {
 		if (request == null || request.pageKey() == null || request.quizPartKey() == null) {
 			return;
 		}
@@ -495,7 +498,7 @@ public class EssayGenerationService {
 				sink.attachDraftsAsEssayItems(request.pageKey(), request.quizPartKey(),
 						acceptedDrafts,
 						draftToGrading == null ? java.util.Map.of() : draftToGrading,
-						acceptedMcQuestions,
+						acceptedMcQuestions, mcLegFailed, essayLegFailed,
 						request.language() == null ? Locale.ENGLISH : request.language());
 			}
 		} catch (Exception e) {
@@ -597,6 +600,21 @@ public class EssayGenerationService {
 			return List.of();
 		}
 		return items.size() <= max ? items : items.subList(0, max);
+	}
+
+	/**
+	 * The task fails when it has nothing to hand over although the author
+	 * asked for questions in at least one leg. A skipped leg (count 0) is not
+	 * a success: with 0 essays and a failed MC leg the author must still get
+	 * the failure marker instead of an empty quiz (OO-10071).
+	 *
+	 * @return true if the task produced no question but should have
+	 */
+	static boolean isNothingGenerated(boolean bothLegsSkippedByRequest,
+			List<EssayItemDraft> acceptedDrafts, List<MCQuestionData> acceptedMcQuestions) {
+		return !bothLegsSkippedByRequest
+				&& (acceptedDrafts == null || acceptedDrafts.isEmpty())
+				&& (acceptedMcQuestions == null || acceptedMcQuestions.isEmpty());
 	}
 
 	private String toJson(Object o) {

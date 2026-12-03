@@ -83,6 +83,23 @@ public class EssayGenerationQuizPartSinkImpl implements EssayGenerationQuizPartS
 	public static final String GENERATING_TITLE_MARKER = "[AI:generating]";
 	/** Settings description marker for the renderer to show an error placeholder. */
 	public static final String FAILED_TITLE_MARKER = "[AI:failed]";
+	/** Settings title marker: the quiz has questions, but the MC leg failed (OO-10071). */
+	public static final String PARTIAL_MC_TITLE_MARKER = "[AI:partial:mc]";
+	/** Settings title marker: the quiz has questions, but the essay leg failed (OO-10071). */
+	public static final String PARTIAL_ESSAY_TITLE_MARKER = "[AI:partial:essay]";
+
+	/** AI generation states the quiz renderers read from the title marker. */
+	public static final String AI_STATE_GENERATING = "generating";
+	public static final String AI_STATE_FAILED = "failed";
+	public static final String AI_STATE_PARTIAL_MC = "partial-mc";
+	public static final String AI_STATE_PARTIAL_ESSAY = "partial-essay";
+
+	private static final String[][] TITLE_MARKER_STATES = {
+			{ GENERATING_TITLE_MARKER, AI_STATE_GENERATING },
+			{ FAILED_TITLE_MARKER, AI_STATE_FAILED },
+			{ PARTIAL_MC_TITLE_MARKER, AI_STATE_PARTIAL_MC },
+			{ PARTIAL_ESSAY_TITLE_MARKER, AI_STATE_PARTIAL_ESSAY }
+	};
 
 	@Autowired
 	private DB dbInstance;
@@ -104,7 +121,7 @@ public class EssayGenerationQuizPartSinkImpl implements EssayGenerationQuizPartS
 	@Override
 	public void attachDraftsAsEssayItems(Long pageKey, Long quizPartKey,
 			List<EssayItemDraft> essayDrafts, Map<EssayItemDraft, EssayAiGrading> draftToGrading,
-			List<MCQuestionData> mcQuestions, Locale locale) {
+			List<MCQuestionData> mcQuestions, boolean mcFailed, boolean essayFailed, Locale locale) {
 		if (pageKey == null || quizPartKey == null) return;
 		try {
 			QuizPart quizPart = loadQuizPart(quizPartKey);
@@ -167,6 +184,10 @@ public class EssayGenerationQuizPartSinkImpl implements EssayGenerationQuizPartS
 				if (noteTitle == null || noteTitle.isBlank()) {
 					settings.setTitle(defaultTitle(locale));
 				}
+			} else if (mcFailed || essayFailed) {
+				// One leg failed: the quiz is usable, but the editor tells the
+				// author which question type is missing (OO-10071).
+				settings.setTitle(partialTitle(settings.getTitle(), mcFailed));
 			}
 			quizPart.setSettings(settings);
 			pageService.updatePart(quizPart);
@@ -225,16 +246,56 @@ public class EssayGenerationQuizPartSinkImpl implements EssayGenerationQuizPartS
 	 * editor views translate the failed state from the marker alone.
 	 */
 	static String failedTitle(String currentTitle) {
-		String baseTitle = currentTitle;
-		if (baseTitle != null && baseTitle.startsWith(GENERATING_TITLE_MARKER)) {
-			baseTitle = baseTitle.substring(GENERATING_TITLE_MARKER.length()).trim();
-		} else if (baseTitle != null && baseTitle.startsWith(FAILED_TITLE_MARKER)) {
-			baseTitle = baseTitle.substring(FAILED_TITLE_MARKER.length()).trim();
-		}
+		String baseTitle = stripAiMarker(currentTitle);
 		if (baseTitle == null || baseTitle.isBlank()) {
 			return FAILED_TITLE_MARKER;
 		}
 		return FAILED_TITLE_MARKER + " " + baseTitle;
+	}
+
+	/**
+	 * Compose the persisted title for a partly failed generation: the partial
+	 * marker of the failed leg plus the base title. As for
+	 * {@link #failedTitle(String)} the reason is never part of the title.
+	 */
+	static String partialTitle(String currentTitle, boolean mcFailed) {
+		String marker = mcFailed ? PARTIAL_MC_TITLE_MARKER : PARTIAL_ESSAY_TITLE_MARKER;
+		String baseTitle = stripAiMarker(currentTitle);
+		if (baseTitle == null || baseTitle.isBlank()) {
+			return marker;
+		}
+		return marker + " " + baseTitle;
+	}
+
+	/**
+	 * @return The AI generation state of the quiz title, one of the
+	 *         {@code AI_STATE_*} constants, or an empty string when the title
+	 *         carries no AI marker
+	 */
+	public static String getAiState(String title) {
+		if (title != null) {
+			for (String[] markerState : TITLE_MARKER_STATES) {
+				if (title.startsWith(markerState[0])) {
+					return markerState[1];
+				}
+			}
+		}
+		return "";
+	}
+
+	/**
+	 * @return The title without its leading AI marker, the title itself when
+	 *         it has no marker
+	 */
+	public static String stripAiMarker(String title) {
+		if (title != null) {
+			for (String[] markerState : TITLE_MARKER_STATES) {
+				if (title.startsWith(markerState[0])) {
+					return title.substring(markerState[0].length()).trim();
+				}
+			}
+		}
+		return title;
 	}
 
 	private QuizPart loadQuizPart(Long quizPartKey) {

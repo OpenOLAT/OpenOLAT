@@ -75,11 +75,15 @@ public interface EssayGenerationQuizPartSink {
 	 * @param mcQuestions     accepted MC questions from
 	 *                        {@link org.olat.core.commons.services.ai.AiMCQuestionService}
 	 *                        (may be {@code null} or empty)
+	 * @param mcFailed        true if MC questions were requested but none
+	 *                        could be generated; the editor shows a warning
+	 * @param essayFailed     true if essay questions were requested but none
+	 *                        could be generated; the editor shows a warning
 	 * @param locale          locale used for default labels on generated items
 	 */
 	void attachDraftsAsEssayItems(Long pageKey, Long quizPartKey,
 			List<EssayItemDraft> essayDrafts, Map<EssayItemDraft, EssayAiGrading> draftToGrading,
-			List<MCQuestionData> mcQuestions, Locale locale);
+			List<MCQuestionData> mcQuestions, boolean mcFailed, boolean essayFailed, Locale locale);
 
 	/**
 	 * Mark the placeholder QuizPart as failed (e.g. render an error state).

@@ -139,6 +139,7 @@ import org.junit.runners.Suite;
 	org.olat.core.commons.services.ai.AiModuleTest.class,
 	org.olat.core.commons.services.ai.AiUserPreferenceServiceTest.class,
 	org.olat.core.commons.services.ai.model.AiModelTest.class,
+	org.olat.core.commons.services.ai.model.MCQuestionDataTest.class,
 	org.olat.core.commons.services.ai.content.AiContentChunkerTest.class,
 	org.olat.core.commons.services.ai.content.AiContentHardenerTest.class,
 	org.olat.core.commons.services.ai.essay.AiGradingTierTest.class,

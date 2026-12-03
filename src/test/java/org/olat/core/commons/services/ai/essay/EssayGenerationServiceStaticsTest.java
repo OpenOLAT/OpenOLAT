@@ -21,6 +21,8 @@ package org.olat.core.commons.services.ai.essay;
 
 import java.util.List;
 
+import org.olat.core.commons.services.ai.model.MCQuestionData;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -50,5 +52,23 @@ public class EssayGenerationServiceStaticsTest {
 	public void firstN_nullOrZeroGivesEmptyList() {
 		Assert.assertEquals(List.of(), EssayGenerationService.firstN(null, 2));
 		Assert.assertEquals(List.of(), EssayGenerationService.firstN(List.of("a"), 0));
+	}
+
+	@Test
+	public void isNothingGenerated_skippedEssayAndEmptyMcFails() {
+		// 0 essays requested, MC leg failed or returned nothing (OO-10071)
+		Assert.assertTrue(EssayGenerationService.isNothingGenerated(false, List.of(), List.of()));
+		Assert.assertTrue(EssayGenerationService.isNothingGenerated(false, null, null));
+	}
+
+	@Test
+	public void isNothingGenerated_bothLegsSkippedIsNoFailure() {
+		Assert.assertFalse(EssayGenerationService.isNothingGenerated(true, List.of(), List.of()));
+	}
+
+	@Test
+	public void isNothingGenerated_anyQuestionIsNoFailure() {
+		Assert.assertFalse(EssayGenerationService.isNothingGenerated(false, List.of(),
+				List.of(new MCQuestionData())));
 	}
 }

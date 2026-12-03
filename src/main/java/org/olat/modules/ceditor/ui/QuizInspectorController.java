@@ -40,6 +40,7 @@ import org.olat.core.gui.control.generic.closablewrapper.CloseableModalControlle
 import org.olat.core.util.StringHelper;
 import org.olat.modules.ceditor.PageElementInspectorController;
 import org.olat.modules.ceditor.PageElementStore;
+import org.olat.modules.ceditor.manager.EssayGenerationQuizPartSinkImpl;
 import org.olat.modules.ceditor.model.AlertBoxSettings;
 import org.olat.modules.ceditor.model.BlockLayoutSettings;
 import org.olat.modules.ceditor.model.QuizElement;
@@ -82,7 +83,31 @@ public class QuizInspectorController extends FormBasicController implements Page
 		this.quizElement = quizElement;
 		this.store = store;
 		this.entry = entry;
+		// The page editor may still hold the copy from before the AI
+		// generation finished (OO-10071). Only reload while the generating
+		// marker is present: a freshly added quiz is not flushed yet and
+		// cannot be loaded (OO-9700).
+		if (quizElement.getSettings() != null && EssayGenerationQuizPartSinkImpl
+				.getAiState(quizElement.getSettings().getTitle()).equals(EssayGenerationQuizPartSinkImpl.AI_STATE_GENERATING)) {
+			reloadQuizElement();
+		}
 		initForm(ureq);
+	}
+
+	/**
+	 * Replace the in-memory quiz element with the current one from the
+	 * database. The AI question generation and the quiz editor change the
+	 * part after this inspector was opened. Saving the old copy merges all
+	 * its columns and drops the generated questions and the storage path
+	 * (OO-10071).
+	 */
+	private void reloadQuizElement() {
+		if (quizElement instanceof QuizPart quizPart && quizPart.getKey() != null) {
+			QuizPart currentPart = dbInstance.getCurrentEntityManager().find(QuizPart.class, quizPart.getKey());
+			if (currentPart != null) {
+				quizElement = currentPart;
+			}
+		}
 	}
 
 	@Override
@@ -151,7 +176,12 @@ public class QuizInspectorController extends FormBasicController implements Page
 
 	@Override
 	protected void event(UserRequest ureq, Controller source, Event event) {
-		if (cmc == source) {
+		if (event instanceof ChangePartEvent changePartEvent && changePartEvent.isElement(quizElement)
+				&& changePartEvent.getElement() instanceof QuizPart changedPart) {
+			// The quiz editor changed the part, e.g. the AI generation finished
+			quizElement = changedPart;
+			updateUI();
+		} else if (cmc == source) {
 			cleanUp();
 		} else if (chooseImageController == source) {
 			if (event == Event.DONE_EVENT) {
@@ -177,9 +207,9 @@ public class QuizInspectorController extends FormBasicController implements Page
 		} else if (alertBoxComponents.matches(source)) {
 			doChangeAlertBoxSettings(ureq);
 		} else if (titleEl == source) {
-			doSaveSettings(ureq);
+			doSaveSettings(ureq, true, false);
 		} else if (descriptionEl == source) {
-			doSaveSettings(ureq);
+			doSaveSettings(ureq, false, true);
 		} else if (chooseImageButton == source) {
 			doChooseImage(ureq);
 		}
@@ -191,10 +221,17 @@ public class QuizInspectorController extends FormBasicController implements Page
 		doSave(ureq);
 	}
 
-	private void doSaveSettings(UserRequest ureq) {
-		QuizSettings quizSettings = quizElement.getSettings();
-		quizSettings.setTitle(StringHelper.xssScan(titleEl.getValue()));
-		quizSettings.setDescription(StringHelper.xssScan(descriptionEl.getValue()));
+	private void doSaveSettings(UserRequest ureq, boolean saveTitle, boolean saveDescription) {
+		// Change only the edited field: the other field may show an outdated
+		// value, e.g. the generating placeholder text.
+		reloadQuizElement();
+		QuizSettings quizSettings = getQuizSettings();
+		if (saveTitle) {
+			quizSettings.setTitle(StringHelper.xssScan(titleEl.getValue()));
+		}
+		if (saveDescription) {
+			quizSettings.setDescription(StringHelper.xssScan(descriptionEl.getValue()));
+		}
 		quizElement.setSettings(quizSettings);
 		store.savePageElement(quizElement);
 		dbInstance.commit();
@@ -203,6 +240,7 @@ public class QuizInspectorController extends FormBasicController implements Page
 	}
 
 	private void doSaveMedia(UserRequest ureq, Media media) {
+		reloadQuizElement();
 		if (quizElement instanceof QuizPart quizPart) {
 			quizPart.setBackgroundImageMedia(media);
 			quizPart.setBackgroundImageMediaVersion(media.getVersions().get(0));
@@ -231,6 +269,7 @@ public class QuizInspectorController extends FormBasicController implements Page
 	}
 
 	private void doChangeLayout(UserRequest ureq) {
+		reloadQuizElement();
 		QuizSettings quizSettings = getQuizSettings();
 
 		BlockLayoutSettings layoutSettings = getLayoutSettings(quizSettings);
@@ -244,6 +283,7 @@ public class QuizInspectorController extends FormBasicController implements Page
 	}
 
 	private void doChangeAlertBoxSettings(UserRequest ureq) {
+		reloadQuizElement();
 		QuizSettings quizSettings = getQuizSettings();
 
 		AlertBoxSettings alertBoxSettings = getAlertBoxSettings(quizSettings);
