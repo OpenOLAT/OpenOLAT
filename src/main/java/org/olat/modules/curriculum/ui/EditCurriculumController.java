@@ -163,6 +163,7 @@ public class EditCurriculumController extends FormBasicController {
 		colorEl = uifactory.addColorPickerElement("curriculum.color", "curriculum.color", formLayout, getWindowControl(), colors);
 		colorEl.setPresentation(Presentation.GRID);
 		colorEl.setAllowUnselect(true);
+		colorEl.setNonSelectedText(translate("no.color"));
 		if(curriculum != null && StringHelper.containsNonWhitespace(curriculum.getColor())) {
 			colorEl.setColor(colorService.getNearestKey(ColorSet.L, curriculum.getColor(), ColorFamily.SWATCH));
 		}
