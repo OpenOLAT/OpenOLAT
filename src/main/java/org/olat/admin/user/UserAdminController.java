@@ -745,7 +745,8 @@ public class UserAdminController extends BasicController implements Activateable
 						.enableAllRoles()
 						.enableFullStructure()
 						.enableCalendar()
-						.enableSingleCourseImplementations();
+						.enableSingleCourseImplementations()
+						.enablePreparation();
 				ImplementationsListConfig config = configBuilder.build();
 				
 				implementationsCtrl = new ImplementationsListController(uureq, getWindowControl(), implementationsPanel, identity, config);
