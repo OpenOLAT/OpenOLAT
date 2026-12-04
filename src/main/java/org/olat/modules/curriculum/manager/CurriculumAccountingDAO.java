@@ -193,7 +193,7 @@ public class CurriculumAccountingDAO {
 			sb.and().append("o.creationDate < :toDate");
 		}
 		if(searchParams.getChangedSince() != null) {
-			sb.and().append("o.lastModified >= :changedSince");
+			sb.and().append("(o.lastModified >= :changedSince or user.lastModified >= :changedSince or billingAddress.lastModified >= :changedSince)");
 		}
 		if(searchParams.isExcludeDeletedCurriculumElements()) {
 			sb.and().append("ce.status <> 'deleted'");
