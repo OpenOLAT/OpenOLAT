@@ -297,23 +297,30 @@ public class TBUIFactory {
 		return null;
 	}
 	
-	public static String getParticipantLabelCss(TBSelectionStatus status) {
-		return getLabelCss(TBSelectionStatus.surplus == status? TBSelectionStatus.waitingList: status);
-	}
-	
-	public static String getParticipantLabelLightCss(TBSelectionStatus status) {
-		return getLabelLightCss(TBSelectionStatus.surplus == status? TBSelectionStatus.waitingList: status);
-	}
-	
 	public static final String getPriorityLabel(Translator translator, TBSelectionStatus status, int sortOrder, String topicTitle) {
 		return getPriorityLabel(translator, status, getPriorityCss(status), sortOrder, topicTitle);
 	}
 	
 	public static final String getParticipantPriorityLabel(Translator translator, TBSelectionStatus status, int sortOrder) {
+		if (TBSelectionStatus.surplus == status) {
+			return null;
+		}
 		return getPriorityLabel(translator, status, "o_tb_priority_neutral", sortOrder, null);
 	}
 	
+	public static final String getSurplusLabel(Translator translator, int numSurplus, String topicTitles) {
+		return getPriorityLabel(getPriorityCss(TBSelectionStatus.surplus),
+				translator.translate("selection.status.surplus.num", String.valueOf(numSurplus)), topicTitles);
+	}
+	
 	private static final String getPriorityLabel(Translator translator, TBSelectionStatus status, String priorityCss, int sortOrder, String topicTitle) {
+		String text = TBSelectionStatus.surplus == status
+				? translator.translate("selection.status.surplus")
+				: translator.translate("selection.priority.tag", String.valueOf(sortOrder));
+		return getPriorityLabel(priorityCss, text, topicTitle);
+	}
+	
+	private static final String getPriorityLabel(String priorityCss, String text, String topicTitle) {
 		String label = "<div class=\"o_tb_priority_label\"";
 		if (StringHelper.containsNonWhitespace(topicTitle)) {
 			label += " title=\"";
@@ -324,11 +331,7 @@ public class TBUIFactory {
 		label += "<div class=\"";
 		label += priorityCss;
 		label += "\">";
-		if (TBSelectionStatus.surplus == status) {
-			label += translator.translate("selection.status.surplus");
-		} else {
-			label += translator.translate("selection.priority.tag", String.valueOf(sortOrder));
-		}
+		label += text;
 		label += "</div>";
 		label += "</div>";
 		return label;
@@ -339,6 +342,9 @@ public class TBUIFactory {
 	}
 	
 	public static final String getParticipantPriorityLabelAsRow(Translator translator, TBSelectionStatus status, int sortOrder) {
+		if (TBSelectionStatus.surplus == status) {
+			return null;
+		}
 		return getPriorityLabelsAsRow(List.of(getParticipantPriorityLabel(translator, status, sortOrder)));
 	}
 	

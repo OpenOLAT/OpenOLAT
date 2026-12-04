@@ -132,7 +132,8 @@ public class TBSelectionController extends FormBasicController implements FlexiT
 	private static final String TAB_ID_ALL = "All";
 	private static final String TAB_ID_ENROLLED = "Enrolled";
 	private static final String TAB_ID_NOT_ENROLLED = "NotEnrolled";
-	private static final String TAB_ID_EXECUTION_PERIOD = "ExecutionPeriod";
+	private static final String TAB_ID_PERIOD = "Period";
+	private static final String TAB_ID_DATES = "Dates";
 	private static final String TAB_ID_SELECTED = "Selected";
 	private static final String FILTER_EXECUTION_PERIOD = "period";
 	private static final String CMD_UP = "up";
@@ -153,7 +154,8 @@ public class TBSelectionController extends FormBasicController implements FlexiT
 	private FlexiFiltersTab tabEnrolled;
 	private FlexiFiltersTab tabNotEnrolled;
 	private FlexiFiltersTab tabTopicAll;
-	private FlexiFiltersTab tabExecutionPeriod;
+	private FlexiFiltersTab tabPeriod;
+	private FlexiFiltersTab tabDates;
 	private FlexiFiltersTab tabSelected;
 	private TBSelectionDataModel selectionDataModel;
 	private FlexiTableElement selectionTableEl;
@@ -174,6 +176,8 @@ public class TBSelectionController extends FormBasicController implements FlexiT
 	private final TBPeriodEvaluator periodEvaluator;
 	private TBParticipant participant;
 	private Set<Long> participantGroupKeys;
+	private final boolean periodAvailable;
+	private final boolean datesAvailable;
 	private final boolean executionPeriodAvailable;
 	private final List<TBCustomFieldDefinition> customFieldDefinitions;
 	private final List<TBCustomFieldDefinition> customFieldDefinitionsInTable;
@@ -196,9 +200,12 @@ public class TBSelectionController extends FormBasicController implements FlexiT
 		this.broker = broker;
 		periodEvaluator = new TBPeriodEvaluator(broker);
 		participant = topicBrokerService.getOrCreateParticipant(getIdentity(), broker, getIdentity());
-		statusRenderer = new TBSelectionStatusRenderer(true);
+		statusRenderer = new TBSelectionStatusRenderer();
 		formatter = Formatter.getInstance(getLocale());
-		executionPeriodAvailable = isExecutionPeriodAvailable(broker);
+		List<TBTopic> availableTopics = loadAvailableTopics(broker);
+		periodAvailable = availableTopics.stream().anyMatch(topic -> TBTopicExecutionType.dates != topic.getExecutionType() && (topic.getBeginDate() != null || topic.getEndDate() != null));
+		datesAvailable = availableTopics.stream().anyMatch(topic -> TBTopicExecutionType.dates == topic.getExecutionType());
+		executionPeriodAvailable = periodAvailable || datesAvailable;
 		
 		TBCustomFieldDefinitionSearchParams definitionSearchParams = new TBCustomFieldDefinitionSearchParams();
 		definitionSearchParams.setBroker(broker);
@@ -217,21 +224,15 @@ public class TBSelectionController extends FormBasicController implements FlexiT
 		doInitMaxEnrollments(ureq, true);
 	}
 
-	private boolean isExecutionPeriodAvailable(TBBroker broker) {
+	private List<TBTopic> loadAvailableTopics(TBBroker broker) {
 		TBTopicSearchParams searchParams = new TBTopicSearchParams();
 		searchParams.setBroker(broker);
 		List<TBTopic> topics = topicBrokerService.getTopics(searchParams);
 		
 		loadParticipantGroupKeys(topics);
-		for (TBTopic topic : topics) {
-			if (topic.getBeginDate() != null || topic.getEndDate() != null || TBTopicExecutionType.dates == topic.getExecutionType()) {
-				if (topic.getGroupRestrictionKeys() == null || topic.getGroupRestrictionKeys().stream().anyMatch(key -> participantGroupKeys.contains(key))) {
-					return true;
-				}
-			}
-		}
-		
-		return false;
+		return topics.stream()
+				.filter(topic -> topic.getGroupRestrictionKeys() == null || topic.getGroupRestrictionKeys().stream().anyMatch(key -> participantGroupKeys.contains(key)))
+				.toList();
 	}
 
 	@Override
@@ -423,7 +424,7 @@ public class TBSelectionController extends FormBasicController implements FlexiT
 	}
 	
 	private void initTopicsFilterTabs(UserRequest ureq) {
-		List<FlexiFiltersTab> tabs = new ArrayList<>(3);
+		List<FlexiFiltersTab> tabs = new ArrayList<>(4);
 		
 		tabTopicAll = FlexiFiltersTabFactory.tab(
 				TAB_ID_ALL,
@@ -431,12 +432,20 @@ public class TBSelectionController extends FormBasicController implements FlexiT
 				TabSelectionBehavior.reloadData);
 		tabs.add(tabTopicAll);
 		
-		if (executionPeriodAvailable) {
-			tabExecutionPeriod = FlexiFiltersTabFactory.tab(
-					TAB_ID_EXECUTION_PERIOD,
-					translate("tab.execution.period"),
+		if (periodAvailable) {
+			tabPeriod = FlexiFiltersTabFactory.tab(
+					TAB_ID_PERIOD,
+					translate("topic.execution.type.period"),
 					TabSelectionBehavior.reloadData);
-			tabs.add(tabExecutionPeriod);
+			tabs.add(tabPeriod);
+		}
+		
+		if (datesAvailable) {
+			tabDates = FlexiFiltersTabFactory.tab(
+					TAB_ID_DATES,
+					translate("topic.execution.type.dates"),
+					TabSelectionBehavior.reloadData);
+			tabs.add(tabDates);
 		}
 		
 		tabSelected = FlexiFiltersTabFactory.tab(
@@ -571,8 +580,10 @@ public class TBSelectionController extends FormBasicController implements FlexiT
 			return;
 		}
 		
-		if (topicTableEl.getSelectedFilterTab() == tabExecutionPeriod) {
-			rows.removeIf(row -> row.getBeginDate() == null && row.getEndDate() == null);
+		if (topicTableEl.getSelectedFilterTab() == tabPeriod) {
+			rows.removeIf(row -> TBTopicExecutionType.dates == row.getTopic().getExecutionType() || (row.getBeginDate() == null && row.getEndDate() == null));
+		} else if (topicTableEl.getSelectedFilterTab() == tabDates) {
+			rows.removeIf(row -> TBTopicExecutionType.dates != row.getTopic().getExecutionType());
 		} else if (topicTableEl.getSelectedFilterTab() == tabSelected) {
 			rows.removeIf(row -> row.getSelectionRef() == null);
 		}

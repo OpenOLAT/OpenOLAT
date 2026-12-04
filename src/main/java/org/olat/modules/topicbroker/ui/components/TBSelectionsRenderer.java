@@ -45,15 +45,23 @@ public class TBSelectionsRenderer implements FlexiCellRenderer {
 	public void render(Renderer renderer, StringOutput target, Object cellValue, int row, FlexiTableComponent source,
 			URLBuilder ubu, Translator translator) {
 		if (cellValue instanceof TBParticipantRow participantRow) {
-			List<String> formatedLabels = new ArrayList<>(participantRow.getMaxSelections());
+			List<String> formatedLabels = new ArrayList<>(participantRow.getMaxSelections() + 1);
+			List<String> surplusTitles = new ArrayList<>(1);
 			for (TBSelection selection : participantRow.getSelections()) {
 				TBSelectionStatus status = TBUIFactory.getSelectionStatus(participantRow.getBroker(),
 						participantRow.getRequiredEnrollments(), participantRow.getNumEnrollments(),
 						true, selection.isEnrolled(), selection.getSortOrder());
-				formatedLabels.add(TBUIFactory.getPriorityLabel(translator, status, selection.getSortOrder(), selection.getTopic().getTitle()));
+				if (TBSelectionStatus.surplus == status) {
+					surplusTitles.add(selection.getTopic().getTitle());
+				} else {
+					formatedLabels.add(TBUIFactory.getPriorityLabel(translator, status, selection.getSortOrder(), selection.getTopic().getTitle()));
+				}
 			}
 			for (int i = participantRow.getNumSelections() + 1; i <= participantRow.getMaxSelections(); i++) {
 				formatedLabels.add(TBUIFactory.getPriorityLabel(translator, TBSelectionStatus.fillIn, i, null));
+			}
+			if (!surplusTitles.isEmpty()) {
+				formatedLabels.add(TBUIFactory.getSurplusLabel(translator, surplusTitles.size(), String.join(", ", surplusTitles)));
 			}
 			
 			

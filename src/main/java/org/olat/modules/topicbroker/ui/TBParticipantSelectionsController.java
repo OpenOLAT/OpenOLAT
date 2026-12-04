@@ -108,7 +108,7 @@ public class TBParticipantSelectionsController extends FormBasicController {
 		this.canEditSelections = canEditSelections;
 		this.canEditParticipant = canEditSelections && broker.getEnrollmentStartDate() == null;
 		
-		statusRenderer = new TBSelectionStatusRenderer(false);
+		statusRenderer = new TBSelectionStatusRenderer();
 		toolsSuffix = "_" + participant.getKey();
 		
 		initForm(ureq);
