@@ -74,7 +74,7 @@ public class BulkCoursesArchivesFinishStepCallback implements StepRunnerCallback
 			String description = CourseArchiveExportTask.getDescription(options, courseEntry, ureq.getLocale());
 			CourseArchiveExportTask task = new CourseArchiveExportTask(archiveContext.getArchiveOptions(),
 					OresHelper.clone(resource), ureq.getLocale());
-			exportManager.startExport(task, title, description, filename,
+			exportManager.startExport(task, title, description, null, filename,
 					type, expirationDate, options.isOnlyAdministrators(), 
 					courseEntry, CourseArchiveListController.COURSE_ARCHIVE_SUB_IDENT, ureq.getIdentity());
 		}

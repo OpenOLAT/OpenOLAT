@@ -3707,6 +3707,7 @@ create table o_ex_export_metadata (
    e_description varchar(4000),
    e_file_name varchar(255),
    e_file_path varchar(1024),
+   e_url varchar(2048),
    e_only_administrators bool default false,
    e_expiration_date timestamp,
    fk_entry int8,

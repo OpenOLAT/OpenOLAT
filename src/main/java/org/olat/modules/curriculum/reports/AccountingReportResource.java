@@ -42,6 +42,7 @@ import org.springframework.beans.factory.annotation.Autowired;
  */
 public class AccountingReportResource extends OpenXMLWorkbookResource {
 	
+	private final String url;
 	private final Locale locale;
 	private final Identity manager;
 	private final OLATResource resource;
@@ -50,20 +51,22 @@ public class AccountingReportResource extends OpenXMLWorkbookResource {
 	@Autowired
 	private CurriculumService curriculumService;
 
-	public AccountingReportResource(AccountingReportConfiguration config, String filename, OLATResource resource, Locale locale) {
+	public AccountingReportResource(AccountingReportConfiguration config, String filename, OLATResource resource, String url, Locale locale) {
 		super(filename);
 		this.config = config;
 		this.locale = locale;
 		this.resource = resource;
 		this.manager = null;
+		this.url = url;
 	}
 	
-	public AccountingReportResource(AccountingReportConfiguration config, Identity manager, Locale locale) {
+	public AccountingReportResource(AccountingReportConfiguration config, Identity manager, String url, Locale locale) {
 		super("AccountBooking");
 		this.config = config;
 		this.locale = locale;
 		this.resource = null;
 		this.manager = manager;
+		this.url = url;
 	}
 
 	@Override
@@ -76,12 +79,12 @@ public class AccountingReportResource extends OpenXMLWorkbookResource {
 				CurriculumAccountingSearchParams searchParams = new CurriculumAccountingSearchParams();
 				searchParams.setCurriculum(element.getCurriculum());
 				searchParams.setCurriculumElement(element);
-				config.generateReport(searchParams, curriculums, implementations, locale, out);
+				config.generateReport(manager, searchParams, curriculums, implementations, locale, out, url);
 			}
 		} else {
 			CurriculumAccountingSearchParams searchParams = new CurriculumAccountingSearchParams();
 			searchParams.setIdentity(manager);
-			config.generateReport(searchParams, curriculums, implementations, locale, out);
+			config.generateReport(manager, searchParams, curriculums, implementations, locale, out, url);
 		}
 	}
 }

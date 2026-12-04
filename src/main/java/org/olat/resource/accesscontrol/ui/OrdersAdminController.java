@@ -73,6 +73,7 @@ import org.olat.core.gui.control.generic.dtabs.Activateable2;
 import org.olat.core.gui.media.MediaResource;
 import org.olat.core.id.OLATResourceable;
 import org.olat.core.id.Roles;
+import org.olat.core.id.context.BusinessControlFactory;
 import org.olat.core.id.context.ContextEntry;
 import org.olat.core.id.context.StateEntry;
 import org.olat.core.util.Formatter;
@@ -812,16 +813,19 @@ public class OrdersAdminController extends FormBasicController implements Activa
 	}
 	
 	private void doExport(UserRequest ureq) {
+		List<ContextEntry> entries = getWindowControl().getBusinessControl().getEntries();
+		String url = BusinessControlFactory.getInstance().getAsAuthURIString(entries, true);
+		
 		MediaResource reportResource;
 		if(resource == null) {
 			AccountingReportConfiguration config = new AccountingReportConfiguration();
-			reportResource = new AccountingReportResource(config, getIdentity(), getLocale());
+			reportResource = new AccountingReportResource(config, getIdentity(), url, getLocale());
 		} else {
 			ACResourceInfo infos = acService.getResourceInfos(List.of(resource)).get(0);
 			String filename = "Orders_" + StringHelper.transformDisplayNameToFileSystemName(infos.getName())
 				+ "_" + Formatter.formatDatetimeWithMinutes(new Date());
 			AccountingReportConfiguration config = new AccountingReportConfiguration();
-			reportResource = new AccountingReportResource(config, filename, resource, getLocale());
+			reportResource = new AccountingReportResource(config, filename, resource, url, getLocale());
 		}
 		ureq.getDispatchResult().setResultingMediaResource(reportResource);
 	}

@@ -87,15 +87,15 @@ public interface ExportManager {
 	 */
 	ExportMetadata addMetadataCurriculumElements(ExportMetadata metadata, List<CurriculumElement> curriculumElements);
 	
-	ExportMetadata startExport(ExportTask task, String title, String description,
+	ExportMetadata startExport(ExportTask task, String title, String description, String url,
 			String filename, ArchiveType type, Date expirationDate, boolean onlyAdministrators,
 			RepositoryEntry entry, String resSubPath, Identity creator);
 	
-	ExportMetadata startExport(ExportTask task, String title, String description,
+	ExportMetadata startExport(ExportTask task, String title, String description, String url,
 			String filename, ArchiveType type, Date expirationDate, boolean onlyAdministrators,
 			OLATResource resource, String resSubPath, Identity creator);
 	
-	ExportMetadata startExport(ExportTask task, String title, String description,
+	ExportMetadata startExport(ExportTask task, String title, String description, String url,
 			String filename, ArchiveType type, Date expirationDate, boolean onlyAdministrators,
 			String resSubPath, Identity creator);
 	

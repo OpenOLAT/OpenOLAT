@@ -179,7 +179,7 @@ public class CurriculumReportTaskTest extends OlatTestCase {
 		String fileName = "Report_" + templateId + "_" + System.nanoTime() + ".xlsx";
 		Date expirationDate = DateUtils.addDays(new Date(), AbstractReportTask.RETENTION_DAYS);
 		CurriculumReportTask task = new CurriculumReportTask("Report", curriculum, element, doer, Locale.ENGLISH, templateId, params);
-		ExportMetadata metadata = exportManager.startExport(task, "Report", "Description", fileName, ArchiveType.COURSEPLANNER,
+		ExportMetadata metadata = exportManager.startExport(task, "Report", "Description", "https://www.frentix.com", fileName, ArchiveType.COURSEPLANNER,
 				expirationDate, false, element == null ? null : element.getResource(),
 				CurriculumReportsListController.CURRICULUM_REPORT_IDENT, doer);
 		dbInstance.commitAndCloseSession();

@@ -473,7 +473,7 @@ public class CurriculumExport {
 		List<RoomBooking> bookings = roomManagementService.getBookings(lbKeys);
 		Map<Long, List<Room>> roomsByBlock = new HashMap<>();
 		for(RoomBooking booking : bookings) {
-			roomsByBlock.computeIfAbsent(booking.getLectureBlock().getKey(), k -> new ArrayList<>())
+			roomsByBlock.computeIfAbsent(booking.getLectureBlock().getKey(), _ -> new ArrayList<>())
 					.add(booking.getRoom());
 		}
 		return roomsByBlock;

@@ -51,6 +51,10 @@ public interface ExportMetadata extends ModifiedInfo, CreateInfo {
 	String getDescription();
 
 	void setDescription(String description);
+	
+	String getUrl();
+
+	void setUrl(String url);
 
 	String getFilename();
 

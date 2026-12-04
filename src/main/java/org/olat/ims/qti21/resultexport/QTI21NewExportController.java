@@ -42,6 +42,8 @@ import org.olat.core.gui.control.Controller;
 import org.olat.core.gui.control.Event;
 import org.olat.core.gui.control.WindowControl;
 import org.olat.core.id.Identity;
+import org.olat.core.id.context.BusinessControlFactory;
+import org.olat.core.id.context.ContextEntry;
 import org.olat.core.util.DateUtils;
 import org.olat.core.util.FileUtils;
 import org.olat.core.util.Formatter;
@@ -201,12 +203,14 @@ public class QTI21NewExportController extends FormBasicController {
 			String description = buildDescription();
 			String filename = FileUtils.normalizeFilename(title) + ".zip";
 			Date expirationDate = CalendarUtils.endOfDay(DateUtils.addDays(ureq.getRequestTimestamp(), 10));
+			List<ContextEntry> entries = getWindowControl().getBusinessControl().getEntries();
+			String url = BusinessControlFactory.getInstance().getAsAuthURIString(entries, true);
 	
 			QTI21ResultsExportTask task = new QTI21ResultsExportTask(resource, courseNode, identities.getIdentities(),
 					title, description, identities.isWithNonParticipants(), withPdfs, withEssayPdfs, withFlatPdfs,
 					getLocale());
 			
-			exportManager.startExport(task, title, description,
+			exportManager.startExport(task, title, description, url,
 					filename, ArchiveType.QTI21, expirationDate, false,
 					entry, courseNode.getIdent(), getIdentity());
 		} else {

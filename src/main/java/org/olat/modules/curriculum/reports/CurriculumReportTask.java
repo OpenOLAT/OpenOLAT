@@ -82,8 +82,7 @@ public class CurriculumReportTask extends AbstractReportTask {
 				? null : curriculumService.getCurriculum(new CurriculumRefImpl(curriculumKey));
 		CurriculumElement curriculumElement = curriculumElementKey == null
 				? null : curriculumService.getCurriculumElement(new CurriculumElementRefImpl(curriculumElementKey));
-		
-		ReportContent content = curriculumTemplate.generateReport(curriculum, curriculumElement, doer, parameters, locale, output);
+		ReportContent content = curriculumTemplate.generateReport(curriculum, curriculumElement, doer, parameters, locale, output, metadata.getUrl());
 		addRelations(metadata, curriculum, curriculumElement, content);
 	}
 	

@@ -90,8 +90,10 @@ public class ExportMetadataImpl implements ExportMetadata, Persistable {
 	private String filename;
 	@Column(name="e_file_path", nullable=true, insertable=true, updatable=true)
 	private String filePath;
-
 	
+	@Column(name="e_url", nullable=true, insertable=true, updatable=true)
+	private String url;
+
 	@Column(name="e_only_administrators", nullable=true, insertable=true, updatable=true)
 	private boolean onlyAdministrators;
 	@Column(name="e_expiration_date", nullable=true, insertable=true, updatable=true)
@@ -195,6 +197,16 @@ public class ExportMetadataImpl implements ExportMetadata, Persistable {
 	@Override
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	@Override
+	public String getUrl() {
+		return url;
+	}
+
+	@Override
+	public void setUrl(String url) {
+		this.url = url;
 	}
 
 	@Override

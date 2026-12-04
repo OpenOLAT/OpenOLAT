@@ -20,10 +20,13 @@
 package org.olat.course.nodes.ms;
 
 import java.util.Date;
+import java.util.List;
 
 import org.olat.core.commons.services.export.ArchiveType;
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.control.WindowControl;
+import org.olat.core.id.context.BusinessControlFactory;
+import org.olat.core.id.context.ContextEntry;
 import org.olat.course.assessment.ui.tool.AssessmentExportController;
 import org.olat.course.assessment.ui.tool.IdentitiesList;
 import org.olat.course.nodes.CourseNode;
@@ -55,10 +58,13 @@ public class MSAssessmentExportController extends AssessmentExportController {
 	@Override
 	protected void doStartExport(OLATResource resource, RepositoryEntry entry, String title, String description,
 			String filename, Date expirationDate, boolean withPdfs) {
+
+		List<ContextEntry> entries = getWindowControl().getBusinessControl().getEntries();
+		String url = BusinessControlFactory.getInstance().getAsAuthURIString(entries, true);
 		MSAssessmentExportTask task = new MSAssessmentExportTask(resource, courseNode, identities, title, description,
 				withPdfs, getLocale(), evaluationFormProvider);
 		
-		exportManager.startExport(task, title, description, filename, archiveType, expirationDate, false, entry,
+		exportManager.startExport(task, title, description, url, filename, archiveType, expirationDate, false, entry,
 				courseNode.getIdent(), getIdentity());
 	}
 

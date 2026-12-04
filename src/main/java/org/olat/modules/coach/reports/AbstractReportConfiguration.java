@@ -23,10 +23,13 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+import org.olat.core.CoreSpringFactory;
 import org.olat.core.gui.translator.Translator;
+import org.olat.core.helpers.Settings;
 import org.olat.core.id.Identity;
 import org.olat.core.logging.Tracing;
 import org.olat.core.util.Formatter;
@@ -36,6 +39,7 @@ import org.olat.core.util.openxml.OpenXMLWorkbook;
 import org.olat.core.util.openxml.OpenXMLWorksheet;
 import org.olat.core.util.openxml.OpenXMLWorksheet.Row;
 import org.olat.core.util.vfs.LocalFileImpl;
+import org.olat.user.UserManager;
 import org.olat.user.propertyhandlers.UserPropertyHandler;
 import org.springframework.beans.factory.BeanNameAware;
 import org.apache.logging.log4j.Logger;
@@ -140,7 +144,7 @@ public abstract class AbstractReportConfiguration implements ReportConfiguration
 	}
 
 	@Override
-	public void generateReport(Identity coach, ReportParameters params, Locale locale, LocalFileImpl output) {
+	public void generateReport(Identity coach, ReportParameters params, Locale locale, LocalFileImpl output, String url) {
 		List<UserPropertyHandler> userPropertyHandlers = getUserPropertyHandlers();
 		List<String> worksheetNames = Arrays.asList("", getMetadataSheetName(locale));
 		try (OutputStream out = new FileOutputStream(output.getBasefile());
@@ -149,7 +153,7 @@ public abstract class AbstractReportConfiguration implements ReportConfiguration
 			sheet.setHeaderRows(1);
 			generateHeader(sheet, userPropertyHandlers, locale);
 			generateData(workbook, coach, params, sheet, userPropertyHandlers, locale);
-			generateCoachingMetadataSheet(workbook, params, locale);
+			generateCoachingMetadataSheet(workbook, params, url, coach, locale);
 		} catch (IOException e) {
 			throw new ReportGenerationException("Unable to generate export", e);
 		}
@@ -178,9 +182,10 @@ public abstract class AbstractReportConfiguration implements ReportConfiguration
 	 * @param params The parameters of the report
 	 * @param locale The locale
 	 */
-	protected void generateCoachingMetadataSheet(OpenXMLWorkbook workbook, ReportParameters params, Locale locale) {
+	protected void generateCoachingMetadataSheet(OpenXMLWorkbook workbook, ReportParameters params,
+			String url, Identity coach, Locale locale) {
 		String exportSource = getTranslator(locale).translate("report.metadata.export.source.coaching");
-		generateMetadataSheet(workbook, exportSource, null, params, locale);
+		generateMetadataSheet(workbook, exportSource, null, params, url, coach, locale);
 	}
 	
 	/**
@@ -194,10 +199,27 @@ public abstract class AbstractReportConfiguration implements ReportConfiguration
 	 * @param locale The locale
 	 */
 	protected void generateMetadataSheet(OpenXMLWorkbook workbook, String exportSource, String productImplementation,
-			ReportParameters params, Locale locale) {
+			ReportParameters params, String url, Identity coach, Locale locale) {
 		Translator translator = getTranslator(locale);
 		ReportParametersFormatter parametersFormatter = new ReportParametersFormatter(locale);
 		OpenXMLWorksheet sheet = workbook.nextWorksheet();
+		
+		if(StringHelper.containsNonWhitespace(url)) {
+			addMetadataRow(workbook, sheet, translator.translate("report.metadata.export.url"), url);
+		}
+		addMetadataRow(workbook, sheet, translator.translate("report.metadata.export.version"),
+				Settings.getVersion());
+		addMetadataRow(workbook, sheet, translator.translate("report.metadata.export.language"),
+				translator.getLocale().getDisplayLanguage());
+		
+		Row row = sheet.newRow();
+		row.addCell(0, translator.translate("report.metadata.export.date"), workbook.getStyles().getHeaderStyle());
+		row.addCell(1, new Date(), workbook.getStyles().getDateTimeStyle());
+
+		if(coach != null) {
+			String doerFullname = CoreSpringFactory.getImpl(UserManager.class).getUserDisplayName(coach);
+			addMetadataRow(workbook, sheet, translator.translate("report.metadata.export.by"), doerFullname);
+		}
 		
 		addMetadataRow(workbook, sheet, translator.translate("report.metadata.export.source"), exportSource);
 		if (StringHelper.containsNonWhitespace(productImplementation)) {

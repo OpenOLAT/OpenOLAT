@@ -60,7 +60,7 @@ public class ExportMetadataDAOTest extends OlatTestCase {
 	@Test
 	public void createMetadata() {
 		String title = "Some meta export";
-		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, null, null, false,
+		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, null, null, null, false,
 				null, null, null, null, null);
 		dbInstance.commit();
 		
@@ -75,7 +75,7 @@ public class ExportMetadataDAOTest extends OlatTestCase {
 	public void getMetadataByKey() {
 		String title = "Some meta export";
 		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("Metadata-owner");
-		ExportMetadata metadata = exportMetadataDao.createMetadata(title, "My description", "log.txt", ArchiveType.PARTIAL, null, false,
+		ExportMetadata metadata = exportMetadataDao.createMetadata(title, "My description", "https://www.frentix.com", "log.txt", ArchiveType.PARTIAL, null, false,
 				null, null, null, id, null);
 		dbInstance.commitAndCloseSession();
 		
@@ -99,7 +99,7 @@ public class ExportMetadataDAOTest extends OlatTestCase {
 		String title = "Some expired export";
 		
 		Date expirationDate = DateUtils.addDays(now, -2);
-		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, null, expirationDate, false,
+		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, null, null, expirationDate, false,
 				null, null, null, null, null);
 		dbInstance.commit();
 		
@@ -112,7 +112,7 @@ public class ExportMetadataDAOTest extends OlatTestCase {
 	public void metadataInUse() {
 		// Create an export with a VFS metadata
 		String rnd = random();
-		ExportMetadata metadata = exportMetadataDao.createMetadata("Export rnd", null, null, ArchiveType.COMPLETE, null, true,
+		ExportMetadata metadata = exportMetadataDao.createMetadata("Export rnd", null, null, null, ArchiveType.COMPLETE, null, true,
 				null, null, "", null, null);
 		VFSMetadata vfsMetadata = vfsMetadataDAO.createMetadata(random(), "relPath", "file.name", new Date(), 1000l, false, "file://" + rnd, "file", null);
 		metadata.setMetadata(vfsMetadata);
@@ -130,7 +130,7 @@ public class ExportMetadataDAOTest extends OlatTestCase {
 		String title = "Some meta export";
 		String resSubPath = UUID.randomUUID().toString();
 		Date expirationDate = DateUtils.addDays(new Date(), 7);
-		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, ArchiveType.COMPLETE, expirationDate, true, null, null, resSubPath, id, null);
+		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, null, ArchiveType.COMPLETE, expirationDate, true, null, null, resSubPath, id, null);
 		dbInstance.commit();
 		
 		SearchExportMetadataParameters params = new SearchExportMetadataParameters(null, resSubPath, List.of(ArchiveType.COMPLETE, ArchiveType.PARTIAL));
@@ -146,7 +146,7 @@ public class ExportMetadataDAOTest extends OlatTestCase {
 		String title = "Some meta export";
 		String resSubPath = UUID.randomUUID().toString();
 		Date expirationDate = DateUtils.addDays(new Date(), 7);
-		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, ArchiveType.COMPLETE, expirationDate, true, null, null, resSubPath, id, null);
+		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, null, ArchiveType.COMPLETE, expirationDate, true, null, null, resSubPath, id, null);
 		dbInstance.commit();
 		
 		SearchExportMetadataParameters params = new SearchExportMetadataParameters(null, null, List.of(ArchiveType.COMPLETE, ArchiveType.PARTIAL));
@@ -166,11 +166,11 @@ public class ExportMetadataDAOTest extends OlatTestCase {
 		String resSubPath = UUID.randomUUID().toString();
 		Date expirationDate = DateUtils.addDays(new Date(), 7);
 		
-		ExportMetadata metadataOnlyAdmins = exportMetadataDao.createMetadata("Export only admins", null, null, ArchiveType.COMPLETE, expirationDate, true,
+		ExportMetadata metadataOnlyAdmins = exportMetadataDao.createMetadata("Export only admins", null, null, null, ArchiveType.COMPLETE, expirationDate, true,
 				entry, resource, resSubPath, id, null);
-		ExportMetadata myMetadataForAll = exportMetadataDao.createMetadata("Export for all", null, null, ArchiveType.COMPLETE, expirationDate, false,
+		ExportMetadata myMetadataForAll = exportMetadataDao.createMetadata("Export for all", null, null, null, ArchiveType.COMPLETE, expirationDate, false,
 				entry, resource, resSubPath, id, null);
-		ExportMetadata metadataNoEntry = exportMetadataDao.createMetadata("Export for all", null, null, ArchiveType.COMPLETE, expirationDate, false,
+		ExportMetadata metadataNoEntry = exportMetadataDao.createMetadata("Export for all", null, null, null, ArchiveType.COMPLETE, expirationDate, false,
 				null, null, resSubPath, id, null);
 		dbInstance.commit();
 		

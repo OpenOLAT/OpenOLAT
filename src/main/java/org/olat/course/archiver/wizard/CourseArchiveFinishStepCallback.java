@@ -75,7 +75,7 @@ public class CourseArchiveFinishStepCallback implements StepRunnerCallback {
 			description = CourseArchiveExportTask.getDescription(options, archiveContext.getCourseEntry(), ureq.getLocale());
 		}
 
-		exportManager.startExport(task, options.getTitle(), description, options.getFilename(),
+		exportManager.startExport(task, options.getTitle(), description, null, options.getFilename(),
 				options.getArchiveType(), expirationDate, options.isOnlyAdministrators(),
 				courseEntry, CourseArchiveListController.COURSE_ARCHIVE_SUB_IDENT, ureq.getIdentity());
 		return StepsMainRunController.DONE_MODIFIED;

@@ -108,7 +108,7 @@ public class ExportManagerTest extends OlatTestCase {
 		LittleTask task = new LittleTask();
 		String subIdent = "task-two";
 		RepositoryEntry entry = JunitTestHelper.createAndPersistRepositoryEntry();
-		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, ArchiveType.COMPLETE,
+		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, null, ArchiveType.COMPLETE,
 				null, false, entry, subIdent, id);
 		dbInstance.commit();
 		
@@ -128,7 +128,7 @@ public class ExportManagerTest extends OlatTestCase {
 		LittleTask task = new LittleTask();
 		String subIdent = "task-two";
 		RepositoryEntry entry = JunitTestHelper.createAndPersistRepositoryEntry();
-		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, ArchiveType.COMPLETE,
+		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, null, ArchiveType.COMPLETE,
 				null, false, entry, subIdent, id);
 		dbInstance.commit();
 
@@ -144,7 +144,7 @@ public class ExportManagerTest extends OlatTestCase {
 		LittleTask task = new LittleTask();
 		String subIdent = "task-two";
 		RepositoryEntry entry = JunitTestHelper.createAndPersistRepositoryEntry();
-		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, ArchiveType.COMPLETE,
+		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, null, ArchiveType.COMPLETE,
 				null, false, entry, subIdent, id);
 		Organisation organisation = organisationService.createOrganisation("Export -1", "EXP-1", null, null, null, id);
 		dbInstance.commit();
@@ -169,7 +169,7 @@ public class ExportManagerTest extends OlatTestCase {
 		LittleTask task = new LittleTask();
 		String subIdent = "task-cur-two";
 		Curriculum curriculum = curriculumService.createCurriculum("Task", "TASK-1", null, false, null, null);
-		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, ArchiveType.COMPLETE,
+		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, null, ArchiveType.COMPLETE,
 				null, false, (OLATResource)null, subIdent, id);
 		dbInstance.commit();
 		
@@ -198,7 +198,7 @@ public class ExportManagerTest extends OlatTestCase {
 		CurriculumElement element2 = curriculumService.createCurriculumElement("Task 2.2", "Task 2.2",
 				CurriculumElementStatus.active, null, null, null, null, null, null, null, curriculum);
 	
-		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, ArchiveType.COMPLETE,
+		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", "https://www.openolat.com", null, ArchiveType.COMPLETE,
 				null, false, (OLATResource)null, subIdent, id);
 		dbInstance.commit();
 		
@@ -225,7 +225,7 @@ public class ExportManagerTest extends OlatTestCase {
 		
 		String subIdent = "task-search-curl-one";
 		LittleTask task = new LittleTask();
-		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, ArchiveType.CURRICULUM,
+		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, null, ArchiveType.CURRICULUM,
 				null, false, (OLATResource)null, subIdent, id);
 		metadata = exportManager.addMetadataCurriculums(metadata, List.of(curriculum1));
 		dbInstance.commit();
@@ -254,7 +254,7 @@ public class ExportManagerTest extends OlatTestCase {
 		
 		String subIdent = "task-search-curl-one";
 		LittleTask task = new LittleTask();
-		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, ArchiveType.CURRICULUM,
+		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, null, ArchiveType.CURRICULUM,
 				null, false, (OLATResource)null, subIdent, id);
 		metadata = exportManager.addMetadataCurriculums(metadata, List.of(curriculum1, curriculum2));
 		dbInstance.commit();
@@ -285,7 +285,7 @@ public class ExportManagerTest extends OlatTestCase {
 		LittleTask task = new LittleTask();
 		String subIdent = "task-two";
 		RepositoryEntry entry = JunitTestHelper.createAndPersistRepositoryEntry();
-		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, ArchiveType.COMPLETE,
+		ExportMetadata metadata = exportManager.startExport(task, "New archive", "Brand new one", null, null, ArchiveType.COMPLETE,
 				null, false, entry, subIdent, id);
 		dbInstance.commit();
 		

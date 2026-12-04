@@ -369,7 +369,7 @@ public class PersistentTaskDAOTest extends OlatTestCase  {
 		
 		String taskName = UUID.randomUUID().toString();
 		PersistentTask task = persistentTaskDao.createTask(taskName, new DummyTask(), creator, re.getOlatResource(), "test", null);
-		ExportMetadata metadata = exportMetadataDao.createMetadata(taskName, null, null, ArchiveType.PARTIAL, null, false,
+		ExportMetadata metadata = exportMetadataDao.createMetadata(taskName, null, null, null, ArchiveType.PARTIAL, null, false,
 				re, resource, "some-id", creator, task);
 		dbInstance.commitAndCloseSession();
 		Assert.assertNotNull(task);

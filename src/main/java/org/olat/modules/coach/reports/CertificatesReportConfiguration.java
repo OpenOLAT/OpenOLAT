@@ -94,7 +94,7 @@ public class CertificatesReportConfiguration extends TimeBoundReportConfiguratio
 	}
 
 	@Override
-	public void generateReport(Identity identity, ReportParameters params, Locale locale, LocalFileImpl output) {
+	public void generateReport(Identity identity, ReportParameters params, Locale locale, LocalFileImpl output, String url) {
 		Translator translator = getTranslator(locale);
 		Formatter formatter = Formatter.getInstance(locale);
 		CurriculumModule curriculumModule = CoreSpringFactory.getImpl(CurriculumModule.class);
@@ -130,7 +130,7 @@ public class CertificatesReportConfiguration extends TimeBoundReportConfiguratio
 				generateCurriculaData(curriculaWorksheet, certificates, userPropertyHandlers, formatter, 
 						courseToCurriculumElements, translator);
 			}
-			generateCoachingMetadataSheet(workbook, params, locale);
+			generateCoachingMetadataSheet(workbook, params, url, identity, locale);
 		} catch (IOException e) {
 			throw new ReportGenerationException("Unable to generate export", e);
 		}

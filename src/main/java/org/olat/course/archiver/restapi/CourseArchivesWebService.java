@@ -165,7 +165,7 @@ public class CourseArchivesWebService extends ExportArchivesWebService {
 
 		Date expirationDate = CalendarUtils.endOfDay(DateUtils.addDays(ureq.getRequestTimestamp(), courseModule.getCourseArchiveRetention()));
 
-		ExportMetadata metadata = exportManager.startExport(task, options.getTitle(), null, options.getFilename(),
+		ExportMetadata metadata = exportManager.startExport(task, options.getTitle(), null, null, options.getFilename(),
 				ArchiveType.COMPLETE, expirationDate, options.isOnlyAdministrators(),
 				entry, CourseArchiveListController.COURSE_ARCHIVE_SUB_IDENT, ureq.getIdentity());
 		

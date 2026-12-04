@@ -36,7 +36,7 @@ import org.olat.modules.coach.reports.ReportParameters;
 public interface CurriculumReportConfiguration extends ReportConfiguration {
 
 	ReportContent generateReport(Curriculum curriculum, CurriculumElement curriculumElement, Identity doer,
-			ReportParameters params, Locale locale, VFSLeaf file);
+			ReportParameters params, Locale locale, VFSLeaf file, String url);
 	
 	record ReportContent(List<Curriculum> curriculums, List<CurriculumElement> curriculumElements) {
 		//

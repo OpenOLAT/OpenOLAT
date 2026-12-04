@@ -133,7 +133,7 @@ public class CoachingReportTaskTest extends OlatTestCase {
 		String fileName = "Report_" + templateId + "_" + System.nanoTime() + ".xlsx";
 		Date expirationDate = DateUtils.addDays(new Date(), AbstractReportTask.RETENTION_DAYS);
 		CoachingReportTask task = new CoachingReportTask("Report", coach, Locale.ENGLISH, templateId, params);
-		ExportMetadata metadata = exportManager.startExport(task, "Report", "Description", fileName, ArchiveType.COACHING,
+		ExportMetadata metadata = exportManager.startExport(task, "Report", "Description", null, fileName, ArchiveType.COACHING,
 				expirationDate, false, COACHING_REPORT_IDENT, coach);
 		dbInstance.commitAndCloseSession();
 		return metadata;

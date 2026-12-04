@@ -76,7 +76,7 @@ public class AbsencesReportConfiguration extends TimeBoundReportConfiguration {
 	}
 
 	@Override
-	public void generateReport(Identity coach, ReportParameters params, Locale locale, LocalFileImpl output) {
+	public void generateReport(Identity coach, ReportParameters params, Locale locale, LocalFileImpl output, String url) {
 		Translator translator = getTranslator(locale);
 
 		List<String> worksheetNames = new ArrayList<>();
@@ -102,7 +102,7 @@ public class AbsencesReportConfiguration extends TimeBoundReportConfiguration {
 			generateCoursesData(coursesWorksheet, userPropertyHandlers, statistics, workbook,
 					countAuthorizedAbsenceAsAttendant, countDispenseAsAttendant);
 			
-			generateCoachingMetadataSheet(workbook, params, locale);
+			generateCoachingMetadataSheet(workbook, params, url, coach, locale);
 		} catch (IOException e) {
 			throw new ReportGenerationException("Unable to generate export", e);
 		}

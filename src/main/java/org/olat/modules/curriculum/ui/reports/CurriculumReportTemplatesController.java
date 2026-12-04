@@ -28,6 +28,8 @@ import org.olat.core.commons.services.export.ExportMetadata;
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.control.Event;
 import org.olat.core.gui.control.WindowControl;
+import org.olat.core.id.context.BusinessControlFactory;
+import org.olat.core.id.context.ContextEntry;
 import org.olat.core.util.DateUtils;
 import org.olat.core.util.Formatter;
 import org.olat.core.util.StringHelper;
@@ -87,6 +89,8 @@ public class CurriculumReportTemplatesController extends ReportTemplatesControll
 		ReportParametersFormatter parametersFormatter = new ReportParametersFormatter(getLocale());
 		String title = parametersFormatter.formatTitle(name, params, now);
 		String description = parametersFormatter.formatDescription(config, params, now);
+		List<ContextEntry> entries = getWindowControl().getBusinessControl().getEntries();
+		String url = BusinessControlFactory.getInstance().getAsAuthURIString(entries, true);
 		
 		OLATResource resource = null;
 		if(curriculumElement != null) {
@@ -95,7 +99,7 @@ public class CurriculumReportTemplatesController extends ReportTemplatesControll
 		Date expirationDate = DateUtils.addDays(now, AbstractReportTask.RETENTION_DAYS);
 		CurriculumReportTask task = new CurriculumReportTask(title, curriculum, curriculumElement, getIdentity(), getLocale(),
 				config.getId(), params);
-		ExportMetadata metadata = exportManager.startExport(task, title, description, fileName,
+		ExportMetadata metadata = exportManager.startExport(task, title, description, url, fileName,
 				type, expirationDate, false, resource, CurriculumReportsListController.CURRICULUM_REPORT_IDENT, getIdentity());
 		
 		if(curriculum != null) {

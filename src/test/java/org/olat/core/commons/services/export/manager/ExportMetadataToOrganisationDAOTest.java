@@ -56,7 +56,7 @@ public class ExportMetadataToOrganisationDAOTest extends OlatTestCase {
 		Organisation organisation = organisationService.createOrganisation("Metadata - 1", "MD-1", null, null, null, actor);
 
 		String title = "Some meta export relations";
-		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, ArchiveType.NONE, null, false,
+		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, null, ArchiveType.NONE, null, false,
 				null, null, null, actor, null);
 		dbInstance.commit();
 		
@@ -78,7 +78,7 @@ public class ExportMetadataToOrganisationDAOTest extends OlatTestCase {
 		Organisation organisation = organisationService.createOrganisation("Metadata - 2", "MD-2", null, null, null, actor);
 
 		String title = "To be deleted";
-		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, ArchiveType.NONE, null, false,
+		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, null, ArchiveType.NONE, null, false,
 				null, null, null, actor, null);
 		dbInstance.commit();
 		

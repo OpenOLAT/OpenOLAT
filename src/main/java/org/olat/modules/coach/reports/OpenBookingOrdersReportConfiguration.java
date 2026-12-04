@@ -119,7 +119,7 @@ public class OpenBookingOrdersReportConfiguration extends AbstractBookingReportC
 	}
 	
 	@Override
-	public void generateReport(Identity coach, ReportParameters params, Locale locale, LocalFileImpl output) {
+	public void generateReport(Identity coach, ReportParameters params, Locale locale, LocalFileImpl output, String url) {
 		List<UserPropertyHandler> userPropertyHandlers = getUserPropertyHandlers();
 		
 		Translator translator = getTranslator(locale);
@@ -154,7 +154,7 @@ public class OpenBookingOrdersReportConfiguration extends AbstractBookingReportC
 				}
 			}
 			
-			generateCoachingMetadataSheet(workbook, params, locale);
+			generateCoachingMetadataSheet(workbook, params, url, coach, locale);
 		} catch (IOException e) {
 			throw new ReportGenerationException("Unable to generate export", e);
 		}

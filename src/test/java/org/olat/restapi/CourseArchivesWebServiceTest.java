@@ -269,7 +269,7 @@ public class CourseArchivesWebServiceTest extends OlatRestTestCase {
 			out.write("Archive".getBytes(StandardCharsets.UTF_8));
 		}
 		
-		ExportMetadata metadata = exportMetadataDao.createMetadata("Archive", null, "archive.zip", ArchiveType.COMPLETE,
+		ExportMetadata metadata = exportMetadataDao.createMetadata("Archive", null, "https://www.openolat.com", "archive.zip", ArchiveType.COMPLETE,
 				DateUtils.addDays(new Date(), 7), onlyAdministrators, courseEntry, courseEntry.getOlatResource(),
 				CourseArchiveListController.COURSE_ARCHIVE_SUB_IDENT, creator.getIdentity(), null);
 		metadata.setFilePath(dir + "/archive.zip");

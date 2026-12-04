@@ -103,7 +103,7 @@ public interface ReportConfiguration {
 	 * @param locale The locale to use for localized/translated text.
 	 * @param output The target file to store the output to.
 	 */
-	void generateReport(Identity identity, ReportParameters params, Locale locale, LocalFileImpl output);
+	void generateReport(Identity identity, ReportParameters params, Locale locale, LocalFileImpl output, String url);
 
 	/**
 	 * Provide a number to be used as a sorting order. This is used to display report configurations in an ordered

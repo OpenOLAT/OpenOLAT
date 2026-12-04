@@ -56,7 +56,7 @@ public class ExportMetadataToCurriculumElementDAOTest extends OlatTestCase {
 		Curriculum curriculum = curriculumService.createCurriculum("MD-1", "METADATA 1", null, false, null, null);
 		
 		String title = "Some meta export relations";
-		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, ArchiveType.CURRICULUM, null, false,
+		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, null, ArchiveType.CURRICULUM, null, false,
 				null, null, null, actor, null);
 		dbInstance.commit();
 		
@@ -80,7 +80,7 @@ public class ExportMetadataToCurriculumElementDAOTest extends OlatTestCase {
 		Curriculum curriculum = curriculumService.createCurriculum("MD-2", "METADATA 2", null, false, null, null);
 		
 		String title = "Will be deleted soon";
-		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, ArchiveType.CURRICULUM, null, false,
+		ExportMetadata metadata = exportMetadataDao.createMetadata(title, null, null, null, ArchiveType.CURRICULUM, null, false,
 				null, null, null, actor, null);
 		dbInstance.commit();
 		

@@ -229,6 +229,7 @@ public class ReportParametersController extends FormBasicController {
 
 		changedSinceEl = uifactory.addDateChooser("report.params.changed.since", null, restrictionsSection);
 		changedSinceEl.setElementCssClass("o_sel_report_params_changed_since");
+		changedSinceEl.setFormLayout("vertical");
 		String hint = template.getParametersText(ReportParametersText.changedSinceHint, getLocale());
 		if(StringHelper.containsNonWhitespace(hint)) {
 			changedSinceEl.setExampleKey("noTransOnlyParam", new String[] { hint });

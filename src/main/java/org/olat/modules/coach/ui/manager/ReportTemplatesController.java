@@ -51,6 +51,8 @@ import org.olat.core.gui.control.Event;
 import org.olat.core.gui.control.WindowControl;
 import org.olat.core.gui.control.generic.closablewrapper.CloseableModalController;
 import org.olat.core.gui.translator.Translator;
+import org.olat.core.id.context.BusinessControlFactory;
+import org.olat.core.id.context.ContextEntry;
 import org.olat.core.util.DateUtils;
 import org.olat.core.util.Formatter;
 import org.olat.core.util.StringHelper;
@@ -269,8 +271,10 @@ public class ReportTemplatesController extends FormBasicController {
 		String title = parametersFormatter.formatTitle(name, params, now);
 		String description = parametersFormatter.formatDescription(config, params, now);
 		Date expirationDate = DateUtils.addDays(now, AbstractReportTask.RETENTION_DAYS);
+		List<ContextEntry> entries = getWindowControl().getBusinessControl().getEntries();
+		String url = BusinessControlFactory.getInstance().getAsAuthURIString(entries, true);
 		CoachingReportTask task = new CoachingReportTask(title, getIdentity(), getLocale(), config.getId(), params);
-		exportManager.startExport(task, title, description, fileName, ArchiveType.COACHING, 
+		exportManager.startExport(task, title, description, url, fileName, ArchiveType.COACHING, 
 				expirationDate, false, COACHING_REPORT_IDENT, getIdentity());
 
 		fireEvent(ureq, Event.DONE_EVENT);

@@ -56,6 +56,6 @@ public class CoachingReportTask extends AbstractReportTask {
 	@Override
 	protected void generateReport(ReportConfiguration template, Identity doer, ReportParameters parameters,
 			Locale locale, VFSLeaf output, ExportMetadata metadata) {
-		template.generateReport(doer, parameters, locale, (LocalFileImpl)output);
+		template.generateReport(doer, parameters, locale, (LocalFileImpl)output, metadata.getUrl());
 	}
 }

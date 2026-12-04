@@ -370,7 +370,7 @@ public class AccountingReportConfiguration extends AbstractBookingReportConfigur
 
 	@Override
 	public ReportContent generateReport(Curriculum curriculum, CurriculumElement curriculumElement,
-										Identity doer, ReportParameters params, Locale locale, VFSLeaf file) {
+										Identity doer, ReportParameters params, Locale locale, VFSLeaf file, String url) {
 		final CurriculumService curriculumService = CoreSpringFactory.getImpl(CurriculumService.class);
 
 		Set<CurriculumRef> curriculums = new HashSet<>();
@@ -388,7 +388,7 @@ public class AccountingReportConfiguration extends AbstractBookingReportConfigur
 			}
 			applyParameters(searchParams, params);
 			ReportMetadata metadata = new ReportMetadata(formatProductImplementation(curriculum, curriculumElement), params);
-			generateReport(searchParams, curriculums, implementations, metadata, locale, out);
+			generateReport(doer, searchParams, curriculums, implementations, metadata, url, locale, out);
 		} catch (IOException e) {
 			throw new ReportGenerationException("Unable to generate export", e);
 		}
@@ -405,11 +405,11 @@ public class AccountingReportConfiguration extends AbstractBookingReportConfigur
 	/**
 	 * Generates the report without the worksheet of the additional information.
 	 */
-	public void generateReport(CurriculumAccountingSearchParams searchParams,
+	public void generateReport(Identity doer, CurriculumAccountingSearchParams searchParams,
 							   Set<CurriculumRef> curriculumsInReport, Set<CurriculumElementRef> implementationsInReport,
-							   Locale locale, OutputStream out) {
+							   Locale locale, OutputStream out, String url) {
 		try {
-			generateReport(searchParams, curriculumsInReport, implementationsInReport, null, locale, out);
+			generateReport(doer, searchParams, curriculumsInReport, implementationsInReport, null, url, locale, out);
 		} catch (IOException e) {
 			log.error("Unable to generate export", e);
 		}
@@ -418,9 +418,9 @@ public class AccountingReportConfiguration extends AbstractBookingReportConfigur
 	/**
 	 * @param metadata The additional information of the report or null to generate the report without its worksheet
 	 */
-	private void generateReport(CurriculumAccountingSearchParams searchParams,
+	private void generateReport(Identity doer, CurriculumAccountingSearchParams searchParams,
 							   Set<CurriculumRef> curriculumsInReport, Set<CurriculumElementRef> implementationsInReport,
-							   ReportMetadata metadata, Locale locale, OutputStream out) throws IOException {
+							   ReportMetadata metadata, String url, Locale locale, OutputStream out) throws IOException {
 		final CurriculumAccountingDAO curriculumAccountingDao = CoreSpringFactory.getImpl(CurriculumAccountingDAO.class);
 		boolean customerNumberEnabled = CoreSpringFactory.getImpl(OrganisationModule.class).isCustomerNumberEnabled();
 		Translator translator = getTranslator(locale);
@@ -483,7 +483,7 @@ public class AccountingReportConfiguration extends AbstractBookingReportConfigur
 			
 			if(metadata != null) {
 				String exportSource = translator.translate("report.metadata.export.source.course.planner");
-				generateMetadataSheet(workbook, exportSource, metadata.productImplementation(), metadata.params(), locale);
+				generateMetadataSheet(workbook, exportSource, metadata.productImplementation(), metadata.params(), url, doer, locale);
 			}
 		}
 	}

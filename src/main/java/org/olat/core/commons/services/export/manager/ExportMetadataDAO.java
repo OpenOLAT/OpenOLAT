@@ -62,7 +62,7 @@ public class ExportMetadataDAO {
 	@Autowired
 	private DB dbInstance;
 	
-	public ExportMetadata createMetadata(String title, String description,
+	public ExportMetadata createMetadata(String title, String description, String url,
 			String filename, ArchiveType type, Date expirationDate, boolean onlyAdministrators,
 			RepositoryEntry entry, OLATResource resource, String resSubPath, Identity creator, PersistentTask task) {
 		ExportMetadataImpl metadata = new ExportMetadataImpl();
@@ -74,6 +74,7 @@ public class ExportMetadataDAO {
 			description = Formatter.truncate(description, 3950);
 		}
 		metadata.setDescription(description);
+		metadata.setUrl(url);
 		metadata.setFilename(filename);
 		metadata.setArchiveType(type);
 		metadata.setExpirationDate(expirationDate);
