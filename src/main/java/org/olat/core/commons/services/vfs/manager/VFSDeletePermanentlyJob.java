@@ -21,12 +21,12 @@ package org.olat.core.commons.services.vfs.manager;
 
 import java.util.Date;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.commons.services.vfs.VFSRepositoryModule;
 import org.olat.core.util.DateUtils;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -36,11 +36,15 @@ import org.quartz.JobExecutionException;
  */
 public class VFSDeletePermanentlyJob extends JobWithDB {
 	
+	@Autowired
+	private VFSRepositoryModule vfsRepositoryModule;
+	@Autowired
+	private VFSRepositoryServiceImpl repositoryService;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		int trashRetentionDays = CoreSpringFactory.getImpl(VFSRepositoryModule.class).getTrashRetentionDays();
+		int trashRetentionDays = vfsRepositoryModule.getTrashRetentionDays();
 		if (trashRetentionDays >= 0) {
-			VFSRepositoryServiceImpl repositoryService = CoreSpringFactory.getImpl(VFSRepositoryServiceImpl.class);
 			Date deletionDateBefore = DateUtils.addDays(new Date(), -trashRetentionDays);
 			repositoryService.deleteRetentionExceededPermanently(deletionDateBefore);
 		}

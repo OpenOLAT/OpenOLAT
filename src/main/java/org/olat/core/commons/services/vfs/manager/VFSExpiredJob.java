@@ -19,11 +19,11 @@
  */
 package org.olat.core.commons.services.vfs.manager;
 
-import org.olat.core.CoreSpringFactory;
-import org.olat.core.commons.persistence.DBFactory;
+import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -33,11 +33,15 @@ import org.quartz.JobExecutionException;
  */
 public class VFSExpiredJob extends JobWithDB {
 	
+	@Autowired
+	private DB dbInstance;
+	@Autowired
+	private VFSRepositoryServiceImpl repositoryService;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		VFSRepositoryServiceImpl repositoryService = CoreSpringFactory.getImpl(VFSRepositoryServiceImpl.class);
 		repositoryService.deleteExpiredFiles();
-		DBFactory.getInstance().commitAndCloseSession();
+		dbInstance.commitAndCloseSession();
 	}
 
 }

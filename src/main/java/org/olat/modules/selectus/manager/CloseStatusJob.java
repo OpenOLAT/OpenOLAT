@@ -24,8 +24,6 @@ import java.util.List;
 import java.util.Locale;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
-import org.olat.core.commons.persistence.DBFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.gui.translator.Translator;
 import org.olat.core.logging.Tracing;
@@ -44,6 +42,8 @@ import org.olat.modules.selectus.model.RecruitingAuditLog.Action;
 import org.olat.modules.selectus.model.RecruitingAuditLog.ActionTarget;
 import org.olat.modules.selectus.ui.PositionController;
 import org.olat.modules.selectus.ui.RecruitingHelper;
+import org.olat.core.commons.persistence.DB;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -60,6 +60,17 @@ import org.olat.modules.selectus.ui.RecruitingHelper;
 public class CloseStatusJob extends JobWithDB {
 	
 	private static final Logger log = Tracing.createLoggerFor(CloseStatusJob.class);
+
+	@Autowired
+	private DB dbInstance;
+	@Autowired
+	private AuditService auditService;
+	@Autowired
+	private RecruitingModule recruitingModule;
+	@Autowired
+	private RecruitingService recruitingService;
+	@Autowired
+	private CommitteeReminderSender committeeReminderSender;
 	
 	public CloseStatusJob() {
 		//make Spring happy
@@ -68,16 +79,13 @@ public class CloseStatusJob extends JobWithDB {
 	@Override
 	public void executeWithDB(JobExecutionContext execContext) throws JobExecutionException {
 		closePositionStatus();
-		CoreSpringFactory.getImpl(CommitteeReminderSender.class).sendCommitteeReminder();
+		committeeReminderSender.sendCommitteeReminder();
 	}
 	
 	private void closePositionStatus() {
 		try {
 			Date now = new Date();
 			
-			AuditService auditService = CoreSpringFactory.getImpl(AuditService.class);
-			RecruitingModule recruitingModule = CoreSpringFactory.getImpl(RecruitingModule.class);
-			RecruitingService recruitingService = CoreSpringFactory.getImpl(RecruitingService.class);
 			Translator translator = Util.createPackageTranslator(PositionController.class, I18nModule.getDefaultLocale());
 
 			Locale defaultPositionLocale = recruitingModule.getPositionDefaultLocale();
@@ -126,9 +134,9 @@ public class CloseStatusJob extends JobWithDB {
 			}
 		} catch (Exception e) {
 			log.error("Job change status of position has encounter an error: ", e);
-			DBFactory.getInstance().closeSession();
+			dbInstance.closeSession();
 		} finally {
-			DBFactory.getInstance().commitAndCloseSession();
+			dbInstance.commitAndCloseSession();
 		}
 	}
 }

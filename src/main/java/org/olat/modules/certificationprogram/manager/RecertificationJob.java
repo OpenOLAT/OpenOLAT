@@ -23,7 +23,6 @@ import java.util.Date;
 import java.util.List;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.id.Identity;
 import org.olat.core.logging.Tracing;
@@ -35,6 +34,7 @@ import org.olat.modules.certificationprogram.CertificationProgramStatusEnum;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -46,12 +46,14 @@ import org.quartz.JobExecutionException;
 public class RecertificationJob extends JobWithDB {
 
 	private static final Logger log = Tracing.createLoggerFor(RecertificationJob.class);
+
+	@Autowired
+	private CertificationCoordinator certificationCoordinator;
+	@Autowired
+	private CertificationProgramService certificationProgramService;
 	
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		CertificationProgramService certificationProgramService = CoreSpringFactory.getImpl(CertificationProgramService.class);
-		CertificationCoordinator certificationCoordinator = CoreSpringFactory.getImpl(CertificationCoordinator.class);
-		
 		log.info(Tracing.M_AUDIT, "Process certifications");
 
 		List<CertificationProgram> programs = certificationProgramService.getCertificationPrograms().stream()

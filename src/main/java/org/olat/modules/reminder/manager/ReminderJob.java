@@ -23,7 +23,6 @@ import java.util.Date;
 import java.util.List;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.olat.modules.reminder.Reminder;
@@ -33,6 +32,7 @@ import org.quartz.DisallowConcurrentExecution;
 import org.quartz.InterruptableJob;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -47,12 +47,15 @@ public class ReminderJob extends JobWithDB implements InterruptableJob {
 	
 	private boolean cancel = false;
 
+	@Autowired
+	private ReminderModule reminderModule;
+	@Autowired
+	private ReminderService reminderService;
+
 	@Override
 	public void executeWithDB(JobExecutionContext context)
 	throws JobExecutionException {
-		ReminderModule reminderModule = CoreSpringFactory.getImpl(ReminderModule.class);
 		if(reminderModule.isEnabled()) {
-			ReminderService reminderService = CoreSpringFactory.getImpl(ReminderService.class);
 			
 			log.info("Start sending reminders");
 			Date now = new Date();

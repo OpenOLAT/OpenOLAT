@@ -20,12 +20,12 @@
 package org.olat.course.assessment.manager;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -38,16 +38,20 @@ public class AssessmentModeAndInspectionNotificationJob extends JobWithDB {
 	
 	private static final Logger logger = Tracing.createLoggerFor(AssessmentModeAndInspectionNotificationJob.class);
 
+	@Autowired
+	private AssessmentInspectionServiceImpl inspectionService;
+	@Autowired
+	private AssessmentModeCoordinationServiceImpl assessmentModeCoordinationService;
+
 	@Override
 	public void executeWithDB(JobExecutionContext context)
 	throws JobExecutionException {
 		try {
-			CoreSpringFactory.getImpl(AssessmentModeCoordinationServiceImpl.class).beat();
+			assessmentModeCoordinationService.beat();
 		} catch (Exception e) {
 			logger.error("", e);
 		}
 		try {
-			AssessmentInspectionServiceImpl inspectionService = CoreSpringFactory.getImpl(AssessmentInspectionServiceImpl.class);
 			inspectionService.checkInspectionsToStart();
 			inspectionService.checkNoShowInspections();
 			inspectionService.checkInProgressInspections();	

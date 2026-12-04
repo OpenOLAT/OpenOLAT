@@ -26,8 +26,7 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.olat.core.CoreSpringFactory;
-import org.olat.core.commons.persistence.DBFactory;
+import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.commons.services.vfs.VFSMetadata;
 import org.olat.core.commons.services.vfs.VFSTranscodingService;
@@ -42,6 +41,7 @@ import org.apache.logging.log4j.Logger;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Initial date: 2022-09-30<br>
@@ -53,18 +53,17 @@ public class VFSTranscodingJob extends JobWithDB {
 
 	private static final Logger log = Tracing.createLoggerFor(VFSTranscodingJob.class);
 
+	@Autowired
+	private DB dbInstance;
+	@Autowired
+	private VFSTranscodingService transcodingService;
+
 	@Override
 	public void executeWithDB(JobExecutionContext context) throws JobExecutionException {
 		doExecute();
 	}
 
 	private void doExecute() {
-		VFSTranscodingService transcodingService = CoreSpringFactory.getImpl(VFSTranscodingService.class);
-		if (transcodingService == null) {
-			log.error("VFSTranscodingService is null");
-			return;
-		}
-
 		if (!transcodingService.isConversionJobEnabled()) {
 			log.debug("Skipping execution of VFS file conversion job.");
 			return;
@@ -99,11 +98,6 @@ public class VFSTranscodingJob extends JobWithDB {
 	}
 
 	private VFSMetadata getNextMetadata() {
-		VFSTranscodingService transcodingService = CoreSpringFactory.getImpl(VFSTranscodingService.class);
-		if (transcodingService == null) {
-			return null;
-		}
-
 		List<VFSMetadata> metadataList = transcodingService.getMetadatasInNeedForTranscoding();
 		if (metadataList == null || metadataList.isEmpty()) {
 			return null;
@@ -115,11 +109,6 @@ public class VFSTranscodingJob extends JobWithDB {
 	}
 
 	private void forkTranscodingProcess(VFSMetadata metadata) {
-		VFSTranscodingService transcodingService = CoreSpringFactory.getImpl(VFSTranscodingService.class);
-		if (transcodingService == null) {
-			return;
-		}
-
 		String destinationFileName = metadata.getFilename();
 		VFSItem destinationItem = transcodingService.getDestinationItem(metadata);
 		if (destinationItem == null || !destinationItem.exists()) {
@@ -220,10 +209,7 @@ public class VFSTranscodingJob extends JobWithDB {
 			int exitValue = process.waitFor();
 			log.debug("Conversion exit value: " + exitValue);
 			updateStatus(vfsMetadata, VFSMetadata.TRANSCODING_STATUS_DONE);
-			VFSTranscodingService transcodingService = CoreSpringFactory.getImpl(VFSTranscodingService.class);
-			if (transcodingService != null) {
-				transcodingService.fireDoneEvent(vfsMetadata);
-			}
+			transcodingService.fireDoneEvent(vfsMetadata);
 		} catch (IOException e) {
 			log.error("Cannot start conversion process", e);
 			updateError(vfsMetadata);
@@ -270,10 +256,7 @@ public class VFSTranscodingJob extends JobWithDB {
 	}
 
 	private void updateStatus(VFSMetadata vfsMetadata, int status) {
-		VFSTranscodingService transcodingService = CoreSpringFactory.getImpl(VFSTranscodingService.class);
-		if (transcodingService != null) {
-			transcodingService.setStatus(vfsMetadata, status);
-			DBFactory.getInstance().commitAndCloseSession();
-		}
+		transcodingService.setStatus(vfsMetadata, status);
+		dbInstance.commitAndCloseSession();
 	}
 }

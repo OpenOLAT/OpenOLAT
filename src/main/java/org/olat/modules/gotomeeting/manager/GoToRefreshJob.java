@@ -23,7 +23,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.util.StringHelper;
 import org.olat.modules.gotomeeting.GoToMeetingManager;
@@ -32,6 +31,7 @@ import org.olat.modules.gotomeeting.GoToOrganizer;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -42,11 +42,14 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class GoToRefreshJob extends JobWithDB {
 
+	@Autowired
+	private GoToMeetingModule meetingModule;
+	@Autowired
+	private GoToMeetingManager meetingManager;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		GoToMeetingModule meetingModule = CoreSpringFactory.getImpl(GoToMeetingModule.class);
 		if(meetingModule.isEnabled()) {
-			GoToMeetingManager meetingManager = CoreSpringFactory.getImpl(GoToMeetingManager.class);
 			List<GoToOrganizer> organizers = meetingManager.getOrganizers();
 			for(GoToOrganizer organizer:organizers) {
 				processOrganizer(organizer);
@@ -63,7 +66,7 @@ public class GoToRefreshJob extends JobWithDB {
 		cal.setTime(date);
 		cal.add(Calendar.DATE, -2);
 		if(new Date().after(cal.getTime())) {
-			CoreSpringFactory.getImpl(GoToMeetingManager.class).refreshToken(organizer);
+			meetingManager.refreshToken(organizer);
 		}
 	}
 }

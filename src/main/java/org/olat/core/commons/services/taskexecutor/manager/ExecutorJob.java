@@ -20,10 +20,10 @@
 package org.olat.core.commons.services.taskexecutor.manager;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.quartz.JobExecutionContext;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * The job execute the persistent tasks
@@ -36,11 +36,14 @@ import org.quartz.JobExecutionContext;
 public class ExecutorJob extends JobWithDB {
 
 	private static final Logger log = Tracing.createLoggerFor(ExecutorJob.class);
-	
+
+	@Autowired
+	private TaskExecutorManagerImpl taskExecutorManager;
+
 	@Override
 	public void executeWithDB(JobExecutionContext context) {
 		try {
-			CoreSpringFactory.getImpl(TaskExecutorManagerImpl.class).processTaskToDo();
+			taskExecutorManager.processTaskToDo();
 		} catch (Exception e) {
 			// ups, something went completely wrong! We log this but continue next time
 			log.error("Error while checking task to do", e);

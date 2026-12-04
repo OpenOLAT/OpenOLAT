@@ -24,11 +24,11 @@
 */
 package org.olat.admin.registration;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Description:<br>
@@ -43,12 +43,14 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class SystemRegistrationJob extends JobWithDB {
 
+	@Autowired
+	private SystemRegistrationManager registrationManager;
+
 	/**
 	 * @see org.olat.core.commons.services.scheduler.JobWithDB#executeWithDB(org.quartz.JobExecutionContext)
 	 */
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		SystemRegistrationManager registrationManager = (SystemRegistrationManager)CoreSpringFactory.getBean("systemRegistrationManager");
 		registrationManager.sendRegistrationData();
 	}
 

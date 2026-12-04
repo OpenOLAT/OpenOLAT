@@ -25,13 +25,13 @@
 package org.olat.course.statistic;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.olat.core.util.crypto.RandomUtils;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * job that updates all the statistics wrapped in DBjob to close DB sessions properly
@@ -44,12 +44,13 @@ public class UpdateStatisticsJob extends JobWithDB {
 	
 	private static final Logger log = Tracing.createLoggerFor(UpdateStatisticsJob.class);
 
+	@Autowired(required = false)
+	private StatisticUpdateManager statisticManager;
 
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
 		jitter();// wait 0 - 60 seconds
 
-		StatisticUpdateManager statisticManager = (StatisticUpdateManager) CoreSpringFactory.getBean("org.olat.course.statistic.StatisticUpdateManager");
 		if (statisticManager==null) {
 			log.error("executeWithDB: UpdateStatisticsJob configured, but no StatisticUpdateManager available");
 		} else {

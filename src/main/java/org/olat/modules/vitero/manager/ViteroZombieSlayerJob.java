@@ -19,11 +19,11 @@
  */
 package org.olat.modules.vitero.manager;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.modules.vitero.ViteroModule;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -40,12 +40,15 @@ import org.quartz.JobExecutionContext;
 @DisallowConcurrentExecution
 public class ViteroZombieSlayerJob extends JobWithDB  {
 
+	@Autowired
+	private ViteroModule viteroModule;
+	@Autowired
+	private ViteroManager viteroManager;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) {
-		ViteroModule module = (ViteroModule)CoreSpringFactory.getBean("viteroModule");
-		if(!module.isEnabled()) return;
+		if(!viteroModule.isEnabled()) return;
 
-		ViteroManager viteroManager = (ViteroManager)CoreSpringFactory.getBean("viteroManager");
 		if(viteroManager.checkConnection()) {
 			viteroManager.slayZombies();
 		}

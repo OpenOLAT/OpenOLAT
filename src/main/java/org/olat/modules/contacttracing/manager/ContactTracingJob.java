@@ -19,13 +19,13 @@
  */
 package org.olat.modules.contacttracing.manager;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.modules.contacttracing.ContactTracingManager;
 import org.olat.modules.contacttracing.ContactTracingModule;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Initial date: 21.10.20<br>
@@ -35,11 +35,13 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class ContactTracingJob extends JobWithDB {
 
+    @Autowired
+    private ContactTracingModule contactTracingModule;
+    @Autowired
+    private ContactTracingManager contactTracingManager;
+
     @Override
     public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-        ContactTracingManager contactTracingManager = CoreSpringFactory.getImpl(ContactTracingManager.class);
-        ContactTracingModule contactTracingModule = CoreSpringFactory.getImpl(ContactTracingModule.class);
-
         if (contactTracingModule.isEnabled() || contactTracingManager.anyRegistrationsAvailable()) {
             contactTracingManager.pruneRegistrations();
         }

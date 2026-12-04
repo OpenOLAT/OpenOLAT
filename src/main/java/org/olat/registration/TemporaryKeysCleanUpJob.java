@@ -19,11 +19,11 @@
  */
 package org.olat.registration;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -34,9 +34,11 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class TemporaryKeysCleanUpJob extends JobWithDB {
 
+	@Autowired
+	private RegistrationManager registrationManager;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		RegistrationManager registrationManager = CoreSpringFactory.getImpl(RegistrationManager.class);
 		registrationManager.deleteInvalidTemporaryKeys();
 	}
 

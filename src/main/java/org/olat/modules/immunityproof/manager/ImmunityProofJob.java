@@ -30,7 +30,6 @@ import jakarta.mail.internet.MimeMessage;
 
 import org.apache.logging.log4j.Logger;
 import org.olat.basesecurity.BaseSecurity;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.gui.translator.Translator;
 import org.olat.core.helpers.Settings;
@@ -50,6 +49,7 @@ import org.olat.modules.immunityproof.model.ImmunityProofImpl;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Initial date: 07.09.2021<br>
@@ -60,10 +60,18 @@ import org.quartz.JobExecutionException;
 public class ImmunityProofJob extends JobWithDB {
 	
 	private static final Logger log = Tracing.createLoggerFor(ImmunityProofJob.class);
+
+	@Autowired
+	private MailManager mailManager;
+	@Autowired
+	private BaseSecurity securityManager;
+	@Autowired
+	private ImmunityProofModule immunityProofModule;
+	@Autowired
+	private ImmunityProofService immunityProofService;
 	
     @Override
     public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		ImmunityProofModule immunityProofModule = CoreSpringFactory.getImpl(ImmunityProofModule.class);
 		if(immunityProofModule.isEnabled()) {
 			log.info("Starting Covid Certificates Reminder Job");
 			checkCertificates();
@@ -71,11 +79,6 @@ public class ImmunityProofJob extends JobWithDB {
     }
     
     private void checkCertificates() {
-    	// Get managers and service
-		MailManager mailManager = CoreSpringFactory.getImpl(MailManager.class);
-		ImmunityProofService immunityProofService = CoreSpringFactory.getImpl(ImmunityProofService.class);
-		ImmunityProofModule immunityProofModule = CoreSpringFactory.getImpl(ImmunityProofModule.class);
-		BaseSecurity securityManager = CoreSpringFactory.getImpl(BaseSecurity.class);
 		I18nManager i18nManager = I18nManager.getInstance();
     	
     	// Load all certificates
@@ -101,7 +104,7 @@ public class ImmunityProofJob extends JobWithDB {
 	    			Translator userTranslator = Util.createPackageTranslator(ImmunityProofModule.class, userLocale);
 	    			
 	    			// Send reminder and mark as sent
-	    			if (sendMail(userTranslator, mailManager, identity.getUser(), userLocale, reminderPeriodString)) {
+	    			if (sendMail(userTranslator, identity.getUser(), userLocale, reminderPeriodString)) {
 	    				((ImmunityProofImpl) certificate).setMailSent(true);
 	    				immunityProofService.updateImmunityProof(certificate);
 	    				
@@ -124,7 +127,7 @@ public class ImmunityProofJob extends JobWithDB {
     	log.info("Covid Certificates Reminder Job finshed. Sent {} successful mails, unable to send {} mails.", successfulMails, badMails);
     }
     
-    private boolean sendMail(Translator translator, MailManager mailManager, User user, Locale userLocale, String reminderPeriod) {
+    private boolean sendMail(Translator translator, User user, Locale userLocale, String reminderPeriod) {
     	String name = "";
 		String url = Settings.getServerContextPathURI() + "/covid";
 		

@@ -21,13 +21,13 @@ package org.olat.modules.teams.manager;
 
 import java.time.LocalDateTime;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.util.DateUtils;
 import org.olat.modules.teams.TeamsModule;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -38,17 +38,20 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class TeamsRecordingsRetentionJob extends JobWithDB {
 
+	@Autowired
+	private TeamsModule teamsModule;
+	@Autowired
+	private TeamsServiceImpl teamsService;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		TeamsModule teamsModule = CoreSpringFactory.getImpl(TeamsModule.class);
 		Integer delay = teamsModule.getRecordingsDeletionDays();
 		if(teamsModule.isEnabled() && teamsModule.isRecordingsEnabled()
 				&& delay != null && delay.intValue() > 0) {
 			LocalDateTime referenceDate = LocalDateTime.now()
 					.minusDays(delay.longValue());
 			referenceDate = DateUtils.getStartOfDay(referenceDate);
-			CoreSpringFactory.getImpl(TeamsServiceImpl.class)
-				.deleteMeetingsRecordings(referenceDate);
+			teamsService.deleteMeetingsRecordings(referenceDate);
 		}
 	}
 }

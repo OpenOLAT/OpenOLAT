@@ -33,6 +33,7 @@ import org.olat.restapi.audit.model.ApiAuditLogImpl;
 import org.olat.test.JunitTestHelper;
 import org.olat.test.OlatTestCase;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 
 /**
  * Initial date: 17 sept. 2026<br>
@@ -42,6 +43,8 @@ public class ApiAuditLogRetentionJobTest extends OlatTestCase {
 	
 	@Autowired
 	private DB dbInstance;
+	@Autowired
+	private AutowireCapableBeanFactory beanFactory;
 	@Autowired
 	private RestModule restModule;
 	@Autowired
@@ -58,7 +61,7 @@ public class ApiAuditLogRetentionJobTest extends OlatTestCase {
 		ApiAuditLogImpl fresh = createRow(id, 0);
 		
 		restModule.setAuditLogRetentionDays(365);
-		new ApiAuditLogRetentionJob().executeWithDB(null);
+		beanFactory.createBean(ApiAuditLogRetentionJob.class).executeWithDB(null);
 		dbInstance.commitAndCloseSession();
 		
 		Assert.assertNull(auditLogDao.loadByKey(old.getKey()));
@@ -76,7 +79,7 @@ public class ApiAuditLogRetentionJobTest extends OlatTestCase {
 		ApiAuditLogImpl old = createRow(id, 800);
 		
 		restModule.setAuditLogRetentionDays(0);
-		new ApiAuditLogRetentionJob().executeWithDB(null);
+		beanFactory.createBean(ApiAuditLogRetentionJob.class).executeWithDB(null);
 		dbInstance.commitAndCloseSession();
 		
 		Assert.assertNotNull(auditLogDao.loadByKey(old.getKey()));

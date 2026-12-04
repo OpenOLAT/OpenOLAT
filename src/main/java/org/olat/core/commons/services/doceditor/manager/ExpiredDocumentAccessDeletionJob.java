@@ -21,11 +21,11 @@ package org.olat.core.commons.services.doceditor.manager;
 
 import java.util.Date;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -36,9 +36,11 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class ExpiredDocumentAccessDeletionJob extends JobWithDB {
 
+	@Autowired
+	private AccessDAO accessDAO;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		AccessDAO accessDAO = CoreSpringFactory.getImpl(AccessDAO.class);
 		Date now = new Date();
 		accessDAO.deleteExpired(now);
 	}

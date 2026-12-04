@@ -19,12 +19,12 @@
  */
 package org.olat.resource.accesscontrol.manager;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.resource.accesscontrol.ACService;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -33,10 +33,12 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class ReservationsJob extends JobWithDB {
 
+	@Autowired
+	private ACService acService;
+
 	@Override
 	public void executeWithDB(JobExecutionContext context)
 	throws JobExecutionException {
-		ACService acService = CoreSpringFactory.getImpl(ACService.class);
 		acService.cleanupReservations();
 	}
 }

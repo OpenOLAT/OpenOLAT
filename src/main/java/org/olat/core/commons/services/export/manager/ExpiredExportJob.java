@@ -19,12 +19,12 @@
  */
 package org.olat.core.commons.services.export.manager;
 
-import org.olat.core.CoreSpringFactory;
-import org.olat.core.commons.persistence.DBFactory;
+import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.services.export.ExportManager;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -34,11 +34,15 @@ import org.quartz.JobExecutionException;
  */
 public class ExpiredExportJob extends JobWithDB {
 	
+	@Autowired
+	private DB dbInstance;
+	@Autowired
+	private ExportManager exportManager;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		ExportManager exportManager = CoreSpringFactory.getImpl(ExportManager.class);
 		exportManager.deleteExpiredExports();
-		DBFactory.getInstance().commitAndCloseSession();
+		dbInstance.commitAndCloseSession();
 	}
 
 }

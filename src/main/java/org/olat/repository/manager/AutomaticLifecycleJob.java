@@ -23,7 +23,6 @@ import java.util.Date;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.olat.repository.AutomaticLifecycleService;
@@ -34,6 +33,7 @@ import org.quartz.InterruptableJob;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
 import org.quartz.UnableToInterruptJobException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -50,7 +50,12 @@ public class AutomaticLifecycleJob extends JobWithDB implements InterruptableJob
 
 	private AtomicBoolean interrupted = new AtomicBoolean(false);
 	private AutomaticLifecycleInfos processedInfos = new AutomaticLifecycleInfos();
-	
+
+	@Autowired
+	private RepositoryModule repositoryModule;
+	@Autowired
+	private AutomaticLifecycleService lifecycleService;
+
 	@Override
 	public void interrupt() throws UnableToInterruptJobException {
 		interrupted.set(true);
@@ -84,8 +89,6 @@ public class AutomaticLifecycleJob extends JobWithDB implements InterruptableJob
 	throws JobExecutionException {
 		try {
 			logger.info(Tracing.M_AUDIT, "Start repository automatic lifecycle");
-			RepositoryModule repositoryModule = CoreSpringFactory.getImpl(RepositoryModule.class);
-			AutomaticLifecycleService lifecycleService = CoreSpringFactory.getImpl(AutomaticLifecycleService.class);
 			AutomaticLifecycleInfos infos = lifecycleService.getLifecycleInfos(new Date());
 			processedInfos = new AutomaticLifecycleInfos(0, infos.getTotalToClose(), 0, infos.getTotalToDelete(), 0, infos.getTotalToDefinitivelyDelete());
 			context.put(PROCESSED_INFOS, processedInfos);

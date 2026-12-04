@@ -19,13 +19,13 @@
  */
 package org.olat.modules.teams.manager;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.util.StringHelper;
 import org.olat.modules.teams.TeamsModule;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -36,13 +36,16 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class TeamsRecordingsSyncJob extends JobWithDB {
 
+	@Autowired
+	private TeamsModule teamsModule;
+	@Autowired
+	private TeamsServiceImpl teamsService;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		TeamsModule teamsModule = CoreSpringFactory.getImpl(TeamsModule.class);
 		if(teamsModule.isEnabled() && teamsModule.isRecordingsEnabled()
 				&& StringHelper.containsNonWhitespace(teamsModule.getRecordingTokenKey())) {
-			CoreSpringFactory.getImpl(TeamsServiceImpl.class)
-				.syncMeetingsRecordings();
+			teamsService.syncMeetingsRecordings();
 		}
 	}
 }

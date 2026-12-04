@@ -19,11 +19,11 @@
  */
 package org.olat.modules.grading.manager;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.modules.grading.GradingService;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -34,9 +34,11 @@ import org.quartz.JobExecutionContext;
 @DisallowConcurrentExecution
 public class GraderReminderJob extends JobWithDB {
 
+	@Autowired
+	private GradingService gradingService;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) {
-		GradingService gradingService = CoreSpringFactory.getImpl(GradingService.class);
 		gradingService.sendReminders();
 		gradingService.sendGradersAsssignmentsNotification();
 		gradingService.graderAbsenceLeavesCheckWorkingDays();

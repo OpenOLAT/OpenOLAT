@@ -24,8 +24,6 @@ import java.util.List;
 
 import org.apache.commons.validator.routines.UrlValidator;
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
-import org.olat.core.commons.persistence.DBFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.helpers.Settings;
 import org.olat.core.logging.Tracing;
@@ -35,6 +33,8 @@ import org.olat.modules.oaipmh.OAIService;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.olat.core.commons.persistence.DB;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Initial date: Feb 10, 2023
@@ -46,14 +46,19 @@ public class OAISEOJob extends JobWithDB {
 
 	private static final Logger log = Tracing.createLoggerFor(OAISEOJob.class);
 
+	@Autowired
+	private DB dbInstance;
+	@Autowired
+	private OAIService oaiService;
+	@Autowired
+	private OAIPmhModule oaiPmhModule;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
 		doExecute();
 	}
 
 	private boolean doExecute() {
-		OAIService oaiService = CoreSpringFactory.getImpl(OAIService.class);
-		OAIPmhModule oaiPmhModule = CoreSpringFactory.getImpl(OAIPmhModule.class);
 		List<String> urlList = new ArrayList<>();
 
 		if (oaiService == null
@@ -91,7 +96,7 @@ public class OAISEOJob extends JobWithDB {
 			oaiService.propagateSearchEngines(urlList);
 			allOk = true;
 		}
-		DBFactory.getInstance().commitAndCloseSession();
+		dbInstance.commitAndCloseSession();
 
 		return allOk;
 	}

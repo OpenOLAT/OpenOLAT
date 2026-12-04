@@ -21,12 +21,12 @@ package org.olat.user.manager;
 
 import java.util.Calendar;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.user.UserDataExportService;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -37,12 +37,14 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class UserDataExportCleanJob extends JobWithDB {
 
+	@Autowired
+	private UserDataExportService userDataExportService;
+
 	@Override
 	public void executeWithDB(JobExecutionContext context)
 	throws JobExecutionException {
 		Calendar cal = Calendar.getInstance();
 		cal.add(Calendar.MONTH, -1);	
-		CoreSpringFactory.getImpl(UserDataExportService.class)
-			.deleteByDate(cal.getTime());
+		userDataExportService.deleteByDate(cal.getTime());
 	}
 }

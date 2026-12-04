@@ -19,13 +19,13 @@
  */
 package org.olat.modules.bigbluebutton.manager;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.modules.bigbluebutton.BigBlueButtonManager;
 import org.olat.modules.bigbluebutton.BigBlueButtonModule;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -36,11 +36,14 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class BigBlueButtonMeetingsDeleteJob extends JobWithDB {
 
+	@Autowired
+	private BigBlueButtonModule bigBlueButtonModule;
+	@Autowired
+	private BigBlueButtonManager bigBlueButtonManager;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		BigBlueButtonModule bigBlueButtonModule = CoreSpringFactory.getImpl(BigBlueButtonModule.class);
 		if (bigBlueButtonModule.isEnabled() && bigBlueButtonModule.getMeetingDeletionDays() != null) {
-			BigBlueButtonManager bigBlueButtonManager = CoreSpringFactory.getImpl(BigBlueButtonManager.class);
 			bigBlueButtonManager.deleteMeetings(bigBlueButtonModule.getMeetingDeletionDays());
 		}
 	}

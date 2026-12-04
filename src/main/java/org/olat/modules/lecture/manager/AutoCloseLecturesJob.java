@@ -19,13 +19,13 @@
  */
 package org.olat.modules.lecture.manager;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.modules.lecture.LectureModule;
 import org.olat.modules.lecture.LectureService;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -36,13 +36,17 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class AutoCloseLecturesJob extends JobWithDB {
 
+	@Autowired
+	private LectureModule lectureModule;
+	@Autowired
+	private LectureService lectureService;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		LectureModule lectureModule = CoreSpringFactory.getImpl(LectureModule.class);
 		if(lectureModule.isEnabled()) {
 			int autoClosePeriode = lectureModule.getRollCallAutoClosePeriod();
 			if(autoClosePeriode > 0) {
-				CoreSpringFactory.getImpl(LectureService.class).autoCloseRollCall();
+				lectureService.autoCloseRollCall();
 			}
 		}
 	}

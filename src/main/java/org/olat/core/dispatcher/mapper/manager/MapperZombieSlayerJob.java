@@ -19,11 +19,11 @@
  */
 package org.olat.core.dispatcher.mapper.manager;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.dispatcher.mapper.MapperService;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Remove mapper older than xxx.
@@ -33,10 +33,11 @@ import org.quartz.JobExecutionContext;
 @DisallowConcurrentExecution
 public class MapperZombieSlayerJob extends JobWithDB  {
 
+	@Autowired
+	private MapperService mapperService;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) {
-		MapperService mapperService = CoreSpringFactory.getImpl(MapperService.class);
-
 		mapperService.slayZombies();
 	}
 }

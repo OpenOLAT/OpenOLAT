@@ -20,11 +20,11 @@
 package org.olat.restapi.security;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * The job delete the token older than 1 month
@@ -38,12 +38,14 @@ import org.quartz.JobExecutionContext;
 public class RestTokenJob extends JobWithDB {
 
 	private static final Logger log = Tracing.createLoggerFor(RestTokenJob.class);
+
+	@Autowired
+	private RestSecurityBean securityBean;
 	
 	@Override
 	public void executeWithDB(JobExecutionContext context) {
 		try {
 			log.info("Starting checking deadline of maps job");
-			RestSecurityBean securityBean = CoreSpringFactory.getImpl(RestSecurityBean.class);
 			int numOfDeletedToken = securityBean.removeTooOldRestToken();
 			log.info(Tracing.M_AUDIT, "Delete " + numOfDeletedToken + " REST tokens older than a month");
 		} catch (Exception e) {

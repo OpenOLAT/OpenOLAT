@@ -20,7 +20,6 @@
 package org.olat.modules.taxonomy.matching.manager;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.ai.AiModule;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
@@ -29,6 +28,7 @@ import org.olat.modules.taxonomy.matching.TaxonomyMatchingService;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Cluster-singleton nightly Quartz job that recovers stuck rows,
@@ -44,16 +44,21 @@ public class TaxonomyEmbeddingIndexJob extends JobWithDB {
 
 	private static final int MAX_ATTEMPTS = 5;
 
+	@Autowired
+	private AiModule aiModule;
+	@Autowired
+	private TaxonomyLevelIndexStateDAO indexStateDao;
+	@Autowired
+	private TaxonomyMatchingModule matchingModule;
+	@Autowired
+	private TaxonomyMatchingService matchingService;
+
 	@Override
 	public void executeWithDB(JobExecutionContext context) throws JobExecutionException {
-		AiModule aiModule = CoreSpringFactory.getImpl(AiModule.class);
 		if (!aiModule.isTaxonomyMatchingEnabled()) {
 			return;
 		}
 
-		TaxonomyLevelIndexStateDAO indexStateDao = CoreSpringFactory.getImpl(TaxonomyLevelIndexStateDAO.class);
-		TaxonomyMatchingModule matchingModule = CoreSpringFactory.getImpl(TaxonomyMatchingModule.class);
-		TaxonomyMatchingService matchingService = CoreSpringFactory.getImpl(TaxonomyMatchingService.class);
 
 		try {
 			int reset = indexStateDao.resetInWorkToScheduled();

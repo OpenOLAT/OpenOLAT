@@ -24,7 +24,6 @@ import java.util.List;
 
 import org.apache.logging.log4j.Logger;
 import org.olat.commons.calendar.CalendarUtils;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.olat.modules.adobeconnect.AdobeConnectManager;
@@ -34,6 +33,7 @@ import org.olat.modules.adobeconnect.model.AdobeConnectErrors;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -45,10 +45,14 @@ import org.quartz.JobExecutionException;
 public class AdobeConnectCleanupJob extends JobWithDB {
 	
 	private static final Logger log = Tracing.createLoggerFor(AdobeConnectCleanupJob.class);
+
+	@Autowired
+	private AdobeConnectModule adobeConnectModule;
+	@Autowired
+	private AdobeConnectManager adobeConnectManager;
 	
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		AdobeConnectModule adobeConnectModule = CoreSpringFactory.getImpl(AdobeConnectModule.class);
 		if(adobeConnectModule.isCleanupMeetings() && adobeConnectModule.getDaysToKeep() > 0) {
 			cleanUp(adobeConnectModule.getDaysToKeep());
 		}
@@ -59,7 +63,6 @@ public class AdobeConnectCleanupJob extends JobWithDB {
 		cal.add(Calendar.DATE, -(int)days);
 		CalendarUtils.getStartOfDay(cal);
 
-		AdobeConnectManager adobeConnectManager = CoreSpringFactory.getImpl(AdobeConnectManager.class);
 		List<AdobeConnectMeeting> oldMeetings = adobeConnectManager.getMeetingsBefore(cal.getTime());
 		for(AdobeConnectMeeting oldMeeting:oldMeetings) {
 			try {

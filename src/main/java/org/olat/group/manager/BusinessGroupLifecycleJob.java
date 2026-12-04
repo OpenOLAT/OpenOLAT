@@ -23,7 +23,6 @@ import java.util.HashSet;
 import java.util.Set;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.olat.group.BusinessGroup;
@@ -32,6 +31,7 @@ import org.olat.group.BusinessGroupModule;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -44,13 +44,14 @@ public class BusinessGroupLifecycleJob extends JobWithDB {
 	
 	private static final Logger log = Tracing.createLoggerFor(BusinessGroupLifecycleJob.class);
 
+	@Autowired
+	private BusinessGroupModule businessGroupModule;
+	@Autowired
+	private BusinessGroupLifecycleManager lifecycleManager;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		BusinessGroupModule businessGroupModule = CoreSpringFactory.getImpl(BusinessGroupModule.class);
-		
 		log.info("Start group lifecycle job");
-		
-		BusinessGroupLifecycleManager lifecycleManager = CoreSpringFactory.getImpl(BusinessGroupLifecycleManager.class);
 		
 		Set<BusinessGroup> vetoed = new HashSet<>();// only one action at once
 		if(businessGroupModule.isAutomaticGroupInactivationEnabled()) {

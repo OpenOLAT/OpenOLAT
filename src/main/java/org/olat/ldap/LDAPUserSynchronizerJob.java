@@ -20,12 +20,12 @@
 package org.olat.ldap;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Description:<br>
@@ -41,13 +41,15 @@ public class LDAPUserSynchronizerJob extends JobWithDB {
 
 	private static final Logger log = Tracing.createLoggerFor(LDAPUserSynchronizerJob.class);
 
+	@Autowired
+	private LDAPLoginManager ldapLoginManager;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0)
 	throws JobExecutionException {
 		try {
 			log.info("Starting LDAP user synchronize job");
 			LDAPError errors = new LDAPError();
-			LDAPLoginManager ldapLoginManager = CoreSpringFactory.getImpl(LDAPLoginManager.class);
 			boolean allOk = ldapLoginManager.doBatchSync(errors);
 			if(allOk) {
 				log.info("LDAP user synchronize job finished successfully");				

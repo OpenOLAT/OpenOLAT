@@ -19,12 +19,12 @@
  */
 package org.olat.modules.selectus.manager;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
 
 import org.olat.modules.selectus.AuditService;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -34,9 +34,12 @@ import org.olat.modules.selectus.AuditService;
  */
 public class EmailNotificationJob extends JobWithDB {
 
+	@Autowired
+	private AuditService auditService;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		CoreSpringFactory.getImpl(AuditService.class).sendNotifications();
+		auditService.sendNotifications();
 	}
 
 }

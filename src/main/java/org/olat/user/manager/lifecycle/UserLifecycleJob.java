@@ -22,7 +22,6 @@ package org.olat.user.manager.lifecycle;
 import java.util.HashSet;
 import java.util.Set;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.id.Identity;
 import org.olat.user.UserLifecycleManager;
@@ -30,6 +29,7 @@ import org.olat.user.UserModule;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -40,11 +40,13 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class UserLifecycleJob extends JobWithDB {
 
+	@Autowired
+	private UserModule userModule;
+	@Autowired
+	private UserLifecycleManager userLifecycleManager;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		UserModule userModule = CoreSpringFactory.getImpl(UserModule.class);
-		UserLifecycleManager userLifecycleManager = CoreSpringFactory.getImpl(UserLifecycleManager.class);
-		
 		Set<Identity> vetoed = new HashSet<>();// only one action at once
 		userLifecycleManager.expiredIdentities(vetoed);
 		if(userModule.isUserAutomaticDeactivation()) {

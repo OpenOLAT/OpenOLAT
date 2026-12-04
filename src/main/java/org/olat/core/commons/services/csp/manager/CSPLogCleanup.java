@@ -19,12 +19,12 @@
  */
 package org.olat.core.commons.services.csp.manager;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.csp.CSPManager;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -35,8 +35,11 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class CSPLogCleanup extends JobWithDB {
 
+	@Autowired
+	private CSPManager cspManager;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		CoreSpringFactory.getImpl(CSPManager.class).cleanup();
+		cspManager.cleanup();
 	}
 }

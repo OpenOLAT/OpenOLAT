@@ -23,8 +23,6 @@ import java.util.Date;
 import java.util.List;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
-import org.olat.core.commons.persistence.DBFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.quartz.DisallowConcurrentExecution;
@@ -40,6 +38,8 @@ import org.olat.modules.selectus.model.ReferenceStatus;
 import org.olat.modules.selectus.model.ReferenceType;
 import org.olat.modules.selectus.model.references.ReferenceSearchParameters;
 import org.olat.modules.selectus.ui.RecruitingHelper;
+import org.olat.core.commons.persistence.DB;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Set the status of references and feedbacks to late if needed.
@@ -52,6 +52,13 @@ import org.olat.modules.selectus.ui.RecruitingHelper;
 public class CloseReferencesStatusJob extends JobWithDB {
 	
 	private static final Logger log = Tracing.createLoggerFor(CloseReferencesStatusJob.class);
+
+	@Autowired
+	private DB dbInstance;
+	@Autowired
+	private FeedbackService feedbackService;
+	@Autowired
+	private RecruitingService recruitingService;
 	
 	public CloseReferencesStatusJob() {
 		//make Spring happy
@@ -67,7 +74,6 @@ public class CloseReferencesStatusJob extends JobWithDB {
 		try {
 			Date now = new Date();
 			
-			RecruitingService recruitingService = CoreSpringFactory.getImpl(RecruitingService.class);
 			List<Reference> references = recruitingService.getReferences(new ReferenceSearchParameters(ReferenceStatus.sentAwaiting));
 			for(Reference reference:references) {
 				Position position = reference.getApplication().getPosition();
@@ -91,16 +97,15 @@ public class CloseReferencesStatusJob extends JobWithDB {
 			}
 		} catch (Exception e) {
 			log.error("Job change status of reference has encounter an error: ", e);
-			DBFactory.getInstance().closeSession();
+			dbInstance.closeSession();
 		} finally {
-			DBFactory.getInstance().commitAndCloseSession();
+			dbInstance.commitAndCloseSession();
 		}
 	}
 	
 	private void closeFeedbackStatus() {
 		try {
 			Date startOfDay = RecruitingHelper.startOfDay(new Date());
-			FeedbackService feedbackService = CoreSpringFactory.getImpl(FeedbackService.class);
 			List<ApplicationFeedback> feedbacks = feedbackService.searchApplicationsFeedbacks(ReferenceStatus.sentAwaiting, startOfDay);
 			for(ApplicationFeedback feedback:feedbacks) {
 				feedback.setReferenceStatus(ReferenceStatus.late);
@@ -109,9 +114,9 @@ public class CloseReferencesStatusJob extends JobWithDB {
 			}
 		} catch (Exception e) {
 			log.error("Job change status of reference has encounter an error: ", e);
-			DBFactory.getInstance().closeSession();
+			dbInstance.closeSession();
 		} finally {
-			DBFactory.getInstance().commitAndCloseSession();
+			dbInstance.commitAndCloseSession();
 		}
 	}
 }

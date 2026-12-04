@@ -21,7 +21,6 @@ package org.olat.modules.bigbluebutton.manager;
 
 import java.util.Date;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.util.DateUtils;
 import org.olat.modules.bigbluebutton.BigBlueButtonManager;
@@ -29,6 +28,7 @@ import org.olat.modules.bigbluebutton.BigBlueButtonModule;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -39,10 +39,14 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class BigBlueButtonRecordingSyncJob extends JobWithDB {
 
+	@Autowired
+	private BigBlueButtonModule bigBlueButtonModule;
+	@Autowired
+	private BigBlueButtonManager bigBlueButtonManager;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		if (CoreSpringFactory.getImpl(BigBlueButtonModule.class).isEnabled()) {
-			BigBlueButtonManager bigBlueButtonManager = CoreSpringFactory.getImpl(BigBlueButtonManager.class);
+		if (bigBlueButtonModule.isEnabled()) {
 			Date to = new Date();
 			Date from = DateUtils.addDays(to, -1);
 			bigBlueButtonManager.syncReferences(from, to, true);

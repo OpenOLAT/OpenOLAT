@@ -24,12 +24,12 @@
 */
 package org.olat.core.commons.services.notifications.manager;
 
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.notifications.NotificationsManager;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Description:<br>
@@ -42,9 +42,12 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class EmailNotificationJob extends JobWithDB {
 
+	@Autowired
+	private NotificationsManager notificationsManager;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		CoreSpringFactory.getImpl(NotificationsManager.class).notifyAllSubscribersByEmail();
+		notificationsManager.notifyAllSubscribersByEmail();
 	}
 
 }

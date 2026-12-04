@@ -35,6 +35,7 @@ import org.olat.mcp.McpTokenService;
 import org.olat.test.JunitTestHelper;
 import org.olat.test.OlatTestCase;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 
 /**
  * Runs the nightly job that deletes the expired MCP tokens.
@@ -47,6 +48,8 @@ public class McpTokenCleanupJobTest extends OlatTestCase {
 
 	@Autowired
 	private DB dbInstance;
+	@Autowired
+	private AutowireCapableBeanFactory beanFactory;
 	@Autowired
 	private McpModule mcpModule;
 	@Autowired
@@ -80,7 +83,7 @@ public class McpTokenCleanupJobTest extends OlatTestCase {
 		setCreationDate(expired.token().key(), 91);
 		setCreationDate(fresh.token().key(), 89);
 
-		new McpTokenCleanupJob().executeWithDB(null);
+		beanFactory.createBean(McpTokenCleanupJob.class).executeWithDB(null);
 		dbInstance.commitAndCloseSession();
 
 		Assert.assertNull(securityManager.findAuthenticationByKey(expired.token().key()));
@@ -96,7 +99,7 @@ public class McpTokenCleanupJobTest extends OlatTestCase {
 		dbInstance.commitAndCloseSession();
 		setCreationDate(old.token().key(), 2000);
 
-		new McpTokenCleanupJob().executeWithDB(null);
+		beanFactory.createBean(McpTokenCleanupJob.class).executeWithDB(null);
 		dbInstance.commitAndCloseSession();
 
 		Assert.assertNotNull(securityManager.findAuthenticationByKey(old.token().key()));

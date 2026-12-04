@@ -35,8 +35,7 @@ import org.apache.logging.log4j.Logger;
 import org.olat.commons.calendar.CalendarManager;
 import org.olat.commons.calendar.model.ImportedToCalendar;
 import org.olat.commons.calendar.model.Kalendar;
-import org.olat.core.CoreSpringFactory;
-import org.olat.core.commons.persistence.DBFactory;
+import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.olat.core.util.crypto.RandomUtils;
@@ -44,6 +43,7 @@ import org.olat.core.util.httpclient.CancellingInputStream;
 import org.olat.core.util.httpclient.HttpClientService;
 import org.quartz.JobExecutionContext;
 import org.quartz.Scheduler;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -57,24 +57,30 @@ public class ImportCalendarJob extends JobWithDB {
 	
 	private static final Logger log = Tracing.createLoggerFor(ImportCalendarJob.class);
 	
+	@Autowired
+	private DB dbInstance;
+	@Autowired
+	private Scheduler scheduler;
+	@Autowired
+	private CalendarManager calendarManager;
+	@Autowired
+	private HttpClientService httpClientService;
+	@Autowired
+	private ImportToCalendarManager importToCalendarManager;
+	
 	@Override
 	public void executeWithDB(JobExecutionContext context) {
 		try {
-			Scheduler scheduler = CoreSpringFactory.getImpl(Scheduler.class);
-			jitter(scheduler);
+			jitter();
 			if(!scheduler.isShutdown()) {
-				updateCalendarIn(scheduler);
+				updateCalendarIn();
 			}
 		} catch (Exception e) {
 			log.error("", e);
 		}
 	}
 	
-	private boolean updateCalendarIn(Scheduler scheduler) {
-		CalendarManager calendarManager = CoreSpringFactory.getImpl(CalendarManager.class);
-		ImportToCalendarManager importToCalendarManager = CoreSpringFactory.getImpl(ImportToCalendarManager.class);
-		HttpClientService httpClientService = CoreSpringFactory.getImpl(HttpClientService.class);
-		
+	private boolean updateCalendarIn() {
 		List<ImportedToCalendar> importedToCalendars = importToCalendarManager.getImportedToCalendars();
 		log.info(Tracing.M_AUDIT, "Begin to update {} calendars.", importedToCalendars.size() );
 		
@@ -104,7 +110,7 @@ public class ImportCalendarJob extends JobWithDB {
 				importToCalendarManager.deleteImportedCalendars(type, id);
 			}
 			
-			DBFactory.getInstance().commit();
+			dbInstance.commit();
 	
 			try {
 				if(scheduler.isShutdown()) {
@@ -118,7 +124,7 @@ public class ImportCalendarJob extends JobWithDB {
 		return false;
 	}
 	
-	private void jitter(Scheduler scheduler)  {
+	private void jitter()  {
 		try {
 			double numOfWaitingLoops =  RandomUtils.secureRandom().nextDouble() * 180.0d;
 			long wait = Math.round(numOfWaitingLoops);

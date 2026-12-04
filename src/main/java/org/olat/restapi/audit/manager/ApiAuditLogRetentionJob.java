@@ -20,13 +20,13 @@
 package org.olat.restapi.audit.manager;
 
 import org.apache.logging.log4j.Logger;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.olat.restapi.RestModule;
 import org.olat.restapi.audit.ApiAuditLogService;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Deletes the rows of the API audit log which are older than the retention
@@ -39,17 +39,22 @@ import org.quartz.JobExecutionContext;
 public class ApiAuditLogRetentionJob extends JobWithDB {
 	
 	private static final Logger log = Tracing.createLoggerFor(ApiAuditLogRetentionJob.class);
+
+	@Autowired
+	private RestModule restModule;
+	@Autowired
+	private ApiAuditLogService apiAuditLogService;
 	
 	@Override
 	public void executeWithDB(JobExecutionContext context) {
 		try {
-			int days = CoreSpringFactory.getImpl(RestModule.class).getAuditLogRetentionDays();
+			int days = restModule.getAuditLogRetentionDays();
 			if(days <= 0) {
 				log.debug("Retention of the API audit log is disabled, no row deleted");
 				return;
 			}
 			
-			int deleted = CoreSpringFactory.getImpl(ApiAuditLogService.class).deleteOlderThan(days);
+			int deleted = apiAuditLogService.deleteOlderThan(days);
 			if(deleted > 0) {
 				log.info(Tracing.M_AUDIT, "Deleted {} rows of the API audit log older than {} days", 
 						Integer.valueOf(deleted), Integer.valueOf(days));

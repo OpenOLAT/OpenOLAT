@@ -20,11 +20,11 @@
 package org.olat.commons.info.manager;
 
 import org.olat.commons.info.InfoMessageFrontendManager;
-import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Initial date: Mai 12, 2023
@@ -34,8 +34,11 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class SendInfoMessageJob extends JobWithDB {
 
+	@Autowired
+	private InfoMessageFrontendManager infoMessageManager;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		CoreSpringFactory.getImpl(InfoMessageFrontendManager.class).sendScheduledInfoMessages();
+		infoMessageManager.sendScheduledInfoMessages();
 	}
 }

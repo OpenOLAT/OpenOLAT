@@ -21,8 +21,7 @@ package org.olat.modules.quality.manager;
 
 import java.util.Date;
 
-import org.olat.core.CoreSpringFactory;
-import org.olat.core.commons.persistence.DBFactory;
+import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.modules.quality.QualityModule;
 import org.olat.modules.quality.QualityService;
@@ -30,6 +29,7 @@ import org.olat.modules.quality.generator.QualityGeneratorService;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -40,19 +40,25 @@ import org.quartz.JobExecutionException;
 @DisallowConcurrentExecution
 public class QualityJob extends JobWithDB {
 
+	@Autowired
+	private DB dbInstance;
+	@Autowired
+	private QualityModule qualityModule;
+	@Autowired
+	private QualityService qualityService;
+	@Autowired
+	private QualityGeneratorService generatorService;
+
 	@Override
 	public void executeWithDB(JobExecutionContext arg0) throws JobExecutionException {
-		QualityModule qualityModule = CoreSpringFactory.getImpl(QualityModule.class);
 		if (!qualityModule.isEnabled()) return;
 		
 		Date until = new Date();
-		QualityGeneratorService generatorService = CoreSpringFactory.getImpl(QualityGeneratorService.class);
 		generatorService.generateDataCollections();
 		
-		QualityService qualityService = CoreSpringFactory.getImpl(QualityService.class);
 		qualityService.startDataCollection(until);
 		qualityService.stopDataCollections(until);
-		DBFactory.getInstance().commitAndCloseSession();
+		dbInstance.commitAndCloseSession();
 		qualityService.sendReminders(until);
 	}
 
