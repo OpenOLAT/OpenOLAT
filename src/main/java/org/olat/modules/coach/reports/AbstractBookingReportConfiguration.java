@@ -20,6 +20,7 @@
 package org.olat.modules.coach.reports;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Date;
@@ -31,6 +32,7 @@ import java.util.stream.Collectors;
 
 import org.olat.core.CoreSpringFactory;
 import org.olat.core.gui.translator.Translator;
+import org.olat.core.util.StringHelper;
 import org.olat.core.util.openxml.OpenXMLWorkbook;
 import org.olat.core.util.openxml.OpenXMLWorksheet;
 import org.olat.core.util.openxml.OpenXMLWorksheet.Row;
@@ -49,11 +51,14 @@ import org.olat.modules.lecture.model.LectureStatisticsSearchParameters;
 import org.olat.registration.SelfRegistrationAutoAccessHandler;
 import org.olat.repository.RepositoryEntry;
 import org.olat.resource.accesscontrol.Order;
+import org.olat.resource.accesscontrol.Price;
+import org.olat.resource.accesscontrol.model.AccessMethod;
 import org.olat.resource.accesscontrol.provider.free.FreeAccessHandler;
 import org.olat.resource.accesscontrol.provider.invoice.InvoiceAccessHandler;
 import org.olat.resource.accesscontrol.provider.paypal.PaypalAccessHandler;
 import org.olat.resource.accesscontrol.provider.paypalcheckout.PaypalCheckoutAccessHandler;
 import org.olat.resource.accesscontrol.provider.token.TokenAccessHandler;
+import org.olat.resource.accesscontrol.ui.OrderTableItem;
 import org.olat.shibboleth.manager.ShibbolethAutoAccessHandler;
 import org.olat.user.propertyhandlers.UserPropertyHandler;
 
@@ -94,7 +99,35 @@ public abstract class AbstractBookingReportConfiguration extends TimeBoundReport
 		return pos;
 	}
 	
-	protected int generateStatementDataRow(OpenXMLWorkbook workbook, OpenXMLWorksheet.Row row, int pos, AbstractBookingOrder bookingOrder,
+	protected final String getOfferType(AbstractBookingOrder bookingOrder, Map<String, String> accessTypeToName) {
+		AccessMethod accessMethod = bookingOrder.getAccessMethod();
+		if (accessMethod == null) {
+			return null;
+		}
+		return accessTypeToName.get(accessMethod.getType());
+	}
+	
+	protected final String getStatusString(AbstractBookingOrder bookingOrder, Translator statusTranslator) {
+		String orderStatusString = bookingOrder.getOrder().getOrderStatus().name();
+		Price cancellationFees = bookingOrder.getOrder().getCancellationFees();
+		String trxStatus = bookingOrder.getTransactionStatus();
+		String pspTrxStatus = null;
+		if (StringHelper.containsNonWhitespace(bookingOrder.getPaypalTransactionStatus())) {
+			pspTrxStatus = bookingOrder.getPaypalTransactionStatus();
+		} else if (StringHelper.containsNonWhitespace(bookingOrder.getCheckoutTransactionStatus())) {
+			pspTrxStatus = bookingOrder.getCheckoutTransactionStatus();
+		}
+
+		List<AccessMethod> orderMethods = new ArrayList<>();
+		if (bookingOrder.getAccessMethod() != null) {
+			orderMethods.add(bookingOrder.getAccessMethod());
+		}
+		OrderTableItem.Status status = OrderTableItem.Status.getStatus(orderStatusString, cancellationFees, trxStatus, 
+				pspTrxStatus, orderMethods);
+		return statusTranslator.translate(OrderTableItem.Status.getI18nKey(status));
+	}
+	
+	protected final int generateStatementDataRow(OpenXMLWorkbook workbook, OpenXMLWorksheet.Row row, int pos, AbstractBookingOrder bookingOrder,
 			Translator translator) {
 		List<AssessmentEntry> assessmentEntries = bookingOrder.getAssessmentEntries();
 		if(assessmentEntries == null || assessmentEntries.isEmpty()) {

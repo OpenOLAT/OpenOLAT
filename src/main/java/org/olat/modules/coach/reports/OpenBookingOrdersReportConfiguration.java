@@ -79,6 +79,7 @@ import org.olat.resource.accesscontrol.AccessControlModule;
 import org.olat.resource.accesscontrol.manager.BookingOrdersSearchParams;
 import org.olat.resource.accesscontrol.method.AccessMethodHandler;
 import org.olat.resource.accesscontrol.model.AccessMethod;
+import org.olat.resource.accesscontrol.ui.OrdersDataModel;
 import org.olat.resource.accesscontrol.ui.PriceFormat;
 import org.olat.user.UserManager;
 import org.olat.user.propertyhandlers.CustomerNumberPropertyHandler;
@@ -115,7 +116,8 @@ public class OpenBookingOrdersReportConfiguration extends AbstractBookingReportC
 	protected Translator getTranslator(Locale locale) {
 		return Util.createPackageTranslator(AbstractReportConfiguration.class, locale,
 				Util.createPackageTranslator(CurriculumManagerRootController.class, locale,
-				Util.createPackageTranslator(RepositoryService.class, locale)));
+				Util.createPackageTranslator(RepositoryService.class, locale,
+				Util.createPackageTranslator(OrdersDataModel.class, locale))));
 	}
 	
 	@Override
@@ -150,7 +152,7 @@ public class OpenBookingOrdersReportConfiguration extends AbstractBookingReportC
 				sheet.setHeaderRows(1);
 				generateHeader(sheet, userPropertyHandlers, locale);
 				for(UserOrder userOrder:typedBookingOrders) {
-					generateDataRow(workbook, sheet, userPropertyHandlers, userOrder, translator);
+					generateDataRow(workbook, sheet, userPropertyHandlers, userOrder, accessTypeToName, translator);
 				}
 			}
 			
@@ -260,8 +262,6 @@ public class OpenBookingOrdersReportConfiguration extends AbstractBookingReportC
 		Set<UserOrder> userOrders = Stream.concat(orgOrders.stream(), groupOrders.stream()).collect(Collectors.toSet());
 		loadResources(userOrders, translator);
 		loadAssessmentData(userOrders, orderDao);
-		
-		
 		
 		return userOrders.stream()
 				.sorted(Comparator.comparing((UserOrder o) -> o.getOrder().getCreationDate())
@@ -451,7 +451,7 @@ public class OpenBookingOrdersReportConfiguration extends AbstractBookingReportC
 	}
 
 	private void generateDataRow(OpenXMLWorkbook workbook, OpenXMLWorksheet sheet, List<UserPropertyHandler> userPropertyHandlers,
-			UserOrder bookingOrder, Translator translator) {
+			UserOrder bookingOrder, Map<String, String> accessTypeToName, Translator translator) {
 		OpenXMLWorksheet.Row row = sheet.newRow();
 		int pos = 0;
 		row.addCell(pos++, bookingOrder.getIdentityKey(), null);
@@ -476,9 +476,9 @@ public class OpenBookingOrdersReportConfiguration extends AbstractBookingReportC
 		row.addCell(pos++, "");
 		
 		row.addCell(pos++, bookingOrder.getOrder().getKey(), null);
-		row.addCell(pos++, bookingOrder.getOrder().getOrderStatus().name());
+		row.addCell(pos++, getStatusString(bookingOrder, translator));
 		row.addCell(pos++, bookingOrder.getOfferName());
-		row.addCell(pos++, bookingOrder.getOfferType());
+		row.addCell(pos++, getOfferType(bookingOrder, accessTypeToName));
 		row.addCell(pos++, bookingOrder.getOfferCostCenter());
 		row.addCell(pos++, bookingOrder.getOfferAccount());
 		row.addCell(pos++, bookingOrder.getOrder().getPurchaseOrderNumber());

@@ -78,10 +78,8 @@ import org.olat.repository.RepositoryService;
 import org.olat.repository.ui.RepositoyUIFactory;
 import org.olat.resource.accesscontrol.AccessControlModule;
 import org.olat.resource.accesscontrol.BillingAddress;
-import org.olat.resource.accesscontrol.Price;
 import org.olat.resource.accesscontrol.method.AccessMethodHandler;
 import org.olat.resource.accesscontrol.model.AccessMethod;
-import org.olat.resource.accesscontrol.ui.OrderTableItem;
 import org.olat.resource.accesscontrol.ui.OrdersDataModel;
 import org.olat.resource.accesscontrol.ui.PriceFormat;
 import org.olat.user.UserManager;
@@ -317,26 +315,6 @@ public class AccountingReportConfiguration extends AbstractBookingReportConfigur
 		}
 	}
 	
-	private String getStatusString(BookingOrder bookingOrder, Translator statusTranslator) {
-		String orderStatusString = bookingOrder.getOrder().getOrderStatus().name();
-		Price cancellationFees = bookingOrder.getOrder().getCancellationFees();
-		String trxStatus = bookingOrder.getTransactionStatus();
-		String pspTrxStatus = null;
-		if (StringHelper.containsNonWhitespace(bookingOrder.getPaypalTransactionStatus())) {
-			pspTrxStatus = bookingOrder.getPaypalTransactionStatus();
-		} else if (StringHelper.containsNonWhitespace(bookingOrder.getCheckoutTransactionStatus())) {
-			pspTrxStatus = bookingOrder.getCheckoutTransactionStatus();
-		}
-
-		List<AccessMethod> orderMethods = new ArrayList<>();
-		if (bookingOrder.getAccessMethod() != null) {
-			orderMethods.add(bookingOrder.getAccessMethod());
-		}
-		OrderTableItem.Status status = OrderTableItem.Status.getStatus(orderStatusString, cancellationFees, trxStatus, 
-				pspTrxStatus, orderMethods);
-		return statusTranslator.translate(OrderTableItem.Status.getI18nKey(status));
-	}
-	
 	private String getMembershipStatusString(BookingOrder bookingOrder, Translator curriculumTranslator) {
 		if (bookingOrder.getOrdererMembershipStatus() == null) {
 			return "";			
@@ -352,14 +330,6 @@ public class AccountingReportConfiguration extends AbstractBookingReportConfigur
 			return "";
 		}
 		return curriculumTranslator.translate("status." + bookingOrder.getImplementationStatus());
-	}
-
-	private String getOfferType(BookingOrder bookingOrder, Map<String, String> accessTypeToName) {
-		AccessMethod accessMethod = bookingOrder.getAccessMethod();
-		if (accessMethod == null) {
-			return null;
-		}
-		return accessTypeToName.get(accessMethod.getType());
 	}
 
 	@Override
