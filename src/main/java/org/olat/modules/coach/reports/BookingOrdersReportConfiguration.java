@@ -319,6 +319,7 @@ public class BookingOrdersReportConfiguration extends AbstractBookingReportConfi
 		order.setResourceExternalRef(element.getIdentifier());
 		order.setResourceFrom(element.getBeginDate());
 		order.setResourceTo(element.getEndDate());
+		order.setResourceLocation(element.getLocation());
 		
 		if(element.getElementStatus() != null) {
 			order.setResourceStatus(translator.translate("status." + element.getElementStatus()));
@@ -352,6 +353,8 @@ public class BookingOrdersReportConfiguration extends AbstractBookingReportConfi
 		order.setRepositoryEntryKey(entry.getKey());
 		order.setResourceDisplayname(entry.getDisplayname());
 		order.setResourceExternalRef(entry.getExternalRef());
+		order.setResourceLocation(entry.getLocation());
+		
 		if(entry.getLifecycle() != null) {
 			order.setResourceFrom(entry.getLifecycle().getValidFrom());
 			order.setResourceTo(entry.getLifecycle().getValidTo());
@@ -482,7 +485,7 @@ public class BookingOrdersReportConfiguration extends AbstractBookingReportConfi
 		row.addCell(pos++, bookingOrder.getResourceFormat()); // Implementation format
 		row.addCell(pos++, bookingOrder.getResourceFrom(), workbook.getStyles().getDateStyle());
 		row.addCell(pos++, bookingOrder.getResourceTo(), workbook.getStyles().getDateStyle());
-		row.addCell(pos++, "");
+		row.addCell(pos++, bookingOrder.getResourceLocation());
 		
 		row.addCell(pos++, bookingOrder.getOrder().getKey(), null);
 		row.addCell(pos++, getStatusString(bookingOrder, translator));

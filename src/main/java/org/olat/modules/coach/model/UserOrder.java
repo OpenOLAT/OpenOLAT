@@ -51,6 +51,7 @@ public class UserOrder extends AbstractBookingOrder {
 	private String resourceTypeName;
 	private String resourceDisplayname;
 	private String resourceExternalRef;
+	private String resourceLocation;
 	private Date resourceFrom;
 	private Date resourceTo;
 	private String resourceType;
@@ -194,6 +195,14 @@ public class UserOrder extends AbstractBookingOrder {
 
 	public void setResourceExternalRef(String resourceExternalRef) {
 		this.resourceExternalRef = resourceExternalRef;
+	}
+
+	public String getResourceLocation() {
+		return resourceLocation;
+	}
+
+	public void setResourceLocation(String resourceLocation) {
+		this.resourceLocation = resourceLocation;
 	}
 
 	public Date getResourceFrom() {

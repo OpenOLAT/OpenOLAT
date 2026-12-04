@@ -318,11 +318,11 @@ public abstract class AbstractBookingReportConfiguration extends TimeBoundReport
 			Date d1 = order1.getCreationDate();
 			Date d2 = order2.getCreationDate();
 			
-			int c = d1.toInstant().compareTo(d2.toInstant());
+			int c = d2.toInstant().compareTo(d1.toInstant());
 			if(c == 0) {
 				Long orderNr1 = order1.getKey();
 				Long orderNr2 = order2.getKey();
-				c = orderNr1.compareTo(orderNr2);
+				c = orderNr2.compareTo(orderNr1);
 			}
 			return c;
 		}

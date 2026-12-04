@@ -416,7 +416,7 @@ public class OpenXMLWorkbook implements Closeable {
 			writer.writeAttribute("baseType", "lpstr");
 			for(String worksheetsName:worksheetsNames) {
 				writer.writeStartElement("vt:lpstr");
-				writer.writeCharacters(worksheetsName);
+				writer.writeCharacters(normalizeWorksheetName(worksheetsName));
 				writer.writeEndElement();
 			}
 			writer.writeEndElement();
@@ -622,7 +622,7 @@ public class OpenXMLWorkbook implements Closeable {
 		}
 	}
 	
-	private String normalizeWorksheetName(String text) {
+	private static final String normalizeWorksheetName(String text) {
 		text = text.replace('?', ' ')
 				.replace('\\', ' ')
 				.replace('/', ' ')
@@ -630,7 +630,19 @@ public class OpenXMLWorkbook implements Closeable {
 				.replace('{', '(')
 				.replace('}', ')')
 				.replace('[', '(')
-				.replace(']', ')');
+				.replace(']', ')')
+				.replace("\u00C4", "Ae")
+				.replace("\u00D6", "Oe")
+				.replace("\u00DC", "Ue")
+				.replace("\u00E4", "ae")
+				.replace("\u00F6", "oe")
+				.replace("\u00FC", "ue")
+				.replace("\u00DF", "ss")
+				.replace("\u00F8", "o")
+				.replace("\u2205", "o")
+				.replace("\u00E6", "ae")
+				.replace("\u00E6", "ae")
+				;
 		return Normalizer.normalize(text, Normalizer.Form.NFKD)
 				.replaceAll("\\p{InCombiningDiacriticalMarks}+","");
 	}
