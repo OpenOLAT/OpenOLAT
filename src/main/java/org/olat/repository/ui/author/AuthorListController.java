@@ -977,7 +977,12 @@ public class AuthorListController extends FormBasicController implements Activat
 			SelectionValues runtimeTypeKV = new SelectionValues();
 
 			for(RepositoryEntryRuntimeType runtimeType:RepositoryEntryRuntimeType.ORDERED) {
-				if(configuration.isRuntimeTypeAllowed(runtimeType)) {
+				// only courses can be curricular or a template; standalone and embedded apply to any resource type
+				boolean possibleForResourceType = (runtimeType == RepositoryEntryRuntimeType.curricular
+						|| runtimeType == RepositoryEntryRuntimeType.template)
+					? configuration.isResourceTypeAllowed("CourseModule")
+					: true;
+				if(possibleForResourceType && configuration.isRuntimeTypeAllowed(runtimeType)) {
 					runtimeTypeKV.add(SelectionValues.entry(runtimeType.name(), translate("runtime.type.".concat(runtimeType.name()))));
 				}
 			}
