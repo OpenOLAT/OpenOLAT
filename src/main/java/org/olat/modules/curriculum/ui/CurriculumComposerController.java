@@ -380,9 +380,6 @@ public class CurriculumComposerController extends FormBasicController implements
 			columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(ElementCols.type));
 		}
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(ElementCols.resources));
-		if(config.isSelectionMode()) {
-			columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(false, ElementCols.creationDate, dateRenderer));
-		}
 		if(!config.isSelectionMode()) {
 			columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(false,
 					ElementCols.numOfMembers, CMD_MEMBERS));
@@ -414,7 +411,11 @@ public class CurriculumComposerController extends FormBasicController implements
 			columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(false, ElementCols.taxonomyPaths,
 					new TaxonomyPathsRenderer(getLocale())));
 		}
-		
+
+		if(config.isSelectionMode()) {
+			columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(false, ElementCols.creationDate, dateRenderer));
+		}
+
 		if(!config.isSelectionMode()) {
 			boolean withOptions = curriculum != null;
 			DefaultFlexiColumnModel calendarsCol = new DefaultFlexiColumnModel(withOptions, ElementCols.calendars);
