@@ -51,9 +51,7 @@ import org.olat.modules.coach.reports.AbstractReportConfiguration;
 import org.olat.modules.coach.reports.ReportConfigurationAccessSecurityCallback;
 import org.olat.modules.coach.reports.ReportDateRange;
 import org.olat.modules.coach.reports.ReportGenerationException;
-import org.olat.modules.coach.reports.ReportParameterDefinition;
 import org.olat.modules.coach.reports.ReportParameters;
-import org.olat.modules.coach.reports.ReportTimeRange;
 import org.olat.modules.coach.security.CourseProgressAndStatusRightProvider;
 import org.olat.modules.coach.security.LecturesAndAbsencesRightProvider;
 import org.olat.modules.curriculum.Curriculum;
@@ -103,12 +101,6 @@ public class AccountingReportConfiguration extends AbstractBookingReportConfigur
 			return true;
 		}
 		return false;
-	}
-
-	@Override
-	public List<ReportParameterDefinition> getParameterDefinitions() {
-		return List.of(ReportParameterDefinition.timeRange(ReportTimeRange.all),
-				ReportParameterDefinition.changedSince());
 	}
 
 	@Override

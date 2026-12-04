@@ -71,6 +71,17 @@ import org.olat.user.propertyhandlers.UserPropertyHandler;
 public abstract class AbstractBookingReportConfiguration extends TimeBoundReportConfiguration {
 	
 	@Override
+	public boolean isDynamic() {
+		return true;
+	}
+	
+	@Override
+	public List<ReportParameterDefinition> getParameterDefinitions() {
+		return List.of(ReportParameterDefinition.timeRange(ReportTimeRange.last4Weeks),
+				ReportParameterDefinition.changedSince());
+	}
+	
+	@Override
 	protected int generateUserHeaderColumns(Row header, int pos, List<UserPropertyHandler> userPropertyHandlers, Translator translator) {
 		header.addCell(pos++, translator.translate("export.header.identity.key"));
 		return super.generateUserHeaderColumns(header, pos, userPropertyHandlers, translator);

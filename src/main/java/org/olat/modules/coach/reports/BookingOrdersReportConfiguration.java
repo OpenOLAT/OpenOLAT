@@ -43,6 +43,7 @@ import org.olat.core.gui.translator.Translator;
 import org.olat.core.id.Identity;
 import org.olat.core.id.OLATResourceable;
 import org.olat.core.id.Organisation;
+import org.olat.core.util.DateUtils;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.Util;
 import org.olat.core.util.openxml.OpenXMLWorkbook;
@@ -90,16 +91,11 @@ import org.olat.user.propertyhandlers.UserPropertyHandler;
  *
  * @author cpfranger, christoph.pfranger@frentix.com, <a href="https://www.frentix.com">https://www.frentix.com</a>
  */
-public class OpenBookingOrdersReportConfiguration extends AbstractBookingReportConfiguration {
+public class BookingOrdersReportConfiguration extends AbstractBookingReportConfiguration {
 
 	@Override
 	public boolean hasAccess(ReportConfigurationAccessSecurityCallback secCallback) {
 		return secCallback.isCoachingContext() && secCallback.isShowInvoicesReports();
-	}
-
-	@Override
-	public List<ReportParameterDefinition> getParameterDefinitions() {
-		return List.of(ReportParameterDefinition.timeRange(ReportTimeRange.last4Weeks));
 	}
 
 	@Override
@@ -125,7 +121,7 @@ public class OpenBookingOrdersReportConfiguration extends AbstractBookingReportC
 		List<UserPropertyHandler> userPropertyHandlers = getUserPropertyHandlers();
 		
 		Translator translator = getTranslator(locale);
-		List<UserOrder> bookingOrders = loadBookings(coach, resolveRange(params), userPropertyHandlers, translator);
+		List<UserOrder> bookingOrders = loadBookings(coach, params, userPropertyHandlers, translator);
 		Map<String, String> accessTypeToName = getAccessTypeToName(bookingOrders, locale);
 		List<SheetDefinition> sheetDefs = new ArrayList<>();
 		for(Map.Entry<String, String> entry: accessTypeToName.entrySet()) {
@@ -244,18 +240,18 @@ public class OpenBookingOrdersReportConfiguration extends AbstractBookingReportC
 		//
 	}
 	
-	private List<UserOrder> loadBookings(Identity coach, ReportDateRange range, List<UserPropertyHandler> userPropertyHandlers, Translator translator) {
+	private List<UserOrder> loadBookings(Identity coach, ReportParameters params, List<UserPropertyHandler> userPropertyHandlers, Translator translator) {
 		CoachingReportsDAO orderDao = CoreSpringFactory.getImpl(CoachingReportsDAO.class);
 		
 		BookingOrdersSearchParams orgParams = new BookingOrdersSearchParams();
 		orgParams.setIdentity(coach);
-		setDateRange(orgParams, range);
+		setDateRange(orgParams, params);
 		orgParams.setOrganisationRoles(List.of(OrganisationRoles.educationmanager, OrganisationRoles.linemanager));
 		List<UserOrder> orgOrders = orderDao.getUserBookings(orgParams, userPropertyHandlers);
 		
 		BookingOrdersSearchParams groupParams = new BookingOrdersSearchParams();
 		groupParams.setIdentity(coach);
-		setDateRange(groupParams, range);
+		setDateRange(groupParams, params);
 		groupParams.setGroupRoles(List.of(GroupRoles.coach));
 		List<UserOrder> groupOrders = orderDao.getUserBookings(groupParams, userPropertyHandlers);
 		
@@ -445,9 +441,13 @@ public class OpenBookingOrdersReportConfiguration extends AbstractBookingReportC
 		}
 	}
 
-	private void setDateRange(BookingOrdersSearchParams params, ReportDateRange range) {
-		params.setFromDate(range.from());
-		params.setToDate(range.toExclusive());
+	private void setDateRange(BookingOrdersSearchParams searchParams, ReportParameters params) {
+		ReportDateRange range = resolveRange(params);
+		searchParams.setFromDate(range.from());
+		searchParams.setToDate(range.toExclusive());
+		if (params != null && params.getChangedSince() != null) {
+			searchParams.setChangedSince(DateUtils.getStartOfDay(params.getChangedSince()));
+		}
 	}
 
 	private void generateDataRow(OpenXMLWorkbook workbook, OpenXMLWorksheet sheet, List<UserPropertyHandler> userPropertyHandlers,

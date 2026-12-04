@@ -5,7 +5,7 @@
 	                   http://www.springframework.org/schema/beans/spring-beans.xsd">
 
 	<!-- Reports -->
-	<bean id="coaching.openbookingorders" class="org.olat.modules.coach.reports.OpenBookingOrdersReportConfiguration">
+	<bean id="coaching.openbookingorders" class="org.olat.modules.coach.reports.BookingOrdersReportConfiguration">
 		<property name="order" value="1" />
 		<property name="i18nNameKey" value="report.name.openBookingOrders" />
 		<property name="i18nDescriptionKey" value="report.description.openBookingOrders" />

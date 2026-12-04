@@ -59,6 +59,11 @@ public class AbsencesReportConfiguration extends TimeBoundReportConfiguration {
 	public boolean hasAccess(ReportConfigurationAccessSecurityCallback secCallback) {
 		return secCallback.isCoachingContext() && secCallback.isShowAbsencesReports();
 	}
+	
+	@Override
+	public boolean isDynamic() {
+		return true;
+	}
 
 	@Override
 	public List<ReportParameterDefinition> getParameterDefinitions() {

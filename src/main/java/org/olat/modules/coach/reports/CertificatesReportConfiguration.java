@@ -77,10 +77,15 @@ public class CertificatesReportConfiguration extends TimeBoundReportConfiguratio
 		
 		return false;
 	}
-
+	
+	@Override
+	public boolean isDynamic() {
+		return true;
+	}
+	
 	@Override
 	public List<ReportParameterDefinition> getParameterDefinitions() {
-		return List.of(ReportParameterDefinition.timeRange(ReportTimeRange.all));
+		return List.of(ReportParameterDefinition.timeRange(ReportTimeRange.last4Weeks));
 	}
 
 	@Override

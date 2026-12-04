@@ -37,7 +37,7 @@ public class ReportTemplatesAccessTest {
 	private final ReportConfiguration bookings = new AccountingReportConfiguration();
 	private final ReportConfiguration absences = new AbsencesReportConfiguration();
 	private final ReportConfiguration certificates = new CertificatesReportConfiguration();
-	private final ReportConfiguration openBookingOrders = new OpenBookingOrdersReportConfiguration();
+	private final ReportConfiguration openBookingOrders = new BookingOrdersReportConfiguration();
 
 	@Test
 	public void bookingsCoursePlannerOwner() {

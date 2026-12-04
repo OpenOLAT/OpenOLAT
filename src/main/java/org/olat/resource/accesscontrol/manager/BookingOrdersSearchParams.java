@@ -38,6 +38,7 @@ public class BookingOrdersSearchParams {
 	private List<GroupRoles> groupRoles;
 	private Date fromDate;
 	private Date toDate;
+	private Date changedSince;
 
 	public Identity getIdentity() {
 		return identity;
@@ -80,5 +81,13 @@ public class BookingOrdersSearchParams {
 
 	public Date getToDate() {
 		return toDate;
+	}
+
+	public Date getChangedSince() {
+		return changedSince;
+	}
+
+	public void setChangedSince(Date changedSince) {
+		this.changedSince = changedSince;
 	}
 }

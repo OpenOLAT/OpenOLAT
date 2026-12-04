@@ -136,12 +136,12 @@ public class ReportParametersController extends FormBasicController {
 		ReportTimeRange.Group defaultGroup = defaultTimeRange == null ? ReportTimeRange.Group.all : defaultTimeRange.group();
 
 		SelectionValues timeRangeValues = new SelectionValues();
-		timeRangeValues.add(new SelectionValue(ReportTimeRange.Group.all.name(), translate("report.params.time.range.all"),
-				template.getParametersText(ReportParametersText.allDescription, getLocale())));
-		timeRangeValues.add(new SelectionValue(ReportTimeRange.Group.specific.name(), translate("report.params.time.range.specific"),
-				template.getParametersText(ReportParametersText.specificDescription, getLocale())));
 		timeRangeValues.add(new SelectionValue(ReportTimeRange.Group.relative.name(), translate("report.params.time.range.relative"),
 				template.getParametersText(ReportParametersText.relativeDescription, getLocale())));
+		timeRangeValues.add(new SelectionValue(ReportTimeRange.Group.specific.name(), translate("report.params.time.range.specific"),
+				template.getParametersText(ReportParametersText.specificDescription, getLocale())));
+		timeRangeValues.add(new SelectionValue(ReportTimeRange.Group.all.name(), translate("report.params.time.range.all"),
+				template.getParametersText(ReportParametersText.allDescription, getLocale())));
 		timeRangeEl = uifactory.addCardSingleSelectHorizontal("time.range", null, formLayout, timeRangeValues);
 		timeRangeEl.setLabel(template.getParametersText(ReportParametersText.timeRange, getLocale()), null, false);
 		timeRangeEl.setElementCssClass("o_sel_report_params_time_range");

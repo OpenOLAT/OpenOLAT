@@ -29,6 +29,7 @@ import java.util.Set;
 
 import jakarta.persistence.TypedQuery;
 
+import org.apache.commons.lang3.time.DateUtils;
 import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.persistence.QueryBuilder;
 import org.olat.core.logging.AssertException;
@@ -110,6 +111,9 @@ public class CoachingReportsDAO {
 		if (params.getToDate() != null) {
 			sb.and().append("o.creationDate < :toDate");
 		}
+		if(params.getChangedSince() != null) {
+			sb.and().append("(o.lastModified >= :changedSince or user.lastModified >= :changedSince or billingAddress.lastModified >= :changedSince)");
+		}
 		
 		TypedQuery<Object[]> typedQuery = dbInstance.getCurrentEntityManager()
 				.createQuery(sb.toString(), Object[].class);
@@ -119,10 +123,13 @@ public class CoachingReportsDAO {
 			typedQuery.setParameter("identityKey", params.getIdentity().getKey());
 		}
 		if (params.getFromDate() != null) {
-			typedQuery.setParameter("fromDate", params.getFromDate());
+			typedQuery.setParameter("fromDate", DateUtils.toLocalDateTime(params.getFromDate()));
 		}
 		if (params.getToDate() != null) {
-			typedQuery.setParameter("toDate", params.getToDate());
+			typedQuery.setParameter("toDate", DateUtils.toLocalDateTime(params.getToDate()));
+		}
+		if(params.getChangedSince() != null) {
+			typedQuery.setParameter("changedSince", DateUtils.toLocalDateTime(params.getChangedSince()));
 		}
 		return typedQuery.getResultList().stream().map(objects -> mapToUserBooking(objects, userPropertyHandlers)).toList();
 	}

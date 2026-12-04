@@ -29,6 +29,7 @@ import java.util.stream.Collectors;
 
 import jakarta.persistence.TypedQuery;
 
+import org.apache.commons.lang3.time.DateUtils;
 import org.olat.basesecurity.GroupMembershipStatus;
 import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.persistence.QueryBuilder;
@@ -218,13 +219,13 @@ public class CurriculumAccountingDAO {
 			query.setParameter("curriculumElementKey", searchParams.getCurriculumElement().getKey());
 		}
 		if(searchParams.getFromDate() != null) {
-			query.setParameter("fromDate", searchParams.getFromDate());
+			query.setParameter("fromDate", DateUtils.toLocalDateTime(searchParams.getFromDate()));
 		}
 		if(searchParams.getToDate() != null) {
-			query.setParameter("toDate", searchParams.getToDate());
+			query.setParameter("toDate", DateUtils.toLocalDateTime(searchParams.getToDate()));
 		}
 		if(searchParams.getChangedSince() != null) {
-			query.setParameter("changedSince", searchParams.getChangedSince());
+			query.setParameter("changedSince", DateUtils.toLocalDateTime(searchParams.getChangedSince()));
 		}
 		if(searchParams.getAccessMethodType() != null) {
 			query.setParameter("methodType", searchParams.getAccessMethodType());
