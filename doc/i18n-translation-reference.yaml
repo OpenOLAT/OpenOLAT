@@ -15683,7 +15683,7 @@ terms:
     domain: roles
     kind: role
     de: Rollenverwalter{in}
-    en: Roles manager
+    en: Role manager
     es_source: proposed_unsure
     es: Gestor de roles
     fr: Gestion rôles

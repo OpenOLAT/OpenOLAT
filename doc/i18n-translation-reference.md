@@ -797,21 +797,21 @@ To add a new language to this reference: generate a worksheet with `scripts/15_g
 | Portfolio roles | Portfoliorollen | Roles de portfolio | Rôles de portfolio | Ruoli del portfolio | Role portfolio |  | Portfóliové roly |  |
 | User | Benutzer{in} | Usuario | Utilisateur | Utente | Użytkownik | Usuário | Používateľ | Kullanıcı |
 | Author | Autor{in} | Autor | Auteur | Autore | Autor | Autor | Autor | Yazar |
-| Administrator | Administrator{in} | Administrador | Administrateur | Amministratore | Administrator | Administrador | Administrátor | Yönetici |
-| System administrator | Systemadministrator{in} | Administrador del sistema | Administrateur système | Amministratore sistema | Administrator systemu | Administrador do sistema | Správca systému | Sistem yöneticisi |
-| User manager | Benutzerverwalter{in} | Gestor de usuarios | Gestion des utilisateurs | Amministratore utenti | Menedżer użytkowników | Gerenciamento de usuários | Správca používateľov | Kullanıcı yönetimi |
-| Group manager | Gruppenverwalter{in} | Gestor de grupos | Gestion des groupes | Amministratore gruppi | Menedżer grup | Gerenciamento de grupo | Správca skupiny | Grup yönetimi |
-| Learning resource manager | Lernressourcenverwalter{in} | Gestor de recursos didácticos | Administrateur des ressources didactiques | Amministratore della risorsa didattica | Menedżer zasobów edukacyjnych | Gestor de recurso didático | Manažér vzdelávacích zdrojov | Öğrenme kaynağı yöneticisi |
+| Administrator | Administrator{in} | Administrador | Administrateur{rice} | Amministratore | Administrator | Administrador | Administrátor | Yönetici |
+| System administrator | Systemadministrator{in} | Administrador del sistema | Administrateur{rice} système | Amministratore sistema | Administrator systemu | Administrador do sistema | Správca systému | Sistem yöneticisi |
+| User manager | Benutzerverwalter{in} | Gestor de usuarios | Gestionnaire des utilisateurs | Amministratore utenti | Menedżer użytkowników | Gerenciamento de usuários | Správca používateľov | Kullanıcı yönetimi |
+| Group manager | Gruppenverwalter{in} | Gestor de grupos | Gestionnaire des groupes | Amministratore gruppi | Menedżer grup | Gerenciamento de grupo | Správca skupiny | Grup yönetimi |
+| Learning resource manager | Lernressourcenverwalter{in} | Gestor de recursos didácticos | Administrateur{rice} des ressources didactiques | Amministratore della risorsa didattica | Menedżer zasobów edukacyjnych | Gestor de recurso didático | Manažér vzdelávacích zdrojov | Öğrenme kaynağı yöneticisi |
 | Question bank manager | Poolverwalter{in} | Gestor del banco de preguntas | Gestion banque de questions | Gestore del pool di domande | Menedżer bazy pytań | Gestor de reservatório de perguntas | Správca banky otázok | Soru bankası yöneticisi |
-| Roles manager | Rollenverwalter{in} | Gestor de roles | Gestion rôles | Manager dei ruoli | Menedżer ról | Gestor de funções | Správca roly | Rol yöneticisi |
+| Role manager | Rollenverwalter{in} | Gestor de roles | Gestionnaire rôles | Manager dei ruoli | Menedżer ról | Gestor de funções | Správca roly | Rol yöneticisi |
 | Absence manager | Absenzenverwalter{in} | Gestor de ausencias | Responsable des absences | Responsabile delle assenze | Menedżer nieobecności |  | Správca absencií |  |
 | Project manager | Projektverwalter{in} | Gestor de proyectos | Gestionnaire de projet | Responsabile di progetto | Menedżer projektów |  | Správca projektov |  |
 | Quality manager | Qualitätsverwalter{in} | Gestor de calidad | Responsable qualité | Manager della qualità | Menedżer jakości | Gerente de qualidade | Správca kvality | Kalite Yöneticisi |
 | Selectus manager | Selectusverwalter{in} | Gestor de Selectus | Gestionnaire Selectus | Manager Selectus | Menedżer Selectus |  | Správca Selectusu |  |
-| Course planner | Kursplaner{in} | Planificador de cursos | Planificateur de cours | Pianificatore di corsi | Planista kursów |  | Plánovač kurzov |  |
+| Course planner | Kursplaner{in} | Planificador de cursos | Planificateur{rice} de cours | Pianificatore di corsi | Planista kursów |  | Plánovač kurzov |  |
 | Line manager | Linienvorgesetzte{r} | Superior jerárquico | Line manager | Manager di linea | Przełożony | Gerente de linha | Líniový manažér | Bağlantı yöneticisi |
 | Education manager | Ausbildungsverantwortliche{r} | Responsable de formación | Responsable de la formation | Responsabile della formazione | Koordynator kształcenia |  | Manažér školení |  |
-| Principal | Principal | Principal | Principal | Principale | Principal | Diretor | Riaditeľ | Müdür |
+| Principal | Principal | Principal | Principal{e} | Principale | Principal | Diretor | Riaditeľ | Müdür |
 | Guest | Gast | Invitado | invité | Ospite | Gość | Convidado | Hosť | Konuk |
 | Invitee | Einladung | Persona invitada | Invitation | Invitato | Osoba zaproszona | Convidado | Pozvaná osoba | Davetli |
 | Coach | Betreuer{in} | Tutor | Coach | Coach | Opiekun | Treinador (Coach) | Kouč | Koç |
