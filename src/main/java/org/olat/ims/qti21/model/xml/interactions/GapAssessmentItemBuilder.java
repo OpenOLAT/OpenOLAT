@@ -833,10 +833,15 @@ public class GapAssessmentItemBuilder extends AssessmentItemBuilder {
 		return false;
 	}
 	
+	/**
+	 * @return A response identifier not used by a text, numerical
+	 * 		or inline choice entry
+	 */
 	public String generateResponseIdentifier() {
 		for(int i=1; i<9999; i++) {
 			String responseIdentifier = "RESPONSE_" + i;
-			if(!responseIdentifierToTextEntry.containsKey(responseIdentifier)) {
+			if(!responseIdentifierToTextEntry.containsKey(responseIdentifier)
+					&& getInlineChoiceInteractionEntry(Identifier.parseString(responseIdentifier)) == null) {
 				return responseIdentifier;
 			}
 		}

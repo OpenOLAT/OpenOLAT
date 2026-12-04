@@ -178,4 +178,57 @@ public class CSVToAssessmentItemConverterTest {
 		Assert.assertEquals(inlineChoices.get(0).getIdentifier(), inlineChoiceInteractionEntry.getCorrectResponseId());
 		Assert.assertEquals(1.0d, inlineChoiceInteractionEntry.getScore(inlineChoices.get(0).getIdentifier()).doubleValue(), 0.0001);
 	}
+
+	/**
+	 * Every dropdown must keep its own response identifier, answers,
+	 * correct answer and score (OO-10163).
+	 */
+	@Test
+	public void importInlineChoicesDifferentAnswers() {
+		String input = "Type\tInlinechoice\n"
+				+ "Title\tThree dropdowns\n"
+				+ "Question\tOrdne zu:\n"
+				+ "Points\t6\n"
+				+ "Text\tEins:\n"
+				+ "1\tA;B\tA\n"
+				+ "Text\tZwei:\n"
+				+ "2\tC;D;E\tD\n"
+				+ "Text\tDrei:\n"
+				+ "3\tF;G;H;I\tI\n";
+
+		ImportOptions options = new ImportOptions();
+		QtiSerializer qtiSerializer = new QtiSerializer(new JqtiExtensionManager());
+		CSVToAssessmentItemConverter converter = new CSVToAssessmentItemConverter(options, Locale.ENGLISH, qtiSerializer);
+		converter.parse(input);
+
+		List<AssessmentItemAndMetadata> itemsAndData = converter.getItems();
+		Assert.assertEquals(1, itemsAndData.size());
+		GapAssessmentItemBuilder itemBuilder = (GapAssessmentItemBuilder)itemsAndData.get(0).getItemBuilder();
+
+		List<Interaction> interactions = itemBuilder.getAssessmentItem().getItemBody().findInteractions();
+		Assert.assertEquals(3, interactions.size());
+		Assert.assertEquals(3, itemBuilder.getInlineChoiceInteractions().size());
+
+		String[][] expectedChoices = { { "A", "B" }, { "C", "D", "E" }, { "F", "G", "H", "I" } };
+		String[] expectedCorrect = { "A", "D", "I" };
+		double[] expectedScore = { 1.0d, 2.0d, 3.0d };
+		for(int i=0; i<interactions.size(); i++) {
+			InlineChoiceInteraction interaction = (InlineChoiceInteraction)interactions.get(i);
+			Assert.assertEquals("RESPONSE_" + (i + 1), interaction.getResponseIdentifier().toString());
+
+			List<InlineChoice> inlineChoices = interaction.getInlineChoices();
+			Assert.assertEquals(expectedChoices[i].length, inlineChoices.size());
+			InlineChoiceInteractionEntry entry = itemBuilder.getInlineChoiceInteractionEntry(interaction.getResponseIdentifier());
+			for(int j=0; j<inlineChoices.size(); j++) {
+				InlineChoice inlineChoice = inlineChoices.get(j);
+				String text = GapAssessmentItemBuilder.getText(inlineChoice);
+				Assert.assertEquals(expectedChoices[i][j], text);
+				double score = expectedCorrect[i].equals(text) ? expectedScore[i] : 0.0d;
+				Assert.assertEquals(score, entry.getScore(inlineChoice.getIdentifier()).doubleValue(), 0.0001);
+				if(expectedCorrect[i].equals(text)) {
+					Assert.assertEquals(inlineChoice.getIdentifier(), entry.getCorrectResponseId());
+				}
+			}
+		}
+	}
 }
