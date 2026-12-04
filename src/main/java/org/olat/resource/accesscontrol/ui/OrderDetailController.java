@@ -229,7 +229,7 @@ public class OrderDetailController extends FormBasicController {
 				|| order.getOrderStatus() == OrderStatus.PAYED) {
 			OrderLine orderLine = order.getParts().get(0).getOrderLines().get(0);
 			OLATResource resource = orderLine.getOffer().getResource();
-			if (OresHelper.calculateTypeName(CurriculumElement.class).equals(resource.getResourceableTypeName())) {
+			if (resource != null && OresHelper.calculateTypeName(CurriculumElement.class).equals(resource.getResourceableTypeName())) {
 				Price cancellationFee = orderLine.getCancellationFee();
 				if (cancellationFee != null) {
 					String cancellingFee = PriceFormat.fullFormat(orderLine.getCancellationFee());
