@@ -589,16 +589,17 @@ public class AuthorListController extends FormBasicController implements Activat
 				configuration.isTemplatesMode() ? Cols.access.templateI18nKey() : Cols.access.i18nKey(), Cols.access.ordinal(),
 				true, OrderBy.access.name(), FlexiColumnModel.ALIGNMENT_LEFT, new AccessRenderer(getLocale())));
 
-		if (!configuration.isRedesignedSelectionDialog()) {
+		if (configuration.isResourceTypeAllowed("CourseModule")) {
+			boolean lifecycleColumnsDefaultVisible = !configuration.isRedesignedSelectionDialog();
 			if (lifecycleModule.isEnabled()) {
-				columnModelList.add(new DefaultFlexiColumnModel(true, Cols.lifecycleSoftkey.i18nKey(), Cols.lifecycleSoftkey.ordinal(),
+				columnModelList.add(new DefaultFlexiColumnModel(lifecycleColumnsDefaultVisible, Cols.lifecycleSoftkey.i18nKey(), Cols.lifecycleSoftkey.ordinal(),
 						true, OrderBy.lifecycleSoftkey.name()));
 				columnModelList.add(new DefaultFlexiColumnModel(false, Cols.lifecycleLabel.i18nKey(), Cols.lifecycleLabel.ordinal(),
 						true, OrderBy.lifecycleLabel.name()));
 			}
-			columnModelList.add(new DefaultFlexiColumnModel(true, Cols.lifecycleStart.i18nKey(), Cols.lifecycleStart.ordinal(),
+			columnModelList.add(new DefaultFlexiColumnModel(lifecycleColumnsDefaultVisible, Cols.lifecycleStart.i18nKey(), Cols.lifecycleStart.ordinal(),
 					true, OrderBy.lifecycleStart.name(), FlexiColumnModel.ALIGNMENT_LEFT, new DateFlexiCellRenderer(getLocale())));
-			columnModelList.add(new DefaultFlexiColumnModel(true, Cols.lifecycleEnd.i18nKey(), Cols.lifecycleEnd.ordinal(),
+			columnModelList.add(new DefaultFlexiColumnModel(lifecycleColumnsDefaultVisible, Cols.lifecycleEnd.i18nKey(), Cols.lifecycleEnd.ordinal(),
 					true, OrderBy.lifecycleEnd.name(), FlexiColumnModel.ALIGNMENT_LEFT, new DateFlexiCellRenderer(getLocale())));
 		}
 
