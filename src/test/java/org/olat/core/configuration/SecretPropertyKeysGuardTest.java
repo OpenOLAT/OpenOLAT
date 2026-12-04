@@ -46,6 +46,8 @@ import org.springframework.test.util.AopTestUtils;
 public class SecretPropertyKeysGuardTest extends OlatTestCase {
 	
 	private static final List<String> NOT_SECRET = List.of(
+		    "admin.login.passkey",
+			"admin.login.oauth.token.endpoint",
 			"ai.essay.generation.max.output.tokens",
 			"ai.essay.grading.max.output.tokens",
 			"ai.img.desc.max.output.tokens",
@@ -70,8 +72,10 @@ public class SecretPropertyKeysGuardTest extends OlatTestCase {
 			"password.",
 			"recruiting.notifications.secretary",
 			"registration.organisation.key",
+		    "sites.intranet.softkey",
 			"taxonomy.matching.passage.prefix",
 			"tocco.changePasswordUrl",
+		    "topnav.internalsitesoftkey",
 			"vc.gotomeetings.consumerKey",
 			"vc.gotomeetings.training.consumerKey");
 	
