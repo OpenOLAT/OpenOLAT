@@ -976,8 +976,9 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 			filtersEl.expand(true);
 		}
 		searchLarge = tab.isLargeSearch();
-
-		setFiltersValues(null, tab.getEnabledFilters(), tab.getImplicitFilters(), tab.getDefaultFiltersValues());
+		
+		List<String> enabledFilters = combinedEnabledFilters(tab);
+		setFiltersValues(null, enabledFilters, tab.getImplicitFilters(), tab.getDefaultFiltersValues());
 		
 		if(tab.getSelectionBehavior() == TabSelectionBehavior.reloadData) {
 			rowCount = -1;
@@ -993,6 +994,28 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 		}
 		
 		addToHistory(ureq);
+	}
+	
+	/**
+	 * Combine the currently enabled filters with the filters wished by
+	 * the tab.
+	 * 
+	 * @param tab The tab
+	 * @return A list of filters identifiers
+	 */
+	private List<String> combinedEnabledFilters(FlexiFiltersTab tab) {
+		Set<String> all = new HashSet<>();
+		if(tab != null) {
+			List<String> enabledFilters = tab.getEnabledFilters();
+			if(enabledFilters != null && !enabledFilters.isEmpty()) {
+				all.addAll(enabledFilters);
+			}
+		}
+		List<String> filters = filtersEl.getEnabledFiltersIds();
+		if(filters != null && !filters.isEmpty()) {
+			all.addAll(filters);
+		}
+		return List.copyOf(all);
 	}
 
 	@Override

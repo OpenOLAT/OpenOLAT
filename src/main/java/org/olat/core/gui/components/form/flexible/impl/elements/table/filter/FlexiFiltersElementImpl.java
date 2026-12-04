@@ -276,6 +276,13 @@ public class FlexiFiltersElementImpl extends FormItemImpl implements FormItemCol
 		return selectedFilters;
 	}
 	
+	public List<String> getEnabledFiltersIds() {
+		return filterButtons.stream()
+				.filter(FlexiFilterButton::isEnabled)
+				.map(FlexiFilterButton::getFilterId)
+				.toList();
+	}
+	
 	public List<FlexiTableFilter> getAllFilters() {
 		List<FlexiTableFilter> selectedFilters = new ArrayList<>(filterButtons.size());
 		for(FlexiFilterButton filterButton:filterButtons) {

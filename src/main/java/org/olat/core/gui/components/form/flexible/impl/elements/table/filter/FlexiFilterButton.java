@@ -45,6 +45,10 @@ public class FlexiFilterButton {
 		this.enabled = enabled;
 	}
 	
+	public String getFilterId() {
+		return filter.getFilter();
+	}
+	
 	public boolean isEnabled() {
 		return enabled;
 	}
