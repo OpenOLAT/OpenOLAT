@@ -49,9 +49,6 @@ public class BookingOrder extends AbstractBookingOrder {
 	private String offerType;
 	private String offerCostCenter;
 	private String offerAccount;
-	private String billingAddressOrgId;
-	private String billingAddressOrgName;
-	private String billingAddressOrgCustomerNumber;
 
 	private String implementationLocation;
 
@@ -210,29 +207,5 @@ public class BookingOrder extends AbstractBookingOrder {
 
 	public String getOfferAccount() {
 		return offerAccount;
-	}
-
-	public String getBillingAddressOrgId() {
-		return billingAddressOrgId;
-	}
-
-	public void setBillingAddressOrgId(String billingAddressOrgId) {
-		this.billingAddressOrgId = billingAddressOrgId;
-	}
-
-	public String getBillingAddressOrgName() {
-		return billingAddressOrgName;
-	}
-
-	public void setBillingAddressOrgName(String billingAddressOrgName) {
-		this.billingAddressOrgName = billingAddressOrgName;
-	}
-
-	public String getBillingAddressOrgCustomerNumber() {
-		return billingAddressOrgCustomerNumber;
-	}
-	
-	public void setBillingAddressOrgCustomerNumber(String billingAddressOrgCustomerNumber) {
-		this.billingAddressOrgCustomerNumber = billingAddressOrgCustomerNumber;
 	}
 }

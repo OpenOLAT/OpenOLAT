@@ -26,6 +26,10 @@ public abstract class AbstractBookingOrder {
 	private Order order;
 	private BillingAddress billingAddress;
 	
+	private String billingAddressOrgId;
+	private String billingAddressOrgName;
+	private String billingAddressOrgCustomerNumber;
+	
 	private AccessMethod accessMethod;
 	private String transactionStatus;
 	private String paypalTransactionStatus;
@@ -73,6 +77,30 @@ public abstract class AbstractBookingOrder {
 		this.billingAddress = billingAddress;
 	}
 	
+	public String getBillingAddressOrgId() {
+		return billingAddressOrgId;
+	}
+
+	public void setBillingAddressOrgId(String billingAddressOrgId) {
+		this.billingAddressOrgId = billingAddressOrgId;
+	}
+
+	public String getBillingAddressOrgName() {
+		return billingAddressOrgName;
+	}
+
+	public void setBillingAddressOrgName(String billingAddressOrgName) {
+		this.billingAddressOrgName = billingAddressOrgName;
+	}
+
+	public String getBillingAddressOrgCustomerNumber() {
+		return billingAddressOrgCustomerNumber;
+	}
+
+	public void setBillingAddressOrgCustomerNumber(String billingAddressOrgCustomerNumber) {
+		this.billingAddressOrgCustomerNumber = billingAddressOrgCustomerNumber;
+	}
+
 	public Date getLastModified() {
 		Date lastModified = getOrder().getLastModified();
 		if(getUserLastModified() != null && getUserLastModified().after(lastModified)) {

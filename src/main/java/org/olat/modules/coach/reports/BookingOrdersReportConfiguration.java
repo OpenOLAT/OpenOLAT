@@ -37,6 +37,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.olat.basesecurity.GroupRoles;
+import org.olat.basesecurity.OrganisationModule;
 import org.olat.basesecurity.OrganisationRoles;
 import org.olat.core.CoreSpringFactory;
 import org.olat.core.gui.translator.Translator;
@@ -77,6 +78,7 @@ import org.olat.repository.RepositoryService;
 import org.olat.repository.model.RepositoryEntryRefImpl;
 import org.olat.repository.ui.RepositoyUIFactory;
 import org.olat.resource.accesscontrol.AccessControlModule;
+import org.olat.resource.accesscontrol.BillingAddress;
 import org.olat.resource.accesscontrol.manager.BookingOrdersSearchParams;
 import org.olat.resource.accesscontrol.method.AccessMethodHandler;
 import org.olat.resource.accesscontrol.model.AccessMethod;
@@ -190,7 +192,7 @@ public class BookingOrdersReportConfiguration extends AbstractBookingReportConfi
 		header.addCell(pos++, translator.translate("export.header.ext.ref"));
 		header.addCell(pos++, translator.translate("export.header.curriculum.org.id"));
 		header.addCell(pos++, translator.translate("export.header.curriculum.org.name"));
-		header.addCell(pos++, translator.translate("export.header.course")); // Course title
+		header.addCell(pos++, translator.translate("export.header.title")); // Course title
 		header.addCell(pos++, translator.translate("export.header.ext.ref"));
 		header.addCell(pos++, translator.translate("export.header.resource.type"));
 		header.addCell(pos++, translator.translate("export.header.status"));
@@ -212,6 +214,10 @@ public class BookingOrdersReportConfiguration extends AbstractBookingReportConfi
 		header.addCell(pos++, translator.translate("export.header.price"));
 		header.addCell(pos++, translator.translate("export.header.cancellation.fee"));
 		header.addCell(pos++, translator.translate("export.header.billing.address"));
+		boolean customerNumberEnabled = CoreSpringFactory.getImpl(OrganisationModule.class).isCustomerNumberEnabled();
+		if(customerNumberEnabled) {
+			header.addCell(pos++, translator.translate("report.header.billing.address.customer.number"));
+		}
 		header.addCell(pos++, translator.translate("export.header.name.company"));
 		header.addCell(pos++, translator.translate("export.header.addition"));
 		header.addCell(pos++, translator.translate("export.header.address.line", "1"));
@@ -225,6 +231,9 @@ public class BookingOrdersReportConfiguration extends AbstractBookingReportConfi
 		header.addCell(pos++, translator.translate("export.header.country"));
 		header.addCell(pos++, translator.translate("export.header.billing.address.org.id"));
 		header.addCell(pos++, translator.translate("export.header.billing.address.org.name"));
+		if(customerNumberEnabled) {
+			header.addCell(pos++, translator.translate("report.header.billing.address.org.customer.number"));
+		}
 		
 		//if(selectedRights.contains(CourseProgressAndStatusRightProvider.RELATION_RIGHT)) {
 		pos = generateAssessmentHeaderColumns(header, pos, translator);
@@ -487,20 +496,29 @@ public class BookingOrdersReportConfiguration extends AbstractBookingReportConfi
 		row.addCell(pos++, bookingOrder.getLastModified(), workbook.getStyles().getDateTimeStyle());
 		row.addCell(pos++, PriceFormat.fullFormat(bookingOrder.getOrder().getTotal()));
 		row.addCell(pos++, PriceFormat.fullFormat(bookingOrder.getOrder().getCancellationFees()));
-		row.addCell(pos++, bookingOrder.getBillingAddress() == null ? null : bookingOrder.getBillingAddress().getIdentifier());
-		row.addCell(pos++, bookingOrder.getBillingAddress() == null ? null : bookingOrder.getBillingAddress().getNameLine1());
-		row.addCell(pos++, bookingOrder.getBillingAddress() == null ? null : bookingOrder.getBillingAddress().getNameLine2());
-		row.addCell(pos++, bookingOrder.getBillingAddress() == null ? null : bookingOrder.getBillingAddress().getAddressLine1());
-		row.addCell(pos++, bookingOrder.getBillingAddress() == null ? null : bookingOrder.getBillingAddress().getAddressLine2());
-		row.addCell(pos++, bookingOrder.getBillingAddress() == null ? null : bookingOrder.getBillingAddress().getAddressLine3());
-		row.addCell(pos++, bookingOrder.getBillingAddress() == null ? null : bookingOrder.getBillingAddress().getAddressLine4());
-		row.addCell(pos++, bookingOrder.getBillingAddress() == null ? null : bookingOrder.getBillingAddress().getPoBox());
-		row.addCell(pos++, bookingOrder.getBillingAddress() == null ? null : bookingOrder.getBillingAddress().getRegion());
-		row.addCell(pos++, bookingOrder.getBillingAddress() == null ? null : bookingOrder.getBillingAddress().getZip());
-		row.addCell(pos++, bookingOrder.getBillingAddress() == null ? null : bookingOrder.getBillingAddress().getCity());
-		row.addCell(pos++, bookingOrder.getBillingAddress() == null ? null : bookingOrder.getBillingAddress().getCountry());
+
+		BillingAddress billingAddress = bookingOrder.getBillingAddress();
+		row.addCell(pos++, billingAddress == null ? null : billingAddress.getIdentifier());
+		boolean customerNumberEnabled = CoreSpringFactory.getImpl(OrganisationModule.class).isCustomerNumberEnabled();
+		if(customerNumberEnabled) {
+			row.addCell(pos++, billingAddress == null ? null : billingAddress.getCustomerNumber());
+		}
+		row.addCell(pos++, billingAddress == null ? null : billingAddress.getNameLine1());
+		row.addCell(pos++, billingAddress == null ? null : billingAddress.getNameLine2());
+		row.addCell(pos++, billingAddress == null ? null : billingAddress.getAddressLine1());
+		row.addCell(pos++, billingAddress == null ? null : billingAddress.getAddressLine2());
+		row.addCell(pos++, billingAddress == null ? null : billingAddress.getAddressLine3());
+		row.addCell(pos++, billingAddress == null ? null : billingAddress.getAddressLine4());
+		row.addCell(pos++, billingAddress == null ? null : billingAddress.getPoBox());
+		row.addCell(pos++, billingAddress == null ? null : billingAddress.getRegion());
+		row.addCell(pos++, billingAddress == null ? null : billingAddress.getZip());
+		row.addCell(pos++, billingAddress == null ? null : billingAddress.getCity());
+		row.addCell(pos++, billingAddress == null ? null : billingAddress.getCountry());
 		row.addCell(pos++, bookingOrder.getBillingAddressOrgId());
 		row.addCell(pos++, bookingOrder.getBillingAddressOrgName());
+		if(customerNumberEnabled) {
+			row.addCell(pos++, bookingOrder.getBillingAddressOrgCustomerNumber());
+		}
 		
 		//if(withProgressAndStatus) {
 		pos = generateStatementDataRow(workbook, row, pos, bookingOrder, translator);

@@ -59,7 +59,8 @@ public class CoachingReportsDAO {
 	
 	public List<UserOrder> getUserBookings(BookingOrdersSearchParams params, List<UserPropertyHandler> userPropertyHandlers) {
 		QueryBuilder sb = new QueryBuilder();
-		sb.append("select distinct o, billingAddress, billingAddressOrg.identifier, billingAddressOrg.displayName,");
+		sb.append("select distinct o, billingAddress,");
+		sb.append(" billingAddressOrg.identifier, billingAddressOrg.displayName, billingAddressOrg.customerNumber,");
 		sb.append(" offer.resourceDisplayName, offer.resourceId, offer.resourceTypeName, offerCostCenter.name, offerCostCenter.account,");
 		sb.append(" trx.statusStr, p_trx.status, c_trx.status, m,");
 		sb.append(" orderer.key, user.lastModified");
@@ -149,6 +150,10 @@ public class CoachingReportsDAO {
 		if (objects[srcIdx++] instanceof String billingAddressOrgName) {
 			userOrder.setBillingAddressOrgName(billingAddressOrgName);
 		}
+		if (objects[srcIdx++] instanceof String billingAddressOrgCustomerNumber) {
+			userOrder.setBillingAddressOrgCustomerNumber(billingAddressOrgCustomerNumber);
+		}
+		
 		if (objects[srcIdx++] instanceof String offerName) {
 			userOrder.setOfferName(offerName);
 		}

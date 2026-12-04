@@ -35,8 +35,6 @@ import org.olat.modules.curriculum.Curriculum;
 public class UserOrder extends AbstractBookingOrder {
 
 	private List<String> identityProps;
-	private String billingAddressOrgId;
-	private String billingAddressOrgName;
 	private String offerName;
 	private String offerType;
 	private String offerCostCenter;
@@ -84,22 +82,6 @@ public class UserOrder extends AbstractBookingOrder {
 			return "";
 		}
 		return identityProps.get(index);
-	}
-
-	public void setBillingAddressOrgId(String billingAddressOrgId) {
-		this.billingAddressOrgId = billingAddressOrgId;
-	}
-
-	public String getBillingAddressOrgId() {
-		return billingAddressOrgId;
-	}
-
-	public void setBillingAddressOrgName(String billingAddressOrgName) {
-		this.billingAddressOrgName = billingAddressOrgName;
-	}
-
-	public String getBillingAddressOrgName() {
-		return billingAddressOrgName;
 	}
 
 	public void setOfferName(String offerName) {
