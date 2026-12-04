@@ -440,7 +440,7 @@ class CurriculumElementResourceListController extends FormBasicController implem
 		listenTo(selectionCtrl);
 
 		footerCmc = new FooterModalController(getWindowControl(), translate("close"), selectionCtrl.getBodyComponent(),
-				selectionCtrl.getFooterComponent(), translate("add.resource"));
+				selectionCtrl.getFooterComponent(), translate("add.resource.title"));
 		listenTo(footerCmc);
 		footerCmc.activate();
 	}

@@ -409,7 +409,7 @@ public class OfferSurveyListController extends FormBasicController implements Fl
 		listenTo(selectionCtrl);
 
 		footerCmc = new FooterModalController(getWindowControl(), translate("close"), selectionCtrl.getBodyComponent(),
-				selectionCtrl.getFooterComponent(), translate("offer.survey.add"));
+				selectionCtrl.getFooterComponent(), translate("offer.survey.add.title"));
 		listenTo(footerCmc);
 		footerCmc.activate();
 	}

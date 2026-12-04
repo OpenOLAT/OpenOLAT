@@ -371,7 +371,7 @@ class CurriculumElementTemplateListController extends FormBasicController implem
 		listenTo(selectionCtrl);
 
 		footerCmc = new FooterModalController(getWindowControl(), translate("close"), selectionCtrl.getBodyComponent(),
-				selectionCtrl.getFooterComponent(), translate("add.template"));
+				selectionCtrl.getFooterComponent(), translate("add.template.title"));
 		listenTo(footerCmc);
 		footerCmc.activate();
 	}
