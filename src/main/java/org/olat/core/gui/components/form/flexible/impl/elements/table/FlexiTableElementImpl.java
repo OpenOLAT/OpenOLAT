@@ -1011,7 +1011,7 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 				all.addAll(enabledFilters);
 			}
 		}
-		List<String> filters = filtersEl.getEnabledFiltersIds();
+		List<String> filters = filtersEl == null ? null : filtersEl.getEnabledFiltersIds();
 		if(filters != null && !filters.isEmpty()) {
 			all.addAll(filters);
 		}
