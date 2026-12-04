@@ -569,9 +569,10 @@ public class AuthorListController extends FormBasicController implements Activat
 				configuration.isTemplatesMode() ? Cols.displayName.templateI18nKey() : Cols.displayName.i18nKey(),
 				Cols.displayName.ordinal(), rowSelectable ? null : "select", true, OrderBy.displayname.name(), renderer));
 		
+		columnModelList.add(new DefaultFlexiColumnModel(false, Cols.authors.i18nKey(), Cols.authors.ordinal(),
+				true, OrderBy.authors.name()));
+
 		if (!configuration.isRedesignedSelectionDialog()) {
-			columnModelList.add(new DefaultFlexiColumnModel(false, Cols.authors.i18nKey(), Cols.authors.ordinal(),
-					true, OrderBy.authors.name()));
 			columnModelList.add(new DefaultFlexiColumnModel(false, Cols.location.i18nKey(), Cols.location.ordinal(),
 					true, OrderBy.location.name()));
 		}
@@ -937,6 +938,11 @@ public class AuthorListController extends FormBasicController implements Activat
 			educationalTypeKV.sort(SelectionValues.VALUE_ASC);
 			filters.add(new FlexiTableMultiSelectionFilter(translate("cif.educational.type"),
 					AuthorSourceFilter.EDUCATIONALTYPE.name(), educationalTypeKV, true));
+		}
+
+		if (configuration.isRedesignedSelectionDialog()) {
+			// author / taught by
+			filters.add(new FlexiTableTextFilter(translate("cif.authors"), AuthorSourceFilter.AUTHOR.name(), false));
 		}
 
 		// technical type
