@@ -408,6 +408,8 @@ $fa-css-prefix: "o_icon" !default;
 .o_icon_process_scheduled { @include o-add-icon('hourglass-half');}
 .o_icon_process_running { @include o-add-icon('spinner');}
 .o_icon_profile { @include o-add-icon('user-circle');}
+.o_icon_project { @include o-add-icon('tasks'); }
+.o_icon_project_description { @include o-add-icon('map-pin'); }
 .o_icon_progress { @include o-add-icon('arrow-up-right-dots');}
 .o_icon_progress_success { @include o-add-icon('check'); color: #e5efe5}
 .o_icon_progress_danger { @include o-add-icon('times'); color: #efe5e5}
