@@ -638,7 +638,9 @@ public class CertificationProgramLogController extends FormBasicController {
 	}
 	
 	private String getMemberObject(CertificationProgramLog auditLog) {
-		Identity member = auditLog.getCertificate().getIdentity();
+		Identity member = auditLog.getCertificate() != null
+				? auditLog.getCertificate().getIdentity()
+				: auditLog.getIdentity();
 		return userManager.getUserDisplayName(member);
 	}
 	
