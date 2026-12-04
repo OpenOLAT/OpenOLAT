@@ -143,11 +143,16 @@ $dropdown-link-hover-bg			: o-neutral(50) !default;
    the pointer. $o-selection-step is the darker step. A step is a text step
    of the palette (50, 100, 200, ...). Light: theme1-100 and theme1-200.
    $table-bg-active is the default of $o-table-row-selected-color. The fills
-   of the opened row read the two steps (_config_modules.scss). */
+   of the opened row read the two steps (_config_modules.scss). The subtle
+   fill, $o-selection-hover-subtle-step: a large area under the pointer, e.g.
+   a row of the course list, where the level 1 fill is too heavy. Light:
+   theme1-50. */
 $o-selection-step				: 200 !default;
 $o-selection-hover-step			: 100 !default;
+$o-selection-hover-subtle-step	: 50 !default;
 $table-bg-hover					: o-scale-tint($o-focus-color, $o-selection-hover-step) !default;
 $table-bg-active				: o-scale-tint($o-focus-color, $o-selection-step) !default;
+$o-bg-hover-subtle				: o-scale-tint($o-focus-color, $o-selection-hover-subtle-step) !default;
 // the placeholder of a field 4.5:1 on the field; the typed text the body
 // text (light: neutral 750). A theme that sets $gray keeps its typed text.
 $input-color-placeholder		: o-neutral(500) !default;

@@ -80,49 +80,70 @@
 				.o_repo_entry_list_item {
 					display: flex;
 					position: relative;
-					height: $o-coursesite-rowelem-height-md + (2 * $o-coursesite-rowelem-space-md);	
+					height: $o-coursesite-rowelem-height-md + (2 * $o-coursesite-rowelem-space-md);
 					padding: $o-coursesite-rowelem-space-md 0;
-					background: var(--o-coursesite-row-bg);			
-				
-					@media (min-width: $screen-sm-min) and (max-width: $screen-sm-max) { 
-						height: $o-coursesite-rowelem-height-sm + (2 * $o-coursesite-rowelem-space-sm);	
+					background: var(--o-coursesite-row-bg);
+
+					@media (min-width: $screen-sm-min) and (max-width: $screen-sm-max) {
+						height: $o-coursesite-rowelem-height-sm + (2 * $o-coursesite-rowelem-space-sm);
 						padding: $o-coursesite-rowelem-space-sm 0;
 					}
-					@media (max-width: $screen-xs-max) { 
-						height: $o-coursesite-rowelem-height-xs + (2 * $o-coursesite-rowelem-space-xs) + 2px;	
+					@media (max-width: $screen-xs-max) {
+						height: $o-coursesite-rowelem-height-xs + (2 * $o-coursesite-rowelem-space-xs) + 2px;
 						padding: $o-coursesite-rowelem-space-xs 0;
-					}	
-					@media (prefers-reduced-motion: no-preference) {
-						transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-					}			
+					}
+
+					// the hover fill: wider than the row by the bleed on each side, so the
+					// image and the buttons keep their place and get room in the fill
+					&::before {
+						content: "";
+						position: absolute;
+						z-index: -1;
+						inset: -1px (-$o-coursesite-rowelem-hover-bleed);
+						border-radius: $o-coursesite-rowelem-hover-border-radius;
+						background-color: var(--o-coursesite-row-hover-bg);
+						opacity: 0;
+						pointer-events: none;
+						@media (prefers-reduced-motion: no-preference) {
+							transition: opacity 0.15s ease;
+						}
+					}
 				}
-									
+
 				.o_visual {
 					flex: 0 0 auto;
 					box-sizing: content-box;
 					border-radius: $o-coursesite-rowelem-border-radius;
 					overflow: hidden;
-				
-					@media (max-width: $screen-xs-max) { 
+
+					@media (max-width: $screen-xs-max) {
 						border-top-right-radius: 0;
 						border-bottom-right-radius: 0;
 					}
-					@media (prefers-reduced-motion: no-preference) {
-						transition: transform 0.3s ease;			
+					// the image zooms inside the frame of the visual, the frame keeps its size
+					img, .o_visual_not_available {
+						@media (prefers-reduced-motion: no-preference) {
+							transition: transform 0.3s ease;
+						}
 					}
 				}
-			
-				@media (prefers-reduced-motion: no-preference) {
-					&:hover {
-						.o_repo_entry_list_item {
-							background-color: var(--o-coursesite-row-hover-bg);
-							box-shadow: $o-coursesite-rowelem-hover-box-shadow;
-						}				
-						.o_visual {
+
+				&:hover {
+					// z-index: a stacking context only under the pointer (a dropdown of a row at
+					// rest stays above the next row); the fill paints above the fill of the row,
+					// below its content, and over the line of the next row
+					.o_repo_entry_list_item {
+						z-index: 1;
+						&::before {
+							opacity: 1;
+						}
+					}
+					@media (prefers-reduced-motion: no-preference) {
+						.o_visual img, .o_visual .o_visual_not_available {
 							transform: $o-coursesite-rowelem-hover-visual-transform;
 						}
 					}
-				}		
+				}
 			
 
 				.o_meta {

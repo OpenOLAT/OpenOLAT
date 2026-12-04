@@ -395,6 +395,7 @@ openolat theme" below.
       $o-tokens: ("qti-menu-link": "link", "selectus-review-glow": "orange-500");
     The semantic tokens for surfaces, lines and veils read Bootstrap variables:
       --o-bg-hover       $table-bg-hover            row or item under the pointer
+      --o-bg-hover-subtle $o-bg-hover-subtle        large area under the pointer (course list row)
       --o-bg-selected    $table-bg-active           selected row or item
       --o-bg-raised      $dropdown-bg               dropdown menu, popover, dialog
       --o-border-subtle  $hr-border                 light separator line

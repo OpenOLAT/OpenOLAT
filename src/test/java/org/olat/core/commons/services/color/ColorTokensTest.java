@@ -75,7 +75,7 @@ import org.junit.Test;
 public class ColorTokensTest {
 
 	private static final List<String> SEMANTIC = List.of("text", "text-muted", "text-disabled", "heading", "bg",
-			"bg-subtle", "bg-hover", "bg-selected", "bg-raised", "border", "border-subtle", "border-strong", "primary",
+			"bg-subtle", "bg-hover", "bg-hover-subtle", "bg-selected", "bg-raised", "border", "border-subtle", "border-strong", "primary",
 			"primary-fg", "primary-hover", "primary-text", "link", "link-hover", "focus", "shadow-color", "backdrop",
 			"scrim");
 	// The neutral scale of _palette_neutral.scss: step and default colour (hue 260, chroma 0.038)
@@ -518,6 +518,7 @@ public class ColorTokensTest {
 		// focus colour (theme1-500 in light); the Bootstrap greys read the
 		// neutral scale: #EEEEEE neutral-100, #777777 neutral-500
 		Assert.assertEquals("#E1EDFF", resolve("bg-hover"));
+		Assert.assertEquals("#F2F8FF", resolve("bg-hover-subtle"));
 		Assert.assertEquals("#C8DFFF", resolve("bg-selected"));
 		Assert.assertEquals("#FFFFFF", resolve("bg-raised"));
 		Assert.assertEquals("#EAECF0", resolve("border-subtle"));
@@ -2746,7 +2747,10 @@ public class ColorTokensTest {
 		Path openolatCss = Path.of("src/main/webapp/static/themes/openolat/theme.css");
 		for (Map<String, String> theme : List.of(tokens, parseTokens(read(openolatCss)))) {
 			Assert.assertEquals("var(--o-theme1-100)", theme.get("base-bg-hover"));
+			Assert.assertEquals("var(--o-theme1-50)", theme.get("base-bg-hover-subtle"));
 			Assert.assertEquals("var(--o-theme1-200)", theme.get("base-bg-selected"));
+			// a large area under the pointer reads the subtle fill: a row of the course list
+			Assert.assertEquals("var(--o-bg-hover-subtle)", theme.get("coursesite-row-hover-bg"));
 			Assert.assertEquals("var(--o-bg-hover)", theme.get("table-hover-bg"));
 			Assert.assertEquals("var(--o-bg-selected)", theme.get("table-row-selected-bg"));
 			Assert.assertEquals("var(--o-theme1-100)", theme.get("table-details-bg"));
@@ -2828,7 +2832,7 @@ public class ColorTokensTest {
 		Assert.assertNotEquals(resolve("table-row-selected-bg"), resolve("table-hover-bg"));
 		Assert.assertNotEquals(resolve("table-details-bg"), resolve("table-details-bg-hover"));
 		// text and table links on the two levels
-		for (String fill : List.of("bg-hover", "bg-selected", "table-hover-bg", "table-row-selected-bg", "table-details-bg",
+		for (String fill : List.of("bg-hover", "bg-hover-subtle", "bg-selected", "table-hover-bg", "table-row-selected-bg", "table-details-bg",
 				"table-details-bg-hover")) {
 			assertContrast("text", fill, 4.5);
 			assertContrast("table-link", fill, 4.5);

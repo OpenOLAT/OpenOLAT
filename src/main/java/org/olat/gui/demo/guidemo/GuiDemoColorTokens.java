@@ -125,6 +125,8 @@ public class GuiDemoColorTokens {
 						fill("bg-subtle", "text", "Subtle surface", AA_TEXT)),
 				new Token("bg-hover", "$table-bg-hover", "Row or item under the pointer: level 1, the light fill, step $o-selection-hover-step (100) in the hue of the focus colour",
 						fill("bg-hover", "text", "Hover row", AA_TEXT)),
+				new Token("bg-hover-subtle", "$o-bg-hover-subtle", "Large area under the pointer, e.g. a row of the course list: the subtle fill, step $o-selection-hover-subtle-step (50) in the hue of the focus colour",
+						fill("bg-hover-subtle", "text", "Hover area", AA_TEXT)),
 				new Token("bg-selected", "$table-bg-active", "Selected row or item: level 2, the dark fill, step $o-selection-step (200) in the hue of the focus colour",
 						fill("bg-selected", "text", "Selected row", AA_TEXT)),
 				new Token("bg-raised", "$dropdown-bg", "Surface above the page: dropdown menu, popover, dialog",

@@ -407,13 +407,14 @@ $o-tokens: (
 (function() {
   var SEMANTIC = [
     // name, use, contrast pairs [background token, ratio]
-    ['text', 'body text', [['bg', 4.5], ['bg-hover', 4.5], ['bg-selected', 4.5], ['bg-raised', 4.5], ['table-striped-bg', 4.5], ['portfolio-publication-nested-bg', 4.5], ['table-hover-bg', 4.5], ['table-row-selected-bg', 4.5], ['table-details-bg', 4.5], ['table-details-bg-hover', 4.5], ['selectus-decision-a-bg', 4.5], ['selectus-decision-a-hover-bg', 4.5], ['selectus-decision-b-bg', 4.5], ['selectus-decision-b-hover-bg', 4.5], ['selectus-decision-c-bg', 4.5], ['selectus-decision-c-hover-bg', 4.5], ['box-info-bg', 4.5], ['box-note-bg', 4.5], ['box-success-bg', 4.5], ['box-warning-bg', 4.5], ['box-error-bg', 4.5], ['box-tip-bg', 4.5], ['box-important-bg', 4.5], ['portfolio-lead-ended-bg', 4.5]]],
+    ['text', 'body text', [['bg', 4.5], ['bg-hover', 4.5], ['bg-hover-subtle', 4.5], ['bg-selected', 4.5], ['bg-raised', 4.5], ['table-striped-bg', 4.5], ['portfolio-publication-nested-bg', 4.5], ['table-hover-bg', 4.5], ['table-row-selected-bg', 4.5], ['table-details-bg', 4.5], ['table-details-bg-hover', 4.5], ['selectus-decision-a-bg', 4.5], ['selectus-decision-a-hover-bg', 4.5], ['selectus-decision-b-bg', 4.5], ['selectus-decision-b-hover-bg', 4.5], ['selectus-decision-c-bg', 4.5], ['selectus-decision-c-hover-bg', 4.5], ['box-info-bg', 4.5], ['box-note-bg', 4.5], ['box-success-bg', 4.5], ['box-warning-bg', 4.5], ['box-error-bg', 4.5], ['box-tip-bg', 4.5], ['box-important-bg', 4.5], ['portfolio-lead-ended-bg', 4.5]]],
     ['text-muted', 'secondary text', [['bg', 4.5]]],
     ['text-disabled', 'text of a disabled control', []],
     ['heading', 'headings, legend, dialog title', [['bg', 4.5]]],
     ['bg', 'page surface', []],
     ['bg-subtle', 'panel heading, striped row', []],
     ['bg-hover', 'row or item under the pointer: level 1, the light fill, step $o-selection-hover-step (100) in the hue of the focus colour (o-scale-tint())', []],
+    ['bg-hover-subtle', 'a large area under the pointer, e.g. a row of the course list: the subtle fill, step $o-selection-hover-subtle-step (50) in the hue of the focus colour', []],
     ['bg-selected', 'selected row or item: level 2, the dark fill, step $o-selection-step (200) in the hue of the focus colour', []],
     ['bg-raised', 'dropdown menu, popover, dialog', []],
     ['border', 'panel, divider', []],
