@@ -374,11 +374,9 @@ public class CurriculumComposerController extends FormBasicController implements
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(curriculum == null, ElementCols.curriculum,
 				config.isSelectionMode() ? null : CMD_SELECT_CURRICULUM));
 		DateWithDayFlexiCellRenderer dateRenderer = new DateWithDayFlexiCellRenderer(getLocale());
-		if(!config.isSelectionMode()) {
-			columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(ElementCols.beginDate, dateRenderer));
-			columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(ElementCols.endDate, dateRenderer));
-			columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(ElementCols.type));
-		}
+		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(!config.isSelectionMode(), ElementCols.beginDate, dateRenderer));
+		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(!config.isSelectionMode(), ElementCols.endDate, dateRenderer));
+		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(ElementCols.type));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(ElementCols.resources));
 		if(!config.isSelectionMode()) {
 			columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(false,
