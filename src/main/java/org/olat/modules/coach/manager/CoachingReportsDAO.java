@@ -156,6 +156,7 @@ public class CoachingReportsDAO {
 		
 		if (objects[srcIdx++] instanceof String offerName) {
 			userOrder.setOfferName(offerName);
+			userOrder.setResourceDisplayname(offerName);
 		}
 		if (objects[srcIdx++] instanceof Long resourceId) {
 			userOrder.setResourceId(resourceId);
