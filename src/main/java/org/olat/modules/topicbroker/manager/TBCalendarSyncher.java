@@ -289,7 +289,7 @@ public class TBCalendarSyncher {
 					for (TBTopicDate date : dates) {
 						ZonedDateTime begin = DateUtils.toZonedDateTime(date.getStartDate(), calendarModule.getDefaultZoneId());
 						ZonedDateTime end = DateUtils.toZonedDateTime(date.getEndDate(), calendarModule.getDefaultZoneId());
-						String description = createDescription(translator, topic, date.getDescription(), blocker);
+						String description = createDescription(translator, date.getDescription(), blocker);
 						KalendarEvent event = createEvent(broker, topic, date.getKey().toString(), subject, begin, end,
 								false, date.getLocation(), description, link);
 						externalIdToEvent.put(event.getExternalId(), event);
@@ -297,7 +297,7 @@ public class TBCalendarSyncher {
 				} else if (topic.getBeginDate() != null && topic.getEndDate() != null) {
 					ZonedDateTime begin = DateUtils.setZonedTime(DateUtils.toZonedDateTime(topic.getBeginDate(), calendarModule.getDefaultZoneId()), 0, 0, 0);
 					ZonedDateTime end = DateUtils.setZonedTime(DateUtils.toZonedDateTime(topic.getEndDate(), calendarModule.getDefaultZoneId()), 23, 59, 59);
-					String description = createDescription(translator, topic, null, blocker);
+					String description = createDescription(translator, null, blocker);
 					KalendarEvent event = createEvent(broker, topic, "range", subject, begin, end, true, null,
 							description, link);
 					externalIdToEvent.put(event.getExternalId(), event);
@@ -354,12 +354,9 @@ public class TBCalendarSyncher {
 		return date1.toInstant().equals(date2.toInstant());
 	}
 	
-	private String createDescription(Translator translator, TBTopic topic, String dateDescription, boolean blocker) {
+	private String createDescription(Translator translator, String dateDescription, boolean blocker) {
 		StringBuilder sb = new StringBuilder();
-		if (blocker) {
-			sb.append(translator.translate("calendar.event.blocker.desc")).append("\n");
-		}
-		sb.append(translator.translate("calendar.event.identifier", topic.getIdentifier()));
+		sb.append(translator.translate(blocker? "calendar.event.blocker.desc": "calendar.event.enrolled.desc"));
 		if (StringHelper.containsNonWhitespace(dateDescription)) {
 			sb.append("\n").append(dateDescription);
 		}

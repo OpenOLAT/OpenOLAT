@@ -98,7 +98,7 @@ public class TBCalendarSyncherTest extends OlatTestCase {
 		assertThat(event.isAllDayEvent()).isTrue();
 		assertThat(event.isManaged()).isTrue();
 		assertThat(event.getExternalId()).isEqualTo("tb-" + broker.getKey() + "-" + topic.getKey() + "-range");
-		assertThat(event.getDescription()).contains(topic.getIdentifier());
+		assertThat(event.getDescription()).doesNotContain(topic.getIdentifier());
 		assertThat(event.getKalendarEventLinks()).hasSize(1);
 		assertThat(event.getKalendarEventLinks().get(0).getURI()).contains(broker.getSubIdent());
 	}
