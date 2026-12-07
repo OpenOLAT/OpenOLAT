@@ -35,6 +35,11 @@ How to add a new job:
 			<prop key="org.quartz.scheduler.interruptJobsOnShutdownWithWait">true</prop>
 		</props>
 	</property>
+	<property name="globalJobListeners">
+		<list>
+			<ref bean="schedulerJobMetricsListener" />
+		</list>
+	</property>
 	<property name="triggers">
         <list>
         	<!-- Include every bean here that should be scheduled -->

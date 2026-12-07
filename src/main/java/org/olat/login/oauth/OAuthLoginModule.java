@@ -21,9 +21,12 @@ package org.olat.login.oauth;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import org.olat.core.configuration.AbstractSpringModule;
+import org.olat.core.configuration.ConfigFact;
+import org.olat.core.configuration.ConfigFactProvider;
 import org.olat.core.helpers.Settings;
 import org.olat.core.id.UserConstants;
 import org.olat.core.util.StringHelper;
@@ -42,7 +45,7 @@ import org.springframework.stereotype.Service;
  *
  */
 @Service
-public class OAuthLoginModule extends AbstractSpringModule {
+public class OAuthLoginModule extends AbstractSpringModule implements ConfigFactProvider {
 	
 	private static final String GENERIC_OAUTH_START_MARKER = "oauth.generic.";
 	private static final String OPEN_ID_IF_END_MARKER = ".Enabled";
@@ -915,5 +918,24 @@ public class OAuthLoginModule extends AbstractSpringModule {
 	
 	public void migrateProperty(String key, String value) {
 		setSecretStringProperty(key, value, true);
+	}
+	
+	@Override
+	public String getTopic() {
+		return "authentication";
+	}
+	
+	@Override
+	public List<ConfigFact> getFacts() {
+		List<OAuthSPI> spis = getAllSPIs();
+		List<ConfigFact> facts = new ArrayList<>(spis.stream()
+				.filter(spi -> !(spi instanceof GenericOAuth2Provider))
+				.map(spi -> ConfigFact.of("oauth." + spi.getName().toLowerCase(Locale.ROOT), spi.isEnabled()))
+				.toList());
+		long enabledGenerics = spis.stream()
+				.filter(spi -> spi instanceof GenericOAuth2Provider && spi.isEnabled())
+				.count();
+		facts.add(ConfigFact.of("oauth.generic", enabledGenerics));
+		return facts;
 	}
 }

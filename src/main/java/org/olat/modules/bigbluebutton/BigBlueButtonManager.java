@@ -33,6 +33,7 @@ import org.olat.modules.bigbluebutton.manager.BigBlueButtonUriBuilder;
 import org.olat.modules.bigbluebutton.model.BigBlueButtonErrors;
 import org.olat.modules.bigbluebutton.model.BigBlueButtonMeetingAdminInfos;
 import org.olat.modules.bigbluebutton.model.BigBlueButtonMeetingsSearchParameters;
+import org.olat.modules.bigbluebutton.model.BigBlueButtonRunningStatistics;
 import org.olat.modules.bigbluebutton.model.BigBlueButtonRecordingWithReference;
 import org.olat.modules.bigbluebutton.model.BigBlueButtonServerInfos;
 import org.olat.repository.RepositoryEntry;
@@ -64,6 +65,8 @@ public interface BigBlueButtonManager {
 	public List<BigBlueButtonServerInfos> getServersInfos();
 	
 	public List<BigBlueButtonServerInfos> filterServersInfos(List<BigBlueButtonServerInfos> infos);
+	
+	public BigBlueButtonRunningStatistics getRunningStatistics();
 	
 	/**
 	 * @return The active recordings handler

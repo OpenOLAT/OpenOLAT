@@ -32,6 +32,7 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.olat.admin.sysinfo.manager.SessionStatsManager;
 import org.olat.core.util.StringHelper;
+import org.olat.restapi.system.vo.BigBlueButtonStatisticsVO;
 import org.olat.restapi.system.vo.ClasseStatisticsVO;
 import org.olat.restapi.system.vo.DatabaseVO;
 import org.olat.restapi.system.vo.EnvironmentInformationsVO;
@@ -144,7 +145,18 @@ public class SystemTest extends OlatRestTestCase {
 		assertTrue(memoryInfos.getTotalMem() > 0);
 		assertTrue(memoryInfos.getTotalUsed() > 0);
 		
-		conn.close();	
+		conn.close();
+	}
+	
+	@Test
+	public void testSystemBigBlueButtonStatistics() throws IOException, URISyntaxException, InterruptedException {
+		try (RestConnection conn = new RestConnection("administrator", "openolat")) {
+			URI systemUri = conn.getContextURI().path("system").path("monitoring").path("bigbluebutton").build();
+			BigBlueButtonStatisticsVO statistics = conn.get(systemUri, BigBlueButtonStatisticsVO.class);
+			
+			assertNotNull(statistics);
+			assertTrue(statistics.getMeetingsCount() >= 0);
+		}
 	}
 	
 	@Test

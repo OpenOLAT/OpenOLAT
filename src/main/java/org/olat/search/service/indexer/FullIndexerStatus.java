@@ -114,6 +114,10 @@ public class FullIndexerStatus {
 		}
 	}
 
+	public long getFullIndexStartedAtTime() {
+		return fullIndexStartedAt;
+	}
+	
 
 	/**
 	 * @param status The status to set.

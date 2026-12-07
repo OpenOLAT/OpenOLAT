@@ -22,7 +22,9 @@ package org.olat.modules.bigbluebutton.manager;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.TemporalType;
@@ -30,6 +32,7 @@ import jakarta.persistence.TypedQuery;
 
 import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.persistence.QueryBuilder;
+import org.olat.core.commons.services.metrics.AbstractCachedMetrics;
 import org.olat.core.id.Identity;
 import org.olat.core.util.CodeHelper;
 import org.olat.core.util.StringHelper;
@@ -185,16 +188,43 @@ public class BigBlueButtonMeetingDAO {
 		return otherKeys != null && !otherKeys.isEmpty() && otherKeys.get(0) != null && otherKeys.get(0).longValue() > 0;
 	}
 	
-	public List<String> getMeetingsIds(Date from, Date to ) {
+	/**
+	 * @return The permanent flag by meeting ID of the permanent meetings and the meetings starting between from and to
+	 */
+	public Map<String, Boolean> getMeetingsIds(Date from, Date to ) {
 		QueryBuilder sb = new QueryBuilder();
-		sb.append("select meeting.meetingId from bigbluebuttonmeeting as meeting")
+		sb.append("select meeting.meetingId, meeting.permanent from bigbluebuttonmeeting as meeting")
 		  .append(" where meeting.permanent=true or (meeting.startDate>:from and meeting.startDate<:to)");
 		
 		return dbInstance.getCurrentEntityManager()
-				.createQuery(sb.toString(), String.class)
+				.createQuery(sb.toString(), Object[].class)
 				.setParameter("from", from, TemporalType.TIMESTAMP)
 				.setParameter("to", to, TemporalType.TIMESTAMP)
-				.getResultList();
+				.getResultStream()
+				.collect(Collectors.toMap(row -> (String)row[0], row -> (Boolean)row[1], (first, second) -> first));
+	}
+	
+	public long countPermanentMeetings() {
+		return dbInstance.getCurrentEntityManager()
+				.createQuery("select count(meeting.key) from bigbluebuttonmeeting meeting where meeting.permanent=true", Long.class)
+				.setHint(AbstractCachedMetrics.QUERY_TIMEOUT_HINT, AbstractCachedMetrics.QUERY_TIMEOUT_MILLIS)
+				.getSingleResult().longValue();
+	}
+	
+	/**
+	 * Same rule as the join check of the meeting: a missing date does not limit it.
+	 */
+	public long countDatedMeetingsOpenAt(Date date) {
+		String q = """
+				select count(meeting.key) from bigbluebuttonmeeting meeting
+				where meeting.permanent=false
+				and (meeting.startWithLeadTime is null or meeting.startWithLeadTime<=:date)
+				and (meeting.endWithFollowupTime is null or meeting.endWithFollowupTime>=:date)""";
+		return dbInstance.getCurrentEntityManager()
+				.createQuery(q, Long.class)
+				.setParameter("date", date)
+				.setHint(AbstractCachedMetrics.QUERY_TIMEOUT_HINT, AbstractCachedMetrics.QUERY_TIMEOUT_MILLIS)
+				.getSingleResult().longValue();
 	}
 	
 	public List<BigBlueButtonMeeting> loadMeetingsByEnd(Date endFrom, Date endTo) {

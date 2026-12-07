@@ -23,9 +23,13 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.LongAdder;
 
+import org.olat.admin.sysinfo.model.SessionCounts;
 import org.olat.admin.sysinfo.model.SessionStatsSample;
 import org.olat.admin.sysinfo.model.SessionsStats;
+import org.olat.core.id.Roles;
+import org.olat.core.util.SessionInfo;
 import org.olat.core.util.UserSession;
 import org.olat.core.util.session.UserSessionManager;
 import org.olat.restapi.system.Sampler;
@@ -50,6 +54,10 @@ public class SessionStatsManager implements Sampler {
 	private final AtomicInteger concurrentCounter = new AtomicInteger(0);
 	private final AtomicInteger concurrentStreamCounter = new AtomicInteger(0);
 	private List<SessionStatsSample> sessionStatsSamples = new ArrayList<>();
+	private final LongAdder authenticatedClicksTotal = new LongAdder();
+	private final LongAdder authenticatedPollsTotal = new LongAdder();
+	private final LongAdder requestsTotal = new LongAdder();
+	private final LongAdder restRequestsTotal = new LongAdder();
 
 	public List<SessionStatsSample> getSessionViews() {
 		return sessionStatsSamples;
@@ -60,6 +68,7 @@ public class SessionStatsManager implements Sampler {
 			currentSample = new SessionStatsSample(sessionManager.getNumberOfAuthenticatedUserSessions());
 		}
 		currentSample.incrementAuthenticatedClick();
+		authenticatedClicksTotal.increment();
 	}
 	
 	public synchronized void incrementAuthenticatedPollerClick() {
@@ -67,6 +76,7 @@ public class SessionStatsManager implements Sampler {
 			currentSample = new SessionStatsSample(sessionManager.getNumberOfAuthenticatedUserSessions());
 		}
 		currentSample.incrementAuthenticatedPollerCalls();
+		authenticatedPollsTotal.increment();
 	}
 	
 	public synchronized void incrementRequest() {
@@ -74,6 +84,78 @@ public class SessionStatsManager implements Sampler {
 			currentSample = new SessionStatsSample(sessionManager.getNumberOfAuthenticatedUserSessions());
 		}
 		currentSample.incrementRequest();
+		requestsTotal.increment();
+	}
+	
+	public void incrementRestRequest() {
+		restRequestsTotal.increment();
+	}
+	
+	public long getAuthenticatedClicksTotal() {
+		return authenticatedClicksTotal.sum();
+	}
+	
+	public long getAuthenticatedPollsTotal() {
+		return authenticatedPollsTotal.sum();
+	}
+	
+	public long getRequestsTotal() {
+		return requestsTotal.sum();
+	}
+	
+	public long getRestRequestsTotal() {
+		return restRequestsTotal.sum();
+	}
+	
+	public SessionCounts getSessionCounts() {
+		int webdavcount = 0;
+		int secureWebdavCount = 0;
+		int authenticatedcount = 0;
+		int secureAuthenticatedCount = 0;
+		int loggedInUsersCount = 0;
+		int restCount = 0;
+		int secureRestCount = 0;
+		int contentCount = 0;
+		int secureContentCount = 0;
+		for (UserSession usess:sessionManager.getAuthenticatedUserSessions()) {
+			if(usess == null) {
+				continue;
+			}
+			
+			SessionInfo sessInfo = usess.getSessionInfo();
+			if(sessInfo == null) {
+				//
+			} else if (sessInfo.isWebDAV()) {
+				webdavcount++;
+				if (sessInfo.isSecure()) {
+					secureWebdavCount++;
+				}
+			} else if (sessInfo.isREST()) {
+				restCount++;
+				if (sessInfo.isSecure()) {
+					secureRestCount++;
+				}
+			} else if (sessInfo.isContentDelivery()) {
+				contentCount++;
+				if (sessInfo.isSecure()) {
+					secureContentCount++;
+				}
+			} else {
+				authenticatedcount++;
+				if (sessInfo.isSecure()) {
+					secureAuthenticatedCount++;
+				}
+				
+				if(usess.isAuthenticated()) {
+					Roles roles = usess.getRoles();
+					if(roles != null && !roles.isGuestOnly()) {
+						loggedInUsersCount++;
+					}
+				}
+			}
+		}
+		return new SessionCounts(authenticatedcount, secureAuthenticatedCount, loggedInUsersCount,
+				webdavcount, secureWebdavCount, restCount, secureRestCount, contentCount, secureContentCount);
 	}
 	
 	/**

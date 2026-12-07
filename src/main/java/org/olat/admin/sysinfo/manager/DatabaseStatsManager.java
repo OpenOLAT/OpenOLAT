@@ -19,8 +19,11 @@
  */
 package org.olat.admin.sysinfo.manager;
 
+import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
+import javax.management.JMException;
 import javax.management.MBeanAttributeInfo;
 import javax.management.MBeanInfo;
 import javax.management.MBeanServer;
@@ -60,6 +63,45 @@ public class DatabaseStatsManager {
 			log.error("", e);
 		}
 		return vo;
+	}
+	
+	/**
+	 * @return The maximum size of the connection pools, or -1 if no pool reports it
+	 */
+	public long getMaxConnections() {
+		try {
+			return getMaxConnections(CoreSpringFactory.getImpl(JMXManager.class).getMBeanServer());
+		} catch (Exception e) {
+			log.error("", e);
+			return -1;
+		}
+	}
+	
+	long getMaxConnections(MBeanServer mBeanServer) throws JMException {
+		long max = sumAttribute(mBeanServer, new ObjectName("com.zaxxer.hikari:type=*"),
+				name -> name.getKeyProperty("type").startsWith("PoolConfig"), List.of("MaximumPoolSize"));
+		if (max < 0) {
+			max = sumAttribute(mBeanServer, new ObjectName("Catalina:type=DataSource,*"),
+					name -> true, List.of("maxTotal", "maxActive"));
+		}
+		return max;
+	}
+	
+	private long sumAttribute(MBeanServer mBeanServer, ObjectName pattern, Predicate<ObjectName> filter,
+			List<String> attributeNames) throws JMException {
+		long sum = -1;
+		for (ObjectName name : mBeanServer.queryNames(pattern, null)) {
+			if (filter.test(name)) {
+				for (MBeanAttributeInfo attr : mBeanServer.getMBeanInfo(name).getAttributes()) {
+					if (attributeNames.contains(attr.getName())) {
+						Number value = (Number)mBeanServer.getAttribute(name, attr.getName());
+						sum = Math.max(sum, 0) + value.longValue();
+						break;
+					}
+				}
+			}
+		}
+		return sum;
 	}
 	
 	private boolean searchC3P0DataSources(MBeanServer mBeanServer, DatabaseConnectionVO vo) {

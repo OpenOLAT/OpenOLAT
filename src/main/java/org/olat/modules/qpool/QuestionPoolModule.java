@@ -27,6 +27,8 @@ import java.util.List;
 import org.olat.NewControllerFactory;
 import org.olat.core.commons.persistence.DB;
 import org.olat.core.configuration.AbstractSpringModule;
+import org.olat.core.configuration.ConfigFact;
+import org.olat.core.configuration.ConfigFactProvider;
 import org.olat.core.configuration.ConfigOnOff;
 import org.olat.core.id.context.SiteContextEntryControllerCreator;
 import org.olat.core.util.StringHelper;
@@ -47,7 +49,7 @@ import org.springframework.stereotype.Service;
  *
  */
 @Service("qpoolModule")
-public class QuestionPoolModule extends AbstractSpringModule implements ConfigOnOff {
+public class QuestionPoolModule extends AbstractSpringModule implements ConfigOnOff, ConfigFactProvider {
 
 	private static final String DIRECTORY = "qpool";
 	private static final String INFOS_PAGE_DIRECTORY = "infospage";
@@ -467,4 +469,13 @@ public class QuestionPoolModule extends AbstractSpringModule implements ConfigOn
 		setStringProperty(POOL_ADMIN_EDUCATIONAL_CONTEXT, Boolean.toString(poolAdminAllowedToConfigEducationalContext), true);
 	}
 
+	@Override
+	public String getTopic() {
+		return "qpool";
+	}
+	
+	@Override
+	public List<ConfigFact> getFacts() {
+		return List.of(ConfigFact.of("review.process", isReviewProcessEnabled()));
+	}
 }

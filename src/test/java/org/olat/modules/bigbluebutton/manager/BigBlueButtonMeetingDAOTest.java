@@ -433,4 +433,33 @@ public class BigBlueButtonMeetingDAOTest extends OlatTestCase {
 		cal.set(Calendar.HOUR, hour);
 		return cal.getTime();
 	}
+	
+	@Test
+	public void shouldCountOpenMeetings() {
+		Date now = new Date();
+		long permanentMeetings = bigBlueButtonMeetingDao.countPermanentMeetings();
+		long datedMeetings = bigBlueButtonMeetingDao.countDatedMeetingsOpenAt(now);
+		
+		Identity creator = JunitTestHelper.createAndPersistIdentityAsRndUser("metrics");
+		RepositoryEntry entry = JunitTestHelper.createRandomRepositoryEntry(creator);
+		createMetricsMeeting(DateUtils.addMinutes(now, -30), 0, DateUtils.addMinutes(now, 30), 0, false, entry, creator);
+		createMetricsMeeting(DateUtils.addMinutes(now, 10), 30, DateUtils.addMinutes(now, 70), 0, false, entry, creator);
+		createMetricsMeeting(DateUtils.addMinutes(now, -70), 0, DateUtils.addMinutes(now, -10), 30, false, entry, creator);
+		createMetricsMeeting(null, 0, null, 0, false, entry, creator);
+		createMetricsMeeting(DateUtils.addMinutes(now, 40), 30, DateUtils.addMinutes(now, 100), 0, false, entry, creator);
+		createMetricsMeeting(DateUtils.addMinutes(now, -100), 0, DateUtils.addMinutes(now, -40), 30, false, entry, creator);
+		createMetricsMeeting(null, 0, null, 0, true, entry, creator);
+		dbInstance.commitAndCloseSession();
+		
+		assertThat(bigBlueButtonMeetingDao.countPermanentMeetings()).isEqualTo(permanentMeetings + 1);
+		assertThat(bigBlueButtonMeetingDao.countDatedMeetingsOpenAt(now)).isEqualTo(datedMeetings + 4);
+	}
+	
+	private void createMetricsMeeting(Date start, long leadTime, Date end, long followupTime, boolean permanent,
+			RepositoryEntry entry, Identity creator) {
+		BigBlueButtonMeeting meeting = bigBlueButtonMeetingDao.createMeeting("Metrics", null, null, entry, null, null, creator);
+		bigBlueButtonMeetingDao.updateDates((BigBlueButtonMeetingImpl)meeting, start, leadTime, end, followupTime);
+		meeting.setPermanent(permanent);
+		bigBlueButtonMeetingDao.persistMeeting(meeting);
+	}
 }

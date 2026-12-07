@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 import jakarta.ws.rs.core.UriBuilder;
 
 import org.olat.core.configuration.AbstractSpringModule;
+import org.olat.core.configuration.ConfigExport;
 import org.olat.core.configuration.ConfigOnOff;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.coordinate.CoordinatorManager;
@@ -83,14 +84,19 @@ public class BigBlueButtonModule extends AbstractSpringModule implements ConfigO
 	@Value("${vc.bigbluebutton.context:/api/xml}")
 	private String contextPath;
 	
+	@ConfigExport
 	@Value("${vc.bigbluebutton.groups:true}")
 	private String groupsEnabled;
+	@ConfigExport
 	@Value("${vc.bigbluebutton.courses:true}")
 	private String coursesEnabled;
+	@ConfigExport
 	@Value("${vc.bigbluebutton.chat.exams:true}")
 	private String chatExamsEnabled;
+	@ConfigExport
 	@Value("${vc.bigbluebutton.appointments:true}")
 	private String appointmentsEnabled;
+	@ConfigExport
 	@Value("${vc.bigbluebutton.lectures:true}")
 	private String lecturesEnabled;
 	@Value("${vc.bigbluebutton.avatar:true}")
@@ -103,8 +109,10 @@ public class BigBlueButtonModule extends AbstractSpringModule implements ConfigO
 	@Value("${vc.bigbluebutton.max.upload.size:100}")
 	private Integer maxUploadSize;
 	
+	@ConfigExport
 	@Value("${vc.bigbluebutton.permanent.meeting:false}")
 	private String permanentMeetingEnabled;
+	@ConfigExport
 	@Value("${vc.bigbluebutton.adhoc.meeting:true}")
 	private String adhocMeetingEnabled;
 	@Value("${vc.bigbluebutton.user.bandwidth.requirement:0.4}")
@@ -117,10 +125,13 @@ public class BigBlueButtonModule extends AbstractSpringModule implements ConfigO
 	@Value("${vc.http.connect.socket.timeout:30000}")
 	private int httpSocketTimeout;
 	
+	@ConfigExport
 	@Value("${vc.bigbluebutton.recording.handler.id:native}")
 	private String recordingHandlerId;
+	@ConfigExport
 	@Value("${vc.bigbluebutton.recordings.permanent:false}")
 	private String recordingsPermanent;
+	@ConfigExport
 	@Value("${vc.bigbluebutton.meeting.deletion.days}")
 	private Integer meetingDeletionDays;
 	@Value("${vc.bigbluebutton.default.recording.publication.settings}")

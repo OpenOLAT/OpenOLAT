@@ -42,6 +42,8 @@ import java.util.zip.ZipInputStream;
 
 import org.apache.logging.log4j.Logger;
 import org.olat.core.configuration.AbstractSpringModule;
+import org.olat.core.configuration.ConfigFact;
+import org.olat.core.configuration.ConfigFactProvider;
 import org.olat.core.gui.control.Event;
 import org.olat.core.helpers.Settings;
 import org.olat.core.id.OLATResourceable;
@@ -70,7 +72,7 @@ import org.springframework.stereotype.Service;
  * @author Florian Gnaegi, frentix GmbH, http://www.frentix.com
  */
 @Service("i18nModule")
-public class I18nModule extends AbstractSpringModule {
+public class I18nModule extends AbstractSpringModule implements ConfigFactProvider {
 	
 	private static final Logger log = Tracing.createLoggerFor(I18nModule.class);
 	
@@ -1086,6 +1088,21 @@ public class I18nModule extends AbstractSpringModule {
 		slashDash,
 		dash,
 		camelCase
+	}
+	
+	@Override
+	public String getTopic() {
+		return "i18n";
+	}
+	
+	@Override
+	public List<ConfigFact> getFacts() {
+		List<ConfigFact> facts = new ArrayList<>(getEnabledLanguageKeys().stream()
+				.sorted()
+				.map(languageKey -> ConfigFact.of("language." + languageKey.toLowerCase(Locale.ROOT), true))
+				.toList());
+		facts.add(ConfigFact.of("default", getDefaultLocale().toString()));
+		return facts;
 	}
 }
 

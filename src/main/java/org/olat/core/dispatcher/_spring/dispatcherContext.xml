@@ -21,6 +21,12 @@
 				<entry key="/robots.txt">
 					<ref bean="robotsdispatcher" />
 				</entry>
+				<entry key="/metrics">
+					<ref bean="metricsdispatcher" />
+				</entry>
+				<entry key="/metrics/">
+					<ref bean="metricsdispatcher" />
+				</entry>
 				<entry key="/sitemap.xml">
 					<ref bean="sitemapdispatcher" />
 				</entry>
@@ -173,6 +179,7 @@
 	<bean id="getgocallback" class="org.olat.modules.gotomeeting.oauth.GetGoOAuthDispatcher" />
 	
 	<bean id="robotsdispatcher" class="org.olat.core.commons.services.robots.RobotsDispatcher" />
+	<bean id="metricsdispatcher" class="org.olat.core.commons.services.metrics.manager.MetricsDispatcher" />
 	<bean id="sitemapdispatcher" class="org.olat.core.commons.services.robots.SitemapDispatcher" />
 	
 	<!-- send bug report dispatcher -->

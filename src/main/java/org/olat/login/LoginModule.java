@@ -30,6 +30,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -37,6 +38,8 @@ import java.util.stream.Collectors;
 import org.apache.logging.log4j.Logger;
 import org.olat.basesecurity.OrganisationRoles;
 import org.olat.core.configuration.AbstractSpringModule;
+import org.olat.core.configuration.ConfigFact;
+import org.olat.core.configuration.ConfigFactProvider;
 import org.olat.core.id.Roles;
 import org.olat.core.logging.StartupException;
 import org.olat.core.logging.Tracing;
@@ -62,7 +65,7 @@ import com.webauthn4j.data.UserVerificationRequirement;
  * @author guido
  */
 @Service("loginModule")
-public class LoginModule extends AbstractSpringModule {
+public class LoginModule extends AbstractSpringModule implements ConfigFactProvider {
 	
 	private static final Logger log = Tracing.createLoggerFor(LoginModule.class);
 	
@@ -1224,5 +1227,17 @@ public class LoginModule extends AbstractSpringModule {
 	public void setLoginFaqUrl(String loginFaqUrl) {
 		this.loginFaqUrl = loginFaqUrl;
 		setStringProperty(LOGIN_FAQ_URL, loginFaqUrl, true);
+	}
+	
+	@Override
+	public String getTopic() {
+		return "authentication";
+	}
+	
+	@Override
+	public List<ConfigFact> getFacts() {
+		return getAuthenticationProviders().stream()
+				.map(provider -> ConfigFact.of("provider." + provider.getName().toLowerCase(Locale.ROOT), provider.isEnabled()))
+				.toList();
 	}
 }

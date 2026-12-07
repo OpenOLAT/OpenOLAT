@@ -20,12 +20,14 @@
 package org.olat.core.commons.services.doceditor.manager;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 import static org.olat.test.JunitTestHelper.random;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.assertj.core.api.SoftAssertions;
 import org.junit.Before;
@@ -304,6 +306,26 @@ public class AccessDAOTest extends OlatTestCase {
 		softly.assertThat(sut.loadAccess(expiredTwoDaysAgo)).isNull();
 		softly.assertThat(sut.loadAccess(expiresInOneDay)).isNotNull();
 		softly.assertAll();
+	}
+	
+	@Test
+	public void shouldCountAccessByMode() {
+		String app = random();
+		createAccess(app, Mode.VIEW);
+		createAccess(app, Mode.EDIT);
+		createAccess(app, Mode.EDIT);
+		createAccess(random(), Mode.EDIT);
+		dbInstance.commitAndCloseSession();
+		
+		Map<Mode, Long> counts = sut.getAccessCountByMode(app);
+		
+		assertThat(counts).containsOnly(entry(Mode.VIEW, 1L), entry(Mode.EDIT, 2L));
+	}
+	
+	private void createAccess(String app, Mode mode) {
+		Identity identity = JunitTestHelper.createAndPersistIdentityAsRndUser("doceditor");
+		VFSMetadata vfsMetadata = vfsMetadataDAO.createMetadata(random(), "relPath", "file.name", new Date(), 1000l, false, "file://" + random(), "file", null);
+		sut.createAccess(vfsMetadata, identity, app, mode, true, true, false, new Date());
 	}
 	
 	private Access createRandomAccess() {

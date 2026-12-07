@@ -21,6 +21,8 @@ package org.olat.core.commons.services.doceditor.manager;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.persistence.TypedQuery;
@@ -32,6 +34,7 @@ import org.olat.core.commons.services.doceditor.AccessRef;
 import org.olat.core.commons.services.doceditor.AccessSearchParams;
 import org.olat.core.commons.services.doceditor.DocEditor.Mode;
 import org.olat.core.commons.services.doceditor.model.AccessImpl;
+import org.olat.core.commons.services.metrics.AbstractCachedMetrics;
 import org.olat.core.commons.services.vfs.VFSMetadata;
 import org.olat.core.id.Identity;
 import org.olat.core.util.StringHelper;
@@ -157,6 +160,20 @@ public class AccessDAO {
 		return query.getResultList();
 	}
 
+	public Map<Mode, Long> getAccessCountByMode(String editorType) {
+		String q = """
+				select access.mode, count(access.key)
+				from doceditoraccess access
+				where access.editorType=:editorType
+				group by access.mode""";
+		return dbInstance.getCurrentEntityManager()
+				.createQuery(q, Object[].class)
+				.setParameter("editorType", editorType)
+				.setHint(AbstractCachedMetrics.QUERY_TIMEOUT_HINT, AbstractCachedMetrics.QUERY_TIMEOUT_MILLIS)
+				.getResultStream()
+				.collect(Collectors.toMap(row -> (Mode)row[0], row -> ((Number)row[1]).longValue(), Long::sum));
+	}
+	
 	public Long getAccessCount(String editorType, Mode mode) {
 		QueryBuilder sb = new QueryBuilder();
 		sb.append("select count(*)");

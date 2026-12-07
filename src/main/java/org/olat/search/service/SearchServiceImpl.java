@@ -449,6 +449,10 @@ public class SearchServiceImpl implements SearchService, GenericEventListener {
 		return new SearchServiceStatusImpl(indexer, this);
 	}
 
+	public FullIndexerStatus getFullIndexerStatus() {
+		return indexer == null ? null : indexer.getFullIndexStatus();
+	}
+	
 	@Override
 	public void setIndexInterval(long indexInterval) {
 		if (indexer==null) throw new AssertException ("Try to call setIndexInterval() but indexer is null");

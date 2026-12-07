@@ -157,6 +157,7 @@ public class RestApiLoginFilter implements Filter {
 			httpRequest.setAttribute(ApiAuditLogService.REQ_ATTR_START_NANOS, Long.valueOf(System.nanoTime()));
 			httpRequest.setAttribute(ApiAuditLogService.REQ_ATTR_AUTH_PROVIDER, ApiAuditLogService.AUTH_NONE);
 			statsManager.incrementRequest();
+			statsManager.incrementRestRequest();
 			statsManager.incrementConcurrentCounter();
 
 			try {

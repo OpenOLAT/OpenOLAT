@@ -109,6 +109,7 @@ import org.olat.modules.bigbluebutton.model.BigBlueButtonMeetingImpl;
 import org.olat.modules.bigbluebutton.model.BigBlueButtonMeetingInfos;
 import org.olat.modules.bigbluebutton.model.BigBlueButtonMeetingsSearchParameters;
 import org.olat.modules.bigbluebutton.model.BigBlueButtonRecordingWithReference;
+import org.olat.modules.bigbluebutton.model.BigBlueButtonRunningStatistics;
 import org.olat.modules.bigbluebutton.model.BigBlueButtonServerInfos;
 import org.olat.modules.bigbluebutton.ui.BigBlueButtonMeetingController;
 import org.olat.repository.RepositoryEntry;
@@ -364,15 +365,59 @@ public class BigBlueButtonManagerImpl implements BigBlueButtonManager,
 	}
 
 	@Override
+	public BigBlueButtonRunningStatistics getRunningStatistics() {
+		long sumAttendees = 0;
+		long sumMeetings = 0;
+		long permanentMeetings = 0;
+		long recordingCount = 0;
+		long videoCount = 0;
+		long capacity = 0;
+		List<BigBlueButtonServer> servers = getServers();
+		Map<String, Boolean> instanceMeetings = getInstanceMeetings();
+		dbInstance.commitAndCloseSession();
+		List<BigBlueButtonServerInfos> bbbServerInfos = filterServersInfos(getServersInfos(servers), instanceMeetings.keySet());
+		for (int i = 0; i < bbbServerInfos.size(); i++) {
+			List<BigBlueButtonMeetingInfos> bbbMeetingInfos = bbbServerInfos.get(i).getMeetingsInfos();
+			for(int j = 0; j < bbbMeetingInfos.size(); j++) {
+				if(bbbMeetingInfos.get(j).isRunning()) {
+					sumMeetings += 1;
+					if(Boolean.TRUE.equals(instanceMeetings.get(bbbMeetingInfos.get(j).getMeetingId()))) {
+						permanentMeetings += 1;
+					}
+					videoCount += bbbMeetingInfos.get(j).getVideoCount();
+					capacity += bbbMeetingInfos.get(j).getMaxUsers();
+					sumAttendees += bbbMeetingInfos.get(j).getParticipantCount();
+					if(bbbMeetingInfos.get(j).isRecording()){
+						recordingCount += 1;
+					}
+				}
+			}
+		}
+		long enabledServers = servers.stream().filter(BigBlueButtonServer::isEnabled).count();
+		long serversAvailable = bbbServerInfos.stream()
+				.filter(info -> info.getServer().isEnabled())
+				.count();
+		long serversUnavailable = Math.max(0, enabledServers - serversAvailable);
+		return new BigBlueButtonRunningStatistics(sumMeetings, permanentMeetings, sumAttendees, recordingCount, videoCount, capacity,
+				serversAvailable, serversUnavailable);
+	}
+	
+	@Override
 	public List<BigBlueButtonServerInfos> filterServersInfos(List<BigBlueButtonServerInfos> infos) {
+		return filterServersInfos(infos, getInstanceMeetings().keySet());
+	}
+	
+	private Map<String, Boolean> getInstanceMeetings() {
 		Calendar cal = Calendar.getInstance();
 		cal.add(Calendar.DATE, -5);
 		Date from = cal.getTime();
 		cal.add(Calendar.DATE, 10);
 		Date to = cal.getTime();
 		
-		List<String> meetingsIds = this.bigBlueButtonMeetingDao.getMeetingsIds(from, to);
-		Set<String> instanceMeetingsIds = new HashSet<>(meetingsIds);
+		return bigBlueButtonMeetingDao.getMeetingsIds(from, to);
+	}
+	
+	private List<BigBlueButtonServerInfos> filterServersInfos(List<BigBlueButtonServerInfos> infos, Set<String> instanceMeetingsIds) {
 		List<BigBlueButtonServerInfos> instanceInfos = new ArrayList<>();
 		for(BigBlueButtonServerInfos info:infos) {
 			List<BigBlueButtonMeetingInfos> meetings = info.getMeetingsInfos();
@@ -1439,10 +1484,10 @@ public class BigBlueButtonManagerImpl implements BigBlueButtonManager,
 	
 	private class MeetingInfosThread extends Thread {
 		
-		private boolean executed = false;
+		private volatile boolean executed = false;
 		private final CountDownLatch latch;
 		private final BigBlueButtonServer server;
-		private List<BigBlueButtonMeetingInfos> infos;
+		private volatile List<BigBlueButtonMeetingInfos> infos;
 		private final BigBlueButtonErrors errors = new BigBlueButtonErrors();
 		
 		public MeetingInfosThread(BigBlueButtonServer server, CountDownLatch latch) {

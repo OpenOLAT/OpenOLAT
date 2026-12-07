@@ -21,7 +21,6 @@ package org.olat.restapi.system;
 
 import java.util.Calendar;
 import java.util.List;
-import java.util.Set;
 
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -30,14 +29,12 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import org.olat.admin.sysinfo.manager.SessionStatsManager;
+import org.olat.admin.sysinfo.model.SessionCounts;
 import org.olat.admin.sysinfo.model.SessionsStats;
 import org.olat.basesecurity.BaseSecurity;
 import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.persistence.DBFactory;
 import org.olat.core.id.Identity;
-import org.olat.core.id.Roles;
-import org.olat.core.util.SessionInfo;
-import org.olat.core.util.UserSession;
 import org.olat.core.util.WorkThreadInformations;
 import org.olat.core.util.session.UserSessionManager;
 import org.olat.course.CourseModule;
@@ -279,68 +276,21 @@ public class OpenOLATStatisticsWebService implements Sampler {
 		UserSessionManager sessionManager = CoreSpringFactory.getImpl(UserSessionManager.class);
 		vo.setCount(sessionManager.getUserSessionsCnt());
 
-		Set<UserSession> userSessions = sessionManager.getAuthenticatedUserSessions();
-		int webdavcount = 0;
-		int secureWebdavCount = 0;
-		int authenticatedcount = 0;
-		int secureAuthenticatedCount = 0;
-		int loggedInUsersCount = 0;
-		int restCount = 0;
-		int secureRestCount = 0;
-		int contentCount = 0;
-		int secureContentCount = 0;
-		for (UserSession usess:userSessions) {
-			if(usess == null) {
-				continue;
-			}
-			
-			SessionInfo sessInfo = usess.getSessionInfo();
-			if(sessInfo == null) {
-				//
-			} else if (sessInfo.isWebDAV()) {
-				webdavcount++;
-				if (sessInfo.isSecure()) {
-					secureWebdavCount++;
-				}
-			} else if (sessInfo.isREST()) {
-				restCount++;
-				if (sessInfo.isSecure()) {
-					secureRestCount++;
-				}
-			} else if (sessInfo.isContentDelivery()) {
-				contentCount++;
-				if (sessInfo.isSecure()) {
-					secureContentCount++;
-				}
-			} else {
-				authenticatedcount++;
-				if (sessInfo.isSecure()) {
-					secureAuthenticatedCount++;
-				}
-				
-				if(usess.isAuthenticated()) {
-					Roles roles = usess.getRoles();
-					if(roles != null && !roles.isGuestOnly()) {
-						loggedInUsersCount++;
-					}
-				}
-			}
-		}
-
-		vo.setAuthenticatedCount(authenticatedcount);
-		vo.setSecureAuthenticatedCount(secureAuthenticatedCount);
-		vo.setWebdavCount(webdavcount);
-		vo.setSecureWebdavCount(secureWebdavCount);
-		vo.setRestCount(restCount);
-		vo.setSecureRestCount(secureRestCount);
-		vo.setContentCount(contentCount);
-		vo.setSecureContentCount(secureContentCount);
+		SessionCounts counts = sessionStatsManager.getSessionCounts();
+		vo.setAuthenticatedCount(counts.authenticated());
+		vo.setSecureAuthenticatedCount(counts.secureAuthenticated());
+		vo.setWebdavCount(counts.webdav());
+		vo.setSecureWebdavCount(counts.secureWebdav());
+		vo.setRestCount(counts.rest());
+		vo.setSecureRestCount(counts.secureRest());
+		vo.setContentCount(counts.content());
+		vo.setSecureContentCount(counts.secureContent());
 		// MCP: see the javadoc of the method for the double count and the secure count
 		int mcpCount = CoreSpringFactory.getImpl(McpIdentityCache.class).size();
 		vo.setMcpCount(mcpCount);
 		vo.setSecureMcpCount(mcpCount);
 		// Same as the UI
-		vo.setLoggedInUsersCount(loggedInUsersCount);
+		vo.setLoggedInUsersCount(counts.loggedInUsers());
 		//Instant messaging
 		vo.setInstantMessagingCount(-1);
 

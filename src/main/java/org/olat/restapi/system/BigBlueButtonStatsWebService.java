@@ -19,8 +19,6 @@
  */
 package org.olat.restapi.system;
 
-import java.util.List;
-
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
@@ -29,8 +27,7 @@ import jakarta.ws.rs.core.Response;
 import org.olat.core.CoreSpringFactory;
 import org.olat.modules.bigbluebutton.BigBlueButtonManager;
 import org.olat.modules.bigbluebutton.BigBlueButtonModule;
-import org.olat.modules.bigbluebutton.model.BigBlueButtonMeetingInfos;
-import org.olat.modules.bigbluebutton.model.BigBlueButtonServerInfos;
+import org.olat.modules.bigbluebutton.model.BigBlueButtonRunningStatistics;
 import org.olat.restapi.system.vo.BigBlueButtonStatisticsVO;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -67,33 +64,13 @@ public class BigBlueButtonStatsWebService {
 		BigBlueButtonStatisticsVO stats = new BigBlueButtonStatisticsVO();
 		BigBlueButtonModule bbbModule = CoreSpringFactory.getImpl(BigBlueButtonModule.class);		
 		if(bbbModule.isEnabled()) {
-			BigBlueButtonManager bbbManager = CoreSpringFactory.getImpl(BigBlueButtonManager.class);			
-			long sumAttendees = 0;
-			long sumMeetings = 0;	
-			long recordingCount = 0;
-			long videoCount = 0;
-			long capacity = 0;
-			List<BigBlueButtonServerInfos> bbbServerInfos = bbbManager.filterServersInfos(bbbManager.getServersInfos());
-			for (int i = 0; i < bbbServerInfos.size(); i++) {
-				List<BigBlueButtonMeetingInfos> bbbMeetingInfos = bbbServerInfos.get(i).getMeetingsInfos();			
-				for(int j = 0; j < bbbMeetingInfos.size(); j++) {
-					if(bbbMeetingInfos.get(j).isRunning()) {
-						sumMeetings += 1;	
-						videoCount += bbbMeetingInfos.get(j).getVideoCount();
-						capacity += bbbMeetingInfos.get(j).getMaxUsers();
-						sumAttendees += bbbMeetingInfos.get(j).getParticipantCount();
-						if(bbbMeetingInfos.get(j).isRecording()){
-							recordingCount += 1;
-						}						
-					}
-				}				
-			}					
-			stats.setMeetingsCount(sumMeetings);
-			stats.setAttendeesCount(sumAttendees);
-			stats.setRecordingCount(recordingCount);
-			stats.setVideoCount(videoCount);
-			stats.setCapacity(capacity);
-		}		
+			BigBlueButtonRunningStatistics running = CoreSpringFactory.getImpl(BigBlueButtonManager.class).getRunningStatistics();
+			stats.setMeetingsCount(running.meetings());
+			stats.setAttendeesCount(running.attendees());
+			stats.setRecordingCount(running.recordings());
+			stats.setVideoCount(running.videos());
+			stats.setCapacity(running.maxUsers());
+		}
 		return stats;
 	}
 }
