@@ -225,7 +225,7 @@ public class BusinessGroupEditResourceController extends BasicController {
 
 		@Override
 		public TableConfiguration getTableConfiguration() {
-			return TableConfiguration.WITH_TECHNICAL_TYPE;
+			return TableConfiguration.WITH_TECHNICAL_TYPE_WITHOUT_USAGE;
 		}
 
 		@Override

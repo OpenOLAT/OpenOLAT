@@ -33,4 +33,6 @@ public record TableConfiguration(boolean showTypeColumn, boolean showTechnicalTy
 
 	public static final TableConfiguration WITH_TECHNICAL_TYPE = new TableConfiguration(false, true, true, true);
 
+	public static final TableConfiguration WITH_TECHNICAL_TYPE_WITHOUT_USAGE = new TableConfiguration(false, true, false, false);
+
 }
