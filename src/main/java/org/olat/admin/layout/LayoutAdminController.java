@@ -100,7 +100,7 @@ public class LayoutAdminController extends FormBasicController {
 		formLayout.add(themeCont);
 		themeCont.setFormTitle(translate("layout.title"));
 		themeCont.setFormDescription(translate("layout.intro"));
-		themeCont.setFormContextHelp("manual_admin/administration/Customizing/#representation-layout");
+		themeCont.setFormContextHelp("manual_admin/administration/Customizing_Layout/#layout");
 		
 		String[] keys = getThemes();
 		String enabledTheme = guiSettings.getGuiThemeIdentifyer();
