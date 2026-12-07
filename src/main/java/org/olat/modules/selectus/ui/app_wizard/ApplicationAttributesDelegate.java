@@ -1172,7 +1172,7 @@ public class ApplicationAttributesDelegate {
 		SelectionValues keyValues = new SelectionValues();
 		for(Option option:options) {
 			String opt = option.getValue(locale, true);
-			keyValues.add(SelectionValues.entry(opt, opt));
+			keyValues.add(SelectionValues.entry(opt, StringHelper.escapeHtml(opt)));
 		}
 		
 		if(configuration.isOther()) {

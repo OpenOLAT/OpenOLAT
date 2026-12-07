@@ -112,9 +112,9 @@ public class FlexiTableSingleSelectionFilter extends FlexiTableFilter implements
 			label.append("\"");
 			SelectionValue selectionValue = getSelectionValue(string);
 			if(selectionValue != null) {
-				label.append(StringHelper.escapeHtml(selectionValue.getValue()));
+				label.append(selectionValue.getValue());
 			} else {
-				label.append(StringHelper.escapeHtml(string));
+				label.append(string);
 			}
 			label.append("\"");
 			if(withHtml) {
