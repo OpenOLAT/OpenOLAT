@@ -19,10 +19,15 @@
 @include o-theme;
 
 /* Modify styles for square ui (no rounded borders): add
-   @use "light/styles/square_theme" as *; and @include o-square-theme; here */
+   @use "light/styles/square_theme" as *; after @use "light/modules" above
+   (all @use rules come before the first @include) and
+   @include o-square-theme; here */
 
 /* Add styles from bootstrap theme (nice buttons etc): add
-   @use "light/styles/realistic" as *; and @include o-realistic; here */
+   @use "light/styles/realistic" as *; after @use "light/modules" above
+   (all @use rules come before the first @include) and
+   @include o-realistic; here. Set the depth variables $o-realistic-* on that
+   @use: @use "light/styles/realistic" as * with ($o-realistic-radius: 4px) */
 
 /* Override with OpenOLAT customizations */
 @include openolat-theme;
