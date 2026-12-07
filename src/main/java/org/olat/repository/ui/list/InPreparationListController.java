@@ -272,9 +272,6 @@ public class InPreparationListController extends FormBasicController implements 
 		List<FlexiTableSort> sorters = new ArrayList<>(14);
 		sorters.add(new FlexiTableSort(translate("orderby.title"), InPreparationCols.displayName.name()));
 		sorters.add(new FlexiTableSort(translate("orderby.lifecycle"), InPreparationCols.lifecycleStart.name()));
-		sorters.add(new FlexiTableSort(translate("orderby.author"), InPreparationCols.authors.name()));
-		sorters.add(new FlexiTableSort(translate("orderby.creationDate"), InPreparationCols.creationDate.name()));
-		sorters.add(new FlexiTableSort(translate("orderby.lastModified"), InPreparationCols.lastModified.name()));
 
 		FlexiTableSortOptions options = new FlexiTableSortOptions(sorters);
 		options.setDefaultOrderBy(new SortKey(InPreparationCols.displayName.name(), true));

@@ -508,15 +508,12 @@ public class RepositoryEntryListController extends FormBasicController
 			sorters.add(new FlexiTableSort(translate("orderby.custom"), OrderBy.custom.name()));
 		}
 		sorters.add(new FlexiTableSort(translate("orderby.favorit"), OrderBy.favorit.name()));
-		sorters.add(new FlexiTableSort(translate("orderby.lastVisited"), OrderBy.lastVisited.name()));
 		sorters.add(new FlexiTableSort(translate("orderby.score"), OrderBy.score.name()));
 		sorters.add(new FlexiTableSort(translate("orderby.passed"), OrderBy.passed.name()));
 		sorters.add(new FlexiTableSort(translate("orderby.completion"), OrderBy.completion.name()));
 		sorters.add(FlexiTableSort.SPACER);
 		sorters.add(new FlexiTableSort(translate("orderby.title"), OrderBy.title.name()));
 		sorters.add(new FlexiTableSort(translate("orderby.author"), OrderBy.author.name()));
-		sorters.add(new FlexiTableSort(translate("orderby.creationDate"), OrderBy.creationDate.name()));
-		sorters.add(new FlexiTableSort(translate("orderby.lastModified"), OrderBy.lastModified.name()));
 		if(repositoryModule.isRatingEnabled()) {
 			sorters.add(new FlexiTableSort(translate("orderby.rating"), OrderBy.rating.name()));
 		}
