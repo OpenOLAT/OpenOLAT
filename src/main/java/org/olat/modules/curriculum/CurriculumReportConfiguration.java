@@ -25,6 +25,7 @@ import java.util.Locale;
 import org.olat.core.id.Identity;
 import org.olat.core.util.vfs.VFSLeaf;
 import org.olat.modules.coach.reports.ReportConfiguration;
+import org.olat.modules.coach.reports.ReportConfigurationAccessSecurityCallback;
 import org.olat.modules.coach.reports.ReportParameters;
 
 /**
@@ -37,7 +38,18 @@ public interface CurriculumReportConfiguration extends ReportConfiguration {
 
 	ReportContent generateReport(Curriculum curriculum, CurriculumElement curriculumElement, Identity doer,
 			ReportParameters params, Locale locale, VFSLeaf file, String url);
-	
+
+	/**
+	 * The common access rule of all Course Planner templates for the members of the
+	 * list "Reports via REST". It never opens a template in the user interface.
+	 *
+	 * @param secCallback The access callback
+	 * @return true if the report is started through REST by a member of the list
+	 */
+	default boolean hasReportRestAccess(ReportConfigurationAccessSecurityCallback secCallback) {
+		return secCallback.isRestContext() && secCallback.isReportRestUser();
+	}
+
 	record ReportContent(List<Curriculum> curriculums, List<CurriculumElement> curriculumElements) {
 		//
 	}

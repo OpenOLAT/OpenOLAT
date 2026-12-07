@@ -22,6 +22,7 @@ package org.olat.core.commons.services.export;
 import java.util.Date;
 import java.util.List;
 
+import org.olat.basesecurity.IdentityRef;
 import org.olat.core.commons.services.export.model.ExportInfos;
 import org.olat.core.commons.services.export.model.SearchExportMetadataParameters;
 import org.olat.core.commons.services.taskexecutor.model.PersistentTask;
@@ -110,5 +111,20 @@ public interface ExportManager {
 	void deleteExports(RepositoryEntryRef entry);
 	
 	List<ExportMetadata> searchMetadata(SearchExportMetadataParameters searchParams);
+
+	/**
+	 * @param creator The creator of the exports
+	 * @param subIdentPrefix The prefix of the sub-path of the exports
+	 * @param now Exports expired before this date are excluded, null to include them
+	 * @return The exports of the creator, the newest first
+	 */
+	List<ExportMetadata> getExports(IdentityRef creator, String subIdentPrefix, Date now);
+
+	/**
+	 * @param creator The creator of the exports
+	 * @param subIdentPrefix The prefix of the sub-path of the exports
+	 * @return The number of exports with a task which is new or in work
+	 */
+	long countUnfinishedExports(IdentityRef creator, String subIdentPrefix);
 
 }

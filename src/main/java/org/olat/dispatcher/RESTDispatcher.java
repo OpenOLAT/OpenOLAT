@@ -213,6 +213,14 @@ public class RESTDispatcher implements Dispatcher {
 		}
 		
 		boolean auth = usess.isAuthenticated();
+		if (auth && Boolean.TRUE.equals(usess.getEntry(AuthHelper.REST_ONLY_SESSION))) {
+			// A person who may only use the REST API never gets a window, even with the session of a REST call
+			log.info(Tracing.M_AUDIT, "Refused user interface for a REST only session: identity={}",
+					usess.getIdentity() == null ? null : usess.getIdentity().getKey());
+			DispatcherModule.invalidateSession(usess);
+			DispatcherModule.redirectToDefaultDispatcher(response);
+			return;
+		}
 		if (auth) {
 			String invitationAccess = ureq.getParameter(AuthenticatedDispatcher.INVITATION);
 			if (invitationAccess != null && invitationModule.isInvitationEnabled()) {

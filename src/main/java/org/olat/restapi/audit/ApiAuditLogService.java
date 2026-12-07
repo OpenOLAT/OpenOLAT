@@ -40,6 +40,8 @@ public interface ApiAuditLogService {
 	public static final String REQ_ATTR_CACHED_REQUEST = "olat-api-audit-cached-request";
 	public static final String REQ_ATTR_DONE = "olat-api-audit-done";
 	public static final String REQ_ATTR_PENDING = "olat-api-audit-pending";
+	/** Set by a resource to audit the request whatever its method and status (if the audit log is enabled) */
+	public static final String REQ_ATTR_FORCE = "olat-api-audit-force";
 	
 	public static final String AUTH_API_KEY = RestModule.RESTAPI_AUTH;
 	public static final String AUTH_PASSWORD = "OLAT";

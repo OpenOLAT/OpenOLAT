@@ -50,6 +50,8 @@ public class CoachReportsListController extends ExportsListController {
 	public SearchExportMetadataParameters getSearchParams() {
 		SearchExportMetadataParameters params = new SearchExportMetadataParameters(null, null, List.of(type));
 		params.setCreator(getIdentity());
+		// Only the reports started in the user interface, not the ones started through REST
+		params.setResSubPath(ReportTemplatesController.COACHING_REPORT_IDENT);
 		return params;
 	}
 }

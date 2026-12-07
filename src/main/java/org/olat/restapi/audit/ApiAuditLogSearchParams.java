@@ -36,7 +36,6 @@ public class ApiAuditLogSearchParams {
 	
 	private Date createdAfter;
 	private Date createdBefore;
-	private Long identityKey;
 	private Collection<Long> identityKeys;
 	private String userSearch;
 	private List<ApiAuditChannel> channels;
@@ -45,6 +44,7 @@ public class ApiAuditLogSearchParams {
 	private List<ApiAuditStatusClass> statusClasses;
 	private OrderBy order;
 	private boolean orderAsc;
+	private String path;
 	
 	public Date getCreatedAfter() {
 		return createdAfter;
@@ -60,14 +60,6 @@ public class ApiAuditLogSearchParams {
 	
 	public void setCreatedBefore(Date createdBefore) {
 		this.createdBefore = createdBefore;
-	}
-	
-	public Long getIdentityKey() {
-		return identityKey;
-	}
-	
-	public void setIdentityKey(Long identityKey) {
-		this.identityKey = identityKey;
 	}
 
 	/**
@@ -123,7 +115,15 @@ public class ApiAuditLogSearchParams {
 	public void setStatusClasses(List<ApiAuditStatusClass> statusClasses) {
 		this.statusClasses = statusClasses;
 	}
-	
+
+	public String getPath() {
+		return path;
+	}
+
+	public void setPath(String path) {
+		this.path = path;
+	}
+
 	public OrderBy getOrder() {
 		return order;
 	}
@@ -139,7 +139,7 @@ public class ApiAuditLogSearchParams {
 	public void setOrderAsc(boolean orderAsc) {
 		this.orderAsc = orderAsc;
 	}
-	
+
 	public enum OrderBy {
 		creationDate,
 		channel,

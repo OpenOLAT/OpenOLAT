@@ -171,7 +171,7 @@ public class RestApiRateLimitTest extends OlatRestTestCase {
 	private List<ApiAuditLog> rowsOf(IdentityWithLogin id) {
 		ApiAuditLogSearchParams params = new ApiAuditLogSearchParams();
 		params.setCreatedAfter(DateUtils.addHours(new Date(), -1));
-		params.setIdentityKey(id.getIdentity().getKey());
+		params.setIdentityKeys(List.of(id.getIdentity().getKey()));
 		return auditLogDao.search(params, 0, -1).stream()
 				.filter(row -> row.getStatus() == SC_TOO_MANY_REQUESTS)
 				.toList();

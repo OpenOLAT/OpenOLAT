@@ -149,7 +149,9 @@ public class UserOpenOlatAuthenticationController extends BasicController {
 		restApiKeyListCtrl = new RestApiKeyListController(ureq, getWindowControl());
 		listenTo(restApiKeyListCtrl);
 		mainVC.put("restApiKeys", restApiKeyListCtrl.getInitialComponent());
-		restApiKeyListCtrl.getInitialComponent().setVisible(isUser && withApiKey);
+		// A person who may only use the REST API gets its keys from the user management (defence in depth)
+		boolean restOnly = securityManager.isRestOnlyIdentity(getIdentity());
+		restApiKeyListCtrl.getInitialComponent().setVisible(isUser && withApiKey && !restOnly);
 		
 		putInitialPanel(mainVC);
 	}

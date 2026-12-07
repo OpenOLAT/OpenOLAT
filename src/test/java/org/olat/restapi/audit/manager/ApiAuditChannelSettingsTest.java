@@ -247,7 +247,7 @@ public class ApiAuditChannelSettingsTest extends OlatTestCase {
 	
 	private int countOf(Identity identity, ApiAuditChannel channel) {
 		ApiAuditLogSearchParams params = new ApiAuditLogSearchParams();
-		params.setIdentityKey(identity.getKey());
+		params.setIdentityKeys(List.of(identity.getKey()));
 		params.setChannels(List.of(channel));
 		return auditLogDao.count(params);
 	}

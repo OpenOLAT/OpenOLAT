@@ -603,14 +603,21 @@ public interface BaseSecurity {
 
 	/**
 	 * Check if identity is allowed to log in. Deleted, login-denied or pending users
-	 * are not allowed to login.
-	 * 
+	 * are not allowed to login. The {@link LoginRestrictionProvider} can restrict
+	 * the providers a person may use.
+	 *
 	 * @param identity The identity
 	 * @param provider  The name of the authentication provider
 	 * @return true if active, inactive...
 	 */
 	public boolean isIdentityLoginAllowed(Identity identity, String provider);
-	
+
+	/**
+	 * @param identity The identity
+	 * @return true if the person may only use the REST API, never the user interface
+	 */
+	public boolean isRestOnlyIdentity(IdentityRef identity);
+
 
 	/**
 	 * Returns the anonymous identity for a given locale, normally used to log in

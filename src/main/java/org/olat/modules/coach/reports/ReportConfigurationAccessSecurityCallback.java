@@ -52,4 +52,19 @@ public interface ReportConfigurationAccessSecurityCallback {
 	boolean isShowAbsencesReports();
 
 	boolean isShowInvoicesReports();
+
+	/**
+	 * @return true if the reports are started through the REST API
+	 */
+	default boolean isRestContext() {
+		return false;
+	}
+
+	/**
+	 * @return true if the person is in the list "Reports via REST" of the Course Planner
+	 * 		and called the REST API with an API key
+	 */
+	default boolean isReportRestUser() {
+		return false;
+	}
 }

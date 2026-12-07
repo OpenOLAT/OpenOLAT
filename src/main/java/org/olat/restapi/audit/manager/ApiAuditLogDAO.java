@@ -158,9 +158,6 @@ public class ApiAuditLogDAO {
 		if(params.getCreatedBefore() != null) {
 			sb.and().append("log.creationDate < :createdBefore");
 		}
-		if(params.getIdentityKey() != null) {
-			sb.and().append("ident.key = :identityKey");
-		}
 		if(params.getIdentityKeys() != null && !params.getIdentityKeys().isEmpty()) {
 			sb.and().append("ident.key in (:identityKeys)");
 		}
@@ -169,6 +166,9 @@ public class ApiAuditLogDAO {
 		}
 		if(params.getMethods() != null && !params.getMethods().isEmpty()) {
 			sb.and().append("log.method in (:methods)");
+		}
+		if(StringHelper.containsNonWhitespace(params.getPath())) {
+			sb.and().append("log.path like :path");
 		}
 		if(StringHelper.containsNonWhitespace(params.getResourceClass())) {
 			sb.and().likeFuzzy("log.resourceClass", "resourceClass");
@@ -212,9 +212,6 @@ public class ApiAuditLogDAO {
 		if(params.getCreatedBefore() != null) {
 			query.setParameter("createdBefore", params.getCreatedBefore());
 		}
-		if(params.getIdentityKey() != null) {
-			query.setParameter("identityKey", params.getIdentityKey());
-		}
 		if(params.getIdentityKeys() != null && !params.getIdentityKeys().isEmpty()) {
 			query.setParameter("identityKeys", params.getIdentityKeys());
 		}
@@ -223,6 +220,10 @@ public class ApiAuditLogDAO {
 		}
 		if(params.getMethods() != null && !params.getMethods().isEmpty()) {
 			query.setParameter("methods", params.getMethods());
+		}
+
+		if(StringHelper.containsNonWhitespace(params.getPath())) {
+			query.setParameter("path", params.getPath() + "%");
 		}
 		if(StringHelper.containsNonWhitespace(params.getResourceClass())) {
 			query.setParameter("resourceClass", PersistenceHelper.makeFuzzyQueryString(params.getResourceClass()));

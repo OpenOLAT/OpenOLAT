@@ -185,7 +185,7 @@ public class McpAuthFilterTest extends OlatTestCase {
 
 	private List<ApiAuditLog> auditRowsOf(Identity identity) {
 		ApiAuditLogSearchParams params = new ApiAuditLogSearchParams();
-		params.setIdentityKey(identity.getKey());
+		params.setIdentityKeys(List.of(identity.getKey()));
 		params.setChannels(List.of(ApiAuditChannel.mcp));
 		return auditLogService.search(params, 0, 50);
 	}

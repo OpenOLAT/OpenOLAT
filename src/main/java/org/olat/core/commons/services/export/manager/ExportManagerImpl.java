@@ -25,6 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.olat.basesecurity.IdentityRef;
 import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.services.export.ArchiveType;
 import org.olat.core.commons.services.export.ExportManager;
@@ -215,14 +216,28 @@ public class ExportManagerImpl implements ExportManager {
 	@Override
 	public void deleteExportMetadata(ExportMetadata metadata) {
 		Task task = metadata.getTask();
+		boolean running = false;
 		if(task != null && (task.getStatus() == TaskStatus.newTask || task.getStatus() == TaskStatus.inWork)) {
 			Task cancelledTask = taskExecutorManager.cancel(task);
-			if(cancelledTask == null) {
-				deleteExport(metadata);
-			}
+			// A task which didn't start is deleted, a running task is only marked as cancelled
+			running = cancelledTask != null && cancelledTask.getStatus() == TaskStatus.cancelled;
+		}
+
+		if(running) {
+			// The running task deletes its file at its end
+			deleteExportMetadataOnly(metadata);
 		} else {
 			deleteExport(metadata);
 		}
+	}
+
+	private void deleteExportMetadataOnly(ExportMetadata metadata) {
+		exportMetadataToCurriculumDao.deleteRelations(metadata);
+		exportMetadataToCurriculumElementDao.deleteRelations(metadata);
+		exportMetadataToOrganisationDao.deleteRelations(metadata);
+		dbInstance.commit();
+		exportMetadataDao.deleteMetadata(metadata);
+		dbInstance.commit();
 	}
 	
 	@Override
@@ -239,13 +254,8 @@ public class ExportManagerImpl implements ExportManager {
 		String filePath = metadata.getFilePath();
 		String filename = metadata.getFilename();
 		// Delete export first, foreign key to VFS metadata
-		exportMetadataToCurriculumDao.deleteRelations(metadata);
-		exportMetadataToCurriculumElementDao.deleteRelations(metadata);
-		exportMetadataToOrganisationDao.deleteRelations(metadata);
-		dbInstance.commit();
-		exportMetadataDao.deleteMetadata(metadata);
-		dbInstance.commit();
-		
+		deleteExportMetadataOnly(metadata);
+
 		if(StringHelper.containsNonWhitespace(filePath) && StringHelper.containsNonWhitespace(filename)) {
 			VFSLeaf leaf = VFSManager.olatRootLeaf(filePath);
 			if(leaf != null) {
@@ -287,6 +297,16 @@ public class ExportManagerImpl implements ExportManager {
 	@Override
 	public List<ExportMetadata> searchMetadata(SearchExportMetadataParameters params) {
 		return exportMetadataDao.searchMetadatas(params);
+	}
+
+	@Override
+	public List<ExportMetadata> getExports(IdentityRef creator, String subIdentPrefix, Date now) {
+		return exportMetadataDao.searchByCreatorAndSubIdentPrefix(creator, subIdentPrefix, now);
+	}
+
+	@Override
+	public long countUnfinishedExports(IdentityRef creator, String subIdentPrefix) {
+		return exportMetadataDao.countUnfinished(creator, subIdentPrefix);
 	}
 
 	@Override

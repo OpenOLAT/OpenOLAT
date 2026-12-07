@@ -35,12 +35,15 @@ import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import org.apache.logging.log4j.Logger;
 import org.olat.core.commons.persistence.DBFactory;
 import org.olat.core.logging.Tracing;
 import org.olat.core.logging.activity.ThreadLocalUserActivityLoggerInstaller;
+import org.olat.core.util.SessionInfo;
 import org.olat.core.util.StringHelper;
+import org.olat.core.util.UserSession;
 import org.olat.core.util.WebappHelper;
 import org.olat.core.util.WorkThreadInformations;
 import org.olat.core.util.i18n.I18nManager;
@@ -305,6 +308,20 @@ public class DispatcherModule {
 			dispatcher.forward(request, response);
 		} catch (ServletException | IOException e) {
 			log.error("Forward failed: {}", path, e);
+		}
+	}
+	
+	public static void invalidateSession(UserSession usess) {
+		SessionInfo sessionInfo = usess.getSessionInfo();
+		if (sessionInfo!=null) {
+			HttpSession session = sessionInfo.getSession();
+			if (session!=null) {
+				try{
+					session.invalidate();
+				} catch(IllegalStateException ise) {
+					// thrown when session already invalidated. fine. ignore.
+				}
+			}
 		}
 	}
 	

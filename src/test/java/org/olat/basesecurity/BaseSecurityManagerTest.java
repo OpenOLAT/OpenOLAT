@@ -51,6 +51,8 @@ import org.olat.core.util.DateUtils;
 import org.olat.core.util.Encoder;
 import org.olat.ldap.ui.LDAPAuthenticationController;
 import org.olat.login.LoginModule;
+import org.olat.modules.curriculum.reports.ReportRestPermissionService;
+import org.olat.restapi.RestModule;
 import org.olat.test.JunitTestHelper;
 import org.olat.test.JunitTestHelper.IdentityWithLogin;
 import org.olat.test.OlatTestCase;
@@ -66,6 +68,8 @@ public class BaseSecurityManagerTest extends OlatTestCase {
 	
 	@Autowired
 	private DB dbInstance;
+	@Autowired
+	private ReportRestPermissionService reportRestPermissionService;
 	@Autowired
 	private UserManager userManager;
 	@Autowired
@@ -1091,6 +1095,35 @@ public class BaseSecurityManagerTest extends OlatTestCase {
 		Assert.assertTrue(securityManager.isIdentityLoginAllowed(id, "OLAT"));
 		Assert.assertTrue(securityManager.isIdentityLoginAllowed(id, null));
 		Assert.assertTrue(securityManager.isIdentityLoginAllowed(id, "Shib"));
+	}
+	
+	@Test
+	public void isIdentityLoginAllowedReportRestUser() {
+		Identity admin = JunitTestHelper.findIdentityByLogin("administrator");
+		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("allowed-login-rest");
+		((IdentityImpl)id).setStatus(Identity.STATUS_ACTIV);
+		id = dbInstance.getCurrentEntityManager().merge(id);
+		dbInstance.commitAndCloseSession();
+		reportRestPermissionService.addMembers(List.of(id), admin);
+		dbInstance.commitAndCloseSession();
+
+		// Only with an API key
+		Assert.assertTrue(securityManager.isRestOnlyIdentity(id));
+		Assert.assertTrue(securityManager.isIdentityLoginAllowed(id, RestModule.RESTAPI_AUTH));
+		Assert.assertFalse(securityManager.isIdentityLoginAllowed(id, "OLAT"));
+		Assert.assertFalse(securityManager.isIdentityLoginAllowed(id, "MCP"));
+		Assert.assertFalse(securityManager.isIdentityLoginAllowed(id, null));
+
+		reportRestPermissionService.removeMembers(List.of(id), admin);
+		dbInstance.commitAndCloseSession();
+		Assert.assertFalse(securityManager.isRestOnlyIdentity(id));
+		Assert.assertTrue(securityManager.isIdentityLoginAllowed(id, "OLAT"));
+	}
+
+	@Test
+	public void isRestOnlyIdentity() {
+		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("rest-only-0");
+		Assert.assertFalse(securityManager.isRestOnlyIdentity(id));
 	}
 	
 	@Test

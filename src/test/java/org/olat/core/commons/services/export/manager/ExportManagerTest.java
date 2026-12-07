@@ -39,6 +39,9 @@ import org.olat.core.commons.services.export.model.CurriculumReportBlocParameter
 import org.olat.core.commons.services.export.model.ExportInfos;
 import org.olat.core.commons.services.export.model.SearchExportMetadataParameters;
 import org.olat.core.commons.services.taskexecutor.Task;
+import org.olat.core.commons.services.taskexecutor.TaskStatus;
+import org.olat.core.commons.services.taskexecutor.manager.PersistentTaskDAO;
+import org.olat.core.commons.services.taskexecutor.model.PersistentTask;
 import org.olat.core.id.Identity;
 import org.olat.core.id.Organisation;
 import org.olat.core.util.vfs.VFSContainer;
@@ -69,6 +72,10 @@ public class ExportManagerTest extends OlatTestCase {
 	private DB dbInstance;
 	@Autowired
 	private ExportManager exportManager;
+	@Autowired
+	private ExportMetadataDAO exportMetadataDao;
+	@Autowired
+	private PersistentTaskDAO persistentTaskDao;
 	@Autowired
 	private CurriculumService curriculumService;
 	@Autowired
@@ -317,6 +324,42 @@ public class ExportManagerTest extends OlatTestCase {
 		// Check
 		ExportMetadata deletedMetadata = exportManager.getExportMetadataByKey(updatedMetadata.getKey());
 		Assert.assertNull(deletedMetadata);
+	}
+	
+	@Test
+	public void deleteExportMetadataOfNewTask() {
+		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("task-del-1");
+		PersistentTask task = persistentTaskDao.createTask("del-1", new LittleTask());
+		ExportMetadata metadata = exportMetadataDao.createMetadata("To delete", null, null, null, ArchiveType.COURSEPLANNER,
+				null, true, null, null, "reports-rest:tmpl", id, task);
+		dbInstance.commitAndCloseSession();
+		
+		ExportMetadata reloadedMetadata = exportManager.getExportMetadataByKey(metadata.getKey());
+		exportManager.deleteExportMetadata(reloadedMetadata);
+		dbInstance.commitAndCloseSession();
+		
+		Assert.assertNull(exportManager.getExportMetadataByKey(metadata.getKey()));
+		Assert.assertNull(persistentTaskDao.loadTaskById(task.getKey()));
+	}
+	
+	@Test
+	public void deleteExportMetadataOfRunningTask() {
+		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("task-del-2");
+		PersistentTask task = persistentTaskDao.createTask("del-2", new LittleTask());
+		task.setStatus(TaskStatus.inWork);
+		ExportMetadata metadata = exportMetadataDao.createMetadata("To delete", null, null, null, ArchiveType.COURSEPLANNER,
+				null, true, null, null, "reports-rest:tmpl", id, task);
+		dbInstance.commitAndCloseSession();
+		
+		ExportMetadata reloadedMetadata = exportManager.getExportMetadataByKey(metadata.getKey());
+		exportManager.deleteExportMetadata(reloadedMetadata);
+		dbInstance.commitAndCloseSession();
+		
+		// The row is gone at once, the running task is cancelled and ends by itself
+		Assert.assertNull(exportManager.getExportMetadataByKey(metadata.getKey()));
+		PersistentTask cancelledTask = persistentTaskDao.loadTaskById(task.getKey());
+		Assert.assertNotNull(cancelledTask);
+		Assert.assertEquals(TaskStatus.cancelled, cancelledTask.getStatus());
 	}
 	
 	public static class LittleTask implements ExportTask {

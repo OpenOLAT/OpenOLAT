@@ -44,6 +44,7 @@ public class CurriculumAccountingSearchParams {
 	private Date toDate;
 	private Date changedSince;
 	private List<CurriculumRef> curriculums;
+	private boolean noCurriculum;
 	private boolean excludeDeletedCurriculumElements;
 
 	public Identity getIdentity() {
@@ -103,6 +104,20 @@ public class CurriculumAccountingSearchParams {
 
 	public List<CurriculumRef> getCurriculums() {
 		return curriculums;
+	}
+
+	/**
+	 * An empty list of curriculums means "no filter" for the queries. This flag
+	 * marks a search which must not find any data.
+	 *
+	 * @return true if the search is limited to an empty list of curriculums
+	 */
+	public boolean isNoCurriculum() {
+		return noCurriculum;
+	}
+
+	public void setNoCurriculum(boolean noCurriculum) {
+		this.noCurriculum = noCurriculum;
 	}
 
 	public boolean isExcludeDeletedCurriculumElements() {

@@ -56,7 +56,8 @@ public class ApiAuditEntry {
 	private String ref;
 	private Integer nodeId;
 	private Boolean readOperation;
-	
+	private boolean forced;
+
 	public ApiAuditEntry() {
 		//
 	}
@@ -73,7 +74,8 @@ public class ApiAuditEntry {
 		entry.setNodeId(Integer.valueOf(WebappHelper.getNodeId()));
 		entry.setAuthProvider((String)request.getAttribute(ApiAuditLogService.REQ_ATTR_AUTH_PROVIDER));
 		entry.setLoginAttempt((String)request.getAttribute(ApiAuditLogService.REQ_ATTR_LOGIN_ATTEMPT));
-		
+		entry.setForced(Boolean.TRUE.equals(request.getAttribute(ApiAuditLogService.REQ_ATTR_FORCE)));
+
 		Object start = request.getAttribute(ApiAuditLogService.REQ_ATTR_START_NANOS);
 		if(start instanceof Long startNanos) {
 			entry.setDurationMs(Long.valueOf((System.nanoTime() - startNanos.longValue()) / 1000000l));
@@ -265,7 +267,19 @@ public class ApiAuditEntry {
 	public Boolean getReadOperation() {
 		return readOperation;
 	}
-	
+
+	/**
+	 * @return true if the resource asked to audit the request whatever its
+	 * 		method and status (not persisted)
+	 */
+	public boolean isForced() {
+		return forced;
+	}
+
+	public void setForced(boolean forced) {
+		this.forced = forced;
+	}
+
 	/**
 	 * Marks the request as a read or a write independently of the HTTP method.
 	 * The MCP channel sets it because every MCP request is a POST. The REST

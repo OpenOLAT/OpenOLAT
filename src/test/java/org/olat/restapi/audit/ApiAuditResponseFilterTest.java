@@ -224,7 +224,7 @@ public class ApiAuditResponseFilterTest extends OlatRestTestCase {
 	
 	private List<ApiAuditLog> rowsOf(Identity identity) {
 		ApiAuditLogSearchParams params = new ApiAuditLogSearchParams();
-		params.setIdentityKey(identity.getKey());
+		params.setIdentityKeys(List.of(identity.getKey()));
 		params.setCreatedAfter(DateUtils.addHours(new Date(), -1));
 		return auditLogDao.search(params, 0, -1);
 	}

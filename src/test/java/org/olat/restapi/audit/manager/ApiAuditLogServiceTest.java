@@ -232,13 +232,13 @@ public class ApiAuditLogServiceTest extends OlatTestCase {
 	
 	private List<ApiAuditLog> rowsOf(Identity identity) {
 		ApiAuditLogSearchParams params = new ApiAuditLogSearchParams();
-		params.setIdentityKey(identity.getKey());
+		params.setIdentityKeys(List.of(identity.getKey()));
 		return auditLogDao.search(params, 0, -1);
 	}
 	
 	private int countOf(Identity identity) {
 		ApiAuditLogSearchParams params = new ApiAuditLogSearchParams();
-		params.setIdentityKey(identity.getKey());
+		params.setIdentityKeys(List.of(identity.getKey()));
 		return auditLogDao.count(params);
 	}
 	

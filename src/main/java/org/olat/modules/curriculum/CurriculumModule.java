@@ -60,6 +60,7 @@ public class CurriculumModule extends AbstractSpringModule implements ConfigOnOf
 	private static final String DEFAULT_SHOW_CERTIFICATE = "curriculum.default.show.certificate";
 	private static final String DEFAULT_TAUGHT_BY = "curriculum.default.taught.by";
 	private static final String DEFAULT_SHOW_TEACHERS = "curriculum.default.show.teachers";
+	private static final String REPORTS_REST_GROUP_KEY = "curriculum.reports.rest.group.key";
 
 	@Value("${curriculum.enabled:true}")
 	private boolean enabled;
@@ -306,5 +307,21 @@ public class CurriculumModule extends AbstractSpringModule implements ConfigOnOf
 
 	public int getReportsAccountingFiscalYearStartMonth() {
 		return reportsAccountingFiscalYearStartMonth;
+	}
+
+	/**
+	 * @return The key of the group of the users who start the reports through REST
+	 * 		with the data of the entire system, or null if the group doesn't exist yet
+	 */
+	public Long getReportsRestGroupKey() {
+		return getLongProperty(REPORTS_REST_GROUP_KEY);
+	}
+
+	public void setReportsRestGroupKey(Long groupKey) {
+		if (groupKey == null) {
+			removeProperty(REPORTS_REST_GROUP_KEY, true);
+		} else {
+			setLongProperty(REPORTS_REST_GROUP_KEY, groupKey, true);
+		}
 	}
 }

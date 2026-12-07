@@ -32,7 +32,6 @@ import java.util.Locale;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 import org.apache.logging.log4j.Logger;
 import org.olat.NewControllerFactory;
@@ -169,13 +168,20 @@ public class AuthenticatedDispatcher implements Dispatcher {
 				}
 				// else now logged in as anonymous user, continue
 			}
+		} else if (Boolean.TRUE.equals(usess.getEntry(AuthHelper.REST_ONLY_SESSION))) {
+			// A person who may only use the REST API never gets a window, even with the session of a REST call
+			log.info(Tracing.M_AUDIT, "Refused user interface for a REST only session: identity={}",
+					usess.getIdentity() == null ? null : usess.getIdentity().getKey());
+			DispatcherModule.invalidateSession(usess);
+			DispatcherModule.redirectToDefaultDispatcher(response);
+			return;
 		}
 
 		// authenticated!
 		try {
 			//kill session if not secured via SSL
 			if (forceSecureAccessOnly && !request.isSecure()) {
-				invalidateSession(usess);
+				DispatcherModule.invalidateSession(usess);
 				forwardToDefaultDispatcher(request, response);
 				return;
 			}
@@ -292,20 +298,6 @@ public class AuthenticatedDispatcher implements Dispatcher {
 			}
 		} else {
 			window.dispatchRequest(ureq);
-		}
-	}
-	
-	private void invalidateSession(UserSession usess) {
-		SessionInfo sessionInfo = usess.getSessionInfo();
-		if (sessionInfo!=null) {
-			HttpSession session = sessionInfo.getSession();
-			if (session!=null) {
-				try{
-					session.invalidate();
-				} catch(IllegalStateException ise) {
-					// thrown when session already invalidated. fine. ignore.
-				}
-			}
 		}
 	}
 	

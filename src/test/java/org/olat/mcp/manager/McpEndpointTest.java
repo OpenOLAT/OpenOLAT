@@ -246,7 +246,7 @@ public class McpEndpointTest extends OlatTestCase {
 
 		// a read tool call is not audited by default, the row count stays 0
 		ApiAuditLogSearchParams params = new ApiAuditLogSearchParams();
-		params.setIdentityKey(identity.getKey());
+		params.setIdentityKeys(List.of(identity.getKey()));
 		params.setChannels(List.of(ApiAuditChannel.mcp));
 		List<ApiAuditLog> rows = auditLogService.search(params, 0, 10);
 		Assertions.assertThat(rows).isEmpty();
@@ -293,7 +293,7 @@ public class McpEndpointTest extends OlatTestCase {
 
 		// a denied call is audited with status 403
 		ApiAuditLogSearchParams params = new ApiAuditLogSearchParams();
-		params.setIdentityKey(identity.getKey());
+		params.setIdentityKeys(List.of(identity.getKey()));
 		params.setChannels(List.of(ApiAuditChannel.mcp));
 		List<ApiAuditLog> rows = auditLogService.search(params, 0, 10);
 		Assertions.assertThat(rows).hasSize(1);
@@ -354,7 +354,7 @@ public class McpEndpointTest extends OlatTestCase {
 		
 		// the write and the failed call are audited, the reads are not
 		ApiAuditLogSearchParams params = new ApiAuditLogSearchParams();
-		params.setIdentityKey(identity.getKey());
+		params.setIdentityKeys(List.of(identity.getKey()));
 		params.setChannels(List.of(ApiAuditChannel.mcp));
 		List<ApiAuditLog> rows = auditLogService.search(params, 0, 10);
 		Assertions.assertThat(rows).extracting(ApiAuditLog::getResourceMethod).containsExactlyInAnyOrder("todo_modify", "todo_query");

@@ -159,7 +159,7 @@ public class ApiAuditLogDAOTest extends OlatTestCase {
 		dbInstance.commitAndCloseSession();
 		
 		ApiAuditLogSearchParams params = new ApiAuditLogSearchParams();
-		params.setIdentityKey(id1.getKey());
+		params.setIdentityKeys(List.of(id1.getKey()));
 		params.setChannels(List.of(ApiAuditChannel.mcp));
 		
 		List<ApiAuditLog> rows = auditLogDao.search(params, 0, -1);
@@ -200,7 +200,7 @@ public class ApiAuditLogDAOTest extends OlatTestCase {
 		dbInstance.commitAndCloseSession();
 		
 		ApiAuditLogSearchParams params = new ApiAuditLogSearchParams();
-		params.setIdentityKey(id.getKey());
+		params.setIdentityKeys(List.of(id.getKey()));
 		params.setStatusClasses(List.of(ApiAuditStatusClass.denied));
 		Assert.assertEquals(2, auditLogDao.count(params));
 		
@@ -228,7 +228,7 @@ public class ApiAuditLogDAOTest extends OlatTestCase {
 		dbInstance.commitAndCloseSession();
 		
 		ApiAuditLogSearchParams params = new ApiAuditLogSearchParams();
-		params.setIdentityKey(id.getKey());
+		params.setIdentityKeys(List.of(id.getKey()));
 		params.setCreatedAfter(DateUtils.addDays(new Date(), -1));
 		params.setCreatedBefore(DateUtils.addDays(new Date(), 1));
 		params.setOrder(OrderBy.resourceClass);
@@ -255,7 +255,7 @@ public class ApiAuditLogDAOTest extends OlatTestCase {
 		dbInstance.commitAndCloseSession();
 		
 		ApiAuditLogSearchParams params = new ApiAuditLogSearchParams();
-		params.setIdentityKey(id.getKey());
+		params.setIdentityKeys(List.of(id.getKey()));
 		Assert.assertEquals(5, auditLogDao.count(params));
 		Assertions.assertThat(auditLogDao.search(params, 0, 2)).hasSize(2);
 		Assertions.assertThat(auditLogDao.search(params, 4, 10)).hasSize(1);

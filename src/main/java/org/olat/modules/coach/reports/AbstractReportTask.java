@@ -106,6 +106,13 @@ public abstract class AbstractReportTask extends AbstractExportTask {
 		return params;
 	}
 
+	/**
+	 * @return The number of days the generated report is kept
+	 */
+	protected int getRetentionDays() {
+		return RETENTION_DAYS;
+	}
+
 	@Override
 	public void run() {
 		final BaseSecurity securityManager = CoreSpringFactory.getImpl(BaseSecurity.class);
@@ -122,6 +129,11 @@ public abstract class AbstractReportTask extends AbstractExportTask {
 		VFSContainer subFolder = getOutputFolder(doer);
 
 		ExportMetadata metadata = exportManager.getExportMetadataByTask((PersistentTask)task);
+		if(metadata == null) {
+			// The export was deleted before the task started
+			log.info("Report task without export metadata, stopped: {}", templateId);
+			return;
+		}
 		String vfsName = metadata.getFilename();
 		exportZip = subFolder.createChildLeaf(vfsName);
 		if(exportZip == null) {
@@ -132,10 +144,10 @@ public abstract class AbstractReportTask extends AbstractExportTask {
 			}
 		}
 		String metadataDescription = Formatter.truncate(metadata.getDescription(), 31000);
-		Date expirationDate = CalendarUtils.endOfDay(DateUtils.addDays(new Date(), RETENTION_DAYS));
+		Date expirationDate = CalendarUtils.endOfDay(DateUtils.addDays(new Date(), getRetentionDays()));
 		fillMetadata(exportZip, title, metadataDescription, expirationDate);
 
-		if(task.getStatus() == TaskStatus.cancelled) {
+		if(task.getStatus() == TaskStatus.cancelled || taskExecutorManager.getStatus(task) == TaskStatus.cancelled) {
 			if(exportZip != null) {
 				exportZip.deleteSilently();
 			}

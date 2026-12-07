@@ -28,6 +28,7 @@ import jakarta.persistence.TemporalType;
 import jakarta.persistence.TypedQuery;
 
 import org.olat.basesecurity.GroupRoles;
+import org.olat.basesecurity.IdentityRef;
 import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.persistence.QueryBuilder;
 import org.olat.core.commons.services.export.ArchiveType;
@@ -39,6 +40,7 @@ import org.olat.core.commons.services.taskexecutor.TaskStatus;
 import org.olat.core.commons.services.taskexecutor.model.PersistentTask;
 import org.olat.core.commons.services.vfs.VFSMetadata;
 import org.olat.core.id.Identity;
+import org.olat.core.util.DateUtils;
 import org.olat.core.util.Formatter;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.filter.FilterFactory;
@@ -165,7 +167,54 @@ public class ExportMetadataDAO {
 				.getReference(ExportMetadataImpl.class, metadata.getKey());
 		dbInstance.getCurrentEntityManager().remove(metadataRef);
 	}
-	
+
+	/**
+	 * @param creator The creator of the exports
+	 * @param subIdentPrefix The prefix of the sub-path of the exports
+	 * @return The number of exports with a task which is new or in work
+	 */
+	public long countUnfinished(IdentityRef creator, String subIdentPrefix) {
+		String query = """
+				select count(exp.key) from exportmetadata exp
+				inner join exp.task as task
+				where exp.creator.key=:creatorKey and exp.subIdent like :subIdentPrefix
+				and task.statusStr in (:status)""";
+		List<Long> count = dbInstance.getCurrentEntityManager().createQuery(query, Long.class)
+				.setParameter("creatorKey", creator.getKey())
+				.setParameter("subIdentPrefix", subIdentPrefix + "%")
+				.setParameter("status", List.of(TaskStatus.newTask.name(), TaskStatus.inWork.name()))
+				.getResultList();
+		return count == null || count.isEmpty() || count.get(0) == null ? 0l : count.get(0).longValue();
+	}
+
+	/**
+	 * @param creator The creator of the exports (mandatory)
+	 * @param subIdentPrefix The prefix of the sub-path of the exports (mandatory)
+	 * @param now Exports which expire before this date are excluded, null to include them
+	 * @return The exports, the newest first
+	 */
+	public List<ExportMetadata> searchByCreatorAndSubIdentPrefix(IdentityRef creator, String subIdentPrefix, Date now) {
+		QueryBuilder sb = new QueryBuilder();
+		sb.append("select exp from exportmetadata exp")
+		  .append(" left join fetch exp.task as task")
+		  .append(" left join fetch exp.metadata vfsMetadata")
+		  .and().append("exp.creator.key=:creatorKey")
+		  .and().append("exp.subIdent like :subIdentPrefix");
+		if(now != null) {
+			sb.and().append("(exp.expirationDate is null or exp.expirationDate>=:now)");
+		}
+		sb.append(" order by exp.creationDate desc, exp.key desc");
+
+		TypedQuery<ExportMetadata> query = dbInstance.getCurrentEntityManager()
+				.createQuery(sb.toString(), ExportMetadata.class)
+				.setParameter("creatorKey", creator.getKey())
+				.setParameter("subIdentPrefix", subIdentPrefix + "%");
+		if(now != null) {
+			query.setParameter("now", DateUtils.toLocalDateTime(now));
+		}
+		return query.getResultList();
+	}
+
 	public List<ExportMetadata> searchMetadatas(SearchExportMetadataParameters params) {
 		QueryBuilder sb = new QueryBuilder();
 		sb.append("select exp from exportmetadata exp")

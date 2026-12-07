@@ -46,12 +46,14 @@ public class CurriculumAdminController extends BasicController {
 	private final Link configurationLink;
 	private final Link curriculumElementTypeListLink;
 	private final Link curriculumPlannerLink;
+	private final Link reportRestUsersLink;
 	private final VelocityContainer mainVC;
 	private final SegmentViewComponent segmentView;
 
 	private CurriculumAdminConfigurationController configurationCtrl;
 	private CurriculumElementTypesEditController elementTypeListCtrl;
 	private CurriculumPlannerRightsController plannerRightsCtrl;
+	private ReportRestUsersController reportRestUsersCtrl;
 
 	@Autowired
 	private CurriculumModule curriculumModule;
@@ -67,10 +69,12 @@ public class CurriculumAdminController extends BasicController {
 		segmentView.addSegment(configurationLink, true);
 		curriculumElementTypeListLink = LinkFactory.createLink("curriculum.element.types", mainVC, this);
 		curriculumPlannerLink = LinkFactory.createLink("curriculum.admin.planner", mainVC, this);
+		reportRestUsersLink = LinkFactory.createLink("curriculum.admin.report.rest", mainVC, this);
 		doOpenConfiguration(ureq);
 		if(curriculumModule.isEnabled()) {
 			segmentView.addSegment(curriculumPlannerLink, false);
 			segmentView.addSegment(curriculumElementTypeListLink, false);
+			segmentView.addSegment(reportRestUsersLink, false);
 		}
 
 		mainVC.put("segmentCmp", configurationCtrl.getInitialComponent());
@@ -84,9 +88,11 @@ public class CurriculumAdminController extends BasicController {
 			if(event == Event.CHANGED_EVENT) {
 				segmentView.removeSegment(curriculumPlannerLink);
 				segmentView.removeSegment(curriculumElementTypeListLink);
+				segmentView.removeSegment(reportRestUsersLink);
 				if(curriculumModule.isEnabled()) {
 					segmentView.addSegment(curriculumPlannerLink, false);
 					segmentView.addSegment(curriculumElementTypeListLink, false);
+					segmentView.addSegment(reportRestUsersLink, false);
 				}
 			}
 		}
@@ -105,6 +111,8 @@ public class CurriculumAdminController extends BasicController {
 					doOpenCurriculumElementTypes(ureq);
 				} else if (clickedLink == curriculumPlannerLink) {
 					doOpenCurriculumPlanner(ureq);
+				} else if (clickedLink == reportRestUsersLink) {
+					doOpenReportRestUsers(ureq);
 				}
 			}
 		}
@@ -140,4 +148,13 @@ public class CurriculumAdminController extends BasicController {
 		mainVC.put("segmentCmp", plannerRightsCtrl.getInitialComponent());
 	}
 
+	private void doOpenReportRestUsers(UserRequest ureq) {
+		if(reportRestUsersCtrl == null) {
+			WindowControl bwControl = addToHistory(ureq, OresHelper.createOLATResourceableType("ReportsRest"), null);
+			reportRestUsersCtrl = new ReportRestUsersController(ureq, bwControl);
+			listenTo(reportRestUsersCtrl);
+		}
+		addToHistory(ureq, reportRestUsersCtrl);
+		mainVC.put("segmentCmp", reportRestUsersCtrl.getInitialComponent());
+	}
 }

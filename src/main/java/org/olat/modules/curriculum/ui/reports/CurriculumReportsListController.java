@@ -64,6 +64,8 @@ public class CurriculumReportsListController extends ExportsListController {
 	@Override
 	public SearchExportMetadataParameters getSearchParams() {
 		SearchExportMetadataParameters params = new SearchExportMetadataParameters(null, null, List.of(type));
+		// Only the reports started in the user interface, not the ones started through REST
+		params.setResSubPath(CURRICULUM_REPORT_IDENT);
 		if(curriculumElement != null) {
 			params.setReportSubParameters(new CurriculumReportBlocParameters(getIdentity(), null, List.of(curriculumElement)));
 		} else if(curriculum != null) {

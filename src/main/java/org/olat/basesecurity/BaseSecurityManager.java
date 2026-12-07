@@ -82,6 +82,7 @@ import org.olat.user.UserDataDeletable;
 import org.olat.user.UserImpl;
 import org.olat.user.UserLifecycleManager;
 import org.olat.user.UserManager;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -117,6 +118,8 @@ public class BaseSecurityManager implements BaseSecurity, UserDataDeletable {
 	private AuthenticationHistoryDAO authenticationHistoryDao;
 	@Autowired
 	private IdentityPowerSearchQueries identityPowerSearchQueries;
+	@Autowired
+	private ObjectProvider<LoginRestrictionProvider> loginRestrictionProviders;
 	
 	private static BaseSecurityManager INSTANCE;
 	private static final String GUEST_USERNAME_PREFIX = "guest_";
@@ -1105,8 +1108,23 @@ public class BaseSecurityManager implements BaseSecurity, UserDataDeletable {
 	public boolean isIdentityLoginAllowed(Identity identity, String provider) {
 		if(identity == null || identity.getStatus() == null) return false;
 		int status = identity.getStatus().intValue();
-		return status < Identity.STATUS_VISIBLE_LIMIT.intValue()
+		boolean allowed = status < Identity.STATUS_VISIBLE_LIMIT.intValue()
 				|| (ShibbolethDispatcher.PROVIDER_SHIB.equals(provider) && status == Identity.STATUS_INACTIVE.intValue());
+		if(allowed) {
+			allowed = loginRestrictionProviders.stream()
+					.allMatch(restriction -> restriction.isProviderAllowed(identity, provider));
+			if(!allowed) {
+				log.info(Tracing.M_AUDIT, "Login refused by a login restriction: identity={}, provider={}", identity.getKey(), provider);
+			}
+		}
+		return allowed;
+	}
+
+	@Override
+	public boolean isRestOnlyIdentity(IdentityRef identity) {
+		if(identity == null || identity.getKey() == null) return false;
+		return loginRestrictionProviders.stream()
+				.anyMatch(restriction -> restriction.isRestOnly(identity));
 	}
 
 	@Override

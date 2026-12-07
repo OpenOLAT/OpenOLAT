@@ -220,7 +220,17 @@ public class ReportParametersFormatter {
 		return toExclusive;
 	}
 
-	private String formatTimeRangeLabel(ReportTimeRange timeRange) {
+	/**
+	 * @param timeRange The time range
+	 * @return The translated label of the option
+	 */
+	public String formatTimeRangeLabel(ReportTimeRange timeRange) {
+		if (timeRange == ReportTimeRange.custom) {
+			return translator.translate("report.params.date.range.custom");
+		}
+		if (timeRange == ReportTimeRange.timePeriod) {
+			return translator.translate("report.params.date.range.time.period");
+		}
 		return translator.translate("report.params.time.range." + timeRange.name());
 	}
 

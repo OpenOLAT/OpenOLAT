@@ -90,7 +90,10 @@ public class ApiAuditLogServiceImpl implements ApiAuditLogService {
 		if(entry == null) {
 			return false;
 		}
-		
+		if(entry.isForced()) {
+			return true;
+		}
+
 		int status = entry.getStatus();
 		ApiAuditChannelSettings settings = getChannelSettings(entry.getChannel());
 		Boolean readOperation = entry.getReadOperation();

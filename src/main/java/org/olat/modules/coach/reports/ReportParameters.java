@@ -43,6 +43,7 @@ public class ReportParameters implements Serializable {
 	private Long timePeriodKey;
 	private Date changedSince;
 	private Date referenceDate;
+	private ReportScope scope;
 
 	/**
 	 * @param definitions The parameter definitions of a report template
@@ -121,6 +122,20 @@ public class ReportParameters implements Serializable {
 
 	public void setReferenceDate(Date referenceDate) {
 		this.referenceDate = referenceDate;
+	}
+
+	/**
+	 * The scope is never chosen by the user, it is set by the code which
+	 * starts the report.
+	 *
+	 * @return The scope of the data, never null ({@link ReportScope#USER} by default)
+	 */
+	public ReportScope getScope() {
+		return scope == null ? ReportScope.USER : scope;
+	}
+
+	public void setScope(ReportScope scope) {
+		this.scope = scope;
 	}
 
 	/**

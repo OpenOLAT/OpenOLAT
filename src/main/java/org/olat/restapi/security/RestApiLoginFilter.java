@@ -276,6 +276,11 @@ public class RestApiLoginFilter implements Filter {
 	 */
 	private void limitAndFollow(HttpServletRequest request, HttpServletResponse response, ChainCall call)
 	throws IOException, ServletException {
+		if(isRestOnlySessionOutOfSpace(request)) {
+			response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+			return;
+		}
+
 		RestModule restModule = getRestModule();
 		if(!restModule.isRateLimitEnabled() || isRateLimitExempt(getRequestURI(request), request, restModule)) {
 			call.proceed();
@@ -740,6 +745,27 @@ public class RestApiLoginFilter implements Filter {
 			log.error("", e);
 		}
 		return false;
+	}
+
+	/**
+	 * A person who may only use the REST API (see {@link AuthHelper#REST_ONLY_SESSION})
+	 * calls only the reports, never the other resources (users, courses, groups...).
+	 */
+	private boolean isRestOnlySessionOutOfSpace(HttpServletRequest request) {
+		UserSession uress = CoreSpringFactory.getImpl(UserSessionManager.class).getUserSessionIfAlreadySet(request);
+		if(uress == null || !uress.isAuthenticated() || !Boolean.TRUE.equals(uress.getEntry(AuthHelper.REST_ONLY_SESSION))) {
+			return false;
+		}
+		String requestURI = getRequestURI(request);
+		String context = Settings.isJUnitTest() ? "/olat" : WebappHelper.getServletContextPath() + RestSecurityHelper.SUB_CONTEXT;
+		String reportsUri = context + "/reports";
+		boolean allowed = requestURI != null && (requestURI.equals(reportsUri) || requestURI.startsWith(reportsUri + "/")
+				|| isRequestURIInLoginSpace(requestURI));
+		if(!allowed) {
+			log.info(Tracing.M_AUDIT, "Refused request of a REST only session: identity={}, uri={}",
+					uress.getIdentity() == null ? null : uress.getIdentity().getKey(), requestURI);
+		}
+		return !allowed;
 	}
 
 	private String getLoginUrl() {

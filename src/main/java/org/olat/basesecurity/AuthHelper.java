@@ -92,6 +92,8 @@ public class AuthHelper {
 	public static final String ATTRIBUTE_IS_REST = "isrest";
 	public static final String ATTRIBUTE_IS_WEBDAV = "iswebdav";
 	public static final String ATTRIBUTE_INVITATION = "invitation";
+	/** Entry of the user session of a person who may only use the REST API */
+	public static final String REST_ONLY_SESSION = "restOnlySession";
 	/**
 	 * <code>LOGOUT_PAGE</code>
 	 */
@@ -368,6 +370,10 @@ public class AuthHelper {
 		usess.setIdentity(identity);
 		Tracing.setIdentity(identity);
 		setRolesFor(identity, usess);
+		if(BaseSecurityManager.getInstance().isRestOnlyIdentity(identity)) {
+			// The dispatchers of the user interface refuse this session
+			usess.putEntry(REST_ONLY_SESSION, Boolean.TRUE);
+		}
 
 		// check if loginDenied or maxSession (only for non-admin)
 		if ( (loginBlocked && !usess.getRoles().isAdministrator() && !usess.getRoles().isSystemAdmin())

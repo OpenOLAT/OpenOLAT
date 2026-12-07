@@ -52,6 +52,7 @@ import org.olat.modules.coach.reports.ReportConfigurationAccessSecurityCallback;
 import org.olat.modules.coach.reports.ReportDateRange;
 import org.olat.modules.coach.reports.ReportGenerationException;
 import org.olat.modules.coach.reports.ReportParameters;
+import org.olat.modules.coach.reports.ReportScope;
 import org.olat.modules.coach.security.CourseProgressAndStatusRightProvider;
 import org.olat.modules.coach.security.LecturesAndAbsencesRightProvider;
 import org.olat.modules.curriculum.Curriculum;
@@ -100,7 +101,7 @@ public class AccountingReportConfiguration extends AbstractBookingReportConfigur
 				|| secCallback.isAdministrator() || secCallback.isPrincipal()) {
 			return true;
 		}
-		return false;
+		return hasReportRestAccess(secCallback);
 	}
 
 	@Override
@@ -341,12 +342,17 @@ public class AccountingReportConfiguration extends AbstractBookingReportConfigur
 			CurriculumAccountingSearchParams searchParams = new CurriculumAccountingSearchParams();
 			searchParams.setCurriculum(curriculum);
 			searchParams.setCurriculumElement(curriculumElement);
-			if (curriculum == null && curriculumElement == null) {
+			if (curriculum == null && curriculumElement == null
+					&& (params == null || params.getScope() != ReportScope.INSTANCE)) {
 				CurriculumSearchParameters curriculumParams = new CurriculumSearchParameters();
 				curriculumParams.setCurriculumAdmin(doer);
 				List<Curriculum> ownedCurriculums = curriculumService.getCurriculums(curriculumParams);
-				searchParams.setCurriculums(ownedCurriculums.stream().map(Curriculum::getKey)
-						.map(CurriculumRefImpl::new).collect(Collectors.toList()));
+				if (ownedCurriculums.isEmpty()) {
+					searchParams.setNoCurriculum(true);
+				} else {
+					searchParams.setCurriculums(ownedCurriculums.stream().map(Curriculum::getKey)
+							.map(CurriculumRefImpl::new).collect(Collectors.toList()));
+				}
 			}
 			applyParameters(searchParams, params);
 			ReportMetadata metadata = new ReportMetadata(formatProductImplementation(curriculum, curriculumElement), params);
@@ -395,9 +401,11 @@ public class AccountingReportConfiguration extends AbstractBookingReportConfigur
 		List<String> selectedRights = curriculumModule.getUserOverviewRightList();
 		boolean withProgressAndstatus = selectedRights.contains(CourseProgressAndStatusRightProvider.RELATION_RIGHT);
 		boolean withAbsences = selectedRights.contains(LecturesAndAbsencesRightProvider.RELATION_RIGHT);
-		
-		List<BookingOrder> bookingOrders = curriculumAccountingDao.bookingOrders(searchParams, userPropertyHandlers);
-		if(withProgressAndstatus) {
+
+		List<BookingOrder> bookingOrders = searchParams.isNoCurriculum()
+				? new ArrayList<>()
+				: curriculumAccountingDao.bookingOrders(searchParams, userPropertyHandlers);
+		if(withProgressAndstatus && !searchParams.isNoCurriculum()) {
 			curriculumAccountingDao.loadAssessmentsInfos(bookingOrders, searchParams);
 		}
 		if(withAbsences) {

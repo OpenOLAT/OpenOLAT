@@ -22,6 +22,7 @@ package org.olat.core.commons.services.export.manager;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.olat.test.JunitTestHelper.random;
 
+import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -32,6 +33,9 @@ import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.services.export.ArchiveType;
 import org.olat.core.commons.services.export.ExportMetadata;
 import org.olat.core.commons.services.export.model.SearchExportMetadataParameters;
+import org.olat.core.commons.services.taskexecutor.TaskStatus;
+import org.olat.core.commons.services.taskexecutor.manager.PersistentTaskDAO;
+import org.olat.core.commons.services.taskexecutor.model.PersistentTask;
 import org.olat.core.commons.services.vfs.VFSMetadata;
 import org.olat.core.commons.services.vfs.manager.VFSMetadataDAO;
 import org.olat.core.id.Identity;
@@ -56,6 +60,8 @@ public class ExportMetadataDAOTest extends OlatTestCase {
 	private VFSMetadataDAO vfsMetadataDAO;
 	@Autowired
 	private ExportMetadataDAO exportMetadataDao;
+	@Autowired
+	private PersistentTaskDAO persistentTaskDao;
 	
 	@Test
 	public void createMetadata() {
@@ -184,5 +190,59 @@ public class ExportMetadataDAOTest extends OlatTestCase {
 		assertThat(metadataList)
 			.hasSize(1)
 			.containsExactly(myMetadataForAll);
+	}
+	@Test
+	public void countUnfinished() {
+		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("exporter-rest-1");
+		String prefix = "rest-" + random() + ":";
+		PersistentTask newTask = persistentTaskDao.createTask("rest-1", new LittleTask());
+		PersistentTask doneTask = persistentTaskDao.createTask("rest-2", new LittleTask());
+		doneTask.setStatus(TaskStatus.failed);
+		exportMetadataDao.createMetadata("Pending", null, null, null, ArchiveType.COURSEPLANNER, null, true,
+				null, null, prefix + "tmpl", id, newTask);
+		exportMetadataDao.createMetadata("Failed", null, null, null, ArchiveType.COURSEPLANNER, null, true,
+				null, null, prefix + "tmpl", id, doneTask);
+		exportMetadataDao.createMetadata("Done", null, null, null, ArchiveType.COURSEPLANNER, null, true,
+				null, null, prefix + "tmpl", id, null);
+		exportMetadataDao.createMetadata("Other prefix", null, null, null, ArchiveType.COURSEPLANNER, null, true,
+				null, null, "curriculum", id, persistentTaskDao.createTask("rest-3", new LittleTask()));
+		dbInstance.commitAndCloseSession();
+		
+		Assert.assertEquals(1l, exportMetadataDao.countUnfinished(id, prefix));
+	}
+	
+	@Test
+	public void searchByCreatorAndSubIdentPrefix() {
+		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("exporter-rest-4");
+		Identity otherId = JunitTestHelper.createAndPersistIdentityAsRndUser("exporter-rest-5");
+		String prefix = "rest-" + random() + ":";
+		Date now = new Date();
+		ExportMetadata export = exportMetadataDao.createMetadata("Rest", null, null, null, ArchiveType.COURSEPLANNER,
+				DateUtils.addDays(now, 2), true, null, null, prefix + "tmpl", id, null);
+		ExportMetadata expiredExport = exportMetadataDao.createMetadata("Expired", null, null, null, ArchiveType.COURSEPLANNER,
+				DateUtils.addDays(now, -1), true, null, null, prefix + "tmpl", id, null);
+		ExportMetadata otherExport = exportMetadataDao.createMetadata("Other", null, null, null, ArchiveType.COURSEPLANNER,
+				DateUtils.addDays(now, 2), true, null, null, prefix + "tmpl", otherId, null);
+		ExportMetadata uiExport = exportMetadataDao.createMetadata("UI", null, null, null, ArchiveType.COURSEPLANNER,
+				DateUtils.addDays(now, 2), false, null, null, "curriculum", id, null);
+		dbInstance.commitAndCloseSession();
+		
+		List<ExportMetadata> exports = exportMetadataDao.searchByCreatorAndSubIdentPrefix(id, prefix, now);
+		assertThat(exports)
+			.containsExactly(export)
+			.doesNotContain(expiredExport, otherExport, uiExport);
+		
+		List<ExportMetadata> allExports = exportMetadataDao.searchByCreatorAndSubIdentPrefix(id, prefix, null);
+		assertThat(allExports)
+			.containsExactlyInAnyOrder(export, expiredExport);
+	}
+	
+	public static class LittleTask implements Runnable, Serializable {
+		private static final long serialVersionUID = 1L;
+
+		@Override
+		public void run() {
+			//
+		}
 	}
 }
