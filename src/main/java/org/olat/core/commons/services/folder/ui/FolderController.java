@@ -726,7 +726,7 @@ public class FolderController extends FormBasicController implements Activateabl
 				.map(FolderRow::getCreatedBy)
 				.filter(StringHelper::containsNonWhitespace)
 				.distinct()
-				.forEach(suffix -> creatorValues.add(SelectionValues.entry(suffix, suffix)));
+				.forEach(suffix -> creatorValues.add(SelectionValues.entry(suffix, StringHelper.escapeHtml(suffix))));
 		creatorValues.sort(SelectionValues.VALUE_ASC);
 		if (creatorValues.size() > 0) {
 			filters.add(new FlexiTableMultiSelectionFilter(translate("created.by"), FILTER_INITIALIZED_BY, creatorValues, true));
@@ -737,7 +737,7 @@ public class FolderController extends FormBasicController implements Activateabl
 				.map(FolderRow::getFileSuffix)
 				.filter(StringHelper::containsNonWhitespace)
 				.distinct()
-				.forEach(suffix -> suffixValues.add(SelectionValues.entry(suffix, suffix)));
+				.forEach(suffix -> suffixValues.add(SelectionValues.entry(suffix, StringHelper.escapeHtml(suffix))));
 		suffixValues.sort(SelectionValues.VALUE_ASC);
 		if (suffixValues.size() > 0) {
 			filters.add(new FlexiTableMultiSelectionFilter(translate("table.type"), FILTER_TYPE, suffixValues, true));

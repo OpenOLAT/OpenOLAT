@@ -63,6 +63,7 @@ import org.olat.core.gui.control.generic.modal.DialogBoxController;
 import org.olat.core.gui.control.generic.modal.DialogBoxUIFactory;
 import org.olat.core.gui.translator.Translator;
 import org.olat.core.util.Formatter;
+import org.olat.core.util.StringHelper;
 import org.olat.modules.openbadges.BadgeAssertion;
 import org.olat.modules.openbadges.BadgeClass;
 import org.olat.modules.openbadges.OpenBadgesManager;
@@ -186,7 +187,7 @@ public class BadgeDetailsRecipientsController extends FormBasicController {
 		SelectionValues versionKV = new SelectionValues();
 		Set<String> versions = tableModel.getObjects().stream()
 				.map(r -> r.badgeAssertion.getBadgeClass().getVersion()).collect(Collectors.toSet());
-		versions.forEach(version -> versionKV.add(SelectionValues.entry(version, version)));
+		versions.forEach(version -> versionKV.add(SelectionValues.entry(version, StringHelper.escapeHtml(version))));
 		
 		filters.add(new FlexiTableMultiSelectionFilter(translate(Filter.VERSION.getI18nKey()),
 				Filter.VERSION.name(), versionKV, true));

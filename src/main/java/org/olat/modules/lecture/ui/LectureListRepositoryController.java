@@ -730,7 +730,7 @@ public class LectureListRepositoryController extends FormBasicController impleme
 			
 			SelectionValues curriculumValues = new SelectionValues();
 			for(Curriculum cur:curriculums) {
-				curriculumValues.add(SelectionValues.entry(cur.getKey().toString(), cur.getDisplayName()));
+				curriculumValues.add(SelectionValues.entry(cur.getKey().toString(), StringHelper.escapeHtml(cur.getDisplayName())));
 			}
 			FlexiTableMultiSelectionFilter curriculumFilter = new FlexiTableMultiSelectionFilter(translate("filter.curriculum"),
 					FILTER_CURRICULUM, curriculumValues, true);
