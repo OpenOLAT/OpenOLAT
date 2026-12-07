@@ -574,7 +574,7 @@ public class RepositoryEntryAuthorQueries {
 			sb.append(" or (exists (select reToOrg.key from repoentrytoorganisation as reToOrg")
 			  .append("  where reToOrg.entry.key=v.key and reToOrg.organisation.key in (:sharedOrganisationKeys))")
 			  .append(" and v.status ")
-			  .in(new RepositoryEntryStatusEnum[] { RepositoryEntryStatusEnum.published });
+			  .in(sharedOrganisationStatus(params));
 			sb.append(" and (");
 			if (params.isCanCopy()) {
 				sb.append(" v.canCopy=true");
@@ -594,6 +594,21 @@ public class RepositoryEntryAuthorQueries {
 
 	private boolean isPublishedStatusAllowed(SearchAuthorRepositoryEntryViewParams params) {
 		return !params.hasStatus() || Arrays.asList(params.getStatus()).contains(RepositoryEntryStatusEnum.published);
+	}
+
+	/**
+	 * Status range for the org-shared (canCopy/canReference) branch of {@link #appendAccessSubSelect}.
+	 * Mirrors the range {@link #appendOwnerAccessSubSelect} grants its own org-shared branch for "Shared
+	 * with me", so that a resource shared to the identity's organisation in review/coachpublished status
+	 * is visible under "All" whenever the caller already restricts shared visibility to review-to-published
+	 * (otherwise kept at the long-standing published-only default).
+	 */
+	private RepositoryEntryStatusEnum[] sharedOrganisationStatus(SearchAuthorRepositoryEntryViewParams params) {
+		if (params.isRestrictStatusToReviewToPublished()) {
+			return reviewToPublishedOnly(nonDecommissionedStatus(
+					params.hasStatus() ? params.getStatus() : RepositoryEntryStatusEnum.reviewToClosed()));
+		}
+		return new RepositoryEntryStatusEnum[] { RepositoryEntryStatusEnum.published };
 	}
 
 	private Enum<?>[] collectManagementRoles(Roles roles, SearchAuthorRepositoryEntryViewParams params) {
