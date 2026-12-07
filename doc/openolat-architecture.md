@@ -2,9 +2,9 @@
 
 A comprehensive guide to the architecture, design patterns, and internal workings of the OpenOlat Learning Management System.
 
-**Covers release:** OpenOlat 21.1.0 · **Document version:** 2.0 · **Last updated:** 2026-10-27
+**Covers release:** OpenOlat 21.2.0 · **Document version:** 2.1 · **Last updated:** 2026-12-07
 
-> **Version markers:** `**New in 21.1.0**` under a heading marks a new mechanism. `**New in 21.1.0:**` or `**Changed in 21.1.0:**` at the start of a paragraph marks a change inside a section. Mechanisms that shipped with 21.0.x carry no marker, except where the reader needs the version. See section 39 for the list of changes in this revision.
+> **Version markers:** `**New in 21.1.0**` under a heading marks a new mechanism. `**New in 21.1.0:**` or `**Changed in 21.1.0:**` at the start of a paragraph marks a change inside a section. Mechanisms that shipped with 21.0.x carry no marker, except where the reader needs the version. See section 40 for the list of changes in this revision.
 
 ## 1. Overview & Project Structure
 
@@ -1658,6 +1658,8 @@ Rules:
 - Read a setting from the module each time you need it, if the change must apply at runtime. Copy it at init time only if a restart is acceptable.
 - An upgrade runs after `init()`. It must call the setter of the module to change a value (section 23).
 
+**New in 21.2.0:** the configuration report `/metrics/config` (section 39) contains the on/off state of each module with `ConfigOnOff`. Mark a `@Value` field with `@ConfigExport` to add its value. Name a secret key so that `SecretPropertyKeys.isSecret()` recognises it (ends with `password`, `secret`, `token`, `apikey` and similar): the property viewer masks it, and the report never exports it. `SecretPropertyKeysGuardTest` fails for a key that looks like a secret but is not classified.
+
 ---
 
 ## 21. Scheduler & Background Tasks
@@ -1716,6 +1718,8 @@ A job that must run on one cluster node only uses the singleton pattern. The tri
 ```
 
 **New in 21.1.0:** `ApiAuditLogRetentionJob` deletes the rows of the REST API audit log that are older than `restapi.auditlog.retention.days` (section 37).
+
+**New in 21.2.0:** `/metrics` reports for each job whether it runs, its last start and the duration of its last run, with the label `job_name` (section 39). The label is the name of the job details bean. Give each `JobDetailFactoryBean` an `id` or a `name` property. An inner bean without a name gets a generated name with a hash, which changes at each start.
 
 ---
 
@@ -2544,6 +2548,8 @@ User content that may run scripts (HTML pages, SCORM, iframe content) is deliver
 | User actions | `ThreadLocalUserActivityLogger`, `o_loggingtable` | section 29 |
 | REST calls | `o_api_audit_log`, logger `org.olat.restapi.access`, masked secrets (**New in 21.1.0**) | sections 29, 37 |
 | AI calls | `o_ai_usage_log` | section 31 |
+| Secret keys | `SecretPropertyKeys`: one name rule for the property viewer and the configuration report (**New in 21.2.0**) | sections 20, 39 |
+| Metrics resources | `/metrics`: off by default, IP allowlist, 404 for proxied requests, optional bearer token (**New in 21.2.0**) | section 39 |
 
 ---
 
@@ -2934,17 +2940,82 @@ Key conventions:
 
 ---
 
-## 39. About
+## 39. Metrics & Configuration Report
+
+**New in 21.2.0**
+
+OpenOlat gives its metrics at `/metrics` in the Prometheus and OpenMetrics format, and a configuration report at `/metrics/config` (OO-10141). The library is Micrometer with the Prometheus registry. A scraper calls each node directly on the Tomcat port. The resources are off by default (`metrics.enabled=false`). Details, access rules and the class list: `org/olat/core/commons/services/metrics/package.md`.
+
+### Add a Metric
+
+A feature adds a Spring bean that implements `MeterBinder`, in its own package, sub-package `manager`. `MetricsRegistry` collects all such beans at startup.
+
+| Kind | Type | Value read | Use for |
+|------|------|------------|---------|
+| Live | `MeterBinder` | at each scrape | fields and counters in memory |
+| Refreshable | `RefreshableMeterBinder` | `refresh()` before each scrape | cheap values that need a step before the read |
+| Cached | `AbstractCachedMetrics` | in the background when older than `getMaxAge()`, the scrape answers from memory | database queries, remote calls |
+
+```java
+@Component
+public class MyFeatureMetrics extends AbstractCachedMetrics {
+    private volatile double items = Double.NaN;
+    @Autowired private MyFeatureDAO myFeatureDao;
+
+    @Override public String getGroup() { return "myfeature"; }
+    @Override public Duration getMaxAge() { return Duration.ofMinutes(5); }
+
+    @Override
+    protected void bindMeters(MeterRegistry registry) {
+        Gauge.builder("openolat.myfeature.items", this, m -> m.items)
+            .description(cached("Items of my feature"))
+            .register(registry);
+    }
+
+    @Override
+    public void refreshCache() {
+        refresh("myfeature_items", () -> items = myFeatureDao.countItems(), () -> items = Double.NaN);
+    }
+}
+```
+
+Rules:
+
+- Names start with `openolat_` and use base units (`_seconds`, `_bytes`, counters `_total`). Only `openolat_*` has unlimited retention.
+- A label value comes from the code (a fixed set). Never an ID, a name, a URL or free text: each new value is a new time series for ever.
+- Each query sets the timeout `AbstractCachedMetrics.QUERY_TIMEOUT_HINT` / `QUERY_TIMEOUT_MILLIS` (5 s). `refresh()` measures it in `openolat_metrics_query_seconds{query,result}`. A failed query gives `NaN` or removes the rows of its `MultiGauge` (`clear()`).
+- Each binder uses its own group: the group is the label of the refresh time stamp `openolat_metrics_refresh_timestamp_seconds{group}`, and Micrometer keeps only the first time stamp of a group.
+- Cluster: a database count is the same on each node (aggregate with `max()`). A value of the node is summed.
+
+### Configuration Report
+
+`ConfigReportService` (`org.olat.core.configuration.manager`) builds the report in 3 opt-in levels:
+
+| Level | Source | Content |
+|-------|--------|---------|
+| 1 | Module with `ConfigOnOff` | on or off |
+| 2 | `@ConfigExport` on a `@Value` field | key, type, value, shipped default, `changed` |
+| 3 | Bean that implements `ConfigFactProvider` | facts of one topic, `ConfigFact.of(name, value)` |
+
+A `String` field whose key or name matches `SecretPropertyKeys` is never exported. `ConfigExportSecretTest` fails for such a field. A fact name comes from the code, never from data that an administrator enters.
+
+---
+
+## 40. About
 
 ### About This Document
 
 | Item | Value |
 |------|-------|
-| Document version | 2.0 |
-| Covered release | OpenOlat 21.1.0 (master, `21.1-SNAPSHOT`) |
-| Last updated | 2026-09-25 |
+| Document version | 2.1 |
+| Covered release | OpenOlat 21.2.0 (master, `21.2-SNAPSHOT`) |
+| Last updated | 2026-12-07 |
 | Previous content update | 2026-05-19 (commit `519afaf02c`) |
 | HTML view | `doc/openolat-architecture.html` (same sections, with diagrams) |
+
+Changes in version 2.1:
+
+- **New mechanisms of 21.2.0:** metrics and configuration report (section 39), `@ConfigExport` and `SecretPropertyKeys` (section 20), job names for the metrics (section 21), security table (section 34).
 
 Changes in version 2.0:
 

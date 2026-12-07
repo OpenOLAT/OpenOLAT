@@ -1,7 +1,7 @@
 # OpenOlat Architecture Knowledge Base
 
 > Compressed reference for developers working with Claude Code on the OpenOlat codebase.
-> Covers release 21.1.0 (updated 2026-09-25). For full documentation see `doc/openolat-architecture.md` and `doc/openolat-architecture.html` ("doc §N" refers to their section numbers).
+> Covers release 21.2.0 (updated 2026-12-07). For full documentation see `doc/openolat-architecture.md` and `doc/openolat-architecture.html` ("doc §N" refers to their section numbers).
 > The `openolat-dev` skill lives in `.claude/skills/openolat-dev/`.
 > Markers: `**New in 21.1.0:**` / `**Changed in 21.1.0:**` = only on the 21.1 code line (master). Items without a marker also exist on 21.0.x.
 
@@ -304,7 +304,11 @@ Config: `cluster.mode` (`SingleVM`/`Cluster`), `node.id`, `cluster.singleton.ser
 
 Map: filters (`SameSiteCookieFilter`, `HeadersFilter`, `RestApiLoginFilter`) → dispatch (CSRF token, URL timestamps, roles) → render (`$r.escapeHtml()`, sanitizer) → content domain for scripted content → outbound `HttpClientService` + `ProtectionProfile`. CSP = `CSPModule` + all `CSPDirectiveProvider` beans. Secrets: `AesGcmCipher`, `setSecretStringProperty()`. Audit: `Tracing.M_AUDIT`, `o_loggingtable`, `o_api_audit_log`, `o_ai_usage_log`.
 
-## 29. Key Conventions
+## 29. Metrics & Configuration Report (doc §39)
+
+**New in 21.2.0:** `/metrics` (Prometheus/OpenMetrics, Micrometer) and `/metrics/config`, off by default (`metrics.enabled`), allowlist + 404 for proxied requests. Add a metric with a `MeterBinder` bean in the feature package (`manager`): live `MeterBinder`, `RefreshableMeterBinder`, or `AbstractCachedMetrics` for queries and remote calls (own `getGroup()` per binder, `getMaxAge()`, `refresh(query, refresher, onError)`, query timeout `AbstractCachedMetrics.QUERY_TIMEOUT_HINT`). Names `openolat_*` with base units; label values only from the code, never IDs or free text. Config report: `ConfigOnOff` (L1), `@ConfigExport` on `@Value` fields (L2), `ConfigFactProvider` (L3); `SecretPropertyKeys` keeps secrets out. Job metrics use the job details bean name as `job_name`: never leave a `JobDetailFactoryBean` without `id`/`name`. Details: `org/olat/core/commons/services/metrics/package.md`.
+
+## 30. Key Conventions
 
 - Always use `listenTo()` for child controllers
 - Always `removeAsListenerAndDispose()` before replacing controllers

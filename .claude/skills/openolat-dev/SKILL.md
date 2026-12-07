@@ -479,6 +479,8 @@ calloutCtrl = new CloseableCalloutWindowController(ureq, getWindowControl(),
   - A link in a form that handles Enter itself calls `preventDefault()` on `keydown` (like `triggerClick()`), otherwise `FormJSHelper.submitOnKeypressEnter()` submits the form.
 - **Info/error messages:** `showInfo("key")`, `showError("key")`
 - **Module toggles:** `AbstractSpringModule` with `isEnabled()` and persisted config
+- **Metrics (New in 21.2.0):** a feature adds a `MeterBinder` bean in its `manager` package; database counts and remote calls extend `AbstractCachedMetrics` with an own group. Names `openolat_*`, label values only from the code. See `org/olat/core/commons/services/metrics/package.md`
+- **Configuration report (New in 21.2.0):** `@ConfigExport` on a `@Value` module field exports it to `/metrics/config`; name secret keys so that `SecretPropertyKeys.isSecret()` recognises them
 - **Toolbar actions:** `toolbarPanel.addTool(link)` for create/export/import buttons
 - **Security callbacks:** Pass permission objects to controllers, don't check roles inline
 

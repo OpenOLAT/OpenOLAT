@@ -331,6 +331,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <a href="#patterns-rest-audit" class="sub">REST API Audit Log</a>
 <a href="#patterns-rest-ratelimit" class="sub">REST API Rate Limiting</a>
 <a href="#testing">Testing Infrastructure</a>
+<a href="#metrics">Metrics &amp; Configuration Report</a>
 </div>
 <div class="nav-group">
 <a href="#about">About</a>
@@ -342,8 +343,8 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 
 <h1>OpenOlat Architecture Reference</h1>
 <p>A comprehensive guide to the architecture, design patterns, and internal workings of the OpenOlat Learning Management System.</p>
-<p><strong>Covers release:</strong> OpenOlat 21.1.0 &middot; <strong>Document version:</strong> 2.0 &middot; <strong>Last updated:</strong> 2026-10-27</p>
-<div class="aside"><strong>Version markers:</strong> <span class="version-badge">New in 21.1.0</span> after a heading marks a new mechanism. <span class="version-badge">New in 21.1.0</span> or <span class="version-badge changed">Changed in 21.1.0</span> at the start of a paragraph marks a change inside a section. Mechanisms that shipped with 21.0.x carry no marker, except where the reader needs the version. See <a href="#about">section 39</a> for the list of changes in this revision.</div>
+<p><strong>Covers release:</strong> OpenOlat 21.2.0 &middot; <strong>Document version:</strong> 2.1 &middot; <strong>Last updated:</strong> 2026-12-07</p>
+<div class="aside"><strong>Version markers:</strong> <span class="version-badge">New in 21.1.0</span> after a heading marks a new mechanism. <span class="version-badge">New in 21.1.0</span> or <span class="version-badge changed">Changed in 21.1.0</span> at the start of a paragraph marks a change inside a section. Mechanisms that shipped with 21.0.x carry no marker, except where the reader needs the version. See <a href="#about">section 40</a> for the list of changes in this revision.</div>
 
 <!-- ============================================================ -->
 <h2 id="overview">1. Overview &amp; Project Structure</h2>
@@ -2928,6 +2929,8 @@ UserManager userManager = CoreSpringFactory.getImpl(UserManager.<span class="kw"
 <li>An upgrade runs after <code>init()</code>. It must call the setter of the module to change a value (section 23).</li>
 </ul>
 
+<p><span class="version-badge">New in 21.2.0</span> The configuration report <code>/metrics/config</code> (<a href="#metrics">section 39</a>) contains the on/off state of each module with <code>ConfigOnOff</code>. Mark a <code>@Value</code> field with <code>@ConfigExport</code> to add its value. Name a secret key so that <code>SecretPropertyKeys.isSecret()</code> recognises it (ends with <code>password</code>, <code>secret</code>, <code>token</code>, <code>apikey</code> and similar): the property viewer masks it, and the report never exports it. <code>SecretPropertyKeysGuardTest</code> fails for a key that looks like a secret but is not classified.</p>
+
 <hr>
 
 <!-- ============================================================ -->
@@ -2984,6 +2987,8 @@ UserManager userManager = CoreSpringFactory.getImpl(UserManager.<span class="kw"
 &lt;/bean&gt;</code></pre>
 
 <p><span class="version-badge">New in 21.1.0</span> <code>ApiAuditLogRetentionJob</code> deletes the rows of the REST API audit log that are older than <code>restapi.auditlog.retention.days</code> (section 37).</p>
+
+<p><span class="version-badge">New in 21.2.0</span> <code>/metrics</code> reports for each job whether it runs, its last start and the duration of its last run, with the label <code>job_name</code> (<a href="#metrics">section 39</a>). The label is the name of the job details bean. Give each <code>JobDetailFactoryBean</code> an <code>id</code> or a <code>name</code> property. An inner bean without a name gets a generated name with a hash, which changes at each start.</p>
 
 <p>---</p>
 
@@ -4069,6 +4074,8 @@ List&lt;UserPropertyHandler&gt; handlers = propConfig.getUserPropertyHandlersFor
 <tr><td>User actions</td><td><code>ThreadLocalUserActivityLogger</code>, <code>o_loggingtable</code></td><td>section 29</td></tr>
 <tr><td>REST calls</td><td><code>o_api_audit_log</code>, logger <code>org.olat.restapi.access</code>, masked secrets (<strong>New in 21.1.0</strong>)</td><td>sections 29, 37</td></tr>
 <tr><td>AI calls</td><td><code>o_ai_usage_log</code></td><td>section 31</td></tr>
+<tr><td>Secret keys</td><td><code>SecretPropertyKeys</code>: one name rule for the property viewer and the configuration report <span class="version-badge">New in 21.2.0</span></td><td>sections 20, 39</td></tr>
+<tr><td>Metrics resources</td><td><code>/metrics</code>: off by default, IP allowlist, 404 for proxied requests, optional bearer token <span class="version-badge">New in 21.2.0</span></td><td>section 39</td></tr>
 </tbody>
 </table>
 
@@ -4562,19 +4569,90 @@ String key = <span class="str">"myfeature:id:"</span> + identity.getKey();
 <hr>
 
 <!-- ============================================================ -->
-<h2 id="about">39. About</h2>
+<h2 id="metrics">39. Metrics &amp; Configuration Report <span class="version-badge">New in 21.2.0</span></h2>
+
+<p>OpenOlat gives its metrics at <code>/metrics</code> in the Prometheus and OpenMetrics format, and a configuration report at <code>/metrics/config</code> (OO-10141). The library is Micrometer with the Prometheus registry. A scraper calls each node directly on the Tomcat port. The resources are off by default (<code>metrics.enabled=false</code>). Details, access rules and the class list: <code>org/olat/core/commons/services/metrics/package.md</code>.</p>
+
+<h3 id="metrics-add">Add a Metric</h3>
+
+<p>A feature adds a Spring bean that implements <code>MeterBinder</code>, in its own package, sub-package <code>manager</code>. <code>MetricsRegistry</code> collects all such beans at startup.</p>
+
+<table>
+<thead><tr><th>Kind</th><th>Type</th><th>Value read</th><th>Use for</th></tr></thead>
+<tbody>
+<tr><td>Live</td><td><code>MeterBinder</code></td><td>at each scrape</td><td>fields and counters in memory</td></tr>
+<tr><td>Refreshable</td><td><code>RefreshableMeterBinder</code></td><td><code>refresh()</code> before each scrape</td><td>cheap values that need a step before the read</td></tr>
+<tr><td>Cached</td><td><code>AbstractCachedMetrics</code></td><td>in the background when older than <code>getMaxAge()</code>, the scrape answers from memory</td><td>database queries, remote calls</td></tr>
+</tbody>
+</table>
+
+<pre><code><span class="ann">@Component</span>
+<span class="kw">public class</span> MyFeatureMetrics <span class="kw">extends</span> AbstractCachedMetrics {
+    <span class="kw">private volatile double</span> items = Double.NaN;
+    <span class="ann">@Autowired</span> <span class="kw">private</span> MyFeatureDAO myFeatureDao;
+
+    <span class="ann">@Override</span> <span class="kw">public</span> String getGroup() { <span class="kw">return</span> <span class="str">"myfeature"</span>; }
+    <span class="ann">@Override</span> <span class="kw">public</span> Duration getMaxAge() { <span class="kw">return</span> Duration.ofMinutes(<span class="num">5</span>); }
+
+    <span class="ann">@Override</span>
+    <span class="kw">protected void</span> bindMeters(MeterRegistry registry) {
+        Gauge.builder(<span class="str">"openolat.myfeature.items"</span>, <span class="kw">this</span>, m -&gt; m.items)
+            .description(cached(<span class="str">"Items of my feature"</span>))
+            .register(registry);
+    }
+
+    <span class="ann">@Override</span>
+    <span class="kw">public void</span> refreshCache() {
+        refresh(<span class="str">"myfeature_items"</span>, () -&gt; items = myFeatureDao.countItems(), () -&gt; items = Double.NaN);
+    }
+}</code></pre>
+
+<p>Rules:</p>
+<ul>
+<li>Names start with <code>openolat_</code> and use base units (<code>_seconds</code>, <code>_bytes</code>, counters <code>_total</code>). Only <code>openolat_*</code> has unlimited retention.</li>
+<li>A label value comes from the code (a fixed set). Never an ID, a name, a URL or free text: each new value is a new time series for ever.</li>
+<li>Each query sets the timeout <code>AbstractCachedMetrics.QUERY_TIMEOUT_HINT</code> / <code>QUERY_TIMEOUT_MILLIS</code> (5 s). <code>refresh()</code> measures it in <code>openolat_metrics_query_seconds{query,result}</code>. A failed query gives <code>NaN</code> or removes the rows of its <code>MultiGauge</code> (<code>clear()</code>).</li>
+<li>Each binder uses its own group: the group is the label of the refresh time stamp <code>openolat_metrics_refresh_timestamp_seconds{group}</code>, and Micrometer keeps only the first time stamp of a group.</li>
+<li>Cluster: a database count is the same on each node (aggregate with <code>max()</code>). A value of the node is summed.</li>
+</ul>
+
+<h3 id="metrics-config">Configuration Report</h3>
+
+<p><code>ConfigReportService</code> (<code>org.olat.core.configuration.manager</code>) builds the report in 3 opt-in levels:</p>
+
+<table>
+<thead><tr><th>Level</th><th>Source</th><th>Content</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Module with <code>ConfigOnOff</code></td><td>on or off</td></tr>
+<tr><td>2</td><td><code>@ConfigExport</code> on a <code>@Value</code> field</td><td>key, type, value, shipped default, <code>changed</code></td></tr>
+<tr><td>3</td><td>Bean that implements <code>ConfigFactProvider</code></td><td>facts of one topic, <code>ConfigFact.of(name, value)</code></td></tr>
+</tbody>
+</table>
+
+<p>A <code>String</code> field whose key or name matches <code>SecretPropertyKeys</code> is never exported. <code>ConfigExportSecretTest</code> fails for such a field. A fact name comes from the code, never from data that an administrator enters.</p>
+
+<hr>
+
+<!-- ============================================================ -->
+<h2 id="about">40. About</h2>
 
 <h3 id="about-doc">About This Document</h3>
 <table>
 <thead><tr><th>Item</th><th>Value</th></tr></thead>
 <tbody>
-<tr><td>Document version</td><td>2.0</td></tr>
-<tr><td>Covered release</td><td>OpenOlat 21.1.0 (master, <code>21.1-SNAPSHOT</code>)</td></tr>
-<tr><td>Last updated</td><td>2026-10-27</td></tr>
+<tr><td>Document version</td><td>2.1</td></tr>
+<tr><td>Covered release</td><td>OpenOlat 21.2.0 (master, <code>21.2-SNAPSHOT</code>)</td></tr>
+<tr><td>Last updated</td><td>2026-12-07</td></tr>
 <tr><td>Previous content update</td><td>2026-05-19 (commit <code>519afaf02c</code>)</td></tr>
 <tr><td>HTML view</td><td><code>doc/openolat-architecture.html</code> (same sections, with diagrams)</td></tr>
 </tbody>
 </table>
+
+<p>Changes in version 2.1:</p>
+
+<ul>
+<li><strong>New mechanisms of 21.2.0:</strong> metrics and configuration report (section 39), <code>@ConfigExport</code> and <code>SecretPropertyKeys</code> (section 20), job names for the metrics (section 21), security table (section 34).</li>
+</ul>
 
 <p>Changes in version 2.0:</p>
 
