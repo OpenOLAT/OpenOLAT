@@ -110,7 +110,9 @@ public class TagSelectionController extends FormBasicController {
 		tagsCont.contextPut("emptyText", translate("tags.empty"));
 		searchEl.setAriaControls(Renderer.getComponentPrefix(tagsCont.getComponent()));
 		
-		createLink = uifactory.addFormLink("create", CMD_CREATE, "", null, tagsCont, Link.BUTTON + Link.NONTRANSLATED);
+		createLink = uifactory.addFormLink("create", CMD_CREATE, "", null, tagsCont, Link.NONTRANSLATED);
+		createLink.setIconLeftCSS("o_icon o_icon_tag_create");
+		createLink.setAriaRole(Link.ARIA_ROLE_BUTTON);
 		createLink.setDomReplacementWrapperRequired(true);
 		createLink.setVisible(false);
 		
