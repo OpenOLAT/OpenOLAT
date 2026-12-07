@@ -434,7 +434,9 @@ public abstract class AbstractFlexiTableRenderer extends DefaultComponentRendere
 		if(selected != null) {
 			boolean asc = selected.getSortKey().isAsc();
 			String ariaLabel = translator.translate(asc ? "sort.direction.asc" : "sort.direction.desc", selected.getLabel());
-			sb.append("<button type='button' id='").append(dispatchId).append("_sortdir' class='btn btn-default o_table_sort_dir' aria-label=\"")
+			String tooltip = translator.translate(asc ? "sort.asc" : "sort.desc");
+			sb.append("<button type='button' id='").append(dispatchId).append("_sortdir' class='btn btn-default o_table_sort_dir' title=\"")
+			  .appendHtmlAttributeEscaped(tooltip).append("\" aria-label=\"")
 			  .appendHtmlAttributeEscaped(ariaLabel).append("\" onclick=\"")
 			  .append(FormJSHelper.getXHRFnCallFor(theForm, dispatchId, 1, false, true, true,
 					  new NameValuePair("sort", selected.getSortKey().getKey()), new NameValuePair("asc", asc ? "desc" : "asc")))
