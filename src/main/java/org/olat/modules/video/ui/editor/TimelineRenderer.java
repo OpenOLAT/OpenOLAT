@@ -358,7 +358,22 @@ public class TimelineRenderer extends AbstractFlexiTableRenderer {
 						true, false, false,
 						new NameValuePair(idParameterName, escapeJavaScriptInAttribute(event.getId()))))
 				.append(";\"")
-				.append(">").appendScanned(event.getText()).append("</div>");
+				.append(">");
+		appendEventText(s, event.getType(), event.getText());
+		s.append("</div>");
+	}
+
+	/**
+	 * @param type The type of the timeline event
+	 * @param text The text of the event: rich text, edited with a TinyMCE
+	 * 		field, for {@link TimelineEventType#ANNOTATION}, else plain text
+	 */
+	static void appendEventText(StringOutput s, TimelineEventType type, String text) {
+		if (type == TimelineEventType.ANNOTATION) {
+			s.appendScanned(text);
+		} else {
+			s.appendHtmlEscaped(text);
+		}
 	}
 
 	/**

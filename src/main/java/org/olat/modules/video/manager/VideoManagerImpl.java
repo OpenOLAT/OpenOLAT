@@ -97,6 +97,8 @@ import org.olat.core.util.Util;
 import org.olat.core.util.ZipUtil;
 import org.olat.core.util.coordinate.CoordinatorManager;
 import org.olat.core.util.event.GenericEventListener;
+import org.olat.core.util.filter.Filter;
+import org.olat.core.util.filter.FilterFactory;
 import org.olat.core.util.httpclient.HttpClientService;
 import org.olat.core.util.vfs.LocalFileImpl;
 import org.olat.core.util.vfs.LocalFolderImpl;
@@ -1636,16 +1638,20 @@ public class VideoManagerImpl implements VideoManager, RepositoryEntryDataDeleta
 	}
 
 	/**
-	 * The XML file can come from an imported video: a marker with an invalid
-	 * id is dropped, an invalid style is dropped (no colour).
+	 * Validates and sanitizes the supplied video markers.
+	 *
+	 * @param markers the video markers to validate
+	 * @return the validated video markers, or an empty marker collection if the input or its marker list is null
 	 */
 	static VideoMarkers validateMarkers(VideoMarkers markers) {
 		if (markers == null || markers.getMarkers() == null) {
 			return new VideoMarkersImpl();
 		}
 		markers.getMarkers().removeIf(marker -> marker == null || !isValidId(marker.getId(), SAFE_ID, "marker"));
+		Filter xssFilter = FilterFactory.getXSSFilter();
 		for (VideoMarker marker : markers.getMarkers()) {
 			marker.setStyle(validMarkerStyle(marker.getStyle()));
+			marker.setText(xssFilter.filter(marker.getText()));
 		}
 		return markers;
 	}

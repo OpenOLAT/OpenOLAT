@@ -23,6 +23,7 @@ import java.util.UUID;
 
 import org.junit.Assert;
 import org.junit.Test;
+import org.olat.core.gui.render.StringOutput;
 import org.olat.modules.video.ui.VideoDisplayController;
 import org.olat.modules.video.ui.VideoHelper;
 
@@ -77,5 +78,32 @@ public class VideoDomIdTest {
 		Assert.assertFalse(escaped.contains("\""));
 		Assert.assertFalse(escaped.contains("<"));
 		Assert.assertEquals("", TimelineRenderer.escapeJavaScriptInAttribute(null));
+	}
+
+	/**
+	 * Verifies that timeline event text is rendered safely according to event type.
+	 *
+	 * Annotation events are allowed to preserve permitted markup while filtering unsafe
+	 * attributes, and plain-text timeline events escape hostile HTML so tags are shown
+	 * as text rather than interpreted as markup.
+	 */
+	@Test
+	public void timelineEscapesPlainTextButFiltersAnnotations() {
+		String hostile = "<b>bold</b><img src=x onerror=alert(1)>";
+
+		StringOutput annotation = new StringOutput();
+		TimelineRenderer.appendEventText(annotation, TimelineEventType.ANNOTATION, hostile);
+		Assert.assertTrue(annotation.toString(), annotation.toString().contains("<b>bold</b>"));
+		Assert.assertFalse(annotation.toString(), annotation.toString().contains("onerror"));
+
+		for (TimelineEventType type : new TimelineEventType[] { TimelineEventType.CHAPTER, TimelineEventType.SEGMENT,
+				TimelineEventType.CORRECT, TimelineEventType.INCORRECT }) {
+			StringOutput plainText = new StringOutput();
+			TimelineRenderer.appendEventText(plainText, type, hostile);
+			String rendered = plainText.toString();
+			Assert.assertFalse(type.name() + ": " + rendered, rendered.contains("<b>"));
+			Assert.assertFalse(type.name() + ": " + rendered, rendered.contains("<img"));
+			Assert.assertTrue(type.name() + ": " + rendered, rendered.contains("&lt;b&gt;bold&lt;/b&gt;"));
+		}
 	}
 }

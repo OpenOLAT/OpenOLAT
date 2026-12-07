@@ -69,6 +69,23 @@ public class VideoXmlValidationTest {
 		Assert.assertEquals("o_color_lightblue", loaded.getMarkers().get(0).getStyle());
 	}
 
+	/**
+	 * Verifies that marker text loaded through video marker validation is filtered
+	 * to remove unsafe HTML attributes from imported or serialized marker content.
+	 *
+	 * @throws IOException if marker serialization or deserialization fails
+	 */
+	@Test
+	public void markerTextFiltered() throws IOException {
+		String hostileText = "[M4] <img src=x onerror=alert('M4-marker-text')>";
+		VideoMarkersImpl markers = new VideoMarkersImpl();
+		markers.getMarkers().add(marker(UUID.randomUUID().toString(), "o_color_lightblue", hostileText));
+
+		VideoMarkers loaded = VideoManagerImpl.validateMarkers(reload(markers, VideoMarkers.class));
+		String filteredText = loaded.getMarkers().getFirst().getText();
+		Assert.assertFalse(filteredText, filteredText.contains("onerror"));
+	}
+
 	@Test
 	public void markerStyles() {
 		// hexadecimal and RGB colours of old markers
@@ -337,12 +354,16 @@ public class VideoXmlValidationTest {
 	}
 
 	private static VideoMarkerImpl marker(String id, String style) {
+		return marker(id, style, "Marker");
+	}
+
+	private static VideoMarkerImpl marker(String id, String style, String text) {
 		VideoMarkerImpl marker = new VideoMarkerImpl();
 		marker.setId(id);
 		marker.setStyle(style);
 		marker.setBegin(new Date());
 		marker.setDuration(10);
-		marker.setText("Marker");
+		marker.setText(text);
 		return marker;
 	}
 
