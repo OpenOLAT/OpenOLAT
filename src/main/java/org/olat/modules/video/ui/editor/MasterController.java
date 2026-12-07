@@ -272,7 +272,7 @@ public class MasterController extends FormBasicController implements FlexiTableC
 			SelectionValues categoryKV = new SelectionValues();
 			VideoSegments videoSegments = timelineDataSource.getVideoSegments();
 			for(VideoSegmentCategory category:videoSegments.getCategories()) {
-				categoryKV.add(SelectionValues.entry(category.getId(), category.getLabelAndTitle()));
+				categoryKV.add(SelectionValues.entry(category.getId(), StringHelper.escapeHtml(category.getLabelAndTitle())));
 			}
 			filters.add(new FlexiTableMultiSelectionFilter(translate(TimelineDataSource.TimelineFilter.CATEGORY.getI18nKey()),
 					TimelineDataSource.TimelineFilter.CATEGORY.name(), categoryKV, true));
@@ -282,7 +282,7 @@ public class MasterController extends FormBasicController implements FlexiTableC
 			SelectionValues participantKV = new SelectionValues();
 			timelineDataSource.getRows().forEach(r -> {
 				if (r.getParticipantKey() != null) {
-					participantKV.add(SelectionValues.entry(r.getParticipantKey(), r.getParticipantValue()));
+					participantKV.add(SelectionValues.entry(r.getParticipantKey(), StringHelper.escapeHtml(r.getParticipantValue())));
 				}
 			});
 			if (participantKV.size() > 0) {

@@ -148,7 +148,7 @@ public class ImportCurriculumsReviewUsersController extends AbstractImportListCo
 		SelectionValues usernamesKV = new SelectionValues();
 		List<String> usernames = tableModel.getUsernames();
 		for(String username:usernames) {
-			usernamesKV.add(SelectionValues.entry(username, username));
+			usernamesKV.add(SelectionValues.entry(username, StringHelper.escapeHtml(username)));
 		}
 
 		filters.add(new FlexiTableMultiSelectionFilter(translate("search.import.usernames"),
@@ -160,10 +160,10 @@ public class ImportCurriculumsReviewUsersController extends AbstractImportListCo
 		for(Organisation organisation:organisations) {
 			StringBuilder sb = new StringBuilder();
 			if(StringHelper.containsNonWhitespace(organisation.getDisplayName())) {
-				sb.append(organisation.getDisplayName());
+				sb.append(StringHelper.escapeHtml(organisation.getDisplayName()));
 			}
 			if(StringHelper.containsNonWhitespace(organisation.getIdentifier())) {
-				sb.append(" \u00B7 ").append(organisation.getIdentifier());
+				sb.append(" \u00B7 ").append(StringHelper.escapeHtml(organisation.getIdentifier()));
 			}
 			organisationsKV.add(SelectionValues.entry(organisation.getKey().toString(), sb.toString()));
 		}

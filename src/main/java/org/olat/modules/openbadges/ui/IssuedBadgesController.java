@@ -190,7 +190,7 @@ public class IssuedBadgesController extends FormBasicController implements Flexi
 
 		SelectionValues issuersKV = new SelectionValues();
 		Set<String> issuers = tableModel.getObjects().stream().map(IssuedBadgeRow::getIssuer).collect(Collectors.toSet());
-		issuers.forEach(issuer -> issuersKV.add(SelectionValues.entry(Long.toString(Math.abs(issuer.hashCode())), issuer)));
+		issuers.forEach(issuer -> issuersKV.add(SelectionValues.entry(Long.toString(Math.abs(issuer.hashCode())), StringHelper.escapeHtml(issuer))));
 		filters.add(new FlexiTableMultiSelectionFilter(translate(IssuedBadgesTableModel.IssuedBadgesFilter.ISSUER.getI18nKey()),
 				IssuedBadgesTableModel.IssuedBadgesFilter.ISSUER.name(), issuersKV , true));
 

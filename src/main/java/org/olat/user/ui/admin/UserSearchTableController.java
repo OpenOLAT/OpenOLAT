@@ -91,6 +91,7 @@ import org.olat.core.id.Roles;
 import org.olat.core.id.context.ContextEntry;
 import org.olat.core.id.context.StateEntry;
 import org.olat.core.logging.activity.ThreadLocalUserActivityLogger;
+import org.olat.core.util.StringHelper;
 import org.olat.core.util.Util;
 import org.olat.core.util.mail.ContactList;
 import org.olat.core.util.mail.ContactMessage;
@@ -339,7 +340,7 @@ public class UserSearchTableController extends FormBasicController implements Ac
 			Collections.sort(manageableOrganisations, new OrganisationNameComparator(getLocale()));
 			SelectionValues organisationsValues = new SelectionValues();
 			for(Organisation organisation:manageableOrganisations) {
-				organisationsValues.add(SelectionValues.entry(organisation.getKey().toString(), organisation.getDisplayName()));
+				organisationsValues.add(SelectionValues.entry(organisation.getKey().toString(), StringHelper.escapeHtml(organisation.getDisplayName())));
 			}
 			filters.add(new FlexiTableMultiSelectionFilter(translate("filter.organisations"),
 					FILTER_ORGANISATIONS, organisationsValues, true));

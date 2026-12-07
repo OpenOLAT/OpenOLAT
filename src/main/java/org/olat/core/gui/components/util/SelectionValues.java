@@ -48,6 +48,13 @@ public class SelectionValues implements SelectionValuesSupplier {
 		}
 	}
 	
+	/**
+	 * The value is rendered as HTML. Escape user text with `StringHelper.escapeHtml()`
+	 * 
+	 * @param key The key
+	 * @param value The displayed value
+	 * @return A selection key value pair
+	 */
 	public static SelectionValue entry(String key, String value) {
 		return new SelectionValue(key, value);
 	}

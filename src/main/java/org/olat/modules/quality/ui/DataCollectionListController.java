@@ -222,14 +222,14 @@ public class DataCollectionListController extends FormBasicController
 		
 		List<RepositoryEntry> formEntries = qualityService.getFormEntries(defaultSearchParams);
 		SelectionValues formValues = new SelectionValues();
-		formEntries.forEach(formEntry -> formValues.add(entry(formEntry.getKey().toString(), formEntry.getDisplayname())));
+		formEntries.forEach(formEntry -> formValues.add(entry(formEntry.getKey().toString(), StringHelper.escapeHtml(formEntry.getDisplayname()))));
 		formValues.sort(SelectionValues.VALUE_ASC);
 		filters.add(new FlexiTableMultiSelectionFilter(translate("data.collection.form"), DataCollectionFilter.form.name(), formValues, true));
 		
 		List<QualityGenerator> generators = qualityService.getGenerators(defaultSearchParams);
 		if (!generators.isEmpty()) {
 			SelectionValues generatorsValues = new SelectionValues();
-			generators.forEach(generator -> generatorsValues.add(entry(generator.getKey().toString(), generator.getTitle())));
+			generators.forEach(generator -> generatorsValues.add(entry(generator.getKey().toString(), StringHelper.escapeHtml(generator.getTitle()))));
 			generatorsValues.sort(SelectionValues.VALUE_ASC);
 			filters.add(new FlexiTableMultiSelectionFilter(translate("data.collection.generator.title"), DataCollectionFilter.generator.name(), generatorsValues, true));
 		}

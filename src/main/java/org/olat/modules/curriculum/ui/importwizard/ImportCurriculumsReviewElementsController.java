@@ -155,9 +155,9 @@ public class ImportCurriculumsReviewElementsController extends AbstractImportLis
 			if(StringHelper.containsNonWhitespace(curriculumIdentifier)) {
 				StringBuilder sb = new StringBuilder();
 				if(StringHelper.containsNonWhitespace(curriculumRow.getDisplayName())) {
-					sb.append(curriculumRow.getDisplayName());
+					sb.append(StringHelper.escapeHtml(curriculumRow.getDisplayName()));
 				}
-				sb.append(" \u00B7 ").append(curriculumIdentifier);
+				sb.append(" \u00B7 ").append(StringHelper.escapeHtml(curriculumIdentifier));
 				curriculumsKV.add(SelectionValues.entry(curriculumIdentifier, sb.toString()));
 			}
 		}

@@ -620,7 +620,7 @@ public class IdentityListCourseNodeController extends FormBasicController
 			List<Identity> coaches = repositoryService.getMembers(courseEntry, RepositoryEntryRelationType.all, GroupRoles.owner.name(), GroupRoles.coach.name());
 			coaches.sort(IdentityComporatorFactory.createLastnameFirstnameComporator());
 			for(Identity coach:coaches) {
-				assignedCoachValues.add(SelectionValues.entry(coach.getKey().toString(), userManager.getUserDisplayName(coach)));
+				assignedCoachValues.add(SelectionValues.entry(coach.getKey().toString(), StringHelper.escapeHtml(userManager.getUserDisplayName(coach))));
 			}
 			
 			FlexiTableMultiSelectionFilter membersFilter = new FlexiTableMultiSelectionFilter(translate("filter.coach.assigned"),

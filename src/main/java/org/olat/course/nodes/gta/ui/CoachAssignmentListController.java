@@ -225,7 +225,7 @@ public class CoachAssignmentListController extends FormBasicController {
 		List<Identity> participants = new ArrayList<>(assessedIdentities);
 		Collections.sort(participants, IdentityComporatorFactory.createLastnameFirstnameComporator());
 		for(Identity participant:participants) {
-			participantsKV.add(SelectionValues.entry(participant.getKey().toString(), userManager.getUserDisplayName(participant)));
+			participantsKV.add(SelectionValues.entry(participant.getKey().toString(), StringHelper.escapeHtml(userManager.getUserDisplayName(participant))));
 		}
 		FlexiTableMultiSelectionFilter participantFilter = new FlexiTableMultiSelectionFilter(translate("filter.participants"),
 				FILTER_PARTICIPANT, participantsKV, true);
@@ -234,7 +234,7 @@ public class CoachAssignmentListController extends FormBasicController {
 		SelectionValues coachesKV = new SelectionValues();
 		coachesKV.add(SelectionValues.entry(NOT_ASSIGNED, translate("filter.coach.not.assigned")));
 		for(CoachColumn coachColumn:coachesColumns) {
-			coachesKV.add(SelectionValues.entry(coachColumn.getCoachKey(), coachColumn.getFullName()));
+			coachesKV.add(SelectionValues.entry(coachColumn.getCoachKey(), StringHelper.escapeHtml(coachColumn.getFullName())));
 		}
 		FlexiTableMultiSelectionFilter coachFilter = new FlexiTableMultiSelectionFilter(translate("filter.coaches"),
 				FILTER_COACH, coachesKV, true);

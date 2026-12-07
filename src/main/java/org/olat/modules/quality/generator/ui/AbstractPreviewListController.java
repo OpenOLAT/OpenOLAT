@@ -248,12 +248,12 @@ public abstract class AbstractPreviewListController extends FormBasicController 
 		if (!generators.isEmpty()) {
 			List<RepositoryEntry> formEntries = generators.stream().map(QualityGenerator::getFormEntry).toList();
 			SelectionValues formValues = new SelectionValues();
-			formEntries.forEach(formEntry -> formValues.add(SelectionValues.entry(formEntry.getKey().toString(), formEntry.getDisplayname())));
+			formEntries.forEach(formEntry -> formValues.add(SelectionValues.entry(formEntry.getKey().toString(), StringHelper.escapeHtml(formEntry.getDisplayname()))));
 			formValues.sort(SelectionValues.VALUE_ASC);
 			filters.add(new FlexiTableMultiSelectionFilter(translate("data.collection.form"), PreviewFilter.form.name(), formValues, true));
 		
 			SelectionValues generatorsValues = new SelectionValues();
-			generators.forEach(generator -> generatorsValues.add(SelectionValues.entry(generator.getKey().toString(), generator.getTitle())));
+			generators.forEach(generator -> generatorsValues.add(SelectionValues.entry(generator.getKey().toString(), StringHelper.escapeHtml(generator.getTitle()))));
 			generatorsValues.sort(SelectionValues.VALUE_ASC);
 			filters.add(new FlexiTableMultiSelectionFilter(translate("data.collection.generator.title"), PreviewFilter.generator.name(), generatorsValues, true));
 		}
