@@ -20,6 +20,7 @@
 package org.olat.core.commons.services.ai.essay;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.olat.core.commons.services.ai.model.MCQuestionData;
 
@@ -70,5 +71,24 @@ public class EssayGenerationServiceStaticsTest {
 	public void isNothingGenerated_anyQuestionIsNoFailure() {
 		Assert.assertFalse(EssayGenerationService.isNothingGenerated(false, List.of(),
 				List.of(new MCQuestionData())));
+	}
+
+	@Test
+	public void resolveContentLanguage_textLanguageWins() {
+		// German text, English UI: the whole quiz is German (OO-10071)
+		Assert.assertEquals(Locale.GERMAN,
+				EssayGenerationService.resolveContentLanguage(Locale.GERMANY, Locale.ENGLISH));
+	}
+
+	@Test
+	public void resolveContentLanguage_sameLanguageKeepsRequestedVariant() {
+		Locale deCH = Locale.forLanguageTag("de-CH");
+		Assert.assertEquals(deCH, EssayGenerationService.resolveContentLanguage(Locale.GERMANY, deCH));
+	}
+
+	@Test
+	public void resolveContentLanguage_nothingDetectedKeepsRequested() {
+		Assert.assertEquals(Locale.ENGLISH, EssayGenerationService.resolveContentLanguage(null, Locale.ENGLISH));
+		Assert.assertNull(EssayGenerationService.resolveContentLanguage(null, null));
 	}
 }

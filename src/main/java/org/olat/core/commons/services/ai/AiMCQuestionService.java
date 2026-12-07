@@ -20,6 +20,7 @@
 package org.olat.core.commons.services.ai;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.olat.core.commons.services.ai.essay.AiBloomLevel;
 import org.olat.core.commons.services.ai.model.AiMCQuestionsResponse;
@@ -41,8 +42,20 @@ public interface AiMCQuestionService {
 		return generateMCQuestionsResponse(usageContext, input, number, null, null, List.of());
 	}
 
+	default AiMCQuestionsResponse generateMCQuestionsResponse(AiUsageContext usageContext, String input, int number,
+			List<AiBloomLevel> bloomLevels, Integer targetDifficulty, List<String> learningObjectives) {
+		return generateMCQuestionsResponse(usageContext, input, number, bloomLevels, targetDifficulty,
+				learningObjectives, null);
+	}
+
+	/**
+	 * @param language The language of the generated questions. Pass the language
+	 *                 of the other parts of the same quiz, so the quiz stays in one
+	 *                 language. With null, the language of the input text applies.
+	 */
 	AiMCQuestionsResponse generateMCQuestionsResponse(AiUsageContext usageContext, String input, int number,
-			List<AiBloomLevel> bloomLevels, Integer targetDifficulty, List<String> learningObjectives);
+			List<AiBloomLevel> bloomLevels, Integer targetDifficulty, List<String> learningObjectives,
+			Locale language);
 
 	AiMCQuestionsResponse generateMCQuestionsResponse(AiUsageContext usageContext, String input, int number, String spiId, String modelName);
 

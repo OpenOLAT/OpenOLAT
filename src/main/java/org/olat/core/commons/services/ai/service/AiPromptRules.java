@@ -43,6 +43,13 @@ public final class AiPromptRules {
 
 			General output style rules, they apply to ALL generated text (titles, descriptions, \
 			questions, answers, feedback, metadata):
+			- Write the whole response in ONE language: the output language this prompt names, or \
+			the language of the source material when the prompt names none. Every field uses that \
+			language (titles, questions, answer options, feedback, hints, model answers, key points, \
+			rubric criteria, keywords, labels, comments). Never mix languages within a response and \
+			never switch to the language of the source material or of these instructions. Only \
+			quotations copied word for word from the source material or a learner answer, proper \
+			names and established technical terms stay as they are.
 			- Never use em dashes (—) or en dashes (–). Use a comma, a colon, parentheses or a \
 			simple hyphen (-) instead.
 			- German text always uses Swiss spelling: never write the character ß, always write \

@@ -39,6 +39,7 @@ import org.olat.core.commons.services.ai.model.AiMCQuestionsResponse;
 import org.olat.core.commons.services.ai.model.AiUsageContext;
 import org.olat.core.commons.services.ai.model.MCQuestionData;
 import org.olat.core.commons.services.taskexecutor.TaskExecutorManager;
+import org.olat.core.commons.services.text.TextService;
 import org.olat.core.id.Identity;
 import org.olat.core.logging.Tracing;
 import org.olat.repository.RepositoryEntry;
@@ -114,6 +115,8 @@ public class EssayGenerationService {
 	private AiModule aiModule;
 	@Autowired
 	private AiUsageLogDAO aiUsageLogDao;
+	@Autowired
+	private TextService textService;
 
 	private final ObjectMapper mapper = new ObjectMapper();
 
@@ -157,7 +160,13 @@ public class EssayGenerationService {
 					task.getRequesterKey());
 			return;
 		}
-		GenerationRequest request = task.toGenerationRequest(requester);
+		GenerationRequest taskRequest = task.toGenerationRequest(requester);
+		// One language for everything generated from this request (OO-10071):
+		// essay questions, MC questions, the grading data and the default labels
+		// of the quiz all follow the language of the source text. Before, the MC
+		// leg used the text language and the essay leg the author's UI language.
+		GenerationRequest request = taskRequest.withLanguage(resolveContentLanguage(
+				detectLanguage(taskRequest.pageMarkdown()), taskRequest.language()));
 
 		int accepted = 0;
 		int rejected = 0;
@@ -334,7 +343,8 @@ public class EssayGenerationService {
 								.generateMCQuestionsResponse(usageContext, scrubbedMarkdown, mcCount,
 										safeList(request.targetBloomLevels()),
 										request.targetDifficulty(),
-										safeList(request.learningObjectives()));
+										safeList(request.learningObjectives()),
+										genLocale);
 						if (mcResponse == null || !mcResponse.isSuccess()) {
 							String raw = mcResponse == null ? "no response" : mcResponse.getError();
 							// Log the full raw body for developers, but surface a
@@ -591,6 +601,35 @@ public class EssayGenerationService {
 		return list == null ? Collections.emptyList() : list;
 	}
 
+	private Locale detectLanguage(String text) {
+		if (textService == null || text == null || text.isBlank()) {
+			return null;
+		}
+		try {
+			return textService.detectLocale(text);
+		} catch (Exception e) {
+			log.warn("Language detection of the generation source failed: {}", e.getMessage());
+			return null;
+		}
+	}
+
+	/**
+	 * @param detected  The language detected in the source text, can be null
+	 * @param requested The language of the request (the author's UI language), can be null
+	 * @return The language of the source text. The requested locale is kept when
+	 *         it has the same language (keeps a country variant like de_CH) or
+	 *         when no language was detected.
+	 */
+	static Locale resolveContentLanguage(Locale detected, Locale requested) {
+		if (detected == null || detected.getLanguage().isEmpty()) {
+			return requested;
+		}
+		if (requested != null && detected.getLanguage().equals(requested.getLanguage())) {
+			return requested;
+		}
+		return Locale.forLanguageTag(detected.getLanguage());
+	}
+
 	/**
 	 * @return The first {@code max} items of the list, or the list itself
 	 *         when it is not longer than {@code max}. Never null.
@@ -782,6 +821,13 @@ public class EssayGenerationService {
 				destination = (pageKey != null && quizPartKey != null)
 						? GenerationDestination.QUIZ_PART : GenerationDestination.DRAWER;
 			}
+		}
+
+		/** @return A copy of this request with another language. */
+		public GenerationRequest withLanguage(Locale newLanguage) {
+			return new GenerationRequest(pageMarkdown, repositoryEntryKey, targetQuestionCount,
+					mcQuestionCount, targetBloomLevels, targetDifficulty, learningObjectives, newLanguage,
+					requester, pageKey, quizPartKey, destination, taxonomyLevelKey);
 		}
 
 		/** Convenience factory used by simple callers in the author UI. */

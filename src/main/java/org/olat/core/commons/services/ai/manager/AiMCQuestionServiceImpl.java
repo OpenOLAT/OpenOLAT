@@ -67,20 +67,21 @@ public class AiMCQuestionServiceImpl implements AiMCQuestionService {
 
 	@Override
 	public AiMCQuestionsResponse generateMCQuestionsResponse(AiUsageContext usageContext, String input, int number,
-			List<AiBloomLevel> bloomLevels, Integer targetDifficulty, List<String> learningObjectives) {
+			List<AiBloomLevel> bloomLevels, Integer targetDifficulty, List<String> learningObjectives,
+			Locale language) {
 		return generateMCQuestionsResponse(usageContext, input, number,
-				bloomLevels, targetDifficulty, learningObjectives,
+				bloomLevels, targetDifficulty, learningObjectives, language,
 				aiModule.getMCGeneratorSpiId(), aiModule.getMCGeneratorModel());
 	}
 
 	@Override
 	public AiMCQuestionsResponse generateMCQuestionsResponse(AiUsageContext usageContext, String input, int number, String spiId, String modelName) {
-		return generateMCQuestionsResponse(usageContext, input, number, null, null, List.of(), spiId, modelName);
+		return generateMCQuestionsResponse(usageContext, input, number, null, null, List.of(), null, spiId, modelName);
 	}
 
 	private AiMCQuestionsResponse generateMCQuestionsResponse(AiUsageContext usageContext, String input, int number,
 			List<AiBloomLevel> bloomLevels, Integer targetDifficulty, List<String> learningObjectives,
-			String spiId, String modelName) {
+			Locale language, String spiId, String modelName) {
 		AiMCQuestionsResponse response = new AiMCQuestionsResponse();
 		AiSPI spi = aiModule.resolveProvider(spiId);
 		if (spi == null) {
@@ -97,7 +98,7 @@ public class AiMCQuestionServiceImpl implements AiMCQuestionService {
 		long startTime = System.currentTimeMillis();
 		AiLoggingChatModel loggingModel = null;
 		try {
-			Locale locale = textService.detectLocale(input);
+			Locale locale = language != null ? language : textService.detectLocale(input);
 			if (locale == null) {
 				response.setError("Could not detect language of the input text.");
 				return response;
@@ -108,7 +109,7 @@ public class AiMCQuestionServiceImpl implements AiMCQuestionService {
 					aiModule.getMCGeneratorMaxOutputTokens(), timeout);
 			ChatModel chatModel = cachedAiService.chatModel();
 
-			String language = locale.getDisplayLanguage(Locale.ENGLISH);
+			String languageName = locale.getDisplayLanguage(Locale.ENGLISH);
 			String bloomLevelsStr = bloomLevels == null || bloomLevels.isEmpty()
 					? "UNDERSTAND, APPLY"
 					: bloomLevels.stream().map(Enum::name).reduce((a, b) -> a + ", " + b).orElse("UNDERSTAND");
@@ -126,7 +127,7 @@ public class AiMCQuestionServiceImpl implements AiMCQuestionService {
 			loggingModel = AiLoggingChatModel.configureBuilder(builder, chatModel, aiUsageLogDAO, spiId, AiFeature.MCQuestionGenerator.getType(), usageContext);
 			MCQuestionAiService service = builder.build();
 
-			service.generateQuestions(number, 2, 3, language, bloomLevelsStr, targetDifficultyStr, objectives, input)
+			service.generateQuestions(number, 2, 3, languageName, bloomLevelsStr, targetDifficultyStr, objectives, input)
 					.stream()
 					.filter(question -> StringHelper.containsNonWhitespace(question.getQuestion()))
 					.forEach(response::addQuestion);
