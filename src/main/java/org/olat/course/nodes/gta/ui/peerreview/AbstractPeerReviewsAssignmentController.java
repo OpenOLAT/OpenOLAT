@@ -168,7 +168,7 @@ public abstract class AbstractPeerReviewsAssignmentController extends FormBasicC
 		List<String> taskNames = tableModel.getTaskNames();
 		for(String taskName:taskNames) {
 			if(StringHelper.containsNonWhitespace(taskName)) {
-				taskNamesKV.add(SelectionValues.entry(taskName, taskName));
+				taskNamesKV.add(SelectionValues.entry(taskName, StringHelper.escapeHtml(taskName)));
 			}
 		}
 		FlexiTableMultiSelectionFilter taskFilter = new FlexiTableMultiSelectionFilter(translate("filter.taskname"),

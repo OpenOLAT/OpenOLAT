@@ -511,7 +511,7 @@ public class GTACoachedParticipantListController extends GTACoachedListControlle
 			List<Identity> coaches = repositoryService.getMembers(courseEntry, RepositoryEntryRelationType.all, GroupRoles.owner.name(), GroupRoles.coach.name());
 			Collections.sort(coaches, IdentityComporatorFactory.createLastnameFirstnameComporator());
 			for(Identity coach:coaches) {
-				assignedCoachValues.add(SelectionValues.entry(coach.getKey().toString(), userManager.getUserDisplayName(coach)));
+				assignedCoachValues.add(SelectionValues.entry(coach.getKey().toString(), StringHelper.escapeHtml(userManager.getUserDisplayName(coach))));
 			}
 
 			FlexiTableMultiSelectionFilter assignedCoachFilter = new FlexiTableMultiSelectionFilter(translate("filter.coach.assigned"),

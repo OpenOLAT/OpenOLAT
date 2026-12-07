@@ -109,9 +109,9 @@ public class ImportCurriculumsReviewMembershipsController extends AbstractImport
 			if(StringHelper.containsNonWhitespace(curriculumIdentifier)) {
 				StringBuilder sb = new StringBuilder();
 				if(StringHelper.containsNonWhitespace(curriculumRow.getDisplayName())) {
-					sb.append(curriculumRow.getDisplayName());
+					sb.append(StringHelper.escapeHtml(curriculumRow.getDisplayName()));
 				}
-				sb.append(" \u00B7 ").append(curriculumIdentifier);
+				sb.append(" \u00B7 ").append(StringHelper.escapeHtml(curriculumIdentifier));
 				curriculumsKV.add(SelectionValues.entry(curriculumIdentifier, sb.toString()));
 			}
 		}
@@ -127,9 +127,9 @@ public class ImportCurriculumsReviewMembershipsController extends AbstractImport
 				if(StringHelper.containsNonWhitespace(identifier)) {
 					StringBuilder sb = new StringBuilder();
 					if(StringHelper.containsNonWhitespace(implementationRow.getDisplayName())) {
-						sb.append(implementationRow.getDisplayName());
+						sb.append(StringHelper.escapeHtml(implementationRow.getDisplayName()));
 					}
-					sb.append(" \u00B7 ").append(identifier);
+					sb.append(" \u00B7 ").append(StringHelper.escapeHtml(identifier));
 					implementationsKV.add(SelectionValues.entry(identifier, sb.toString()));
 				}
 			}
@@ -141,7 +141,7 @@ public class ImportCurriculumsReviewMembershipsController extends AbstractImport
 		SelectionValues usernamesKV = new SelectionValues();
 		List<String> usernames = tableModel.getUsernames();
 		for(String username:usernames) {
-			usernamesKV.add(SelectionValues.entry(username, username));
+			usernamesKV.add(SelectionValues.entry(username, StringHelper.escapeHtml(username)));
 		}
 
 		filters.add(new FlexiTableMultiSelectionFilter(translate("search.import.usernames"),

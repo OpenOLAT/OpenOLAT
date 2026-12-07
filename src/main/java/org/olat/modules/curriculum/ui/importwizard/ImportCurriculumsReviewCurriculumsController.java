@@ -108,10 +108,10 @@ public class ImportCurriculumsReviewCurriculumsController extends AbstractImport
 		for(Organisation organisation:organisations) {
 			StringBuilder sb = new StringBuilder();
 			if(StringHelper.containsNonWhitespace(organisation.getDisplayName())) {
-				sb.append(organisation.getDisplayName());
+				sb.append(StringHelper.escapeHtml(organisation.getDisplayName()));
 			}
 			if(StringHelper.containsNonWhitespace(organisation.getIdentifier())) {
-				sb.append(" \u00B7 ").append(organisation.getIdentifier());
+				sb.append(" \u00B7 ").append(StringHelper.escapeHtml(organisation.getIdentifier()));
 			}
 			organisationsKV.add(SelectionValues.entry(organisation.getKey().toString(), sb.toString()));
 		}

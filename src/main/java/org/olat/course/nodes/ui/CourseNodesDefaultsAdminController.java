@@ -197,7 +197,7 @@ public class CourseNodesDefaultsAdminController extends FormBasicController {
 
 		SelectionValues functionalGroupsKV = new SelectionValues();
 
-		distinctFunctionalGroups.forEach(t -> functionalGroupsKV.add(SelectionValues.entry(t, t)));
+		distinctFunctionalGroups.forEach(t -> functionalGroupsKV.add(SelectionValues.entry(t, StringHelper.escapeHtml(t))));
 
 		filters.add(new FlexiTableMultiSelectionFilter(translate("course.node.defaults.header.fn.group"),
 				"funcGroup", functionalGroupsKV, true));

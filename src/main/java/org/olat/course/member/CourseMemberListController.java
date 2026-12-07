@@ -151,7 +151,7 @@ public class CourseMemberListController extends AbstractMemberListController imp
 
 		SelectionValues businessGroupKV = new SelectionValues();
 		businessGroups.stream().sorted(Comparator.comparing(BusinessGroupShort::getName))
-				.forEach(bg -> businessGroupKV.add(SelectionValues.entry("" + bg.getKey(), bg.getName())));
+				.forEach(bg -> businessGroupKV.add(SelectionValues.entry("" + bg.getKey(), StringHelper.escapeHtml(bg.getName()))));
 		if (!businessGroupKV.isEmpty()) {
 			filters.add(new FlexiTableMultiSelectionFilter(translate("filter.member.group"),
 					FILTER_BUSINESS_GROUP, businessGroupKV, true));
@@ -159,7 +159,7 @@ public class CourseMemberListController extends AbstractMemberListController imp
 
 		SelectionValues curriculumElementKV = new SelectionValues();
 		curriculumElements.stream().sorted(Comparator.comparing(CurriculumElementShort::getDisplayName))
-				.forEach(ce -> curriculumElementKV.add(SelectionValues.entry("" + ce.getKey(), ce.getDisplayName())));
+				.forEach(ce -> curriculumElementKV.add(SelectionValues.entry("" + ce.getKey(), StringHelper.escapeHtml(ce.getDisplayName()))));
 		if (!curriculumElementKV.isEmpty()) {
 			filters.add(new FlexiTableMultiSelectionFilter(translate("filter.member.cpl.element"),
 					FILTER_CURRICULUM_ELEMENT, curriculumElementKV, true));

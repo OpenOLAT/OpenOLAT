@@ -63,6 +63,7 @@ import org.olat.core.gui.control.generic.wizard.StepsMainRunController;
 import org.olat.core.id.Identity;
 import org.olat.core.id.context.ContextEntry;
 import org.olat.core.id.context.StateEntry;
+import org.olat.core.util.StringHelper;
 import org.olat.core.util.nodes.INode;
 import org.olat.core.util.session.UserSessionManager;
 import org.olat.course.CourseFactory;
@@ -324,7 +325,8 @@ public class AssessmentInspectionOverviewController extends FormBasicController 
 		List<AssessmentInspectionConfiguration> configurations = inspectionService.getInspectionConfigurations(courseEntry);
 		SelectionValues configurationsValues = new SelectionValues();
 		for(AssessmentInspectionConfiguration configuration:configurations) {
-			configurationsValues.add(SelectionValues.entry(configuration.getKey().toString(), configuration.getName()));
+			configurationsValues.add(SelectionValues.entry(configuration.getKey().toString(),
+					StringHelper.escapeHtml(configuration.getName())));
 		}
 		if(!configurationsValues.isEmpty()) {
 			filters.add(new FlexiTableMultiSelectionFilter(translate("filter.configuration"),
@@ -336,7 +338,7 @@ public class AssessmentInspectionOverviewController extends FormBasicController 
 	
 	private void initCourseElementValues(SelectionValues courseNodesValues, CourseNode cNode) {
 		if(cNode instanceof IQTESTCourseNode) {
-			courseNodesValues.add(SelectionValues.entry(cNode.getIdent(), cNode.getShortTitle()));
+			courseNodesValues.add(SelectionValues.entry(cNode.getIdent(), StringHelper.escapeHtml(cNode.getShortTitle())));
 		}
 		
 		int numOfChildren = cNode.getChildCount();

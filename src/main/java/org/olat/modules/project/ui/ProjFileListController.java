@@ -296,7 +296,7 @@ abstract class ProjFileListController extends FormBasicController  implements Ac
 				.map(row -> FileUtils.getFileSuffix(row.getFilename().toLowerCase()))
 				.filter(StringHelper::containsNonWhitespace)
 				.distinct()
-				.forEach(suffix -> suffixValues.add(SelectionValues.entry(suffix, suffix)));
+				.forEach(suffix -> suffixValues.add(SelectionValues.entry(suffix, StringHelper.escapeHtml(suffix))));
 		suffixValues.sort(SelectionValues.VALUE_ASC);
 		if (suffixValues.size() > 0) {
 			filters.add(new FlexiTableMultiSelectionFilter(translate("file.type"), ProjFileFilter.type.name(), suffixValues, true));

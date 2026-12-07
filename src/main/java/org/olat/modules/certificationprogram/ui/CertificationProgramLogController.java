@@ -193,14 +193,14 @@ public class CertificationProgramLogController extends FormBasicController {
 		List<Identity> members = certificationProgramService.searchLogIdentity(certificationProgram);
 		SelectionValues membersPK = new SelectionValues();
 		for(Identity member:members) {
-			membersPK.add(SelectionValues.entry(member.getKey().toString(), userManager.getUserDisplayName(member)));
+			membersPK.add(SelectionValues.entry(member.getKey().toString(), StringHelper.escapeHtml(userManager.getUserDisplayName(member))));
 		}
 		filters.add(new FlexiTableMultiSelectionFilter(translate("activity.log.filter.member"), FILTER_MEMBER, membersPK, true));
 		
 		List<Identity> users = certificationProgramService.searchLogDoer(certificationProgram);
 		SelectionValues usersPK = new SelectionValues();
 		for(Identity user:users) {
-			usersPK.add(SelectionValues.entry(user.getKey().toString(), userManager.getUserDisplayName(user)));
+			usersPK.add(SelectionValues.entry(user.getKey().toString(), StringHelper.escapeHtml(userManager.getUserDisplayName(user))));
 		}
 		filters.add(new FlexiTableMultiSelectionFilter(translate("activity.log.filter.user"), FILTER_USER, usersPK, true));
 		

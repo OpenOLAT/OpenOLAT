@@ -295,7 +295,7 @@ public class ReportTemplatesController extends FormBasicController {
 		SelectionValues categoryKV = new SelectionValues();
 		tableModel.getObjects().stream().map(ReportTemplatesRow::getCategory)
 				.filter(StringHelper::containsNonWhitespace).distinct()
-				.forEach(category -> categoryKV.add(SelectionValues.entry(category, category)));
+				.forEach(category -> categoryKV.add(SelectionValues.entry(category, StringHelper.escapeHtml(category))));
 		categoryKV.sort(SelectionValues.VALUE_ASC);
 		if (!categoryKV.isEmpty()) {
 			filters.add(new FlexiTableMultiSelectionFilter(translate("filter.category"), FILTER_CATEGORY, 
