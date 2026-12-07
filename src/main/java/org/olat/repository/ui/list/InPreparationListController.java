@@ -27,7 +27,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.olat.core.commons.persistence.SortKey;
 import org.olat.core.commons.services.mark.Mark;
 import org.olat.core.commons.services.mark.MarkManager;
 import org.olat.core.commons.services.vfs.model.VFSThumbnailInfos;
@@ -40,8 +39,6 @@ import org.olat.core.gui.components.form.flexible.FormItemContainer;
 import org.olat.core.gui.components.form.flexible.elements.FlexiTableElement;
 import org.olat.core.gui.components.form.flexible.elements.FlexiTableExtendedFilter;
 import org.olat.core.gui.components.form.flexible.elements.FlexiTableFilterValue;
-import org.olat.core.gui.components.form.flexible.elements.FlexiTableSort;
-import org.olat.core.gui.components.form.flexible.elements.FlexiTableSortOptions;
 import org.olat.core.gui.components.form.flexible.elements.FormLink;
 import org.olat.core.gui.components.form.flexible.impl.FormBasicController;
 import org.olat.core.gui.components.form.flexible.impl.FormEvent;
@@ -225,7 +222,6 @@ public class InPreparationListController extends FormBasicController implements 
 		
 		initFilterPresets();
 		initFilters();
-		initSorters(tableEl);
 		
 		tableEl.setAndLoadPersistedPreferences(ureq, "re-list-in-preparation-v1");
 	}
@@ -266,16 +262,6 @@ public class InPreparationListController extends FormBasicController implements 
 				FilterButton.EDUCATIONALTYPE.name(), educationalTypeKV, true));
 		
 		tableEl.setFilters(true, filters, true, false);
-	}
-	
-	private void initSorters(FlexiTableElement tableElement) {
-		List<FlexiTableSort> sorters = new ArrayList<>(14);
-		sorters.add(new FlexiTableSort(translate("orderby.title"), InPreparationCols.displayName.name()));
-		sorters.add(new FlexiTableSort(translate("orderby.lifecycle"), InPreparationCols.lifecycleStart.name()));
-
-		FlexiTableSortOptions options = new FlexiTableSortOptions(sorters);
-		options.setDefaultOrderBy(new SortKey(InPreparationCols.displayName.name(), true));
-		tableElement.setSortSettings(options);
 	}
 	
 	protected void reloadRows() {
