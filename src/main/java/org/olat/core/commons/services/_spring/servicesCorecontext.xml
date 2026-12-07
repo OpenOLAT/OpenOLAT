@@ -178,6 +178,7 @@
 	<bean id="cspCleanupJob" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
 		<property name="jobDetail">
 				<bean class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+					<property name="name" value="cspCleanupJobDetail" />
 					<property name="jobClass" value="org.olat.core.commons.services.csp.manager.CSPLogCleanup" />
 				</bean>
 			</property>
