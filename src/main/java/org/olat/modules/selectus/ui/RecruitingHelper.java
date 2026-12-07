@@ -271,11 +271,11 @@ public class RecruitingHelper {
 			sb.append(" o_tag_admin");
 		}
 		sb.append("'");
-		if(!StringHelper.containsNonWhitespace(color)) {
+		if(!StringHelper.containsNonWhitespace(color) || !StringHelper.isCssColor(color)) {
 			color = "#5bc0de";
 		}
 		sb.append(" style='background-color: ").append(color).append("'>")
-		      .append(name).append("</span> ");
+		      .append(StringHelper.escapeHtml(name)).append("</span> ");
 		return sb.toString();
 	}
 	
