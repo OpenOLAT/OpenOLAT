@@ -472,7 +472,11 @@ public class ExportsListController extends FormBasicController implements FlexiT
 		List<ExportRow> rows = tableModel.getObjects();
 		for(ExportRow row:rows) {
 			if(all.booleanValue() || getIdentity().equals(row.getExport().getCreator())) {
-				exportManager.deleteExport(row.getExport());
+				if(row.getMetadata() != null) {
+					exportManager.deleteExportMetadata(row.getMetadata());
+				} else if(row.getExport() != null) {
+					exportManager.deleteExport(row.getExport());
+				}
 			}
 		}
 		dbInstance.commitAndCloseSession();
