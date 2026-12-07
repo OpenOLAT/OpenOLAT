@@ -168,6 +168,7 @@ public class ConfigReportService {
 				modules.add(new ExportedModule(toModuleId(entry.getKey()), target, List.copyOf(fields)));
 			}
 		}
+		modules.sort(Comparator.comparing(ExportedModule::id));
 		return List.copyOf(modules);
 	}
 	

@@ -62,6 +62,7 @@ public class ConfigReportServiceTest extends OlatTestCase {
 		
 		assertThat(modules).extracting(ModuleReport::module)
 				.contains("bigbluebutton")
+				.isSorted()
 				.doesNotHaveDuplicates()
 				.doesNotContain("metrics");
 		assertThat(modules).extracting(ModuleReport::className)
