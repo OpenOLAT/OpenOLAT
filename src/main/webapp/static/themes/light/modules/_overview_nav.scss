@@ -42,10 +42,6 @@
 			list-style: none;
 		}
 	
-		.o_overview_nav_item > a {
-			font-weight: bold;
-		}
-	
 		&.o_expanded {
 			.o_overview_nav_group {
 				flex: 1 1 0;
@@ -80,6 +76,7 @@
 			
 				> a {
 					display: block;
+					font-weight: bold;
 				
 					> i.o_icon {
 						position: absolute;
