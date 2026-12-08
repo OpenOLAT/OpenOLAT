@@ -508,9 +508,11 @@ public class LectureListDetailsController extends FormBasicController {
 			doOpenOnlineMeeting(ureq);
 		} else if(source instanceof FormLink link) {
 			String cmd = link.getCmd();
-			if("detailstool".equals(cmd) && link.getUserObject() instanceof LectureBlockParticipantGroupRow groupRow) {
+			if("detailstool".equals(cmd) && link.getUserObject() instanceof LectureBlockParticipantGroupRow groupRow
+					&& isOwnGroupRow(groupRow)) {
 				doOpenTools(ureq, groupRow, link);
-			} else if("open".equals(cmd) && link.getUserObject() instanceof LectureBlockParticipantGroupRow groupRow) {
+			} else if("open".equals(cmd) && link.getUserObject() instanceof LectureBlockParticipantGroupRow groupRow
+					&& isOwnGroupRow(groupRow)) {
 				doOpen(ureq, groupRow);
 			} else if("openDetails".equals(cmd) && roomCardLinks.contains(link) && link.getUserObject() instanceof Room room) {
 				doOpenDetails(ureq, room);
@@ -519,6 +521,10 @@ public class LectureListDetailsController extends FormBasicController {
 		super.formInnerEvent(ureq, source, event);
 	}
 
+	private boolean isOwnGroupRow(LectureBlockParticipantGroupRow groupRow) {
+		return tableModel != null && tableModel.getObjects().contains(groupRow);
+	}
+	
 	private void doOpenDetails(UserRequest ureq, Room room) {
 		removeAsListenerAndDispose(roomDetailViewCtrl);
 		removeAsListenerAndDispose(lightboxCtrl);
