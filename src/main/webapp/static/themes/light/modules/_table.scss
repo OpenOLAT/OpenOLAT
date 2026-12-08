@@ -798,6 +798,21 @@ $_o-table-scroll-cells: "> :where(.o_scrollable) > :where(table) > * > :where(tr
 			@include o-add-icon('arrow-down-short-wide', true, false);
 		}
 	}
+	
+	button.o_orderby {
+		color: var(--o-table-header);
+		white-space: nowrap;
+		background: none;
+		border: 0;
+		padding: 0;
+		font-weight: inherit;
+		text-align: inherit;
+		
+		.o_icon {
+			color: var(--o-primary-text);
+			margin-left: 5px;
+		}
+	}
 
 	.o_row_selected {
 		background: var(--o-table-row-selected-bg) !important;	

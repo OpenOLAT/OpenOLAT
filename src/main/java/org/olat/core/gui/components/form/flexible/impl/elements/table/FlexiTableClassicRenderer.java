@@ -230,33 +230,23 @@ public class FlexiTableClassicRenderer extends AbstractFlexiTableRenderer {
 			}
 
 			Form theForm = ftE.getRootForm();
-			if(asc == null) {
-				sb.append("<a class='o_orderby' href=\"javascript:;\" onclick=\"")
-				  .append(FormJSHelper.getXHRFnCallFor(theForm, ftC.getFormDispatchId(), 1, false, true, true,
-						  new NameValuePair("sort", sortKey), new NameValuePair("asc", "asc")))
-				  .append("\"")
-				  .append(" role=\"button\"")
-				  .append(FormJSHelper.triggerClickOnKeyDown(true))
-				  .append(" draggable=\"false\">");
-			} else if(asc.booleanValue()) {
-				sb.append("<a class='o_orderby o_orderby_asc' href=\"javascript:;\" onclick=\"")
-				  .append(FormJSHelper.getXHRFnCallFor(theForm, ftC.getFormDispatchId(), 1, false, true, true,
-						  new NameValuePair("sort", sortKey), new NameValuePair("asc", "desc")))
-				  .append("\"")
-				  .append(" role=\"button\"")
-				  .append(FormJSHelper.triggerClickOnKeyDown(true))
-				  .append(" draggable=\"false\">");
-			} else {
-				sb.append("<a class='o_orderby o_orderby_desc' href=\"javascript:;\" onclick=\"")
-				  .append(FormJSHelper.getXHRFnCallFor(theForm, ftC.getFormDispatchId(), 1, false, true, true,
-						  new NameValuePair("sort", sortKey), new NameValuePair("asc", "asc")))
-				  .append("\"")
-				  .append(" role=\"button\"")
-				  .append(FormJSHelper.triggerClickOnKeyDown(true))
-				  .append(" draggable=\"false\">");
+			String dispatchId = ftC.getFormDispatchId();
+			boolean sortedAsc = asc != null && asc.booleanValue();
+			sb.append("<button type='button' id='").append(dispatchId).append("_ob_").append(fcm.getColumnIndex())
+			  .append("' class='o_orderby'");
+			if(asc != null) {
+				String headerLabel = StringHelper.containsNonWhitespace(fcm.getHeaderLabel()) ? fcm.getHeaderLabel() : translator.translate(fcm.getHeaderKey());
+				sb.append(" aria-label=\"").appendHtmlAttributeEscaped(headerLabel + ", " + translator.translate(sortedAsc ? "sort.asc" : "sort.desc")).append("\"");
 			}
+			sb.append(" onclick=\"")
+			  .append(FormJSHelper.getXHRFnCallFor(theForm, dispatchId, 1, false, true, true,
+					  new NameValuePair("sort", sortKey), new NameValuePair("asc", sortedAsc ? "desc" : "asc")))
+			  .append("\">");
 			renderHeaderText(fcm, translator, sb);
-			sb.append("</a>");
+			if(asc != null) {
+				sb.append("<i class='o_icon ").append(sortedAsc ? "o_icon_sort_order_asc" : "o_icon_sort_order_desc").append("' aria-hidden='true'> </i>");
+			}
+			sb.append("</button>");
 		}
 		sb.append("</th>");
 	}
@@ -285,7 +275,7 @@ public class FlexiTableClassicRenderer extends AbstractFlexiTableRenderer {
 			}
 			
 			sb.append(" aria-hidden='true'> </i>");
-			sb.append("<span class='sr-only'>").append(title).append("</span>");
+			sb.append("<span class='sr-only'>").appendHtmlEscaped(title).append("</span>");
 		} else if(StringHelper.containsNonWhitespace(fcm.getHeaderLabel())) {
 			sb.appendHtmlEscaped(fcm.getHeaderLabel());
 		} else {
