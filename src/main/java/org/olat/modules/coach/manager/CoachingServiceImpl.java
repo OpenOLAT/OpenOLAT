@@ -130,8 +130,9 @@ public class CoachingServiceImpl implements CoachingService {
 	@Override
 	public CoachingSecurity isCoach(Identity identity, Roles roles) {
 		boolean coach = coachingDao.isMember(identity, GroupRoles.coach, RepositoryEntryStatusEnum.coachPublishedToClosed());
-		boolean groupCoach = coachingDao.isBusinessGroupMember(identity, GroupRoles.coach, RepositoryEntryStatusEnum.coachPublishedToClosed());
+		boolean groupCoach = coach && coachingDao.isBusinessGroupMember(identity, GroupRoles.coach, RepositoryEntryStatusEnum.coachPublishedToClosed());
 		boolean owner = coachingDao.isMember(identity, GroupRoles.owner, RepositoryEntryStatusEnum.preparationToClosed());
+		boolean ownerGroup = owner && coachingDao.isCourseOwnerWithGroups(identity, RepositoryEntryStatusEnum.preparationToClosed());
 		boolean teacher = lectureModule.isEnabled() && coachingDao.isTeacher(identity);
 		boolean masterCoach =  curriculumModule.isEnabled() && coachingDao.isMasterCoach(identity);
 		boolean isUserRelationSource = identityToIdentityRelationDao.hasRelationsAsSource(identity);
@@ -145,7 +146,7 @@ public class CoachingServiceImpl implements CoachingService {
 						roles.getOrganisationsWithRoles(OrganisationRoles.linemanager, OrganisationRoles.educationmanager),
 						List.of(OrganisationRoles.linemanager, OrganisationRoles.educationmanager))
 				: List.of();
-		return new CoachingSecurity(masterCoach, owner, coach, groupCoach, teacher, isUserRelationSource, userToUsersRights,
+		return new CoachingSecurity(masterCoach, owner, ownerGroup, coach, groupCoach, teacher, isUserRelationSource, userToUsersRights,
 				lineManager, educationManager, lineEducationManagerRights);
 	}
 
@@ -167,6 +168,11 @@ public class CoachingServiceImpl implements CoachingService {
 		return coachingDao.isParticipantCoachedBy(coach, roles, participant);
 	}
 	
+	@Override
+	public boolean isCourseOwnerOf(IdentityRef owner, BusinessGroup businessGroup) {
+		return coachingDao.isCourseOwnerOfBusinessGroup(owner, businessGroup);
+	}
+
 	@Override
 	public List<RepositoryEntry> getStudentsCourses(Identity coach, Identity student, boolean fetch) {
 		return coachingDao.getStudentsCourses(coach, student, fetch);

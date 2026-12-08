@@ -369,7 +369,9 @@ public class GroupController extends FormBasicController implements Activateable
 		List<ContextEntry> ces = new ArrayList<>(4);
 		OLATResourceable ores = OresHelper.createOLATResourceableInstance("BusinessGroup", entry.getGroupKey());
 		ces.add(BusinessControlFactory.getInstance().createContextEntry(ores));
-
+		if(coachingService.isCourseOwnerOf(getIdentity(), group)) {
+			ureq.getUserSession().putEntry("wild_card_" + group.getKey(), Boolean.TRUE);
+		}
 		BusinessControl bc = BusinessControlFactory.getInstance().createFromContextEntries(ces);
 		WindowControl bwControl = BusinessControlFactory.getInstance().createBusinessWindowControl(bc, getWindowControl());
 		NewControllerFactory.getInstance().launch(ureq, bwControl);

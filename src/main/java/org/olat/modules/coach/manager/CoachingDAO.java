@@ -52,6 +52,7 @@ import org.olat.core.util.StringHelper;
 import org.olat.course.assessment.UserEfficiencyStatement;
 import org.olat.course.assessment.handler.AssessmentConfig.Mode;
 import org.olat.course.assessment.manager.UserCourseInformationsManager;
+import org.olat.group.BusinessGroupRef;
 import org.olat.modules.coach.CoachingRoles;
 import org.olat.modules.coach.model.CompletionStats;
 import org.olat.modules.coach.model.CourseStatEntry;
@@ -132,7 +133,6 @@ public class CoachingDAO {
 	public boolean isBusinessGroupMember(IdentityRef identity, GroupRoles role, RepositoryEntryStatusEnum[] status) {
 		String sb = """
 				select v.key from repositoryentry v
-				inner join v.olatResource as res
 				inner join v.groups as relGroup
 				inner join relGroup.group as baseGroup
 				inner join baseGroup.members as membership
@@ -148,6 +148,53 @@ public class CoachingDAO {
 				.setParameter("identityKey", identity.getKey())
 				.setParameter("status", statusList)
 				.setParameter("role", role.name())
+				.setFirstResult(0)
+				.setMaxResults(1)
+				.getResultList();
+		return !firstKey.isEmpty();
+	}
+	
+	public boolean isCourseOwnerWithGroups(IdentityRef identity, RepositoryEntryStatusEnum[] status) {
+		String sb = """
+				select v.key from repositoryentry v
+				inner join v.groups as ownerRelGroup
+				inner join ownerRelGroup.group as ownerGroup
+				inner join ownerGroup.members as ownerMembership
+				inner join v.groups as businessRelGroup
+				inner join businessgroup as bgGroup on (businessRelGroup.group.key=bgGroup.baseGroup.key)
+				where v.status in :status and ownerMembership.identity.key=:identityKey and ownerMembership.role=:role""";
+		
+		List<String> statusList = List.of(status).stream()
+				.map(RepositoryEntryStatusEnum::name)
+				.toList();
+		List<Long> firstKey = dbInstance.getCurrentEntityManager()
+				.createQuery(sb.toString(), Long.class)
+				.setFlushMode(FlushModeType.COMMIT)
+				.setParameter("identityKey", identity.getKey())
+				.setParameter("status", statusList)
+				.setParameter("role", GroupRoles.owner.name())
+				.setFirstResult(0)
+				.setMaxResults(1)
+				.getResultList();
+		return !firstKey.isEmpty();
+	}
+	
+	public boolean isCourseOwnerOfBusinessGroup(IdentityRef identity, BusinessGroupRef businessGroup) {
+		String sb = """
+				select v.key from repositoryentry v
+				inner join v.groups as ownerRelGroup
+				inner join ownerRelGroup.group as ownerGroup
+				inner join ownerGroup.members as ownerMembership
+				inner join v.groups as businessRelGroup
+				inner join businessgroup as bgGroup on (businessRelGroup.group.key=bgGroup.baseGroup.key)
+				where bgGroup.key=:businessGroupKey and ownerMembership.identity.key=:identityKey and ownerMembership.role=:role""";
+
+		List<Long> firstKey = dbInstance.getCurrentEntityManager()
+				.createQuery(sb.toString(), Long.class)
+				.setFlushMode(FlushModeType.COMMIT)
+				.setParameter("identityKey", identity.getKey())
+				.setParameter("role", GroupRoles.owner.name())
+				.setParameter("businessGroupKey", businessGroup.getKey())
 				.setFirstResult(0)
 				.setMaxResults(1)
 				.getResultList();
@@ -355,7 +402,7 @@ public class CoachingDAO {
 		  .append("  inner join o_re_to_group owngroup on (owngroup.fk_entry_id = sg_re.repositoryentry_id) ")
 		  .append("  inner join o_bs_group_member sg_owner on (sg_owner.fk_group_id=owngroup.fk_group_id and sg_owner.g_role ")
 		     .in(GroupRoles.owner).append(")")
-		  .append("  where togroup.r_defgroup=").appendFalse().append(" and sg_owner.fk_identity_id=:coachKey and sg_re.status ").in(RepositoryEntryStatusEnum.coachPublishedToClosed())
+		  .append("  where togroup.r_defgroup=").appendFalse().append(" and sg_owner.fk_identity_id=:coachKey and sg_re.status ").in(RepositoryEntryStatusEnum.preparationToClosed())
 		  .append(" ) ");
 
 		List<?> rawList = dbInstance.getCurrentEntityManager()
@@ -424,7 +471,7 @@ public class CoachingDAO {
 		  .append(" inner join o_bs_group_member sg_owner on (sg_owner.fk_group_id=owngroup.fk_group_id and sg_owner.g_role = 'owner')")
 		  .append(" inner join o_re_to_group togroup on (togroup.r_defgroup=").appendFalse().append(" and togroup.fk_entry_id = sg_re.repositoryentry_id) ")
 		  .append(" inner join o_bs_group_member sg_participant on (sg_participant.fk_group_id=togroup.fk_group_id and sg_participant.g_role='participant') ")
-		  .append(" where sg_owner.fk_identity_id=:coachKey and sg_re.status ").in(RepositoryEntryStatusEnum.coachPublishedToClosed())
+		  .append(" where sg_owner.fk_identity_id=:coachKey and sg_re.status ").in(RepositoryEntryStatusEnum.preparationToClosed())
 		  .append(" group by togroup.fk_group_id, togroup.fk_entry_id ");
 		
 		List<?> entryKeysRaw = dbInstance.getCurrentEntityManager()

@@ -171,7 +171,7 @@ public class CoachMainRootController extends BasicController implements Activate
 		implementationsButton = OverviewNavigationFactory.createLink("implementations.menu.title", "implementations.menu.title", getTranslator(), this, "o_icon_curriculum", "o_sel_coaching_implementations",
 				canViewImplementations());
 		businessGroupsButton = OverviewNavigationFactory.createLink("groups.menu.title", "groups.menu.title", getTranslator(), this, "o_icon_group", "o_sel_coaching_groups",
-				coachingSec.groupCoach());
+				coachingSec.groupCoach() || coachingSec.groupOwner());
 		lecturesButton = OverviewNavigationFactory.createLink("lectures.menu.title", "lectures.menu.title", getTranslator(), this, "o_icon_calendar_day", "o_sel_coaching_lectures",
 				lectureModule.isEnabled() && (coachingSec.isTeacher() || coachingSec.isMasterCoach()));
 		ordersButton = OverviewNavigationFactory.createLink("orders.menu.title", "orders.menu.title", getTranslator(), this, "o_icon_assessment_tool", "o_sel_coaching_orders",

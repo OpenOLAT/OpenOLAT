@@ -71,6 +71,8 @@ public interface CoachingService {
 	 */
 	public boolean isParticipantCoachedBy(IdentityRef coach, IdentityRef participant);
 	
+	public boolean isCourseOwnerOf(IdentityRef owner, BusinessGroup businessGroup);
+	
 	
 	/**
 	 * @param coach The coach or owner

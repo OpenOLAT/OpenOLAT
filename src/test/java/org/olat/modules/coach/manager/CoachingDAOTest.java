@@ -1581,6 +1581,63 @@ public class CoachingDAOTest extends OlatTestCase {
 	}
 	
 	@Test
+	public void isCourseOwnerWithBusinessGroup() {
+		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("course-owner");
+		RepositoryEntry re = JunitTestHelper.createAndPersistRepositoryEntry();
+		repositoryService.addRole(owner, re, GroupRoles.owner.name());
+		dbInstance.commitAndCloseSession();
+		
+		// Check if course owner with coach
+		boolean noBusinessGroup = coachingDAO.isCourseOwnerWithGroups(owner, RepositoryEntryStatusEnum.coachPublishedToClosed());
+		Assert.assertFalse(noBusinessGroup);
+
+		//coach in a group of the course
+		Identity groupCoach = JunitTestHelper.createAndPersistIdentityAsRndUser("Coach-not-owner-1", defaultUnitTestOrganisation, null);
+		BusinessGroup group = businessGroupService.createBusinessGroup(groupCoach, "Coaching-grp-12", "tg", BusinessGroup.BUSINESS_TYPE,
+				null, null, false, false, re);
+		dbInstance.commitAndCloseSession();
+		Assert.assertNotNull(group);
+		
+		// One business group attached to the course
+		boolean oneBusinessGroup = coachingDAO.isCourseOwnerWithGroups(owner, RepositoryEntryStatusEnum.coachPublishedToClosed());
+		Assert.assertTrue(oneBusinessGroup);
+	}
+	
+	@Test
+	public void isCourseOwnerOfBusinessGroup() {
+		Identity owner = JunitTestHelper.createAndPersistIdentityAsRndUser("course-owner");
+		RepositoryEntry re = JunitTestHelper.createAndPersistRepositoryEntry();
+		repositoryService.addRole(owner, re, GroupRoles.owner.name());
+		dbInstance.commitAndCloseSession();
+		
+		//coach in a group of the course
+		Identity groupCoach = JunitTestHelper.createAndPersistIdentityAsRndUser("Coach-not-owner-14", defaultUnitTestOrganisation, null);
+		BusinessGroup group = businessGroupService.createBusinessGroup(groupCoach, "Coaching-grp-14", "tg", BusinessGroup.BUSINESS_TYPE,
+				null, null, false, false, re);
+		dbInstance.commitAndCloseSession();
+		Assert.assertNotNull(group);
+		
+		// Check if course owner with coach
+		boolean indirectlyOnwedBusinessGroup = coachingDAO.isCourseOwnerOfBusinessGroup(owner, group);
+		Assert.assertTrue(indirectlyOnwedBusinessGroup);
+	}
+	
+	@Test
+	public void isCourseNotOwnerOfBusinessGroup() {
+		Identity notOwner = JunitTestHelper.createAndPersistIdentityAsRndUser("not-course-owner");
+
+		//coach in a group of the course
+		BusinessGroup group = businessGroupService.createBusinessGroup(notOwner, "Coaching-grp-15", "tg", BusinessGroup.BUSINESS_TYPE,
+				null, null, false, false, null);
+		dbInstance.commitAndCloseSession();
+		Assert.assertNotNull(group);
+		
+		// Check if course owner with coach
+		boolean indirectlyOnwedBusinessGroup = coachingDAO.isCourseOwnerOfBusinessGroup(notOwner, group);
+		Assert.assertFalse(indirectlyOnwedBusinessGroup);
+	}
+	
+	@Test
 	public void isCoachNotPermitted() {
 		URL courseUrl = CoachingLargeTest.class.getResource("CoachingCourse.zip");
 		RepositoryEntry re = JunitTestHelper.deployCourse(null, "Coaching course",
