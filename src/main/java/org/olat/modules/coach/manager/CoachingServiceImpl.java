@@ -41,6 +41,7 @@ import org.olat.basesecurity.OrganisationModule;
 import org.olat.basesecurity.OrganisationRoles;
 import org.olat.basesecurity.RelationRole;
 import org.olat.basesecurity.manager.IdentityToIdentityRelationDAO;
+import org.olat.basesecurity.manager.OrganisationRoleRightDAO;
 import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.modules.bc.FolderConfig;
 import org.olat.core.commons.services.mark.Mark;
@@ -116,6 +117,8 @@ public class CoachingServiceImpl implements CoachingService {
 	@Autowired
 	private BusinessGroupService businessGroupService;
 	@Autowired
+	private OrganisationRoleRightDAO organisationRoleRightDao;
+	@Autowired
 	private EfficiencyStatementManager efficiencyStatementManager;
 	@Autowired
 	private IdentityToIdentityRelationDAO identityToIdentityRelationDao;
@@ -137,7 +140,13 @@ public class CoachingServiceImpl implements CoachingService {
 				: List.of();
 		boolean lineManager = organisationModule.isEnabled() && roles.isLineManager();
 		boolean educationManager = organisationModule.isEnabled() && roles.isEducationManager();
-		return new CoachingSecurity(masterCoach, owner, coach, groupCoach, teacher, isUserRelationSource, userToUsersRights, lineManager, educationManager);
+		List<String> lineEducationManagerRights = lineManager || educationManager
+				? organisationRoleRightDao.getRights(identity,
+						roles.getOrganisationsWithRoles(OrganisationRoles.linemanager, OrganisationRoles.educationmanager),
+						List.of(OrganisationRoles.linemanager, OrganisationRoles.educationmanager))
+				: List.of();
+		return new CoachingSecurity(masterCoach, owner, coach, groupCoach, teacher, isUserRelationSource, userToUsersRights,
+				lineManager, educationManager, lineEducationManagerRights);
 	}
 
 	@Override

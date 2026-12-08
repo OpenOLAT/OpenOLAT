@@ -31,7 +31,8 @@ import org.olat.modules.coach.CoachingRoles;
  *
  */
 public record CoachingSecurity(boolean masterCoach, boolean owner, boolean coach, boolean groupCoach, boolean teacher,
-		boolean userRelationSource, List<String> userToUserRights, boolean lineManager, boolean educationManager) {
+		boolean userRelationSource, List<String> userToUserRights, boolean lineManager, boolean educationManager,
+		List<String> lineEducationManagerRights) {
 
 	public boolean isMasterCoach() {
 		return masterCoach;

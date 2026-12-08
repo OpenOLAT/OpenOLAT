@@ -23,13 +23,16 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.assertj.core.api.Assertions;
 import org.junit.Assert;
 import org.junit.Test;
 import org.olat.basesecurity.OrganisationRoles;
 import org.olat.basesecurity.OrganisationService;
 import org.olat.basesecurity.RightProvider;
 import org.olat.core.commons.persistence.DB;
+import org.olat.core.id.Identity;
 import org.olat.core.id.Organisation;
+import org.olat.modules.coach.security.PendingCourseBookingsRightProvider;
 import org.olat.test.JunitTestHelper;
 import org.olat.test.OlatTestCase;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +49,15 @@ public class OrganisationRoleRightDAOTest extends OlatTestCase {
     private DB dbInstance;
     @Autowired
     private OrganisationService organisationService;
+    @Autowired
+    private OrganisationRoleRightDAO organisationRoleRightDao;
+    @Autowired
+    private PendingCourseBookingsRightProvider pendingCourseBookingsRightProvider;
+    
+    @Test
+    public void assertPendingCourseBookingsRightProviderExists() {
+    	Assert.assertNotNull(pendingCourseBookingsRightProvider);
+    }
 
     @Test
     public void loadNotDefinedRights() {
@@ -103,6 +115,55 @@ public class OrganisationRoleRightDAOTest extends OlatTestCase {
         Assert.assertNotNull(rightsFromChild);
         Assert.assertEquals(allRights.size(), rightsFromChild.size());
     }
+    
+    @Test
+    public void getRightsFromRootForManager() {
+    	Organisation root = organisationService.createOrganisation("Org-role-rights 6", "Org-role-rights 6", null, null, null, JunitTestHelper.getDefaultActor());
+    	Organisation child = organisationService.createOrganisation("Org-role-rights 6.1", "Org-role-rights 6.1", null, root, null, JunitTestHelper.getDefaultActor());
+    	dbInstance.commitAndCloseSession();
+
+    	List<String> selectedRights = List.of(PendingCourseBookingsRightProvider.RELATION_RIGHT);
+    	organisationService.setGrantedOrganisationRights(root, OrganisationRoles.educationmanager, selectedRights);
+
+    	Identity educationManager = JunitTestHelper.createAndPersistIdentityAsRndUser("education-manager-1", child, JunitTestHelper.PWD);
+    	organisationService.addMember(child, educationManager, OrganisationRoles.educationmanager, educationManager);
+    	dbInstance.commitAndCloseSession();
+
+    	List<String> rightsFromChild = organisationRoleRightDao.getRights(educationManager, List.of(child), List.of(OrganisationRoles.educationmanager));
+    	Assertions.assertThat(rightsFromChild)
+    		.isNotNull()
+    		.containsExactly(PendingCourseBookingsRightProvider.RELATION_RIGHT);
+        
+        List<String> notRightsFromChild = organisationRoleRightDao.getRights(educationManager, List.of(child), List.of(OrganisationRoles.linemanager));
+        Assertions.assertThat(notRightsFromChild)
+    		.isNotNull()
+    		.isEmpty();
+    }
+    
+    @Test
+    public void getRightsFromChildForManager() {
+    	Organisation root = organisationService.createOrganisation("Org-role-rights 7", "Org-role-rights 7", null, null, null, JunitTestHelper.getDefaultActor());
+    	Organisation child = organisationService.createOrganisation("Org-role-rights 7.1", "Org-role-rights 7.1", null, root, null, JunitTestHelper.getDefaultActor());
+    	dbInstance.commitAndCloseSession();
+
+    	List<String> selectedRights = List.of(PendingCourseBookingsRightProvider.RELATION_RIGHT);
+    	organisationService.setGrantedOrganisationRights(root, OrganisationRoles.linemanager, selectedRights);
+
+    	Identity lineManager = JunitTestHelper.createAndPersistIdentityAsRndUser("line-manager-1", child, JunitTestHelper.PWD);
+    	organisationService.addMember(child, lineManager, OrganisationRoles.linemanager, lineManager);
+    	dbInstance.commitAndCloseSession();
+
+    	List<String> rightsFromChild = organisationRoleRightDao.getRights(lineManager, List.of(child), List.of(OrganisationRoles.linemanager));
+    	Assertions.assertThat(rightsFromChild)
+    		.isNotNull()
+    		.containsExactly(PendingCourseBookingsRightProvider.RELATION_RIGHT);
+        
+        List<String> notRightsFromChild = organisationRoleRightDao.getRights(lineManager, List.of(child), List.of(OrganisationRoles.educationmanager));
+        Assertions.assertThat(notRightsFromChild)
+    		.isNotNull()
+    		.isEmpty();
+    }
+    
 
     @Test
     public void moveOrganisation() {

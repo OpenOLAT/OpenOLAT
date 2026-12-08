@@ -29,7 +29,6 @@ import org.olat.basesecurity.OrganisationRoleRight;
 import org.olat.basesecurity.OrganisationRoles;
 import org.olat.basesecurity.model.OrganisationRoleRightImpl;
 import org.olat.core.commons.persistence.DB;
-import org.olat.core.commons.persistence.QueryBuilder;
 import org.olat.core.id.Organisation;
 import org.olat.core.id.OrganisationRef;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -77,7 +76,6 @@ public class OrganisationRoleRightDAO {
                 .setParameter("organisationRole", role)
                 .getResultList();
     }
-    
 
     public Collection<OrganisationRoleRight> getOrganisationRoleRights(OrganisationRoles orgRole) {
 		String sb = "select roleRight from organisationroleright as roleRight where roleRight.role = :orgRole";
@@ -86,22 +84,37 @@ public class OrganisationRoleRightDAO {
                 .setParameter("orgRole", orgRole)
                 .getResultList();
     }
-	
-	public boolean hasRoleRight(IdentityRef identity, String roleRight) {
-		QueryBuilder sb = new QueryBuilder();
-		sb.append("select count(gm)");
-		sb.append(" from bgroupmember gm");
-		sb.append(" inner join organisationroleright or2r on or2r.role = gm.role");
-		sb.where().append("gm.identity.key =: identityKey");
-		sb.and().append("or2r.right = :roleRight");
-		
-		Long count = dbInstance.getCurrentEntityManager()
-				.createQuery(sb.toString(), Long.class)
-				.setParameter("roleRight", roleRight)
-				.setParameter("identityKey", identity.getKey()).getSingleResult();
-		
-		return count > 0;
-	}
+    
+    public List<String> getRights(IdentityRef identity, List<OrganisationRef> organisations, List<OrganisationRoles> roles) {
+    	String query = """
+    			select rootOrgR2r.right from bgroupmember membership
+    			inner join organisation mOrg on mOrg.group.key = membership.group.key
+    			inner join organisation rootOrg on mOrg.root.key = rootOrg.key
+    			inner join organisationroleright rootOrgR2r on (rootOrgR2r.organisation.key = rootOrg.key and rootOrgR2r.role = membership.role)
+    			where membership.identity.key=:identityKey and membership.role in (:managerRoles)
+    			and mOrg.key in (:organisationKeys)
+    			union
+    			select orgR2r.right from bgroupmember rootMembership
+    			inner join organisation org on org.group.key = rootMembership.group.key
+    			inner join organisationroleright orgR2r on (orgR2r.organisation.key = org.key and orgR2r.role = rootMembership.role)
+    			where rootMembership.identity.key=:identityKey and rootMembership.role in (:managerRoles)
+    			and org.key in (:organisationKeys)
+    			""";
+    	
+    	List<String> rolesList = roles.stream()
+    			.map(OrganisationRoles::name)
+    			.toList();
+    	List<Long> organisationsKeys = organisations.stream()
+    			.map(OrganisationRef::getKey)
+    			.toList();
+    	
+    	return dbInstance.getCurrentEntityManager()
+				.createQuery(query, String.class)
+				.setParameter("managerRoles", rolesList)
+				.setParameter("identityKey", identity.getKey())
+				.setParameter("organisationKeys", organisationsKeys)
+				.getResultList();
+    }
 
     public void deleteGrantedOrganisationRights(Organisation organisation, OrganisationRoles role, Collection<String> deleteRights) {
         StringBuilder sb = new StringBuilder(128);

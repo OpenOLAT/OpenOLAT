@@ -22,7 +22,6 @@ package org.olat.modules.coach.ui;
 import java.util.List;
 
 import org.olat.basesecurity.IdentityRelationshipService;
-import org.olat.basesecurity.OrganisationService;
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.Component;
 import org.olat.core.gui.components.link.Link;
@@ -127,11 +126,9 @@ public class CoachMainRootController extends BasicController implements Activate
 	@Autowired
 	private CurriculumModule curriculumModule;
 	@Autowired
-	private IdentityRelationshipService identityRelationsService;
-	@Autowired
 	private AccessControlModule accessControlModule;
 	@Autowired
-	private OrganisationService organisationService;
+	private IdentityRelationshipService identityRelationsService;
 	@Autowired
 	private RepositoryEntryMyImplementationsQueries myImplementationsQueries;
 	
@@ -164,7 +161,7 @@ public class CoachMainRootController extends BasicController implements Activate
 	}
 
 	private boolean canViewPendingCourseBookings() {
-		return organisationService.hasOrganisationRight(getIdentity(), PendingCourseBookingsRightProvider.RELATION_RIGHT)
+		return  ((coachingSec.isLineManager() || coachingSec.isEducationManager()) && coachingSec.lineEducationManagerRights().contains(PendingCourseBookingsRightProvider.RELATION_RIGHT))
 				|| (coachingSec.isUserRelationSource() && coachingSec.userToUserRights().contains(PendingCourseBookingsRightProvider.RELATION_RIGHT));
 	}
 
@@ -184,7 +181,7 @@ public class CoachMainRootController extends BasicController implements Activate
 				showPendingConfirmations);
 		reportsButton = OverviewNavigationFactory.createLink("reports.menu.title", "reports.menu.title", getTranslator(), this, "o_icon_chart_simple", "o_sel_coaching_reports",
 				coachingSec.coach() || coachingSec.masterCoach() || coachingSec.owner()
-				|| coachingSec.isLineManager() || coachingSec.isEducationManager() || canUserToUserViewReports());
+				|| canLineEducationManagerViewReports() || canUserToUserViewReports());
 		ordersAdminButton = OverviewNavigationFactory.createLink("orders.admin.menu.title", "orders.admin.menu.title", getTranslator(), this, "o_icon_courselog", "o_sel_coaching_orders_admin",
 				(gradingModule.isEnabled() && gradingSec.isGradedResourcesManager()) || coachAssignmentsAvailable);
 		
@@ -203,6 +200,12 @@ public class CoachMainRootController extends BasicController implements Activate
 						OverviewNavigationFactory.createItem(reportsButton, translate("reports.menu.desc"))),
 				OverviewNavigationFactory.createGroup(translate("coaching.administration.title"),
 						OverviewNavigationFactory.createItem(ordersAdminButton, translate("orders.admin.menu.desc")))));
+	}
+	
+	private boolean canLineEducationManagerViewReports() {
+		return (coachingSec.isLineManager() || coachingSec.isEducationManager()) 
+			&& (coachingSec.lineEducationManagerRights().contains(AbsenceReportRightProvider.RELATION_RIGHT)
+					|| coachingSec.lineEducationManagerRights().contains(InvoicesReportRightProvider.RELATION_RIGHT));
 	}
 	
 	private boolean canUserToUserViewReports() {
