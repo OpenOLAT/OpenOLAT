@@ -27,6 +27,7 @@ import jakarta.persistence.TypedQuery;
 
 import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.persistence.QueryBuilder;
+import org.olat.core.commons.services.color.Swatch;
 import org.olat.core.util.StringHelper;
 import org.olat.course.style.ColorCategory;
 import org.olat.course.style.ColorCategoryRef;
@@ -49,23 +50,24 @@ public class ColorCategoryDAO {
 	
 	/**
 	 * Creates the technical and the predefined categories if they do not exist.
-	 * The predefined categories use the swatch class of the solid swatch of
-	 * their hue, the class the colour chooser of the administration stores.
-	 * Existing installations get these classes with the upgrade to 21.2.
+	 * The predefined categories use the swatch classes of the hue and variant
+	 * of their name (e.g. "o_swatch_blue o_swatch_dark" for "dark.blue"), the
+	 * classes the colour chooser of the administration stores. Existing
+	 * installations get these classes with the upgrade to 21.2.
 	 */
 	@PostConstruct
 	public void init() {
 		createPredefined(ColorCategory.IDENTIFIER_NO_COLOR, ColorCategory.Type.technical, -20, ColorCategory.CSS_NO_COLOR);
 		createPredefined(ColorCategory.IDENTIFIER_INHERITED, ColorCategory.Type.technical, -10, "o_colcat_inherited");
 		createPredefined(ColorCategory.IDENTIFIER_COURSE, ColorCategory.Type.technical, -5, "o_colcat_course");
-		createPredefined("dark.blue", ColorCategory.Type.predefined, 1, "o_swatch_blue");
-		createPredefined("light.blue", ColorCategory.Type.predefined, 2, "o_swatch_cyan");
-		createPredefined("purple", ColorCategory.Type.predefined, 3, "o_swatch_magenta");
-		createPredefined("red", ColorCategory.Type.predefined, 4, "o_swatch_red");
-		createPredefined("orange", ColorCategory.Type.predefined, 5, "o_swatch_orange");
-		createPredefined("yellow", ColorCategory.Type.predefined, 6, "o_swatch_yellow");
-		createPredefined("light.green", ColorCategory.Type.predefined, 7, "o_swatch_lime");
-		createPredefined("dark.green", ColorCategory.Type.predefined, 8, "o_swatch_green");
+		createPredefined("dark.blue", ColorCategory.Type.predefined, 1, new Swatch("blue", Swatch.DARK).cssClass());
+		createPredefined("light.blue", ColorCategory.Type.predefined, 2, new Swatch("blue", Swatch.TINT).cssClass());
+		createPredefined("purple", ColorCategory.Type.predefined, 3, new Swatch("violet", Swatch.SOLID).cssClass());
+		createPredefined("red", ColorCategory.Type.predefined, 4, new Swatch("red", Swatch.SOLID).cssClass());
+		createPredefined("orange", ColorCategory.Type.predefined, 5, new Swatch("orange", Swatch.SOLID).cssClass());
+		createPredefined("yellow", ColorCategory.Type.predefined, 6, new Swatch("yellow", Swatch.SOLID).cssClass());
+		createPredefined("light.green", ColorCategory.Type.predefined, 7, new Swatch("green", Swatch.TINT).cssClass());
+		createPredefined("dark.green", ColorCategory.Type.predefined, 8, new Swatch("green", Swatch.DARK).cssClass());
 	}
 
 	public ColorCategory create(String identifier) {

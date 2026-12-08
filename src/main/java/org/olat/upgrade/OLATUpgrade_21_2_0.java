@@ -134,21 +134,22 @@ public class OLATUpgrade_21_2_0 extends OLATUpgrade {
 	
 	/**
 	 * The course colour categories, column o_course_color_category.c_css_class:
-	 * the classes of the 8 predefined categories -> the swatch class of the
-	 * solid swatch of their hue, the class the colour chooser of the
-	 * administration stores, e.g. "o_swatch_blue". Classes an administrator
-	 * entered by hand stay unchanged. The courses store the identifier of the
-	 * category, not the class: no course file changes.
+	 * the classes of the 8 predefined categories -> the swatch classes of the
+	 * hue and variant of their name, the classes the colour chooser of the
+	 * administration stores, e.g. "o_swatch_blue o_swatch_dark" for
+	 * "o_colcat_dark_blue". Classes an administrator entered by hand stay
+	 * unchanged. The courses store the identifier of the category, not the
+	 * class: no course file changes.
 	 */
 	static final Map<String,String> COLOR_CATEGORY_UPGRADES = upgrades("o_colcat_",
-			"dark_blue", ColorService.SWATCH_CSS_CLASS_PREFIX + "blue",
-			"light_blue", ColorService.SWATCH_CSS_CLASS_PREFIX + "cyan",
-			"purple", ColorService.SWATCH_CSS_CLASS_PREFIX + "magenta",
-			"red", ColorService.SWATCH_CSS_CLASS_PREFIX + "red",
-			"orange", ColorService.SWATCH_CSS_CLASS_PREFIX + "orange",
-			"yellow", ColorService.SWATCH_CSS_CLASS_PREFIX + "yellow",
-			"light_green", ColorService.SWATCH_CSS_CLASS_PREFIX + "lime",
-			"dark_green", ColorService.SWATCH_CSS_CLASS_PREFIX + "green");
+			"dark_blue", new Swatch("blue", Swatch.DARK).cssClass(),
+			"light_blue", new Swatch("blue", Swatch.TINT).cssClass(),
+			"purple", new Swatch("violet", Swatch.SOLID).cssClass(),
+			"red", new Swatch("red", Swatch.SOLID).cssClass(),
+			"orange", new Swatch("orange", Swatch.SOLID).cssClass(),
+			"yellow", new Swatch("yellow", Swatch.SOLID).cssClass(),
+			"light_green", new Swatch("green", Swatch.TINT).cssClass(),
+			"dark_green", new Swatch("green", Swatch.DARK).cssClass());
 	
 	/** The column of the colour categories, values with the swatch prefix, e.g. "o_swatch_blue" */
 	static final List<ColorColumn> COLOR_CATEGORY_COLUMNS = List.of(
@@ -360,7 +361,7 @@ public class OLATUpgrade_21_2_0 extends OLATUpgrade {
 	 * @param column The column
 	 * @return false for NULL, an empty value, a key of the chooser sets with
 	 * 		the swatch prefix of the column (e.g. "blue", "theme2", "blue-light",
-	 * 		or "o_swatch_blue", "o_swatch_theme1"), an old value of the upgrade
+	 * 		or "o_swatch_blue", "o_swatch_blue o_swatch_dark", "o_swatch_theme1"), an old value of the upgrade
 	 * 		and a value the column keeps; else true
 	 */
 	static boolean isUnknownColorValue(String value, ColorColumn column) {
@@ -373,6 +374,9 @@ public class OLATUpgrade_21_2_0 extends OLATUpgrade {
 	}
 	
 	private static boolean isSwatchValue(String value, String swatchPrefix) {
+		if (ColorService.SWATCH_CSS_CLASS_PREFIX.equals(swatchPrefix)) {
+			return Swatch.fromCssClass(value) != null;
+		}
 		return value.startsWith(swatchPrefix)
 				&& Swatch.fromKey(value.substring(swatchPrefix.length())) != null;
 	}

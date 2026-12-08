@@ -30,9 +30,11 @@ import java.util.Map;
 import org.olat.core.commons.services.color.ColorService;
 import org.olat.core.commons.services.color.ColorSet;
 import org.olat.core.commons.services.color.ColorUIFactory;
+import org.olat.core.commons.services.color.Swatch;
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.form.flexible.FormItemContainer;
 import org.olat.core.gui.components.form.flexible.elements.ColorPickerElement;
+import org.olat.core.gui.components.form.flexible.elements.ColorPickerElement.Presentation;
 import org.olat.core.gui.components.form.flexible.elements.SingleSelection;
 import org.olat.core.gui.components.form.flexible.elements.StaticTextElement;
 import org.olat.core.gui.components.form.flexible.elements.TextElement;
@@ -115,11 +117,9 @@ public class ColorCategoryEditController extends FormBasicController {
 			localeElements.add(localeEl);
 		}
 		
-		// The colours of the set M: the hues, then the theme colours of the active theme
-		List<ColorPickerElement.Color> colors = ColorUIFactory.appendThemeColors(
-				ColorUIFactory.createColors(colorService.getHueColors(ColorSet.M), getLocale(), ColorService.SWATCH_CSS_CLASS_PREFIX),
-				getLocale());
+		List<ColorPickerElement.Color> colors = createColors();
 		colorEl = uifactory.addColorPickerElement("color.category.color", "color.category.color", formLayout, getWindowControl(), colors);
+		colorEl.setPresentation(Presentation.GRID);
 		colorEl.setNonSelectedText(translate("color.category.color.select"));
 		
 		// A class that is not a swatch of the chooser (a class entered before the
@@ -143,6 +143,28 @@ public class ColorCategoryEditController extends FormBasicController {
 		formLayout.add(buttonsCont);
 		uifactory.addFormSubmitButton("save", buttonsCont);
 		uifactory.addFormCancelButton("cancel", buttonsCont, ureq, getWindowControl());
+	}
+
+	/**
+	 * @return The colours of the set L: per hue and theme colour all variants,
+	 *         soft to dark, e.g. "Blau dunkel" for the predefined category
+	 *         "dark.blue". The grid places them by key, one row per variant.
+	 */
+	private List<ColorPickerElement.Color> createColors() {
+		List<ColorPickerElement.Color> solidColors = ColorUIFactory.createColors(ColorSet.L, getLocale());
+		List<String> variants = ColorSet.L.getVariants();
+		List<ColorPickerElement.Color> colors = new ArrayList<>(solidColors.size() * variants.size());
+		for (ColorPickerElement.Color solidColor : solidColors) {
+			for (String variant : variants) {
+				String key = new Swatch(solidColor.id(), variant).key();
+				String cssClass = colorService.toSwatchCssClass(key);
+				if (cssClass != null) {
+					String name = translate("color.category.color." + variant, solidColor.translatedName());
+					colors.add(new ColorPickerElement.Color(key, name, cssClass, solidColor.group()));
+				}
+			}
+		}
+		return colors;
 	}
 
 	private void setTranslatedValue(TextElement localeEl, Locale locale) {

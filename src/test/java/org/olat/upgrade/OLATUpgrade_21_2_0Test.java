@@ -38,8 +38,8 @@ import org.olat.upgrade.OLATUpgrade_21_2_0.ColorColumn;
 /**
  * The mapping of the colour upgrade of {@link OLATUpgrade_21_2_0}: the old
  * colour classes of 4 columns to the keys of the colour set M, the classes of
- * the predefined course colour categories to the swatch classes of these
- * keys (OO-9993). No database, no Spring.
+ * the predefined course colour categories to the swatch classes of the hue
+ * and variant of their name (OO-9993). No database, no Spring.
  *
  * Initial date: 26 Nov 2026<br>
  * @author gnaegi, https://www.frentix.com
@@ -47,11 +47,11 @@ import org.olat.upgrade.OLATUpgrade_21_2_0.ColorColumn;
 public class OLATUpgrade_21_2_0Test {
 
 	/**
-	 * The hue the old avatar colours and the old predefined colour categories
-	 * rendered with before the upgrade (their aliases of option A, removed
-	 * with the upgrade). The hue follows the name of the old key.
+	 * The hue the old avatar colours rendered with before the upgrade (their
+	 * aliases of option A, removed with the upgrade). The hue follows the
+	 * name of the old key.
 	 */
-	private static final Map<String,String> AVATAR_AND_CATEGORY_HUES = map(
+	private static final Map<String,String> AVATAR_HUES = map(
 			"dark_blue", "blue",
 			"light_blue", "cyan",
 			"purple", "magenta",
@@ -121,18 +121,41 @@ public class OLATUpgrade_21_2_0Test {
 	@Test
 	public void colorCategories() {
 		assertThat(OLATUpgrade_21_2_0.COLOR_CATEGORY_UPGRADES).containsExactlyEntriesOf(map(
-				"o_colcat_dark_blue", "o_swatch_blue",
-				"o_colcat_light_blue", "o_swatch_cyan",
-				"o_colcat_purple", "o_swatch_magenta",
+				"o_colcat_dark_blue", "o_swatch_blue o_swatch_dark",
+				"o_colcat_light_blue", "o_swatch_blue o_swatch_tint",
+				"o_colcat_purple", "o_swatch_violet",
 				"o_colcat_red", "o_swatch_red",
 				"o_colcat_orange", "o_swatch_orange",
 				"o_colcat_yellow", "o_swatch_yellow",
-				"o_colcat_light_green", "o_swatch_lime",
-				"o_colcat_dark_green", "o_swatch_green"));
-		// the new value is the swatch class the colour chooser of the administration stores
+				"o_colcat_light_green", "o_swatch_green o_swatch_tint",
+				"o_colcat_dark_green", "o_swatch_green o_swatch_dark"));
+		// the new value is the swatch class the colour chooser (set L) of the administration stores
 		for (String newValue : OLATUpgrade_21_2_0.COLOR_CATEGORY_UPGRADES.values()) {
-			String key = newValue.substring(ColorService.SWATCH_CSS_CLASS_PREFIX.length());
-			assertThat(colorService.toSwatchCssClass(key)).isEqualTo(newValue);
+			Swatch swatch = Swatch.fromCssClass(newValue);
+			assertThat(swatch).as(newValue).isNotNull();
+			assertThat(ColorSet.L.getHues()).as(newValue).contains(swatch.hue());
+			assertThat(ColorSet.L.getVariants()).as(newValue).contains(swatch.variant());
+			assertThat(colorService.toSwatchCssClass(swatch.key())).isEqualTo(newValue);
+		}
+	}
+
+	/**
+	 * The colour of a predefined category follows its name: the hue of the
+	 * name ("purple" is the hue violet), "dark_" the variant dark, "light_"
+	 * the variant tint, else the solid swatch.
+	 */
+	@Test
+	public void colorCategoriesFollowTheirName() {
+		for (Map.Entry<String,String> upgrade : OLATUpgrade_21_2_0.COLOR_CATEGORY_UPGRADES.entrySet()) {
+			String name = upgrade.getKey().substring("o_colcat_".length());
+			String variant = Swatch.SOLID;
+			if (name.startsWith("dark_")) {
+				variant = Swatch.DARK;
+			} else if (name.startsWith("light_")) {
+				variant = Swatch.TINT;
+			}
+			String hue = name.replaceFirst("^(dark|light)_", "").replace("purple", "violet");
+			assertThat(Swatch.fromCssClass(upgrade.getValue())).as(upgrade.getKey()).isEqualTo(new Swatch(hue, variant));
 		}
 	}
 
@@ -148,7 +171,6 @@ public class OLATUpgrade_21_2_0Test {
 		assertSameHue(OLATUpgrade_21_2_0.BUILDING_COLOR_UPGRADES, "o_color_", "", ColorFamily.COLOR_SERVICE);
 		assertSameHueAsName(OLATUpgrade_21_2_0.PROJECT_AVATAR_COLOR_UPGRADES, "o_proj_avatar_", "");
 		assertSameHueAsName(OLATUpgrade_21_2_0.USER_INITIALS_COLOR_UPGRADES, "o_user_initials_", "");
-		assertSameHueAsName(OLATUpgrade_21_2_0.COLOR_CATEGORY_UPGRADES, "o_colcat_", ColorService.SWATCH_CSS_CLASS_PREFIX);
 	}
 
 	private void assertSameHue(Map<String,String> upgrades, String prefix, String newPrefix, ColorFamily family) {
@@ -163,13 +185,13 @@ public class OLATUpgrade_21_2_0Test {
 	}
 
 	private void assertSameHueAsName(Map<String,String> upgrades, String prefix, String newPrefix) {
-		assertThat(upgrades).hasSameSizeAs(AVATAR_AND_CATEGORY_HUES);
+		assertThat(upgrades).hasSameSizeAs(AVATAR_HUES);
 		for (Map.Entry<String,String> upgrade : upgrades.entrySet()) {
 			String oldValue = upgrade.getKey();
 			String newKey = assertSolidHue(oldValue, upgrade.getValue(), prefix, newPrefix);
 
 			String oldKey = oldValue.substring(prefix.length());
-			assertThat(AVATAR_AND_CATEGORY_HUES.get(oldKey)).as(oldValue).isEqualTo(newKey);
+			assertThat(AVATAR_HUES.get(oldKey)).as(oldValue).isEqualTo(newKey);
 			// the old key names a hue of the palette: the new key is that hue, e.g. "red",
 			// "dark_blue" (a light hue has a neighbour hue: "light_blue" is "cyan")
 			String nameHue = oldKey.replaceFirst("^dark_", "");
@@ -241,7 +263,7 @@ public class OLATUpgrade_21_2_0Test {
 
 		// NULL, empty, the technical categories, swatch classes of the chooser sets: unchanged, no warning
 		for (String value : new String[] { null, "", " ", "o_colcat_nocolor", "o_colcat_inherited", "o_colcat_course",
-				"o_swatch_blue", "o_swatch_teal", "o_swatch_gray", "o_swatch_theme1", "o_swatch_theme2", "o_swatch_blue-light" }) {
+				"o_swatch_blue", "o_swatch_teal", "o_swatch_gray", "o_swatch_theme1", "o_swatch_theme2", "o_swatch_blue o_swatch_light", "o_swatch_green o_swatch_dark" }) {
 			assertThat(OLATUpgrade_21_2_0.isUnknownColorValue(value, category)).as(value).isFalse();
 		}
 		// old values of the column, also in another case
@@ -251,7 +273,7 @@ public class OLATUpgrade_21_2_0Test {
 		}
 		// unknown: classes an administrator entered, a bare key, a technical class in
 		// another case, an unknown swatch, junk
-		for (String value : new String[] { "my_category", "o_colcat_bg o_swatch_blue", "o_swatch_blue o_swatch_light",
+		for (String value : new String[] { "my_category", "o_colcat_bg o_swatch_blue", "o_swatch_blue-light", "o_swatch_blue o_swatch_solid",
 				"blue", "theme1", "o_colcat_teal", "O_COLCAT_NOCOLOR", "o_swatch_", "o_swatch_lightblue", "o_swatch_Blue",
 				"o_colcat_red\" x=\"", "x".repeat(10_000) }) {
 			assertThat(OLATUpgrade_21_2_0.isUnknownColorValue(value, category)).as(value).isTrue();

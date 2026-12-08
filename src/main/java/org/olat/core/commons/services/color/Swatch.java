@@ -98,4 +98,32 @@ public record Swatch(String hue, String variant) {
 		}
 		return new Swatch(hue, variant);
 	}
+
+	/**
+	 * Parses the CSS classes of a swatch, the inverse of {@link #cssClass()}.
+	 *
+	 * @param cssClass The CSS classes, e.g. "o_swatch_blue", "o_swatch_blue o_swatch_dark"
+	 * @return The swatch, or null if the classes are not the classes of a swatch
+	 */
+	public static Swatch fromCssClass(String cssClass) {
+		if (cssClass == null || cssClass.isBlank()) {
+			return null;
+		}
+		String[] classes = cssClass.trim().split("\\s+");
+		String prefix = ColorService.SWATCH_CSS_CLASS_PREFIX;
+		if (classes.length > 2 || !classes[0].startsWith(prefix)) {
+			return null;
+		}
+		String key = classes[0].substring(prefix.length());
+		if (key.contains(KEY_SEPARATOR)) {
+			return null;
+		}
+		if (classes.length == 2) {
+			if (!classes[1].startsWith(prefix)) {
+				return null;
+			}
+			key += KEY_SEPARATOR + classes[1].substring(prefix.length());
+		}
+		return fromKey(key);
+	}
 }

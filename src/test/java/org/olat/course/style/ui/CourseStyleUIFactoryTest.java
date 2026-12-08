@@ -45,8 +45,8 @@ import org.olat.course.style.ColorCategory;
  */
 public class CourseStyleUIFactoryTest {
 
-	/** The keys of the chooser: the set M with two theme colours */
-	private static final List<String> KEYS = ColorSet.M.getKeysWithThemeColors(List.of("theme1", "theme2"));
+	/** The keys of the chooser: all variants of the set L with two theme colours */
+	private static final List<String> KEYS = ColorSet.L.getKeys(ColorSet.L.getKeysWithThemeColors(List.of("theme1", "theme2")));
 
 	@Test
 	public void swatchClassOfEveryHue() {
@@ -72,17 +72,20 @@ public class CourseStyleUIFactoryTest {
 
 	@Test
 	public void swatchWithVariant() {
-		assertThat(CourseStyleUIFactory.getSwatchKey("o_swatch_blue o_swatch_light", KEYS)).isNull();
+		assertThat(CourseStyleUIFactory.getSwatchKey("o_swatch_blue o_swatch_light", KEYS)).isEqualTo("blue-light");
+		assertThat(CourseStyleUIFactory.getSwatchKey("o_swatch_theme2 o_swatch_dark", KEYS)).isEqualTo("theme2-dark");
 		assertThat(CourseStyleUIFactory.getSwatchKey("o_swatch_blue-light", KEYS)).isNull();
 		assertThat(CourseStyleUIFactory.getSwatchKey("o_swatch_blue-solid", KEYS)).isNull();
+		assertThat(CourseStyleUIFactory.getSwatchKey("o_swatch_blue o_swatch_solid", KEYS)).isNull();
+		assertThat(CourseStyleUIFactory.getSwatchKey("o_swatch_blue o_swatch_dark o_swatch_light", KEYS)).isNull();
 	}
 
 	@Test
 	public void predefinedCategoryClass() {
 		// Classes of the predefined categories (upgrade to 21.2): the colour is preselected
-		Map<String,String> expected = Map.of("o_swatch_blue", "blue", "o_swatch_cyan", "cyan", "o_swatch_magenta", "magenta",
-				"o_swatch_red", "red", "o_swatch_orange", "orange", "o_swatch_yellow", "yellow", "o_swatch_lime", "lime",
-				"o_swatch_green", "green");
+		Map<String,String> expected = Map.of("o_swatch_blue o_swatch_dark", "blue-dark", "o_swatch_blue o_swatch_tint", "blue-tint",
+				"o_swatch_violet", "violet", "o_swatch_red", "red", "o_swatch_orange", "orange", "o_swatch_yellow", "yellow",
+				"o_swatch_green o_swatch_tint", "green-tint", "o_swatch_green o_swatch_dark", "green-dark");
 		expected.forEach((cssClass, key) -> assertThat(CourseStyleUIFactory.getSwatchKey(cssClass, KEYS)).isEqualTo(key));
 	}
 

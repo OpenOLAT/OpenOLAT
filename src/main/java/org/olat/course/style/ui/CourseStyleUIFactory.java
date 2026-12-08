@@ -24,7 +24,6 @@ import java.util.Date;
 import java.util.Locale;
 
 import org.apache.logging.log4j.Level;
-import org.olat.core.commons.services.color.ColorService;
 import org.olat.core.commons.services.color.ColorValidator;
 import org.olat.core.commons.services.color.Swatch;
 import org.olat.core.gui.components.form.flexible.elements.ColorPickerElement;
@@ -167,30 +166,25 @@ public class CourseStyleUIFactory {
 	}
 
 	/**
-	 * Maps the stored CSS class of a colour category to the key of a solid
-	 * swatch, e.g. "o_swatch_blue" to "blue", "o_swatch_theme2" to "theme2".
-	 * Other classes have no key: the classes an administrator entered before
-	 * the chooser, a swatch with a variant, and a theme colour that is not in
-	 * the keys.
+	 * Maps the stored CSS class of a colour category to the key of a swatch,
+	 * e.g. "o_swatch_blue" to "blue", "o_swatch_blue o_swatch_dark" to
+	 * "blue-dark", "o_swatch_theme2" to "theme2". Other classes have no key:
+	 * the classes an administrator entered before the chooser and a swatch
+	 * that is not in the keys.
 	 *
 	 * @param cssClass The stored CSS class of the colour category
-	 * @param swatchKeys The keys of the chooser, e.g. "red", ..., "gray", "theme1"
+	 * @param swatchKeys The keys of the chooser, e.g. "red-soft", ..., "gray-dark", "theme1"
 	 * @return The key, or null if the class is not the class of one of the keys
 	 */
 	public static String getSwatchKey(String cssClass, Collection<String> swatchKeys) {
-		if (!StringHelper.containsNonWhitespace(cssClass) || swatchKeys == null) {
+		if (swatchKeys == null) {
 			return null;
 		}
-		String css = cssClass.trim();
-		if (!css.startsWith(ColorService.SWATCH_CSS_CLASS_PREFIX)) {
+		Swatch swatch = Swatch.fromCssClass(cssClass);
+		if (swatch == null || !swatchKeys.contains(swatch.key())) {
 			return null;
 		}
-		String key = css.substring(ColorService.SWATCH_CSS_CLASS_PREFIX.length());
-		Swatch swatch = Swatch.fromKey(key);
-		if (swatch == null || !Swatch.SOLID.equals(swatch.variant()) || !swatchKeys.contains(key)) {
-			return null;
-		}
-		return key;
+		return swatch.key();
 	}
 
 	/**
