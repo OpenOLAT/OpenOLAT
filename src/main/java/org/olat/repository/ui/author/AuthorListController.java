@@ -942,8 +942,8 @@ public class AuthorListController extends FormBasicController implements Activat
 		}
 
 		if (configuration.isRedesignedSelectionDialog()) {
-			// author / taught by
-			filters.add(new FlexiTableTextFilter(translate("cif.authors"), AuthorSourceFilter.AUTHOR.name(), false));
+			// authors / owners
+			filters.add(new FlexiTableTextFilter(translate("cif.authors.owners"), AuthorSourceFilter.AUTHOR.name(), false));
 		}
 
 		// technical type
