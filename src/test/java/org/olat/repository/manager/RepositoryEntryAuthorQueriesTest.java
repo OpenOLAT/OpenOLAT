@@ -29,6 +29,7 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.olat.basesecurity.BaseSecurity;
 import org.olat.basesecurity.Group;
+import org.olat.basesecurity.GroupMembershipInheritance;
 import org.olat.basesecurity.GroupRoles;
 import org.olat.basesecurity.OrganisationRoles;
 import org.olat.basesecurity.OrganisationService;
@@ -992,5 +993,121 @@ public class RepositoryEntryAuthorQueriesTest extends OlatTestCase {
 		RepositoryEntryAuthorViewResults results = repositoryEntryAuthorViewQueries.searchViews(params, 0, -1);
 
 		assertThat(contains(reSharedPublished, results)).isFalse();
+	}
+
+	/**
+	 * Verifies repository entry search visibility for a matrix of organization roles,
+	 * inherited memberships, resource ownership, can-reference-state, and lifecycle.
+	 *
+	 * The test builds a three-level organization hierarchy and assigns authors,
+	 * learning resource managers, and administrators at different levels. It then
+	 * creates learning resources in preparation and published states, with both
+	 * referenceable and non-referenceable configurations, and asserts which entries
+	 * each identity can see, own, or access through additional visibility rules.
+	 */
+	@Test
+	public void searchViews_testSettingMatrix() {
+		Identity doer = JunitTestHelper.getDefaultActor();
+
+		// 3-level org hierarchy: org1 -> org11 -> org111
+		Organisation org1 = organisationService.createOrganisation("TestSetting Org1", "ts-org1",
+				null, null, null, doer);
+		Organisation org11 = organisationService.createOrganisation("TestSetting Org1.1", "ts-org11",
+				null, org1, null, doer);
+		Organisation org111 = organisationService.createOrganisation("TestSetting Org1.1.1", "ts-org111",
+				null, org11, null, doer);
+
+		// 11 identities, roles as in the "User" sheet (direct/root grants cascade down the org tree)
+		Identity author1 = JunitTestHelper.createAndPersistIdentityAsRndUser("ts-author1-");
+		Identity author2 = JunitTestHelper.createAndPersistIdentityAsRndUser("ts-author2-");
+		Identity author3 = JunitTestHelper.createAndPersistIdentityAsRndUser("ts-author3-");
+		Identity lrm1 = JunitTestHelper.createAndPersistIdentityAsRndUser("ts-lrm1-");
+		Identity lrm2 = JunitTestHelper.createAndPersistIdentityAsRndUser("ts-lrm2-");
+		Identity lrm3 = JunitTestHelper.createAndPersistIdentityAsRndUser("ts-lrm3-");
+		Identity lrm4 = JunitTestHelper.createAndPersistIdentityAsRndUser("ts-lrm4-");
+		Identity admin1 = JunitTestHelper.createAndPersistIdentityAsRndUser("ts-admin1-");
+		Identity admin2 = JunitTestHelper.createAndPersistIdentityAsRndUser("ts-admin2-");
+		Identity admin3 = JunitTestHelper.createAndPersistIdentityAsRndUser("ts-admin3-");
+		Identity admin4 = JunitTestHelper.createAndPersistIdentityAsRndUser("ts-admin4-");
+
+		organisationService.addMember(org1, author1, OrganisationRoles.author, GroupMembershipInheritance.root, doer);
+		organisationService.addMember(org11, author2, OrganisationRoles.author, GroupMembershipInheritance.root, doer);
+		organisationService.addMember(org111, author3, OrganisationRoles.author, GroupMembershipInheritance.root, doer);
+
+		organisationService.addMember(org1, lrm1, OrganisationRoles.learnresourcemanager, GroupMembershipInheritance.root, doer);
+		organisationService.addMember(org1, lrm2, OrganisationRoles.learnresourcemanager, GroupMembershipInheritance.root, doer);
+		organisationService.addMember(org11, lrm2, OrganisationRoles.author, GroupMembershipInheritance.root, doer);
+		organisationService.addMember(org11, lrm3, OrganisationRoles.learnresourcemanager, GroupMembershipInheritance.root, doer);
+		organisationService.addMember(org111, lrm4, OrganisationRoles.learnresourcemanager, GroupMembershipInheritance.root, doer);
+
+		organisationService.addMember(org1, admin1, OrganisationRoles.administrator, GroupMembershipInheritance.root, doer);
+		organisationService.addMember(org11, admin2, OrganisationRoles.administrator, GroupMembershipInheritance.root, doer);
+		organisationService.addMember(org111, admin3, OrganisationRoles.administrator, GroupMembershipInheritance.root, doer);
+		organisationService.addMember(org1, admin4, OrganisationRoles.author, GroupMembershipInheritance.root, doer);
+		organisationService.addMember(org111, admin4, OrganisationRoles.administrator, GroupMembershipInheritance.root, doer);
+
+		// 6 learning resources: LR1-3 -> org1 (owner author1), LR4-6 -> org11 (owner author2); within
+		// each triplet: not-referenceable+preparation, referenceable+preparation, referenceable+published
+		RepositoryEntry lr1 = createTestSettingLr(author1, org1, false, RepositoryEntryStatusEnum.preparation);
+		RepositoryEntry lr2 = createTestSettingLr(author1, org1, true, RepositoryEntryStatusEnum.preparation);
+		RepositoryEntry lr3 = createTestSettingLr(author1, org1, true, RepositoryEntryStatusEnum.published);
+		RepositoryEntry lr4 = createTestSettingLr(author2, org11, false, RepositoryEntryStatusEnum.preparation);
+		RepositoryEntry lr5 = createTestSettingLr(author2, org11, true, RepositoryEntryStatusEnum.preparation);
+		RepositoryEntry lr6 = createTestSettingLr(author2, org11, true, RepositoryEntryStatusEnum.published);
+
+		dbInstance.commitAndCloseSession();
+
+		List<RepositoryEntry> allSix = List.of(lr1, lr2, lr3, lr4, lr5, lr6);
+
+		// Expected per the "Testcase" sheet
+		assertTestSettingVisibility(author1, allSix, List.of(lr1, lr2, lr3, lr6), List.of(lr1, lr2, lr3), List.of(lr6));
+		assertTestSettingVisibility(author2, allSix, List.of(lr4, lr5, lr6), List.of(lr4, lr5, lr6), List.of());
+		assertTestSettingVisibility(author3, allSix, List.of(), List.of(), List.of());
+		assertTestSettingVisibility(lrm1, allSix, List.of(lr1, lr2, lr3, lr4, lr5, lr6), List.of(), List.of());
+		assertTestSettingVisibility(lrm2, allSix, List.of(lr1, lr2, lr3, lr4, lr5, lr6), List.of(), List.of(lr6));
+		assertTestSettingVisibility(lrm3, allSix, List.of(lr4, lr5, lr6), List.of(), List.of());
+		assertTestSettingVisibility(lrm4, allSix, List.of(), List.of(), List.of());
+		assertTestSettingVisibility(admin1, allSix, List.of(lr1, lr2, lr3, lr4, lr5, lr6), List.of(), List.of());
+		assertTestSettingVisibility(admin2, allSix, List.of(lr4, lr5, lr6), List.of(), List.of());
+		assertTestSettingVisibility(admin3, allSix, List.of(), List.of(), List.of());
+		assertTestSettingVisibility(admin4, allSix, List.of(lr3, lr6), List.of(), List.of(lr3, lr6));
+	}
+
+	private RepositoryEntry createTestSettingLr(Identity owner, Organisation administrativeAccessOrg,
+			boolean canReference, RepositoryEntryStatusEnum status) {
+		RepositoryEntry re = JunitTestHelper.createAndPersistRepositoryEntry(true);
+		re = repositoryManager.setStatus(re, status);
+		re = repositoryManager.setAccess(re, false, RepositoryEntryAllowToLeaveOptions.atAnyTime,
+				false, canReference, false, false, List.of(administrativeAccessOrg));
+		repositoryEntryRelationDao.addRole(owner, re, GroupRoles.owner.name());
+		return re;
+	}
+
+	private void assertTestSettingVisibility(Identity identity, List<RepositoryEntry> allSix,
+			List<RepositoryEntry> expectedAll, List<RepositoryEntry> expectedMy, List<RepositoryEntry> expectedShared) {
+		RepositoryEntryAuthorViewResults all = searchTestSettingTab(identity, false, false);
+		RepositoryEntryAuthorViewResults my = searchTestSettingTab(identity, true, false);
+		RepositoryEntryAuthorViewResults shared = searchTestSettingTab(identity, false, true);
+
+		for(RepositoryEntry lr:allSix) {
+			assertThat(contains(lr, all))
+					.as(identity.getKey() + " All " + lr.getDisplayname()).isEqualTo(expectedAll.contains(lr));
+			assertThat(contains(lr, my))
+					.as(identity.getKey() + " My " + lr.getDisplayname()).isEqualTo(expectedMy.contains(lr));
+			assertThat(contains(lr, shared))
+					.as(identity.getKey() + " Shared " + lr.getDisplayname()).isEqualTo(expectedShared.contains(lr));
+		}
+	}
+
+	private RepositoryEntryAuthorViewResults searchTestSettingTab(Identity identity, boolean owned, boolean shared) {
+		Roles roles = securityManager.getRoles(identity);
+		SearchAuthorRepositoryEntryViewParams params = new SearchAuthorRepositoryEntryViewParams(identity, roles);
+		params.setOwned(owned);
+		params.setShared(shared);
+		params.setCanReference(true);
+		params.setExcludeDecommissionedStatus(true);
+		params.setRestrictStatusToReviewToPublished(true);
+		params.setSharedOrganisations(roles.getOrganisationsWithRole(OrganisationRoles.author));
+		return repositoryEntryAuthorViewQueries.searchViews(params, 0, -1);
 	}
 }

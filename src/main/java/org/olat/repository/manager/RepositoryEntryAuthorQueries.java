@@ -483,9 +483,9 @@ public class RepositoryEntryAuthorQueries {
 					.map(OrganisationRef::getKey).collect(Collectors.toList());
 			dbQuery.setParameter("organisationKeys", organisationKeys);
 		}
-		boolean sharedOrganisationKeysUsedInQuery = params.isOwned() || params.isShared()
-				? params.isShared()
-				: (params.isCanCopy() || params.isCanReference()) && isPublishedStatusAllowed(params);
+		boolean orgSharedReachable = params.isShared() || !params.isOwned();
+		boolean sharedOrganisationKeysUsedInQuery = orgSharedReachable
+				&& (params.isCanCopy() || params.isCanReference()) && isPublishedStatusAllowed(params);
 		if (params.isSharedOrganisationsDefined() && sharedOrganisationKeysUsedInQuery) {
 			List<Long> sharedOrganisationKeys = params.getSharedOrganisations().stream()
 					.map(OrganisationRef::getKey).toList();
@@ -543,53 +543,123 @@ public class RepositoryEntryAuthorQueries {
 
 			sb.append(")");
 
-			if(roles.isAuthor() && (!params.hasStatus() || (params.hasStatus() && hasOnly(params, RepositoryEntryStatusEnum.reviewToClosed())))
-					&& (params.isCanCopy() || params.isCanDownload() || params.isCanReference())) {
-				sb.append(" or ( membership.role ='").append(OrganisationRoles.author).append("'")
-						.append("   and v.status ");
-				sb.in(statusOrDefault(params, RepositoryEntryStatusEnum.reviewToClosed()));
-				sb.append(" and (");
-				if(params.isCanCopy()) {
-					sb.append(" v.canCopy=true");
-				}
-				if(params.isCanReference()) {
-					if(params.isCanCopy()) {
-						sb.append(" or");
-					}
-					sb.append(" v.canReference=true");
-				}
-				if(params.isCanDownload()) {
-					if(params.isCanCopy() || params.isCanReference()) {
-						sb.append(" or");
-					}
-					sb.append(" v.canDownload=true");
-				}
-				sb.append("))");
+			if(isAuthorRoleConditionApplicable(params, roles)) {
+				sb.append(" or (");
+				appendAuthorRoleCondition(sb, params);
+				sb.append(")");
 			}
 			sb.append(" ))");
 		}
 
-		if (params.isSharedOrganisationsDefined() && (params.isCanCopy() || params.isCanReference())
-				&& isPublishedStatusAllowed(params)) {
-			sb.append(" or (exists (select reToOrg.key from repoentrytoorganisation as reToOrg")
-			  .append("  where reToOrg.entry.key=v.key and reToOrg.organisation.key in (:sharedOrganisationKeys))")
-			  .append(" and v.status ")
-			  .in(sharedOrganisationStatus(params));
-			sb.append(" and (");
-			if (params.isCanCopy()) {
-				sb.append(" v.canCopy=true");
-			}
-			if (params.isCanReference()) {
-				if (params.isCanCopy()) {
-					sb.append(" or");
-				}
-				sb.append(" v.canReference=true");
-			}
-			sb.append("))");
+		if (isOrgSharedConditionApplicable(params)) {
+			sb.append(" or (");
+			appendOrgSharedCondition(sb, params);
+			sb.append(")");
 		}
 
 		sb.append(")");
 		addParams.needIdentity();
+	}
+
+	/**
+	 * Appends a subselect predicate that restricts repository entries to those shared with the
+	 * current identity through applicable author role membership or organizational sharing rules.
+	 *
+	 * The generated predicate is enclosed in parentheses. If neither the author role condition nor
+	 * the organizational sharing condition is applicable, an always-false predicate is appended.
+	 * When both conditions are applicable, they are combined with an OR expression.
+	 *
+	 * @param sb the query builder to append the generated subselect predicate to
+	 * @param params the search parameters used to determine applicable roles, identity access,
+	 *               and organizational sharing constraints
+	 */
+	private void appendAuthorSharedAccessSubSelect(QueryBuilder sb, SearchAuthorRepositoryEntryViewParams params) {
+		Roles roles = params.getRoles();
+		boolean authorRoleApplicable = isAuthorRoleConditionApplicable(params, roles);
+		boolean orgSharedApplicable = isOrgSharedConditionApplicable(params);
+
+		sb.append(" (");
+		if(!authorRoleApplicable && !orgSharedApplicable) {
+			sb.append("1=0");
+		} else {
+			if(authorRoleApplicable) {
+				sb.append(" exists (select rel.entry.key from repoentrytogroup as rel, bgroupmember as membership")
+				  .append("   where rel.group.key=membership.group.key and rel.entry.key=v.key and membership.identity.key=:identityKey and ");
+				appendAuthorRoleCondition(sb, params);
+				sb.append(")");
+			}
+			if(orgSharedApplicable) {
+				if(authorRoleApplicable) {
+					sb.append(" or ");
+				}
+				sb.append(" (");
+				appendOrgSharedCondition(sb, params);
+				sb.append(")");
+			}
+		}
+		sb.append(")");
+	}
+
+	private boolean isAuthorRoleConditionApplicable(SearchAuthorRepositoryEntryViewParams params, Roles roles) {
+		return roles != null && roles.isAuthor()
+				&& (!params.hasStatus() || hasOnly(params, RepositoryEntryStatusEnum.reviewToClosed()))
+				&& (params.isCanCopy() || params.isCanDownload() || params.isCanReference());
+	}
+
+	/**
+	 * Appends "membership.role='author' and v.status in (...) and (canCopy/canReference/canDownload...)" -
+	 * the inner condition of the author-role OR-arm, assumed to run inside an EXISTS over
+	 * repoentrytogroup/bgroupmember (so "membership" is already in scope). Only call when
+	 * {@link #isAuthorRoleConditionApplicable} is true.
+	 */
+	private void appendAuthorRoleCondition(QueryBuilder sb, SearchAuthorRepositoryEntryViewParams params) {
+		sb.append(" membership.role ='").append(OrganisationRoles.author).append("'")
+				.append("   and v.status ");
+		sb.in(statusOrDefault(params, RepositoryEntryStatusEnum.reviewToClosed()));
+		sb.append(" and (");
+		if(params.isCanCopy()) {
+			sb.append(" v.canCopy=true");
+		}
+		if(params.isCanReference()) {
+			if(params.isCanCopy()) {
+				sb.append(" or");
+			}
+			sb.append(" v.canReference=true");
+		}
+		if(params.isCanDownload()) {
+			if(params.isCanCopy() || params.isCanReference()) {
+				sb.append(" or");
+			}
+			sb.append(" v.canDownload=true");
+		}
+		sb.append(")");
+	}
+
+	private boolean isOrgSharedConditionApplicable(SearchAuthorRepositoryEntryViewParams params) {
+		return params.isSharedOrganisationsDefined() && (params.isCanCopy() || params.isCanReference())
+				&& isPublishedStatusAllowed(params);
+	}
+
+	/**
+	 * Appends "exists(entry tagged to one of :sharedOrganisationKeys) and v.status in (...) and
+	 * (canCopy/canReference...)". Only call when {@link #isOrgSharedConditionApplicable} is true.
+	 */
+	private void appendOrgSharedCondition(QueryBuilder sb, SearchAuthorRepositoryEntryViewParams params) {
+		sb.append("exists (select reToOrg.key from repoentrytoorganisation as reToOrg")
+		  .append("  where reToOrg.entry.key=v.key and reToOrg.organisation.key in (:sharedOrganisationKeys))")
+		  .append(" and v.status ")
+		  .in(sharedOrganisationStatus(params));
+		sb.append(" and (");
+		if (params.isCanCopy()) {
+			sb.append(" v.canCopy=true");
+		}
+		if (params.isCanReference()) {
+			if (params.isCanCopy()) {
+				sb.append(" or");
+			}
+			sb.append(" v.canReference=true");
+		}
+		sb.append(")");
 	}
 
 	private boolean isPublishedStatusAllowed(SearchAuthorRepositoryEntryViewParams params) {
@@ -659,20 +729,9 @@ public class RepositoryEntryAuthorQueries {
 		if (params.isShared()) {
 			sb.append(" not exists (select rel.entry.key from repoentrytogroup as rel, bgroupmember as membership")
 			  .append(" where rel.group.key=membership.group.key and rel.entry.key=v.key and membership.identity.key=:identityKey")
-			  .append(" and membership.role='").append(GroupRoles.owner.name()).append("')");
-					
-			if (params.isSharedOrganisationsDefined()) {
-				sb.append(" and exists (select reToOrg.key from repoentrytoorganisation as reToOrg")
-				  .append("  where reToOrg.entry.key=v.key and reToOrg.organisation.key in (:sharedOrganisationKeys))");
-			}
-			sb.append(" and v.status");
-			RepositoryEntryStatusEnum[] sharedStatus = nonDecommissionedStatus(
-					params.hasStatus() ? params.getStatus() : RepositoryEntryStatusEnum.reviewToClosed());
-			if (params.isRestrictStatusToReviewToPublished()) {
-				sharedStatus = reviewToPublishedOnly(sharedStatus);
-			}
-			sb.in(sharedStatus);
-			sb.append(params.isCanReference() ? " and v.canReference=true" : " and v.canCopy=true");
+			  .append(" and membership.role='").append(GroupRoles.owner.name()).append("')")
+			  .append(" and ");
+			appendAuthorSharedAccessSubSelect(sb, params);
 		}
 		
 		if (withOrClause) {
