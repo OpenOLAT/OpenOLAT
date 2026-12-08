@@ -212,6 +212,9 @@
 			white-space: nowrap;
 			font-variant-numeric: tabular-nums;
 			font-size: 85%;
+			.o_tb_topic_card & {
+				font-size: 100%;
+			}
 		}
 	}
 

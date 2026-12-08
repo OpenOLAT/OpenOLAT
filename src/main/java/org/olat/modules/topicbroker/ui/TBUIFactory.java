@@ -298,14 +298,14 @@ public class TBUIFactory {
 	}
 	
 	public static final String getPriorityLabel(Translator translator, TBSelectionStatus status, int sortOrder, String topicTitle) {
-		return getPriorityLabel(translator, status, getPriorityCss(status), sortOrder, topicTitle);
+		return getPriorityLabel(translator, getPriorityCss(status), sortOrder, topicTitle);
 	}
 	
 	public static final String getParticipantPriorityLabel(Translator translator, TBSelectionStatus status, int sortOrder) {
 		if (TBSelectionStatus.surplus == status) {
 			return null;
 		}
-		return getPriorityLabel(translator, status, "o_tb_priority_neutral", sortOrder, null);
+		return getPriorityLabel(translator, "o_tb_priority_neutral", sortOrder, null);
 	}
 	
 	public static final String getSurplusLabel(Translator translator, int numSurplus, String topicTitles) {
@@ -313,11 +313,8 @@ public class TBUIFactory {
 				translator.translate("selection.status.surplus.num", String.valueOf(numSurplus)), topicTitles);
 	}
 	
-	private static final String getPriorityLabel(Translator translator, TBSelectionStatus status, String priorityCss, int sortOrder, String topicTitle) {
-		String text = TBSelectionStatus.surplus == status
-				? translator.translate("selection.status.surplus")
-				: translator.translate("selection.priority.tag", String.valueOf(sortOrder));
-		return getPriorityLabel(priorityCss, text, topicTitle);
+	private static final String getPriorityLabel(Translator translator, String priorityCss, int sortOrder, String topicTitle) {
+		return getPriorityLabel(priorityCss, translator.translate("selection.priority.tag", String.valueOf(sortOrder)), topicTitle);
 	}
 	
 	private static final String getPriorityLabel(String priorityCss, String text, String topicTitle) {
@@ -338,6 +335,9 @@ public class TBUIFactory {
 	}
 	
 	public static final String getPriorityLabelAsRow(Translator translator, TBSelectionStatus status, int sortOrder) {
+		if (TBSelectionStatus.surplus == status) {
+			return null;
+		}
 		return getPriorityLabelsAsRow(List.of(getPriorityLabel(translator, status, sortOrder, null)));
 	}
 	
