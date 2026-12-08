@@ -908,7 +908,7 @@ public class AuthorListController extends FormBasicController implements Activat
 			filters.add(new FlexiTableTextFilter(translate("filter.reference"), AuthorSourceFilter.REFERENCE.name(), false));
 
 			filters.add(new FlexiTableTextFilter(translate("cif.description"), AuthorSourceFilter.DESCRIPTION.name(), false));
-			
+
 			// type of resources
 			SelectionValues resourceValues = new SelectionValues();
 			boolean hasOtherTypes = false;
@@ -931,7 +931,21 @@ public class AuthorListController extends FormBasicController implements Activat
 				filters.add(new FlexiTableMultiSelectionFilter(translate("cif.type"),
 						AuthorSourceFilter.TYPE.name(), resourceValues, true));
 			}
+		}
+		
+		// technical type
+		if (tableConfiguration == null || tableConfiguration.showTechnicalType()) {
+			SelectionValues technicalTypeKV = new SelectionValues();
+			for (NodeAccessProviderIdentifier identifier : nodeAccessService.getNodeAccessProviderIdentifer()) {
+				String name = identifier.getDisplayName(getLocale());
+				technicalTypeKV.add(entry(identifier.getType(), name));
+			}
+			technicalTypeKV.sort(SelectionValues.VALUE_ASC);
+			filters.add(new FlexiTableMultiSelectionFilter(translate("cif.technical.type"),
+					AuthorSourceFilter.TECHNICALTYPE.name(), technicalTypeKV, true));
+		}
 
+		if(!configuration.isRedesignedSelectionDialog()) {
 			// educational type
 			SelectionValues educationalTypeKV = new SelectionValues();
 			repositoryManager.getAllEducationalTypes()
@@ -944,18 +958,6 @@ public class AuthorListController extends FormBasicController implements Activat
 		if (configuration.isRedesignedSelectionDialog()) {
 			// authors / owners
 			filters.add(new FlexiTableTextFilter(translate("cif.authors.owners"), AuthorSourceFilter.AUTHOR.name(), false));
-		}
-
-		// technical type
-		if (tableConfiguration == null || tableConfiguration.showTechnicalType()) {
-			SelectionValues technicalTypeKV = new SelectionValues();
-			for (NodeAccessProviderIdentifier identifier : nodeAccessService.getNodeAccessProviderIdentifer()) {
-				String name = identifier.getDisplayName(getLocale());
-				technicalTypeKV.add(entry(identifier.getType(), name));
-			}
-			technicalTypeKV.sort(SelectionValues.VALUE_ASC);
-			filters.add(new FlexiTableMultiSelectionFilter(translate("cif.technical.type"),
-					AuthorSourceFilter.TECHNICALTYPE.name(), technicalTypeKV, true));
 		}
 		
 		if (!configuration.isRedesignedSelectionDialog()) {
