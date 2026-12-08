@@ -94,18 +94,19 @@ public class MultipleSelectionRenderer extends DefaultComponentRenderer {
 		long listId = CodeHelper.getRAMUniqueID();
 		long buttonTitleId = CodeHelper.getRAMUniqueID();
 		String buttonGroupId = "o_" + Long.toString(CodeHelper.getRAMUniqueID());
+		boolean open = stF.getFormRequestEval().isTrue();
 		
 		sb.append("<div ");
 		appendIdIfRequired(sb, stC).append(">");
 		sb.append("<div id='").append(buttonGroupId).append("'");
 		sb.append(" class='button-group dropdown");
-		if (stF.getFormRequestEval().isTrue()) {
+		if (open) {
 			// The menu should be open, if the component is dirty after a listener event
 			sb.append(" open");
 		}
 		sb.append("'>");
 		if (stC.isEnabled()) {
-			sb.append("<button type='button' class='btn btn-default dropdown-toggle o_button_printed o_ms_button' data-toggle='dropdown' aria-expanded='").append(stF.getFormRequestEval().isTrue()).append("'");
+			sb.append("<button type='button' class='btn btn-default dropdown-toggle o_button_printed o_ms_button' data-toggle='dropdown' aria-expanded='").append(open).append("'");
 			if (stF.hasLabel()) {
 				sb.append(" aria-labelledby=\"o_cl").append(stC.getDispatchID()).append(" ").append(buttonTitleId).append("\"");
 			}

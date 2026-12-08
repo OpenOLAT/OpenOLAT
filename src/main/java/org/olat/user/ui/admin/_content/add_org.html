@@ -1,17 +1,7 @@
 <fieldset class="o_form form-horizontal o_additional_roles">
 	<legend>$r.translate("form.additional.roles")</legend>
 
-	#if($subOrgGlobalRoleNames && $subOrgGlobalRoleNames.size() > 0)
-		<div class="o_info">
-			<i class="o_icon o_icon_info"></i>
-			$r.translate("sub.org.global.role")
-			<ul class="o_list_bulleted">
-				#foreach($roleName in $subOrgGlobalRoleNames)
-					<li>$r.escapeHtml($roleName)</li>
-				#end
-			</ul>
-		</div>
-	#end
+	$r.render("subOrgGlobalRoles")
 
 	#if($r.available("rightsForm.add.to.organisation") && $r.visible("rightsForm.add.to.organisation"))
 		<div class="o_button_group o_button_group_right o_button_group_top">

@@ -58,6 +58,7 @@ import org.olat.core.gui.components.form.flexible.impl.FormLayoutContainer;
 import org.olat.core.gui.components.form.flexible.impl.elements.ComponentWrapperElement;
 import org.olat.core.gui.components.form.flexible.impl.elements.ObjectSelectionElement;
 import org.olat.core.gui.components.link.Link;
+import org.olat.core.gui.components.velocity.VelocityContainer;
 import org.olat.core.gui.control.Controller;
 import org.olat.core.gui.control.Event;
 import org.olat.core.gui.control.WindowControl;
@@ -117,6 +118,7 @@ public class UserRolesController extends FormBasicController {
 
 	private FormLayoutContainer simpleRolesCont;
 	private FormLayoutContainer rolesCont;
+	private VelocityContainer subOrgGlobalRolesVC;
 	private FormLink addToOrganisationButton;
 	private ObjectSelectionElement affiliationSelectorEl;
 	private OrgStructureComponent affiliationTreeComp;
@@ -275,6 +277,9 @@ public class UserRolesController extends FormBasicController {
 	}
 
 	private void initAdditionalRoles() {
+		subOrgGlobalRolesVC = createVelocityContainer("sub_org_global_roles");
+		rolesCont.put("subOrgGlobalRoles", subOrgGlobalRolesVC);
+		
 		addToOrganisationButton = uifactory.addFormLink("rightsForm.add.to.organisation", rolesCont, Link.BUTTON);
 		addToOrganisationButton.setIconLeftCSS("o_icon o_icon_add");
 		addToOrganisationButton.setElementCssClass("o_sel_add_organisation");
@@ -306,7 +311,7 @@ public class UserRolesController extends FormBasicController {
 				.map(roleName -> translate("role." + roleName))
 				.toList();
 		
-		rolesCont.contextPut("subOrgGlobalRoleNames", globalRoleNames);
+		subOrgGlobalRolesVC.contextPut("subOrgGlobalRoleNames", globalRoleNames);
 	}
 
 	private void addAdditionalRolesWrapper(Organisation organisation) {
@@ -561,6 +566,15 @@ public class UserRolesController extends FormBasicController {
 		cmc = null;
 	}
 
+	@Override
+	protected void propagateDirtinessToContainer(FormItem fiSrc, FormEvent event) {
+		if (fiSrc.getUserObject() instanceof RolesElement) {
+			markDirtinessToContainer(fiSrc, event);
+		} else {
+			super.propagateDirtinessToContainer(fiSrc, event);
+		}
+	}
+	
 	@Override
 	protected void formInnerEvent(UserRequest ureq, FormItem source, FormEvent event) {
 		if (addToOrganisationButton == source) {

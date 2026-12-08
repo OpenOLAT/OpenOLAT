@@ -1,0 +1,11 @@
+#if($subOrgGlobalRoleNames && $subOrgGlobalRoleNames.size() > 0)
+	<div class="o_info">
+		<i class="o_icon o_icon_info"></i>
+		$r.translate("sub.org.global.role")
+		<ul class="o_list_bulleted">
+			#foreach($roleName in $subOrgGlobalRoleNames)
+				<li>$r.escapeHtml($roleName)</li>
+			#end
+		</ul>
+	</div>
+#end
