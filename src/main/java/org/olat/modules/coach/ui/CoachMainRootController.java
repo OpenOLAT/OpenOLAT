@@ -142,13 +142,14 @@ public class CoachMainRootController extends BasicController implements Activate
 		Roles roles = ureq.getUserSession().getRoles();
 		coachAssignmentsAvailable = roles.isAdministrator() || roles.isLearnResourceManager() || roles.isPrincipal();
 		showPeopleView = coachingSec.coach() || coachingSec.masterCoach() || coachingSec.owner() || roles.isPrincipal() || roles.isLineManager()
-				||roles.isEducationManager() || !identityRelationsService.getRelationsAsSource(getIdentity()).isEmpty();
+				|| roles.isEducationManager() || !identityRelationsService.getRelationsAsSource(getIdentity()).isEmpty();
 		showPendingConfirmations = curriculumModule.isEnabled() && accessControlModule.isInvoiceEnabled() && canViewPendingCourseBookings();
 		mainVC = createVelocityContainer("coaching");
 		putInitialPanel(mainVC);
 		
 		searchFieldCtrl = new CoachMainSearchHeaderController(ureq, getWindowControl());
 		listenTo(searchFieldCtrl);
+		searchFieldCtrl.getInitialComponent().setVisible(showPeopleView);
 		mainVC.put("searchField", searchFieldCtrl.getInitialComponent());
 		
 		initNavigation(ureq);
