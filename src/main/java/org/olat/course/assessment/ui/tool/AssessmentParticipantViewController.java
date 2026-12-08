@@ -275,7 +275,7 @@ public class AssessmentParticipantViewController extends BasicController impleme
 				boolean showName = rubricValue.rubric().getNameDisplays().contains(NameDisplay.report)
 						&& StringHelper.containsNonWhitespace(rubricValue.rubric().getName());
 				if(showName) {
-					name = translate("form.evaluation.rubric.score.named", rubricValue.rubric().getName());
+					name = translate("form.evaluation.rubric.score.named", StringHelper.escapeHtml(rubricValue.rubric().getName()));
 				} else {
 					name = translate("form.evaluation.rubric.score", Integer.toString(i + 1));
 				}
