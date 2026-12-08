@@ -83,7 +83,6 @@ public class CoachMainRootController extends BasicController implements Activate
 			.enableStatus()
 			.enableCalendar()
 			.enableCancelledFilter()
-			.enableSingleCourseImplementations()
 			.build();
 	
 	private Link peopleButton;
