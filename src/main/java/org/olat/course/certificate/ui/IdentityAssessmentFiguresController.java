@@ -233,7 +233,7 @@ public class IdentityAssessmentFiguresController extends BasicController {
 				courseWidget.setValueComp(courseLink);
 				courseWidget.setValueCssClass("o_widget_link");
 				if (StringHelper.containsNonWhitespace(entry.getExternalRef())) {
-					courseWidget.setAdditionalText(entry.getExternalRef());
+					courseWidget.setAdditionalText(StringHelper.escapeHtml(entry.getExternalRef()));
 				}
 				
 				RepositoryEntryImageMapper thumbnailMapper = RepositoryEntryImageMapper.mapper210x140();
