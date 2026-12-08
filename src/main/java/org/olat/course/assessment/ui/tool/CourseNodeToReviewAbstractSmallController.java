@@ -184,7 +184,7 @@ public abstract class CourseNodeToReviewAbstractSmallController extends FormBasi
 		
 		int numReviews = rows.stream().mapToInt(row -> row.getIdentities().size()).sum();
 		String linkTitle = numReviews > 0
-				? translate(getLinkNumberI18nKey(), Integer.toString(numReviews))
+				? translate(numReviews == 1 ? getLinkNumberI18nKey() + ".singular" : getLinkNumberI18nKey(), Integer.toString(numReviews))
 				: translate(getTitleI18nKey());
 		link.getComponent().setCustomDisplayText(linkTitle);
 		link.setVisible(numReviews > 0);
