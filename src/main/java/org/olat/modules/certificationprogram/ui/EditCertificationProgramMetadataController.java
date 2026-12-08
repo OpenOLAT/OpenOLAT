@@ -62,7 +62,6 @@ public class EditCertificationProgramMetadataController extends FormBasicControl
 	
 	private final boolean editable;
 	private CertificationProgram certificationProgram;
-	private List<Organisation> certificationProgramOrganisations;
 	
 	@Autowired
 	private DB dbInstance;
@@ -188,9 +187,9 @@ public class EditCertificationProgramMetadataController extends FormBasicControl
 	
 	public List<Organisation> getSelectedOrganisations() {
 		if(organisationsEl == null || !organisationsEl.isVisible()) {
-			return certificationProgramOrganisations;
+			Organisation defaultOrganisation = organisationService.getDefaultOrganisation();
+			return List.of(defaultOrganisation);
 		}
-		
 		return organisationService.getOrganisation(OrganisationSelectionSource.toRefs(organisationsEl.getSelectedKeys()));
 	}
 }
