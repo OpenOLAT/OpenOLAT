@@ -119,7 +119,7 @@ public class ConfirmStopAssessmentModeController extends FormBasicController {
 			int numOfParticipants = extensionTime
 					? disadvantageCompensationIdentitiesKeys.size() + runningIdentityKeysWithExtraTime.size()
 					: assessedIdentityKeys.size();
-			String key = assessedIdentityKeys.size() == 1
+			String key = numOfParticipants == 1
 					? "confirm.stop.text.participant"
 					: "confirm.stop.text.participants";
 			msgStop += " " + translate(key, Integer.toString(numOfParticipants));

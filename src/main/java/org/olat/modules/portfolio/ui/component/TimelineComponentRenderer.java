@@ -61,7 +61,8 @@ public class TimelineComponentRenderer extends DefaultComponentRenderer {
 		  .append("'},\n");
 		//date format
 		String dateFormat = cmp.getD3DateFormat(translator.getLocale());
-		sb.append("  dateFormat: '").append(dateFormat).append("',\n");
+		sb.append("  dateFormat: '").append(dateFormat).append("',\n")
+		  .append("  dateLabel: ").append(JSONObject.quote(translator.translate("table.header.date"))).append(",\n");
 		//values
 		sb.append("   values: [");
 		if(cmp.getPoints() != null && !cmp.getPoints().isEmpty()) {

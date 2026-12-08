@@ -179,7 +179,7 @@
 		   .attr("dy", ".71em")
 		   .attr("dx", "-.71em")
 		   .style("text-anchor", "end")
-		   .text("Date");
+		   .text(settings.dateLabel);
 		   
 		var lineData = [];
 		for(var i=0; i<(maxCurveY*20); i++) {
