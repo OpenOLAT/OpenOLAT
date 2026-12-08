@@ -20,6 +20,7 @@
 package org.olat.core.commons.services.ai.essay;
 
 import java.util.Date;
+import java.util.List;
 
 import org.olat.basesecurity.IdentityRef;
 import org.olat.core.commons.persistence.DB;
@@ -71,6 +72,31 @@ public class EssayAiCorrectionDao {
 			return null;
 		}
 		return dbInstance.getCurrentEntityManager().find(EssayAiCorrection.class, key);
+	}
+
+	/**
+	 * @return the newest correction in status DONE of the given user for the
+	 *         given assessment item session, or {@code null}
+	 */
+	public EssayAiCorrection loadLatestDone(IdentityRef identity, Long assessmentItemSessionKey) {
+		if (identity == null || assessmentItemSessionKey == null) {
+			return null;
+		}
+		String query = """
+				select correction from aiessaycorrection correction
+				where correction.identity.key=:identityKey
+				and correction.assessmentItemSessionKey=:itemSessionKey
+				and correction.status=:status
+				order by correction.creationDate desc, correction.key desc""";
+		List<EssayAiCorrection> corrections = dbInstance.getCurrentEntityManager()
+				.createQuery(query, EssayAiCorrection.class)
+				.setParameter("identityKey", identity.getKey())
+				.setParameter("itemSessionKey", assessmentItemSessionKey)
+				.setParameter("status", EssayAiCorrection.Status.DONE)
+				.setFirstResult(0)
+				.setMaxResults(1)
+				.getResultList();
+		return corrections.isEmpty() ? null : corrections.get(0);
 	}
 
 	public void delete(EssayAiCorrection correction) {

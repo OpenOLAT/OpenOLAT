@@ -62,8 +62,12 @@ public final class GradingPlausibilityCheck {
 
 	/** Highest score an answer flagged off-topic, gibberish or wrong-language can keep. */
 	public static final int OFF_TOPIC_SCORE_CAP = 30;
-	/** Highest score an answer without a single surviving key-point hit can keep. */
-	public static final int NO_HIT_SCORE_CAP = 50;
+	/**
+	 * Highest score an answer without a single surviving key-point hit can keep.
+	 * Below the pass threshold of 50 % in the quiz summary, so such an answer
+	 * never counts as correct.
+	 */
+	public static final int NO_HIT_SCORE_CAP = 49;
 	/** Score from which a language mismatch lowers the confidence. */
 	public static final int LANGUAGE_MISMATCH_SCORE_THRESHOLD = 70;
 

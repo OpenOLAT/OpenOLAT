@@ -257,10 +257,23 @@ public class QuizRunController extends BasicController implements PageRunElement
 			List<AssessmentItemSession> itemSessions = qtiService.getAssessmentItemSessions(lastSession);
 			for (AssessmentItemSession itemSession : itemSessions) {
 				int score = itemSession.getScore() != null ? itemSession.getScore().intValue() : 0;
-				String itemId = itemSession.getAssessmentItemIdentifier();
+				// The external reference holds the quiz question id, the same key
+				// as outcomes(...) and the AI correction use (OO-9938).
+				String itemId = StringHelper.containsNonWhitespace(itemSession.getExternalRefIdentifier())
+						? itemSession.getExternalRefIdentifier() : itemSession.getAssessmentItemIdentifier();
 				if (StringHelper.containsNonWhitespace(itemId)) {
 					boolean manual = Boolean.TRUE.equals(manualIds.get(itemId));
-					questionPassedState.put(itemId, manual || score > 0);
+					boolean passed = manual || score > 0;
+					if (manual) {
+						// An AI-corrected essay counts with its AI score, like
+						// during the run.
+						FormativeFeedback feedback = essayAiCorrectionService
+								.getLatestFeedback(itemSession.getKey(), getIdentity());
+						if (feedback != null) {
+							passed = isAiPassed(feedback);
+						}
+					}
+					questionPassedState.put(itemId, passed);
 				}
 			}
 		}
@@ -608,13 +621,13 @@ public class QuizRunController extends BasicController implements PageRunElement
 		if (aiCorrectionForQuestionId == null) {
 			return;
 		}
-		boolean passed = false;
-		if (feedback != null && feedback.type() == FormativeFeedback.Type.OK
-				&& feedback.suggestion() != null) {
-			int percent = feedback.suggestion().estimatedScorePercent();
-			passed = percent >= AI_CORRECTION_PASS_THRESHOLD_PERCENT;
-		}
-		questionPassedState.put(aiCorrectionForQuestionId, passed);
+		questionPassedState.put(aiCorrectionForQuestionId, isAiPassed(feedback));
+	}
+
+	private static boolean isAiPassed(FormativeFeedback feedback) {
+		return feedback != null && feedback.type() == FormativeFeedback.Type.OK
+				&& feedback.suggestion() != null
+				&& feedback.suggestion().estimatedScorePercent() >= AI_CORRECTION_PASS_THRESHOLD_PERCENT;
 	}
 
 	private void finishAiCorrection() {
@@ -928,16 +941,24 @@ public class QuizRunController extends BasicController implements PageRunElement
 		if (sessionStatus.equals(SessionStatus.FINAL)) {
 			if (StringHelper.containsNonWhitespace(resultIdentifier)) {
 				updateRunStatus(AssessmentRunStatus.running);
+				// The result identifier is the identifier of the assessment item
+				// in the QTI XML. It differs from the quiz question id, which the
+				// AI correction and the empty-answer check use. Key every entry by
+				// the quiz question id so they override this one (OO-9938).
+				String questionId = currentQuizQuestion != null
+						&& StringHelper.containsNonWhitespace(currentQuizQuestion.getId())
+						? currentQuizQuestion.getId() : resultIdentifier;
 				if (isManuallyGradedType(currentQuizQuestion)) {
 					// Essay / upload / drawing items have no auto-scoring. Any
 					// submitted response is valid and must NOT be rendered as
 					// "wrong". We treat the submission as passed so progress
 					// counters and the "show solution" flow behave correctly.
-					questionPassedState.put(resultIdentifier, Boolean.TRUE);
+					// An AI correction overrides this entry with its score.
+					questionPassedState.put(questionId, Boolean.TRUE);
 					mainVC.contextPut("quizOutcomeClass", "o_submitted");
 				} else {
 					boolean passed = score != null && score >= 1;
-					questionPassedState.put(resultIdentifier, passed);
+					questionPassedState.put(questionId, passed);
 					mainVC.contextPut("quizOutcomeClass", passed ? "o_correct" : "o_incorrect");
 				}
 			}

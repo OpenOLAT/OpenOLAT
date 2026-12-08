@@ -24,6 +24,7 @@ import java.util.Date;
 import java.util.Locale;
 
 import org.apache.logging.log4j.Logger;
+import org.olat.basesecurity.IdentityRef;
 import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.services.ai.AiFeature;
@@ -502,6 +503,20 @@ public class EssayAiCorrectionService implements UserDataDeletable {
 			log.info(Tracing.M_AUDIT, "Deleted {} essay AI corrections of identity {}",
 					deleted, identity.getKey());
 		}
+	}
+
+	/**
+	 * The feedback of the newest finished correction of the given user for
+	 * the given assessment item session. Used to rebuild the quiz summary
+	 * after a reload.
+	 *
+	 * @param assessmentItemSessionKey the item session the correction was submitted for
+	 * @param identity                 the owner of the correction
+	 * @return the parsed feedback, or {@code null} if there is no finished correction
+	 */
+	public FormativeFeedback getLatestFeedback(Long assessmentItemSessionKey, IdentityRef identity) {
+		EssayAiCorrection correction = correctionDao.loadLatestDone(identity, assessmentItemSessionKey);
+		return correction == null ? null : parseFeedback(correction.getFeedbackJson());
 	}
 
 	/**

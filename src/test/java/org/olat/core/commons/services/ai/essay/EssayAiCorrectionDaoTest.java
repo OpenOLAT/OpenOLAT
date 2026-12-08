@@ -85,6 +85,34 @@ public class EssayAiCorrectionDaoTest extends OlatTestCase {
 		Assert.assertEquals(AiGradingTier.SHORT, reloaded.getTier());
 	}
 
+	/**
+	 * The quiz summary after a reload reads the newest finished correction of
+	 * the item session. Pending rows, other item sessions and other users are
+	 * ignored.
+	 */
+	@Test
+	public void loadLatestDone() {
+		Identity identity = JunitTestHelper.createAndPersistIdentityAsRndUser("ai-corr-latest");
+		Identity other = JunitTestHelper.createAndPersistIdentityAsRndUser("ai-corr-latest-other");
+		EssayAiCorrection done = correctionDao.create("path/quiz-latest", "q-1", identity, 5001L, "answer 1");
+		done.setStatus(EssayAiCorrection.Status.DONE);
+		correctionDao.update(done);
+		correctionDao.create("path/quiz-latest", "q-1", identity, 5001L, "answer 2");
+		EssayAiCorrection otherSession = correctionDao.create("path/quiz-latest", "q-1", identity, 5002L, "answer 3");
+		otherSession.setStatus(EssayAiCorrection.Status.DONE);
+		correctionDao.update(otherSession);
+		EssayAiCorrection otherUser = correctionDao.create("path/quiz-latest", "q-1", other, 5001L, "answer 4");
+		otherUser.setStatus(EssayAiCorrection.Status.DONE);
+		correctionDao.update(otherUser);
+		dbInstance.commitAndCloseSession();
+
+		EssayAiCorrection latest = correctionDao.loadLatestDone(identity, 5001L);
+		Assert.assertNotNull(latest);
+		Assert.assertEquals(done.getKey(), latest.getKey());
+		Assert.assertNull(correctionDao.loadLatestDone(identity, 5003L));
+		Assert.assertNull(correctionDao.loadLatestDone(identity, null));
+	}
+
 	@Test
 	public void deleteByIdentity() {
 		Identity identity = JunitTestHelper.createAndPersistIdentityAsRndUser("ai-corr-2");
