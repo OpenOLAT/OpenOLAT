@@ -363,8 +363,8 @@ public class GapScoreController extends AssessmentItemRefEditorController implem
 				}
 			}
 			
-			if(!found) {
-				it.remove();
+			if(!found && alternativeWrapper instanceof InlineChoiceWrapper inlineChoiceWrapper) {
+				wrapper.removeVariant(inlineChoiceWrapper);
 			}
 		}
 		
@@ -1026,6 +1026,10 @@ public class GapScoreController extends AssessmentItemRefEditorController implem
 		
 		public void addVariant(InlineChoiceWrapper variant) {
 			inlineChoices.add(variant);
+		}
+		
+		public void removeVariant(InlineChoiceWrapper variant) {
+			inlineChoices.remove(variant);
 		}
 
 		public void setContext(String context) {
