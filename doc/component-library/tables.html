@@ -71,8 +71,9 @@
     <div class="cl-component-header">
       <h3>FlexiTable - Basic</h3>
       <p>The standard FlexiTable with wrapper, header row with sortable columns, and data rows. This is the primary table component in OpenOlat, rendered by <code>FlexiTableClassicRenderer</code>. The toolbar shows the sort split button: the left part shows the current sort and toggles the direction, the menu lists combined criteria (area 1) and the sortable columns (area 2). The sorted column header has <code>aria-sort</code>.</p>
+      <p><span class="version-badge changed">Changed in 21.2.0</span> A sortable column header is a <code>button.o_orderby</code> without a button look (before: a link <code>a.o_orderby</code>). The sorted column shows the icon <code>o_icon_sort_order_asc</code> or <code>o_icon_sort_order_desc</code> and has the <code>aria-label</code> "{header}, Ascending" or "{header}, Descending"; <code>aria-sort</code> is only on the first sort key. A column that cannot be sorted has the header text only. The direction button of the split button has the tooltip "Ascending" or "Descending" (OO-9949), the menu toggle the tooltip "Sort table"; with no sort selected the toggle shows <code>o_icon_sort_menu</code> before the caret. <code>a.o_orderby</code> with <code>o_orderby_asc</code> / <code>o_orderby_desc</code> remains in the folder list and in the legacy <code>TableRenderer</code>.</p>
       <div class="cl-classes">
-        <code>o_table_wrapper</code> <code>o_table_flexi</code> <code>table</code> <code>table-striped</code> <code>table-hover</code> <code>table-condensed</code> <code>o_orderby</code> <code>o_orderby_asc</code> <code>o_table_sort</code> <code>o_table_sort_dir</code> <code>o_icon_sort_order_asc</code> <code>o_icon_sort_order_desc</code>
+        <code>o_table_wrapper</code> <code>o_table_flexi</code> <code>table</code> <code>table-striped</code> <code>table-hover</code> <code>table-condensed</code> <code>button.o_orderby</code> <code>o_table_sort</code> <code>o_table_sort_dir</code> <code>o_icon_sort_order_asc</code> <code>o_icon_sort_order_desc</code>
       </div>
     </div>
     <div class="cl-component-body">
@@ -85,9 +86,9 @@
               </div>
               <div class="o_table_tools o_noprint">
                 <div class="btn-group o_table_sort">
-                  <button type="button" class="btn btn-default o_table_sort_dir" aria-label="Sorted by &quot;Title&quot;, ascending. Change to descending."><i class="o_icon o_icon-fw o_icon_sort_order_asc" aria-hidden="true"> </i> <span>Title</span></button>
-                  <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="menu" aria-expanded="false" aria-label="Sort table"><i class="o_icon o_icon_caret" aria-hidden="true"> </i></button>
-                  <ul class="dropdown-menu dropdown-menu-right" role="menu">
+                  <button type="button" class="btn btn-default o_table_sort_dir" title="Ascending" aria-label="Sorted by &quot;Title&quot;, ascending. Change to descending."><i class="o_icon o_icon-fw o_icon_sort_order_asc" aria-hidden="true"> </i> <span>Title</span></button>
+                  <button type="button" id="cl_table_sort" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="menu" aria-expanded="false" title="Sort table" aria-label="Sort table"><i class="o_icon o_icon_caret" aria-hidden="true"> </i></button>
+                  <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="cl_table_sort">
                     <li role="none"><a role="menuitemradio" aria-checked="false" href="#" onclick="return false"><i class="o_icon o_icon-fw" aria-hidden="true"> </i> Relevance</a></li>
                     <li class="divider" role="separator"></li>
                     <li role="none"><a role="menuitemradio" aria-checked="true" href="#" onclick="return false"><i class="o_icon o_icon-fw o_icon_sort_order_asc" aria-hidden="true"> </i> Title</a></li>
@@ -103,10 +104,10 @@
             <table class="table table-striped table-hover table-condensed">
               <thead>
                 <tr>
-                  <th class="o_col_sticky_left" aria-sort="ascending"><a class="o_orderby o_orderby_asc" href="#" onclick="return false">Title</a></th>
-                  <th><a href="#" onclick="return false">Type</a></th>
-                  <th><a href="#" onclick="return false">Author</a></th>
-                  <th><a class="o_orderby" href="#" onclick="return false">Last modified</a></th>
+                  <th class="o_col_sticky_left" aria-sort="ascending"><button type="button" class="o_orderby" aria-label="Title, Ascending">Title<i class="o_icon o_icon_sort_order_asc" aria-hidden="true"> </i></button></th>
+                  <th>Type</th>
+                  <th>Author</th>
+                  <th><button type="button" class="o_orderby">Last modified</button></th>
                 </tr>
               </thead>
               <tbody>
@@ -148,15 +149,15 @@
     &lt;/div&gt;
     &lt;div class="o_table_tools o_noprint"&gt;
       &lt;div class="btn-group o_table_sort"&gt;
-        &lt;button type="button" class="btn btn-default o_table_sort_dir"
+        &lt;button type="button" class="btn btn-default o_table_sort_dir" title="Ascending"
             aria-label="Sorted by &amp;quot;Title&amp;quot;, ascending. Change to descending."&gt;
           &lt;i class="o_icon o_icon-fw o_icon_sort_order_asc" aria-hidden="true"&gt;&lt;/i&gt; &lt;span&gt;Title&lt;/span&gt;
         &lt;/button&gt;
-        &lt;button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown"
-            aria-haspopup="menu" aria-expanded="false" aria-label="Sort table"&gt;
+        &lt;button type="button" id="{id}_sort" class="btn btn-default dropdown-toggle" data-toggle="dropdown"
+            aria-haspopup="menu" aria-expanded="false" title="Sort table" aria-label="Sort table"&gt;
           &lt;i class="o_icon o_icon_caret" aria-hidden="true"&gt;&lt;/i&gt;
         &lt;/button&gt;
-        &lt;ul class="dropdown-menu dropdown-menu-right" role="menu"&gt;
+        &lt;ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="{id}_sort"&gt;
           &lt;li role="none"&gt;&lt;a role="menuitemradio" aria-checked="false"&gt;Relevance&lt;/a&gt;&lt;/li&gt;
           &lt;li class="divider" role="separator"&gt;&lt;/li&gt;
           &lt;li role="none"&gt;&lt;a role="menuitemradio" aria-checked="true"&gt;Title&lt;/a&gt;&lt;/li&gt;
@@ -172,11 +173,11 @@
     &lt;thead&gt;
       &lt;tr&gt;
         &lt;th class="o_col_sticky_left" aria-sort="ascending"&gt;
-          &lt;a class="o_orderby o_orderby_asc" href="#"&gt;Title&lt;/a&gt;
+          &lt;button type="button" id="{id}_ob_1" class="o_orderby" aria-label="Title, Ascending"&gt;Title&lt;i class="o_icon o_icon_sort_order_asc" aria-hidden="true"&gt; &lt;/i&gt;&lt;/button&gt;
         &lt;/th&gt;
-        &lt;th&gt;&lt;a href="#"&gt;Type&lt;/a&gt;&lt;/th&gt;
-        &lt;th&gt;&lt;a href="#"&gt;Author&lt;/a&gt;&lt;/th&gt;
-        &lt;th&gt;&lt;a href="#"&gt;Last modified&lt;/a&gt;&lt;/th&gt;
+        &lt;th&gt;Type&lt;/th&gt;
+        &lt;th&gt;Author&lt;/th&gt;
+        &lt;th&gt;&lt;button type="button" id="{id}_ob_4" class="o_orderby"&gt;Last modified&lt;/button&gt;&lt;/th&gt;
       &lt;/tr&gt;
     &lt;/thead&gt;
     &lt;tbody&gt;
@@ -690,10 +691,10 @@
                 <thead>
                   <tr>
                     <th><input type="checkbox"></th>
-                    <th aria-sort="ascending"><a class="o_orderby o_orderby_asc" href="#" onclick="return false">Title</a></th>
+                    <th aria-sort="ascending"><button type="button" class="o_orderby" aria-label="Title, Ascending">Title<i class="o_icon o_icon_sort_order_asc" aria-hidden="true"> </i></button></th>
                     <th>Type</th>
                     <th>Author</th>
-                    <th><a class="o_orderby" href="#" onclick="return false">Last modified</a></th>
+                    <th><button type="button" class="o_orderby">Last modified</button></th>
                     <th></th>
                   </tr>
                 </thead>
@@ -785,10 +786,10 @@
       &lt;thead&gt;
         &lt;tr&gt;
           &lt;th&gt;&lt;input type="checkbox"&gt;&lt;/th&gt;
-          &lt;th aria-sort="ascending"&gt;&lt;a class="o_orderby o_orderby_asc" href="#"&gt;Title&lt;/a&gt;&lt;/th&gt;
+          &lt;th aria-sort="ascending"&gt;&lt;button type="button" class="o_orderby" aria-label="Title, Ascending"&gt;Title&lt;i class="o_icon o_icon_sort_order_asc" aria-hidden="true"&gt; &lt;/i&gt;&lt;/button&gt;&lt;/th&gt;
           &lt;th&gt;Type&lt;/th&gt;
           &lt;th&gt;Author&lt;/th&gt;
-          &lt;th&gt;&lt;a class="o_orderby" href="#"&gt;Last modified&lt;/a&gt;&lt;/th&gt;
+          &lt;th&gt;&lt;button type="button" class="o_orderby"&gt;Last modified&lt;/button&gt;&lt;/th&gt;
           &lt;th&gt;&lt;/th&gt;
         &lt;/tr&gt;
       &lt;/thead&gt;

@@ -50,7 +50,7 @@ The package has no `ui/` sub-package. The configuration form lives in the AI adm
 | `TaxonomyLevelEmbeddingDAO` | Native SQL on `o_tax_level_embedding`: `upsert`, `findByTaxonomy`, `findSimilar` (pgvector `<=>` cosine distance), `deleteAll`, `deleteByLevel`, `deleteByTaxonomy`, `countByTaxonomy`, `isPgVectorAvailable()`, `ensureVectorColumnAndIndex(dim, allowRebuild)`. |
 | `TaxonomyLevelIndexStateDAO` | The indexing queue on `o_tax_level_index_state`: `upsertScheduled`, `scheduleSubtree`, `scheduleAll`, `claimNextScheduled`, `markIndexed`, `markFailed`, `resetInWorkToScheduled`, `rescheduleFailed(maxAttempts)`, `rescheduleStaleModel(modelId)`, `countByStatus(es)`, `findFailed`, `deleteByLevel`. |
 | `TaxonomyEmbeddingTextBuilder` | Static `build(level, translator, levelMap, textVariant)`. Builds the text of one variant from the translated display name, the ancestor path and the description. Returns `null` when the variant has no useful text, for example `FULL` without a description. |
-| `TaxonomyEmbeddingIndexJob` | Nightly `JobWithDB`, `@DisallowConcurrentExecution`. Resets stuck rows, reschedules failed rows up to 5 attempts, reschedules rows of an old model, and calls `startIndexing()`. |
+| `TaxonomyEmbeddingIndexJob` | Nightly `JobWithDB`, `@DisallowConcurrentExecution`. Resets stuck rows, reschedules failed rows up to 5 attempts, reschedules rows of an old model, and calls `startIndexing()`. **Changed in 21.2.0:** the job gets its services through `@Autowired` fields. The scheduler creates jobs with Spring's `SpringBeanJobFactory` (OO-10099). |
 
 ### 1.3 `model/`
 
@@ -171,6 +171,8 @@ Every embedding call with a usage context goes through `AiLoggingEmbeddingModel`
 | `taxonomy.matching.vector.key`, `taxonomy.matching.vector.dim` | not in `olat.properties` | Written by the service: the `spi:model` key and the dimension of the current vector column |
 
 The Quartz trigger `taxonomyEmbeddingIndexTrigger` runs the job daily at 03:00 (`0 0 3 * * ?`), 5 minutes after startup at the earliest. It runs only on the cluster singleton node (`${cluster.singleton.services}`).
+
+**New in 21.2.0:** The configuration report `/metrics/config` holds the facts `taxonomymatching.enabled` and `taxonomymatching.model` of the topic `ai` (`AiConfigFactProvider` in `org.olat.core.commons.services.ai.manager`, OO-10141).
 
 ### 7.1 Admin UI
 

@@ -32,6 +32,7 @@ OpenOlat gives its metrics in the Prometheus and OpenMetrics format at `/metrics
 | `manager.MetricsDispatcher` | `/metrics` and `/metrics/config`, content negotiation |
 | `manager.CoreMetrics`, `SessionMetrics`, `DataSourcePoolMetrics`, `SchedulerJobMetricsListener` | Build info, module on/off, sessions, requests, indexer, connection pool, background jobs |
 | `manager.UsageMetrics`, `manager.UsageMetricsDAO` | The database counts across modules (users, learning resources, courses, certificates, badges and more) |
+| `model.KeyCount`, `model.StatusCount`, `model.TypeStatusCount`, `model.RevisionsStatistics` | Result records of the `UsageMetricsDAO` queries |
 | `manager.ConfigReportMetricsWriter` | OpenMetrics output of the configuration report |
 
 Binders of a feature live in the package of the feature, sub-package `manager`, for example `org.olat.modules.bigbluebutton.manager.BigBlueButtonMetrics` and `org.olat.core.commons.services.doceditor.onlyoffice.manager.OnlyOfficeMetrics`. Other packages use only the root package of this service, never `manager`.

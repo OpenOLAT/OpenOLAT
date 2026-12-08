@@ -2,8 +2,8 @@
 
 > Compressed reference for developers working with the OpenOlat CSS/SASS framework and frontend rendering.
 > For full documentation see `doc/openolat-frontend.md` and `doc/openolat-frontend.html`.
-> The md and html references have the same 37 chapters: 13.1 form section, 13.2 search element, 16.1 callout a11y, 24.3 fact sheet, 24.4 sections, 35 info page pattern, 36 accessibility.
-> State: release 21.1.0 (2026-09-25). `**New in 21.1.0:**` marks changes of 21.1.0; changes shipped in 21.0.x have no marker.
+> The md and html references have the same 37 chapters: 11.1 overview navigation, 13.1 form section, 13.2 search element, 13.3 repeatable field group, 13.4 URL field, 16.1 callout a11y, 24.3 fact sheet, 24.4 sections, 25.10 progress bar, 25.11 empty state, 26 colour system, 35 info page pattern, 36 accessibility, 37 migration reference.
+> State: release 21.2.0 (2026-12-08). `**New in 21.2.0:**` / `**Changed in 21.2.0:**` mark changes of 21.2.0; the 21.1.0 markers stay; changes shipped in a 21.0.x or 21.1.x update have no marker.
 
 ## 1. Technology Stack
 
@@ -18,6 +18,7 @@
 - **FullCalendar 6.1.15**: calendar widget
 - **Vanilla JS Datepicker 1.3.4** (`js/datepicker/`): date picker
 - **jQuery UI 1.13.2**: dialog, drag and drop, resize, slider
+- **Milkdown 7.23.0** (`js/milkdown`, bundle `@frentix/oomilkdown`, exact versions, **Changed in 21.2.0**): Markdown editor; **Paella** (`paella-core` ^1.50.6, `js/paella/oopaella`): video player; **qrcodejs** (loaded by `o_QRCode()`)
 - **typeahead.js**: autocompletion (`tt-*`)
 - **D3.js 7.9.0**: charts via jQuery plugins in `js/jquery/openolat/` (no Chart.js)
 - **Leaflet 1.9.4**: maps (room management)
@@ -189,6 +190,12 @@ Every component: `id="o_c{dispatchID}"`. Used for AJAX DOM replacement.
 | RelativeDate | `div.o_relative_date.input-group` + read-only input |
 | SearchElement (**New in 21.1.0**) | `div.o_search.o_search_{default,large,typeahead}[role=search] > .input-group > .o_search_input_wrapper > input.o_search_input[role=searchbox]` + `a.o_search_reset` + `a.o_search_button` |
 | FormSection (**New in 21.1.0**) | `fieldset.o_form_section` > `div.o_section_sub_title` (SUB_TITLE) or `legend > h4.o_section_title[.o_section_toggle]` + `div.o_section_content[.collapse]` |
+| RepeatableFieldGroup (**New in 21.2.0**) | `RepeatableFieldGroupController` + delegate → `div.o_rfg > .o_rfg_list > .o_rfg_head[aria-hidden] + .o_rfg_row[role=group] (.o_rfg_title, .o_rfg_fields > .o_rfg_cell.o_rfg_col_{xs,s,m,l,content,full}, .o_rfg_actions)` + `.o_rfg_add`; `o_initRepeatableFieldGroup()` chooses the line layout; titles visible from 6 rows |
+| UrlElement / UrlComponent | `div.o_url_component > .input-group > input.o_url_input[readonly] + button.o_url_copy + button.o_url_qr[aria-expanded]` + `div.o_url_qr_panel[hidden]`; `o_urlComponent()` |
+| ProgressBarItem (**Changed in 21.2.0**) | `uifactory.addProgressBar()`, see Progress Bar below |
+| SliderElement (**Changed in 21.2.0**) | handle `span.ui-slider-handle[role=slider]` with `aria-valuemin/max/now/text`, `setValueTexts()` |
+
+**Changed in 21.2.0:** a text field with an error has `aria-invalid="true"`; the time of a date field is a `div[role=group]` with hour and minute `aria-label`s.
 
 **New in 21.1.0:** label icon `FormItem.setLabelIconCss("o_icon o_icon-fw o_icon_locked")` → `<i aria-hidden="true">` before the label text. Settings page blueprint: GUI demo "Example settings" (`GuiDemoSettingsController`).
 
@@ -212,9 +219,21 @@ View toggle: `.o_sel_table` (classic) / `.o_sel_custom` (card/list). Active has 
 
 **New in 21.1.0:** `TranslateCellRenderer` → link with `o_icon_language` + term (action `translate`).
 
+**Changed in 21.2.0:** sortable header `th[aria-sort] > button.o_orderby` (no button look) + `o_icon_sort_order_asc|desc`, `aria-label="{header}, Ascending"` on the sorted column; `o_table_sort_dir` has the tooltip "Ascending" / "Descending". `a.o_orderby_asc|desc` only in the folder list and the legacy `TableRenderer`.
+
+**Progress Bar (Changed in 21.2.0, OO-10053):** one `ProgressBar` for all bars (`ProgressBarFactory`, `ProgressBarCellRenderer`, `CompletionBarRenderer`); `RenderStyle` horizontal/radial/pie, `RenderSize` inline/small/medium/large, `Segment(value, BarColor, cssClass, label)`, `Marker(value, BarColor, label)`. Horizontal: `span.o_progress[role=progressbar|img] > span.progress[.o_progress-sm|-lg|-inline][.o_progress_with_markers] > span.progress-bar[.progress-bar-{color}|.o_progress-bar-{passed,failed,neutral}][aria-hidden] + span.o_progress_marker`; label `o_progress_label_wrapper` inside (medium, large) or after (`o_progress_label_after`). Radial: `span.radial-progress[.radial-progress-pie][data-progress] > svg > circle.radial-bg + circle.radial-bar | circle.radial-segment`. Removed: `MemoryElement`, `DoneChart`, `PassedChart`, Selectus `StackedProgressBar`.
+
+**Empty State (Changed in 21.2.0, OO-10068):** `div.o_empty_state.o_empty_{auto,standard,small}[.o_empty_low] > .o_empty_inner > .o_empty_circle + .o_empty_body > (.o_empty_texts > .o_empty_msg + .o_empty_hint + .o_empty_help) + .o_empty_action`; `auto` (default of the component) runs `o_initEmptyStateAuto()`; size container, below 400px full-width buttons; no final dot in messages.
+
+**Overview Navigation (New in 21.2.0, OO-10039):** `div.o_overview_nav.o_expanded|o_collapsed > button.o_overview_nav_menu + nav.o_overview_nav_panel > section.o_overview_nav_group > h3.o_overview_nav_heading + ul.o_overview_nav_items > li > a[aria-describedby] + span.o_overview_nav_desc` + `.o_overview_nav_toggle`; state in the GUI prefs; `o_overviewNav()`; coaching tool and course planner start pages.
+
+**Dashboard table widget (Changed in 21.2.0, OO-10052):** `TableWidgetController` with `createTopArea()`, `createHeaderTools()`, `createFooterButtons()` (list), `setFooterText()`, `setEmptyState()` (variant auto); footer `.o_dashboard_widget_footer > .o_dashboard_widget_footer_text + .o_dashboard_widget_footer_buttons`.
+
+**Section heading level (New in 21.2.0, OO-10143):** `$r.sectionHeader(id, title, headingLevel, collapsible, expanded)` renders `h2`..`h6` with the `h4` look.
+
 **Tree:** `.o_tree > ul[role=tree].o_tree_l0 > li[role=treeitem] > div.o_tree_l{n}` → `a.o_tree_oc_l{n}` (opener) + `span.o_tree_link.o_tree_l{n} > a > span.o_tree_item`
 
-**Toolbar:** `.o_toolbar` → `.o_breadcrumb > ol.breadcrumb` + `.o_tools_container > .o_tools.o_tools_{left|center|right|right_edge}` + `.o_tools_segments > li > div.o_segments.btn-group` (selected `a.btn-primary`)
+**Toolbar:** `.o_toolbar` → `nav.o_breadcrumb_bar.o_breadcrumb[aria-label] > ol.breadcrumb` (**Changed in 21.2.0:** landmark, current crumb `span[aria-current=page]`) + `.o_tools_container > .o_tools.o_tools_{left|center|right|right_edge}` + `.o_tools_segments > li > div.o_segments.btn-group` (selected `a.btn-primary`)
 
 **Modal:** `div.o_layered_panel.o_layer_{n}` → `dialog.dialog.modal.show[aria-modal]` → `.modal-dialog.modal-lg` → `.modal-content` → `.modal-header` + `.modal-body` + `.modal-footer`
 
@@ -284,7 +303,7 @@ Used in course element selection screens (e.g., course Planner "Add Element").
 ```
 
 ### Form Field Errors
-`SimpleFormErrorText` renders as `<div class="o_error">` (block element, NOT `<span>`), positioned below the input within `.form-group`.
+`SimpleFormErrorText` renders as `<div class="o_error">` (block element, NOT `<span>`), positioned below the input within `.form-group`. **Changed in 21.2.0:** `TextElementRenderer` sets `aria-invalid="true"` on a text field with an error.
 
 ### Widgets
 ```
@@ -380,6 +399,9 @@ One palette in `_palette.scss`: `$o-palette` with 14 hues (red, orange, yellow, 
 | `_search.scss` | `SearchElement` styles (**New in 21.1.0:** rewritten) |
 | `_bento.scss` | Bento grid |
 | `_autocomplete.scss` | Auto-complete inputs |
+| `_overview_nav.scss` | Overview navigation (**New in 21.2.0**) |
+| `_repeatable_field_group.scss` | Repeatable field group (**New in 21.2.0**) |
+| `_radial-progress.scss` | Radial and pie progress, segments and markers (**Changed in 21.2.0**) |
 
 ### Feature Modules (selection)
 | Module | Purpose |
@@ -440,10 +462,12 @@ AJAX form data: `o_ffXHREvent()` sends `{name, value}` pairs (all values of chec
 
 - Focus: **Changed in 21.2.0 (OO-9603):** redraw rule in `o_ainvoke()`: command 2 records the focused element (`o_redrawFocusAnchor()`), the end of the response restores it with `o_restoreFocus(o_resolveFocusTarget(anchor))` when the focus is on `body`. Order: command 11 (`o_ffSetFocus()`: first error field only with `validation: true`, set on `EVNT_VALIDATION_NOK` and after a validating `FormLink`; else `formItemId`; weak: error field, `[autofocus]`), dialog return, dialog open focus, redraw rule. Fallback chain: id, row key + slot, table, closest surviving ancestor, never `body`. `o_info.lastFormFocusEl` and `o_can_have_focus` are removed. Skipped while an open `<dialog>` has focus; `o_waitForVisibleThenFocusDialog()` for new dialogs (**New in 21.1.0:** skips clipped elements); `pushdialogfocus`/`popdialogfocus` focus return; skip link `a.sr-only[href="#o_main_container"]`.
 - ARIA: `dialog.modal[aria-modal][aria-labelledby=o_md_*]`; dialog opener `role=button aria-haspopup=dialog aria-expanded`; disclosure `role=button aria-expanded aria-controls` + `collapse`; FormToggle `role=switch`; scopes `role=checkbox`; tabs/tree roles; search `role=search`/`searchbox`.
-- Live regions: `role=status` (+ `aria-live=polite`) on AI overlays, `#o_dashboard_edit_live`; `role=alert` on the AI correction error. Gap: `#o_messages` info boxes are not announced.
+- Modals (**Changed in 21.2.0**): `GuiStackNiceImpl` sends `pushdialogfocus`/`popdialogfocus` for every modal (focus returns to the opener); `o_focusModalField()` moves the open focus to `[autofocus]` or the first text field (skips date, typeahead, combobox fields). No `setFocus(true)` on the first field of a modal form.
+- ARIA (**Changed in 21.2.0**): slider `role=slider` with values, progress `role=progressbar` (one segment) or `role=img`, repeatable field group rows `role=group`, breadcrumb and overview navigation `nav[aria-label]`, sortable header `button.o_orderby[aria-label]`.
+- Live regions: `role=status` (+ `aria-live=polite`) on AI overlays, `#o_dashboard_edit_live`; `role=alert` on the AI correction error. Gap: `#o_messages` info boxes are not announced (`showInfoBox()` writes into the topmost open modal, else `#o_messages`).
 - Keyboard: `triggerClick(event, enter, space)`; Escape → `o_doEscapeDispatch()` closes the top layer; dropdown: a key on the toggle focuses the first item (Arrow Up: last), Escape returns to the toggle; icon selector entries handle Enter and Space on `keydown` with `preventDefault()` (no form submit); colour picker: a callout, focus on the selected entry, list arrows/Home/End, grid WAI-ARIA keys, Escape and a click outside close, the focus returns to the button.
 - Theme: `o-a11y-color()`, `.sr-only` forced black on white, one focus ring for every control (`modules/_focus.scss`, see the colour section), `prefers-reduced-motion` in 10 modules.
-- Known gaps: object selection aria-label with raw HTML, `label for` mismatch; error fields without `aria-invalid` (`aria-describedby` only on text fields); an element without a stable id falls back to the closest surviving container.
+- Known gaps: only text fields have `aria-invalid` and `aria-describedby` for the error (not selects, checkboxes, date fields); an element without a stable id falls back to the closest surviving container.
 
 ## 12. Info Page Pattern (**New in 21.1.0**, chapter 35)
 

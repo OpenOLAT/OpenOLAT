@@ -91,8 +91,8 @@ p>.version-badge:first-child,li>.version-badge:first-child{margin-left:0;margin-
   <h1>Frontend Architecture Reference</h1>
   <div class="subtitle">CSS/SASS framework, DOM structure, component rendering, and theme customization for the OpenOlat LMS</div>
   <div class="meta">
-    <span>Release 21.1.0</span>
-    <span>Updated 2026-11-28</span>
+    <span>Release 21.2.0</span>
+    <span>Updated 2026-12-08</span>
     <span>Bootstrap 3.4.1</span>
     <span>SASS/SCSS</span>
     <span>Font Awesome 6.7.2</span>
@@ -125,6 +125,7 @@ p>.version-badge:first-child,li>.version-badge:first-child{margin-left:0;margin-
     <a href="#grid-layout">CSS Grid Layout</a>
     <a href="#toolbar">Toolbar &amp; Breadcrumb</a>
     <a href="#navigation">Navigation System</a>
+    <a href="#overview-nav">Overview Navigation <span class="version-badge">21.2</span></a>
   </div>
   <div class="nav-group">
     <div class="nav-group-label">Components</div>
@@ -132,6 +133,8 @@ p>.version-badge:first-child,li>.version-badge:first-child{margin-left:0;margin-
     <a href="#form-elements">Form Elements</a>
     <a href="#form-section">Form Section <span class="version-badge">21.1</span></a>
     <a href="#search-element">Search Element <span class="version-badge">21.1</span></a>
+    <a href="#repeatable-field-group">Repeatable Field Group <span class="version-badge">21.2</span></a>
+    <a href="#url-field">URL Field</a>
     <a href="#flexitable">FlexiTable</a>
     <a href="#tree">Tree Navigation</a>
     <a href="#dialogs">Modals &amp; Dialogs</a>
@@ -150,7 +153,9 @@ p>.version-badge:first-child,li>.version-badge:first-child{margin-left:0;margin-
     <a href="#fact-sheet">Fact Sheet <span class="version-badge">21.1</span></a>
     <a href="#sections">Sections <span class="version-badge">21.1</span></a>
     <a href="#css-state">State &amp; Visibility</a>
-    <a href="#css-colors">Colour System</a>
+    <a href="#progress-bar">Progress Bar <span class="version-badge">21.2</span></a>
+    <a href="#empty-state">Empty State <span class="version-badge">21.2</span></a>
+    <a href="#css-colors">Colour System <span class="version-badge">21.2</span></a>
     <a href="#scss-modules">SCSS Modules</a>
   </div>
   <div class="nav-group">
@@ -167,7 +172,7 @@ p>.version-badge:first-child,li>.version-badge:first-child{margin-left:0;margin-
     <a href="#renderer-stats">Renderer Statistics</a>
     <a href="#info-page">Info Page Pattern <span class="version-badge">21.1</span></a>
     <a href="#accessibility">Accessibility</a>
-    <a href="#migration">Migration Reference</a>
+    <a href="#migration">Migration Reference <span class="version-badge">21.2</span></a>
   </div>
 </nav>
 
@@ -420,7 +425,7 @@ p>.version-badge:first-child,li>.version-badge:first-child{margin-left:0;margin-
 <!-- ==================== SECTION 4: COMPILATION ==================== -->
 <h2 id="compilation">4. Compilation Pipeline</h2>
 
-<p>The themes use the Sass module system (OO-9995). A custom theme configures the light theme with the module <code>light/config</code> <strong>first</strong>, then includes the rules of the light theme and its own rules into one stylesheet:</p>
+<p><span class="version-badge changed">Changed in 21.2.0</span> The themes use the Sass module system (OO-9995). A custom theme configures the light theme with the module <code>light/config</code> <strong>first</strong>, then includes the rules of the light theme and its own rules into one stylesheet:</p>
 
 <pre><code>theme.scss (entry point for a custom theme)
   @use "fonts/fonts"
@@ -550,7 +555,7 @@ $o-radio-card-border-color-hover: o-scale-snap($input-border, darken($input-bord
 
 <p><code>o-contrast-state-text()</code> returns <code>$fg</code> when it passes on the fill of the state, and when it fails on the fill of the normal state. Else it returns <code>o-a11y-color($fg, $state-bg)</code>. When <code>o-a11y-color()</code> cannot reach the ratio (dark text on a fill that gets darker), it returns white or black (<code>o-contrast-text()</code>). The adjusted text passes also as rounded hex value on the rounded fill. <code>o-contrast-shade-text()</code> applies it to the fill of <code>o-contrast-shade-amount()</code>. With <code>$state-bg</code> (a fill that a theme sets with a Sass variable, e.g. <code>$o-scope-toggle-on-bg-hover-color</code>), it changes the text only when the fill is the computed one.</p>
 
-<h3 id="palette">6.1 Colour Palette for User Colour Choosers</h3>
+<h3 id="palette">6.1 Colour Palette for User Colour Choosers <span class="version-badge">New in 21.2.0</span></h3>
 
 <p>Every colour a user can pick (calendar, course element category, video markers, project avatar, user initials, rooms, page editor blocks, table styles, badges, the colour map of the HTML editor, evaluation form report series) comes from one palette in <code>light/_palette.scss</code>. The choosers offer the colours of three chooser sets S, M and L, defined in code (<code>ColorSet</code>).</p>
 
@@ -799,22 +804,29 @@ $mytheme-red: #AA0000;
 
 <p>Toolbar markup:</p>
 <pre><code>&lt;div class="o_toolbar [o_toolbar_with_segments]"&gt;
-  &lt;div class="o_breadcrumb"&gt;
+  &lt;nav id="o_c{id}" class="o_breadcrumb_bar o_breadcrumb" aria-label="Bread-crumb navigation"&gt;
     &lt;ol class="breadcrumb"&gt;
       &lt;li class="o_breadcrumb_back"&gt;&lt;a&gt;Back&lt;/a&gt;&lt;/li&gt;
       &lt;li class="o_breadcrumb_root"&gt;&lt;a&gt;Home&lt;/a&gt;&lt;/li&gt;
-      &lt;li class="o_breadcrumb_crumb"&gt;&lt;a&gt;Level 1&lt;/a&gt;&lt;/li&gt;
-      &lt;li class="o_breadcrumb_crumb o_last_crumb" aria-current="true"&gt;Current&lt;/li&gt;
+      &lt;li class="o_breadcrumb_more"&gt;&lt;a class="dropdown-toggle" role="button" aria-haspopup="menu" aria-expanded="false"&gt;...&lt;/a&gt;
+        &lt;ul class="o_breadcrumb_menu dropdown-menu" role="menu"&gt;&lt;li class="o_breadcrumb_menu_item" role="menuitem"&gt;...&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;
+      &lt;li class="o_breadcrumb_crumb o_display_none o_first_crumb"&gt;&lt;a&gt;Level 1&lt;/a&gt;&lt;/li&gt;
+      &lt;li class="o_breadcrumb_crumb o_display_none o_last_crumb"&gt;&lt;span aria-current="page"&gt;Current&lt;/span&gt;&lt;/li&gt;
       &lt;li class="o_breadcrumb_close"&gt;&lt;a&gt;Close&lt;/a&gt;&lt;/li&gt;
     &lt;/ol&gt;
-  &lt;/div&gt;
+  &lt;/nav&gt;
   &lt;div class="o_tools_container"&gt;
-    &lt;ul class="o_tools o_tools_left list-inline"&gt;&lt;li class="o_tool"&gt;&lt;a class="btn btn-sm"&gt;Action&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
-    &lt;ul class="o_tools o_tools_center list-inline"&gt;...&lt;/ul&gt;
-    &lt;ul class="o_tools o_tools_right list-inline"&gt;...&lt;/ul&gt;
-    &lt;ul class="o_tools o_tools_right_edge list-inline"&gt;...&lt;/ul&gt;
+    &lt;div class="container-fluid"&gt;
+      &lt;ul class="o_tools o_tools_left list-inline"&gt;&lt;li class="o_tool"&gt;&lt;a class="btn btn-sm"&gt;Action&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+      &lt;ul class="o_tools o_tools_center list-inline"&gt;...&lt;/ul&gt;
+      &lt;ul class="o_tools o_tools_right list-inline"&gt;...&lt;/ul&gt;
+      &lt;ul class="o_tools o_tools_right_edge list-inline"&gt;...&lt;/ul&gt;
+    &lt;/div&gt;
+    &lt;ul class="o_tools o_tools_segments list-inline"&gt;...&lt;/ul&gt;
   &lt;/div&gt;
 &lt;/div&gt;</code></pre>
+<p><span class="version-badge changed">Changed in 21.2.0</span> The breadcrumb (<code>BreadcrumbBarRenderer</code>) is a navigation landmark: <code>nav[aria-label]</code> with an <code>ol</code> of plain <code>li</code> elements. The current crumb is a <code>span[aria-current=page]</code>, not a link. Only the entries of the "more" menu have <code>role="menuitem"</code>; the close link is a plain list item (OO-9603). The script <code>oobreadcrumb()</code> shows the crumbs that fit (<code>o_display_none</code>) and moves the others into the "more" menu.</p>
+
 <p>Segments are rendered by <code>SegmentViewComponent</code> as a justified button group. The selected segment is a primary button:</p>
 <pre><code>&lt;ul class="o_tools o_tools_segments [o_tools_segments_alone] list-inline"&gt;
   &lt;li&gt;
@@ -848,6 +860,37 @@ $mytheme-red: #AA0000;
   &lt;div role="tabpanel" class="o_tabbed_pane_content"&gt;...active tab content...&lt;/div&gt;
 &lt;/div&gt;</code></pre>
 <div class="info-box"><strong>Tab navigation:</strong> <code>TabbedPane</code> renders <code>&lt;ul class="nav nav-tabs"&gt;</code> for internal tab switching. <code>SegmentViewComponent</code> renders segment buttons in the toolbar for view switching (list/card/etc.).</div>
+
+<h3 id="overview-nav">11.1 Overview Navigation <span class="version-badge">New in 21.2.0</span></h3>
+
+<p><code>OverviewNavigation</code> (<code>org.olat.core.gui.components.overviewnav</code>, <code>OverviewNavigationFactory</code>) is the navigation on the start page of the coaching tool and the course planner (OO-10039). It shows groups of links. Each group has a heading. In the expanded state each link has a description below it. The toggle link switches between the expanded and the collapsed state; the state is stored in the GUI preferences (<code>guiPrefsKey</code>). Styles: <code>_overview_nav.scss</code>. Script: <code>o_overviewNav(id)</code> in <code>functions.js</code>.</p>
+
+<pre><code>&lt;div id="o_onav_{id}" class="o_overview_nav o_expanded"&gt;          <span style="color:#6c7086">&lt;!-- or o_collapsed; o_open on xs when the menu is open --&gt;</span>
+  &lt;button type="button" class="btn btn-default o_overview_nav_menu"
+      aria-expanded="false" aria-controls="o_onav_{id}_panel"&gt;
+    &lt;i class="o_icon o_icon_list" aria-hidden="true"&gt;&lt;/i&gt; Menu &lt;i class="o_icon o_icon_caret" aria-hidden="true"&gt;&lt;/i&gt;
+  &lt;/button&gt;
+  &lt;nav id="o_onav_{id}_panel" class="o_overview_nav_panel" aria-label="..."&gt;
+    &lt;section class="o_overview_nav_group" style="--o-onav-cols:2" aria-labelledby="o_onav_{id}_g0"&gt;
+      &lt;h3 id="o_onav_{id}_g0" class="o_overview_nav_heading"&gt;Group heading&lt;/h3&gt;
+      &lt;ul class="o_overview_nav_items"&gt;
+        &lt;li class="o_overview_nav_item"&gt;
+          &lt;a id="o_c{linkId}" ... aria-describedby="o_onav_{linkId}_desc"&gt;...&lt;/a&gt;
+          &lt;span id="o_onav_{linkId}_desc" class="o_overview_nav_desc"&gt;Description&lt;/span&gt;   <span style="color:#6c7086">&lt;!-- expanded only --&gt;</span>
+        &lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/section&gt;
+  &lt;/nav&gt;
+  &lt;div class="o_overview_nav_toggle"&gt;
+    &lt;a ... class="btn btn-default btn-xs o_button_details" aria-expanded="true"&gt;Collapse&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+<ul>
+<li><strong>Groups:</strong> <code>OverviewNavigationFactory.createGroup(heading, items...)</code>, <code>createItem(link, description)</code>. A group without a visible link is not rendered. <code>--o-onav-cols</code> is half the number of visible links (rounded up); from a container width of 1250px the expanded groups grow in this ratio.</li>
+<li><strong>Description:</strong> <code>Link.setAriaDescribedBy()</code> <span class="version-badge">New in 21.2.0</span> links the description to the link. <code>LinkRenderer</code> writes <code>aria-describedby</code> only when it is set.</li>
+<li><strong>Small screens (below <code>$screen-sm-min</code>):</strong> the panel is hidden and the button <code>o_overview_nav_menu</code> opens it as a menu (<code>o_open</code>). Escape closes it and returns the focus to the button; a click outside and a focus that leaves the component close it too. The toggle link is hidden.</li>
+</ul>
 
 <!-- ==================== SECTION 12: RENDERERS ==================== -->
 <h2 id="renderers">12. Component Renderers</h2>
@@ -886,6 +929,10 @@ $mytheme-red: #AA0000;
 <tr><td>SectionsRenderer / SectionHeaderRenderer <span class="version-badge">New in 21.1.0</span></td><td>Collapsible sections</td><td><code>o_sections</code>, <code>o_section</code>, <code>o_section_toggle</code></td></tr>
 <tr><td>ComponentListRenderer <span class="version-badge">New in 21.1.0</span></td><td>Row of components</td><td><code>o_component_list</code></td></tr>
 <tr><td>TranslateCellRenderer <span class="version-badge">New in 21.1.0</span></td><td>Translatable term in a table cell</td><td><code>o_icon_language</code></td></tr>
+<tr><td>ProgressBarRenderer <span class="version-badge changed">Changed in 21.2.0</span></td><td>Progress bars: horizontal, radial and pie, stacked segments, markers (25.10)</td><td><code>o_progress</code>, <code>progress</code>, <code>progress-bar</code>, <code>radial-progress</code>, <code>o_progress_marker</code></td></tr>
+<tr><td>EmptyStateRenderer <span class="version-badge changed">Changed in 21.2.0</span></td><td>Empty state with the variants <code>auto</code>, <code>standard</code>, <code>small</code> (25.11)</td><td><code>o_empty_state</code>, <code>o_empty_auto</code>, <code>o_empty_low</code></td></tr>
+<tr><td>OverviewNavigationRenderer <span class="version-badge">New in 21.2.0</span></td><td>Start page navigation of the coaching tool and the course planner (11.1)</td><td><code>o_overview_nav</code>, <code>o_overview_nav_group</code>, <code>o_overview_nav_item</code></td></tr>
+<tr><td>UrlComponentRenderer</td><td>Read-only URL with copy button and QR code (13.4)</td><td><code>o_url_component</code>, <code>o_url_input</code>, <code>o_url_qr_panel</code></td></tr>
 </tbody>
 </table>
 
@@ -912,10 +959,20 @@ $mytheme-red: #AA0000;
 <tr><td>Relative date</td><td>RelativeDateComponentRenderer</td><td><code>&lt;div class="o_relative_date input-group"&gt;</code> with read-only input</td></tr>
 <tr><td>Search <span class="version-badge">New in 21.1.0</span></td><td>SearchElementRenderer</td><td><code>&lt;div class="o_search o_search_default" role="search"&gt;</code></td></tr>
 <tr><td>Form section <span class="version-badge">New in 21.1.0</span></td><td><code>form_section.html</code></td><td><code>&lt;fieldset class="o_form_section"&gt;</code></td></tr>
+<tr><td>Repeatable field group <span class="version-badge">New in 21.2.0</span></td><td><code>RepeatableFieldGroupController</code> (<code>repeatable_field_group.html</code>)</td><td><code>&lt;div class="o_rfg"&gt;</code> with one <code>div.o_rfg_row[role=group]</code> per row</td></tr>
+<tr><td>URL</td><td>UrlComponentRenderer</td><td><code>&lt;div class="o_url_component"&gt;</code> with <code>input.o_url_input[readonly]</code> and copy and QR code buttons</td></tr>
 </tbody>
 </table>
 
 <p>All form elements are wrapped in <code>&lt;div class="form-group"&gt;</code> with a <code>&lt;label class="control-label"&gt;</code>. Validation errors appear as <code>&lt;div class="o_error"&gt;</code>.</p>
+
+<p><span class="version-badge changed">Changed in 21.2.0</span> Accessible names and states of form elements (OO-9603):</p>
+
+<ul>
+<li>A text field with an error has <code>aria-invalid="true"</code> (<code>TextElementRenderer</code>). Before 21.2.0 it got the attribute <code>aria-label="null"</code>.</li>
+<li>The hour and minute fields of a date field (<code>input.o_date_ms</code>) have an <code>aria-label</code> "{label}, Hour" and "{label}, Minute"; with two dates "{label}, Begin, Hour" and "{label}, End, Hour". The time block is a <code>div[role=group]</code> labelled by its <code>label</code> (<code>{id}_time_lbl</code>).</li>
+<li>The handle of a slider (<code>SliderElement</code>) is <code>span.ui-slider-handle[role=slider]</code> with <code>aria-valuemin</code>, <code>aria-valuemax</code>, <code>aria-valuenow</code> (when the slider has a value) and <code>aria-orientation="vertical"</code> for a vertical slider. The name comes from the label (<code>aria-labelledby</code>) or from <code>setAriaLabel()</code>. <code>setValueTexts(List&lt;String&gt;)</code> gives one text per step for <code>aria-valuetext</code>, for example the step labels of the rubric of an evaluation form.</li>
+</ul>
 
 <p><span class="version-badge">New in 21.1.0</span> <code>FormItem.setLabelIconCss(String)</code> renders an icon before the label text: <code>&lt;label class="control-label"&gt;&lt;i class="o_icon o_icon-fw o_icon_locked" aria-hidden="true"&gt;&lt;/i&gt; Label&lt;/label&gt;</code>. The mandatory marker <code>o_icon_mandatory</code> comes first. The course editor uses <code>o_icon o_icon-fw o_icon_locked text-primary</code> for fields that stay read-only until the edit mode is on.</p>
 
@@ -1014,6 +1071,67 @@ $mytheme-red: #AA0000;
 
 <p>Keyboard: Enter starts the search by AJAX, not by form submit. When a suggestion is highlighted (<code>.tt-cursor</code>), Enter commits the suggestion. In the typeahead variant Escape resets the field. Widths: <code>#o_navbar_search .o_search</code> 320px, <code>.o_table_search .o_search</code> max 340px, <code>.o_table_large_search .o_search</code> max 450px.</p>
 
+<h3 id="repeatable-field-group">13.3 Repeatable Field Group <span class="version-badge">New in 21.2.0</span></h3>
+
+<p>A repeatable field group edits a list of rows with the same fields, for example the execution dates of a topic in the topic broker (OO-9889). Java: <code>RepeatableFieldGroupController&lt;R extends RepeatableFieldGroupRow&gt;</code> in <code>core.gui.components.form.flexible.impl.elements</code>, created with the root form of the parent controller, the translated name of one row ("Date") and the text of the add button ("Add date"). The <code>RepeatableFieldGroupDelegate&lt;R&gt;</code> creates the form items of a row (<code>createRow(id, container)</code>), copies a row for the duplicate action (<code>copyRow</code>), validates a row (<code>validateRow</code>) and gives the width class of each column (<code>getColumnCssClass(column)</code>). <code>setMinRows(n)</code> (default 1) disables the remove button at this number of rows. <code>addRow()</code> adds an empty row, for example to load the stored values. Styles: <code>_repeatable_field_group.scss</code>. Script: <code>o_initRepeatableFieldGroup(id)</code>. GUI demo: <strong>Flexi forms &gt; Repeatable field group</strong>.</p>
+
+<pre><code>&lt;div id="rfg{n}_group" class="o_rfg [o_rfg_numbered] [o_rfg_line o_rfg_line_text|o_rfg_line_actions]"&gt;
+  &lt;div class="o_rfg_list"&gt;
+    &lt;div class="o_rfg_head" aria-hidden="true"&gt;               <span style="color:#6c7086">&lt;!-- column labels, shown in the line layout --&gt;</span>
+      &lt;div class="o_rfg_fields"&gt;&lt;div class="o_rfg_cell o_rfg_col_m"&gt;Label&lt;/div&gt;...&lt;/div&gt;
+      &lt;div class="o_rfg_actions"&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="o_rfg_row" role="group" aria-labelledby="rfg{n}_1_title"&gt;
+      &lt;div id="rfg{n}_1_title" class="o_rfg_title"&gt;Date 1&lt;/div&gt;  <span style="color:#6c7086">&lt;!-- visually hidden below 6 rows --&gt;</span>
+      &lt;div class="o_rfg_fields"&gt;
+        &lt;div class="o_rfg_cell o_rfg_col_m"&gt;...form item in the vertical layout...&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="o_rfg_actions"&gt;...ghost buttons "Duplicate" (o_icon_duplicate) and "Remove" (o_icon_remove_entry)...&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="o_rfg_add"&gt;...button "Add date" (o_icon_add)...&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+<table>
+<thead><tr><th>Column class (<code>RepeatableFieldGroupColumnWidth</code>)</th><th>Width</th></tr></thead>
+<tbody>
+<tr><td><code>o_rfg_col_xs</code></td><td>110px to 150px</td></tr>
+<tr><td><code>o_rfg_col_s</code></td><td>160px to 200px</td></tr>
+<tr><td><code>o_rfg_col_m</code> (default)</td><td>from 180px, grows</td></tr>
+<tr><td><code>o_rfg_col_l</code></td><td>from 240px, grows twice as much</td></tr>
+<tr><td><code>o_rfg_col_content</code></td><td>the width of its content; the script gives all cells of the column the width of the widest cell</td></tr>
+<tr><td><code>o_rfg_col_full</code></td><td>a full line of its own; the line layout then shows the labels in each row instead of the header</td></tr>
+</tbody>
+</table>
+
+<ul>
+<li><strong>Layout:</strong> <code>o_initRepeatableFieldGroup()</code> tries the line layouts in this order and keeps the first in which the fields of every row fit on one line: <code>o_rfg_line o_rfg_line_text</code> (buttons with text), <code>o_rfg_line</code> (icon buttons), <code>o_rfg_line o_rfg_line_actions</code> (buttons on a line of their own). Else the fields wrap (no class). A <code>ResizeObserver</code> runs the check again when the width changes.</li>
+<li><strong>Row names:</strong> each row is a <code>role="group"</code> with the title "{name} {n}". The title is visible from 6 rows (<code>o_rfg_numbered</code>). The buttons have the <code>aria-label</code> "Duplicate {title}" and "Remove {title}".</li>
+<li><strong>Focus:</strong> after add and duplicate the focus goes to the first visible field of the new row; after remove to the first field of the next row (of the previous row when the last row was removed), or to the add button when no row is left.</li>
+</ul>
+
+<h3 id="url-field">13.4 URL Field</h3>
+
+<p><code>UrlComponent</code> (<code>org.olat.core.gui.components.url</code>) and the form item <code>UrlElement</code> (<code>uifactory.addUrlElement(name, i18nLabel, url, container)</code>) show a URL in a read-only field with a copy button and an optional QR code (<code>setQrCodeEnabled(true)</code>). They replace the custom URL fields, for example of the share links, the offer links, WebDAV, the meetings and the file metadata. Script: <code>o_urlComponent(id)</code>. Styles: <code>.o_url_component</code> in <code>_form.scss</code>. GUI demo: <strong>Flexi forms &gt; A more advanced form</strong>.</p>
+
+<pre><code>&lt;div id="o_url_{id}" class="o_url_component" data-info-title="..." data-copied="..." data-qr-show="..." data-qr-hide="..."&gt;
+  &lt;div class="input-group"&gt;
+    &lt;input type="text" id="{formDispatchId}" class="form-control o_url_input" readonly value="https://..." aria-label="..."&gt;
+    &lt;span class="input-group-btn"&gt;
+      &lt;button type="button" class="btn btn-default o_url_copy" title="Copy to clipboard" aria-label="Copy to clipboard"&gt;
+        &lt;i class="o_icon o_icon_copy" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+      &lt;button type="button" class="btn btn-default o_url_qr" title="Show QR code" aria-label="Show QR code"
+          aria-expanded="false" aria-controls="o_url_{id}_qr"&gt;&lt;i class="o_icon o_icon_qrcode" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+    &lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div id="o_url_{id}_qr" class="o_url_qr_panel" hidden&gt;
+    &lt;div id="o_url_{id}_qr_code" class="o_qrcode"&gt;&lt;/div&gt;
+    &lt;button type="button" class="btn btn-default o_url_qr_download"&gt;... Download PNG&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+<p>The first click into the field selects the whole URL; a second click places the caret. The copy button calls <code>o_copyToClipboardInfo()</code>; when the clipboard is not available, the URL is selected in the field. The QR button toggles the panel, <code>aria-expanded</code>, the class <code>active</code> and its label ("Show QR code" / "Hide QR code"). The QR code (<code>o_QRCode()</code>, qrcodejs) is created on the first open; "Download PNG" saves the canvas as <code>qrcode.png</code>. The panel has the background <code>--o-bg</code> (white in light), so the QR code stays readable.</p>
+
 <!-- ==================== SECTION 14: FLEXITABLE ==================== -->
 <h2 id="flexitable">14. FlexiTable</h2>
 
@@ -1079,8 +1197,8 @@ $mytheme-red: #AA0000;
       &lt;thead&gt;&lt;tr&gt;
         &lt;th class="o_multiselect o_table_checkall o_col_sticky_left"&gt;...&lt;/th&gt;
         &lt;th class="o_col_favorit"&gt;&lt;a&gt;Favorit&lt;/a&gt;&lt;/th&gt;
-        &lt;th aria-sort="ascending"&gt;&lt;a class="o_orderby o_orderby_asc"&gt;Typ&lt;/a&gt;&lt;/th&gt;
-        &lt;th class="o_col_displayname"&gt;&lt;a&gt;Titel&lt;/a&gt;&lt;/th&gt;
+        &lt;th aria-sort="ascending"&gt;&lt;button type="button" class="o_orderby" aria-label="Typ, Ascending"&gt;Typ&lt;i class="o_icon o_icon_sort_order_asc" aria-hidden="true"&gt; &lt;/i&gt;&lt;/button&gt;&lt;/th&gt;
+        &lt;th class="o_col_displayname"&gt;&lt;button type="button" class="o_orderby"&gt;Titel&lt;/button&gt;&lt;/th&gt;
         &lt;th class="o_col_sticky_right o_col_action"&gt;...&lt;/th&gt;
       &lt;/tr&gt;&lt;/thead&gt;
       &lt;tbody&gt;
@@ -1543,7 +1661,7 @@ $mytheme-red: #AA0000;
 <thead><tr><th>Class</th><th>Description</th></tr></thead>
 <tbody>
 <tr><td><code>#o_msg_sticky</code></td><td>Danger-colored sticky bar at top of page (system announcements)</td></tr>
-<tr><td><code>.o_alert_info</code></td><td>Auto-disappearing notification fixed at top (z-index 2000), fill and border of the info box (<code>box-info-bg</code>, <code>box-info-border</code>)</td></tr>
+<tr><td><code>.o_alert_info</code></td><td>Auto-disappearing notification fixed at top (z-index 2000), fill and border of the info box (<code>box-info-bg</code>, <code>box-info-border</code>). <code>showInfoBox()</code> puts it into the topmost open modal <code>&lt;dialog&gt;</code> (not <code>#o_ajax_busy</code>), else into <code>#o_messages</code>: a modal dialog is in the top layer of the browser and covers every other element, so the message must be inside it to be visible over dialogs, wizards and callouts</td></tr>
 <tr><td><code>.o_msg_sticky_fullscreen</code></td><td>Sticky message without top margin (for fullscreen mode)</td></tr>
 </tbody>
 </table>
@@ -1760,31 +1878,38 @@ $mytheme-red: #AA0000;
 <table>
 <thead><tr><th>Class</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td><code>a.o_orderby</code></td><td>Sortable column header link (nowrap, no underline)</td></tr>
-<tr><td><code>o_orderby_asc</code></td><td>Ascending sort indicator (<code>arrow-up-short-wide</code> icon via :after). The <code>&lt;th&gt;</code> has <code>aria-sort="ascending"</code></td></tr>
-<tr><td><code>o_orderby_desc</code></td><td>Descending sort indicator (<code>arrow-down-short-wide</code> icon via :after). The <code>&lt;th&gt;</code> has <code>aria-sort="descending"</code></td></tr>
+<tr><td><code>button.o_orderby</code></td><td><span class="version-badge changed">Changed in 21.2.0</span> Sortable column header of <code>FlexiTableClassicRenderer</code>: a <code>button</code> with the id <code>{dispatchId}_ob_{columnIndex}</code> and the header text, no button look (<code>_table.scss</code>). The sorted column adds the icon <code>o_icon_sort_order_asc</code> or <code>o_icon_sort_order_desc</code> (<code>aria-hidden</code>, colour <code>primary-text</code>) and the <code>aria-label</code> "{header}, Ascending" or "{header}, Descending". Before 21.2.0 the header was a link <code>a.o_orderby</code> with <code>o_orderby_asc</code> or <code>o_orderby_desc</code> (OO-9603)</td></tr>
+<tr><td><code>&lt;th aria-sort&gt;</code></td><td><code>ascending</code> or <code>descending</code> on the header of the first sort key only</td></tr>
+<tr><td><code>a.o_orderby</code> with <code>o_orderby_asc</code> / <code>o_orderby_desc</code></td><td>Sort link of the folder list (<code>ListRenderer</code>) and of the legacy <code>TableRenderer</code>; the icon (<code>arrow-up-short-wide</code>, <code>arrow-down-short-wide</code>) comes from <code>:after</code></td></tr>
 <tr><td><code>o_table_sort</code></td><td>Sort split button (<code>btn-group</code>) in <code>o_table_tools</code></td></tr>
-<tr><td><code>o_table_sort_dir</code></td><td>Left part of the split button: current sort, a click toggles the direction</td></tr>
+<tr><td><code>o_table_sort_dir</code></td><td>Left part of the split button: current sort, a click toggles the direction. <span class="version-badge changed">Changed in 21.2.0</span> Tooltip "Ascending" or "Descending" (<code>title</code>)</td></tr>
 <tr><td><code>o_icon_sort_order_asc</code> / <code>o_icon_sort_order_desc</code></td><td>Direction icons in the split button, the sort menu, the table settings and the legacy <code>TableSortRenderer</code></td></tr>
 </tbody>
 </table>
 
 <p>The sort split button (<code>AbstractFlexiTableRenderer.renderSortSplitButton</code>):</p>
 <pre><code>&lt;div class="btn-group o_table_sort"&gt;
-  &lt;button type="button" class="btn btn-default o_table_sort_dir"
+  &lt;button type="button" id="{id}_sortdir" class="btn btn-default o_table_sort_dir" title="Ascending"
       aria-label="Sorted by &amp;quot;Title&amp;quot;, ascending. Change to descending."&gt;
     &lt;i class="o_icon o_icon-fw o_icon_sort_order_asc" aria-hidden="true"&gt;&lt;/i&gt; &lt;span&gt;Title&lt;/span&gt;
   &lt;/button&gt;
-  &lt;button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown"
-      aria-haspopup="menu" aria-expanded="false" aria-label="Sort table"&gt;
-    &lt;i class="o_icon o_icon_caret" aria-hidden="true"&gt;&lt;/i&gt;
+  &lt;button type="button" id="{id}_sort" class="btn btn-default dropdown-toggle" data-toggle="dropdown"
+      aria-haspopup="menu" aria-expanded="false" title="Sort table" aria-label="Sort table"&gt;
+    &lt;i class="o_icon o_icon_caret" aria-hidden="true"&gt;&lt;/i&gt;   <span style="color:#6c7086">&lt;!-- no sort selected: o_icon_sort_menu before the caret --&gt;</span>
   &lt;/button&gt;
-  &lt;ul class="dropdown-menu dropdown-menu-right" role="menu"&gt;
-    &lt;li role="none"&gt;&lt;a role="menuitemradio" aria-checked="false"&gt;Relevance&lt;/a&gt;&lt;/li&gt;   &lt;!-- area 1 --&gt;
+  &lt;ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="{id}_sort"&gt;
+    &lt;li role="none"&gt;&lt;a role="menuitemradio" aria-checked="false"&gt;Relevance&lt;/a&gt;&lt;/li&gt;   <span style="color:#6c7086">&lt;!-- area 1 --&gt;</span>
     &lt;li class="divider" role="separator"&gt;&lt;/li&gt;
-    &lt;li role="none"&gt;&lt;a role="menuitemradio" aria-checked="true"&gt;Title&lt;/a&gt;&lt;/li&gt;        &lt;!-- area 2 --&gt;
+    &lt;li role="none"&gt;&lt;a role="menuitemradio" aria-checked="true"&gt;Title&lt;/a&gt;&lt;/li&gt;        <span style="color:#6c7086">&lt;!-- area 2 --&gt;</span>
   &lt;/ul&gt;
 &lt;/div&gt;</code></pre>
+
+<p>Sortable column header (<code>FlexiTableClassicRenderer.renderHeader</code>), sorted ascending:</p>
+<pre><code>&lt;th class="o_col_title" aria-sort="ascending"&gt;
+  &lt;button type="button" id="{id}_ob_1" class="o_orderby" aria-label="Title, Ascending" onclick="o_ffXHREvent(...)"&gt;
+    Title&lt;i class="o_icon o_icon_sort_order_asc" aria-hidden="true"&gt; &lt;/i&gt;
+  &lt;/button&gt;
+&lt;/th&gt;</code></pre>
 
 <!-- ==================== SECTION 24: CARDS ==================== -->
 <h2 id="css-cards">24. Cards &amp; Widgets</h2>
@@ -1877,19 +2002,43 @@ $mytheme-red: #AA0000;
   &lt;/div&gt;
 &lt;/div&gt;</code></pre>
 
+<p><span class="version-badge">New in 21.2.0</span> The heading level of the title style is configurable (OO-10143). <code>SectionHeaderRenderer.render(sb, id, title, level, headingLevel, collapsible, expanded, translator)</code> and <code>$r.sectionHeader(id, title, headingLevel, collapsible, expanded)</code> in templates render <code>h2</code> to <code>h6</code>; a value outside 2 to 6 renders the default <code>h4</code>. A level other than 4 adds the Bootstrap class <code>h4</code>, so the look stays the one of the <code>h4</code> title. Use it for a section that is not below an <code>h3</code> in the heading order of the page. The sub-title style (<code>div.o_section_sub_title</code>) has no heading level.</p>
+
 <h3>24.5 Dashboard</h3>
 <table>
 <thead><tr><th>Class</th><th>Description</th></tr></thead>
 <tbody>
 <tr><td><code>o_dashboard_widget</code></td><td>Dashboard widget with border, radius, bg-color, flex column</td></tr>
 <tr><td><code>o_dashboard_widget_header</code></td><td>Widget header with h3</td></tr>
-<tr><td><code>o_dashboard_widget_footer</code></td><td>Footer with right-aligned buttons</td></tr>
+<tr><td><code>o_dashboard_widget_footer</code></td><td>Footer: optional text left, buttons right (flex, wraps)</td></tr>
+<tr><td><code>o_dashboard_widget_footer_text</code></td><td><span class="version-badge">New in 21.2.0</span> Text of the footer: the number of shown rows, the total and the label of the key figure, "{0} of {1} – {2}" (<code>TableWidgetController.setFooterText()</code>)</td></tr>
+<tr><td><code>o_dashboard_widget_footer_buttons</code></td><td><span class="version-badge changed">Changed in 21.2.0</span> One or more buttons (<code>createFooterButtons()</code> returns a list of names)</td></tr>
+<tr><td><code>o_dashboard_widget_header_content</code></td><td><span class="version-badge">New in 21.2.0</span> Flex row of the header: title, header tools (<code>createHeaderTools()</code>), settings button (ghost button <code>prefs</code>)</td></tr>
+<tr><td><code>o_dashboard_widget_indicators</code></td><td>Area above the table: key figure cards (<code>createTopArea()</code>)</td></tr>
 <tr><td><code>o_dashboard_table_max_height</code></td><td>Max-height with scroll gradient overlay</td></tr>
 <tr><td><code>o_dashboard_edit</code></td><td>Dashboard edit mode container</td></tr>
 <tr><td><code>o_dashboard_edit_item</code></td><td>Draggable widget in edit mode (transition, grab cursor)</td></tr>
-<tr><td><code>o_empty_state</code></td><td>Empty state placeholder styling</td></tr>
+<tr><td><code>o_empty_state</code></td><td>Empty state placeholder styling (25.11)</td></tr>
 </tbody>
 </table>
+
+<p><span class="version-badge changed">Changed in 21.2.0</span> Table widget (<code>TableWidgetController</code>, template <code>widget_table.html</code>, OO-10052). A subclass implements <code>createTopArea()</code> (was <code>createIndicators()</code>) and <code>createFooterButtons()</code> (was <code>createShowAll()</code>, which returned one name). <code>setFooterText(numShown, numTotal, figureLabel)</code> writes the footer text. <code>setEmptyState(tableEl, iconCss, objects, figureKey)</code> sets an empty state of the variant <code>auto</code> with a message and a hint for the selected key figure. GUI demo: <strong>Dashboard widgets &gt; Tables</strong> (a widget with a second footer button).</p>
+
+<pre><code>&lt;div class="o_dashboard_widget o_dashboard_table_widget o_bento_content"&gt;
+  &lt;div class="o_dashboard_widget_header"&gt;
+    &lt;div class="o_dashboard_widget_header_content o_flex_first_grow_base"&gt;
+      &lt;div class="o_dashboard_widget_title"&gt;&lt;h3&gt;Title&lt;/h3&gt;&lt;/div&gt;
+      ...header tools...  &lt;a class="btn ... o_button_ghost"&gt;...settings (prefs)...&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="o_dashboard_widget_indicators"&gt;...key figure cards...&lt;/div&gt;   <span style="color:#6c7086">&lt;!-- optional --&gt;</span>
+  &lt;div class="o_dashboard_widget_table"&gt;...FlexiTable...&lt;/div&gt;              <span style="color:#6c7086">&lt;!-- or div.o_dashboard_widget_empty --&gt;</span>
+  &lt;div class="o_dashboard_widget_space"&gt;&lt;/div&gt;                               <span style="color:#6c7086">&lt;!-- pushes the footer down --&gt;</span>
+  &lt;div class="o_dashboard_widget_footer"&gt;                                    <span style="color:#6c7086">&lt;!-- only with a text or a visible button --&gt;</span>
+    &lt;div class="o_dashboard_widget_footer_text"&gt;5 of 12 – Key figure&lt;/div&gt;
+    &lt;div class="o_dashboard_widget_footer_buttons"&gt;...button 1... ...button 2...&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
 
 <h3>24.6 Panels</h3>
 <table>
@@ -2016,12 +2165,103 @@ $mytheme-red: #AA0000;
 
 <p>Every category with a colour stores the class <code>o_swatch_{key}</code>: the 8 predefined categories (<code>dark.blue</code> <code>o_swatch_blue</code>, <code>light.blue</code> <code>o_swatch_cyan</code>, <code>purple</code> <code>o_swatch_magenta</code>, <code>red</code>, <code>orange</code>, <code>yellow</code>, <code>light.green</code> <code>o_swatch_lime</code>, <code>dark.green</code> <code>o_swatch_green</code>) and the categories of the administration chooser. <code>.o_colcat_bg</code>, <code>.o_colcat_left</code> and <code>.o_colcat_top</code> read the swatch tokens. An old class an administrator entered by hand brings its own rules. The old predefined classes <code>o_colcat_dark_blue</code>, ... have no rule any more (upgrade to 21.2, 6.1).</p>
 
+<h3 id="progress-bar">25.10 Progress Bar</h3>
+
+<p><span class="version-badge changed">Changed in 21.2.0</span> One component draws every progress bar, radial chart and pie chart (OO-10053). <code>ProgressBar</code> (<code>org.olat.core.gui.components.progressbar</code>) has segments and markers as data; the total is the sum of the segments. The component replaces <code>MemoryElement</code>, <code>DoneChart</code>, <code>PassedChart</code>, the Selectus <code>StackedProgressBar</code> and the custom bars and radial charts of the modules. Java: <code>ProgressBarFactory.createProgressBar(name, vc, locale)</code> and <code>ProgressBarFactory.setValue(bar, value, BarColor)</code>; in a form <code>uifactory.addProgressBar(name, i18nLabel, container)</code> (<code>ProgressBarItem</code>); in a table <code>ProgressBarCellRenderer(RenderStyle, RenderSize, LabelFormat, BarColor)</code>; as HTML string <code>CompletionBarRenderer</code>. Styles: <code>.o_progress</code> in <code>_various_modules.scss</code>, <code>.radial-progress</code> in <code>_radial-progress.scss</code>. GUI demo: <strong>Progress bar</strong>.</p>
+
+<table>
+<thead><tr><th>Setting</th><th>Values</th></tr></thead>
+<tbody>
+<tr><td><code>setRenderStyle(RenderStyle)</code></td><td><code>horizontal</code> (default), <code>radial</code>, <code>pie</code></td></tr>
+<tr><td><code>setRenderSize(RenderSize)</code></td><td><code>inline</code> (6em wide, in a line of text), <code>small</code> (5px high), <code>medium</code> (default), <code>large</code> (40px high)</td></tr>
+<tr><td><code>setLabelFormat(LabelFormat)</code></td><td><code>none</code> (default), <code>percent</code>, <code>value</code> ("6/10 MB"), <code>percentAndValue</code></td></tr>
+<tr><td><code>setLabelPosition(LabelPosition)</code></td><td><code>auto</code>: in the bar for medium and large, after the bar for small and inline; <code>after</code></td></tr>
+<tr><td><code>setSegments(List&lt;Segment&gt;)</code></td><td><code>Segment(value, BarColor, cssClass, label)</code>; the colour belongs to the segment; radial and pie draw one arc per segment</td></tr>
+<tr><td><code>setMarkers(List&lt;Marker&gt;)</code></td><td><code>Marker(value, BarColor, label)</code>: a vertical line in a horizontal bar, a line from the centre in a radial or pie chart</td></tr>
+<tr><td><code>setSegmentLabelFormat()</code></td><td><code>none</code>, <code>label</code>, <code>valueAndLabel</code>: text in the segments</td></tr>
+<tr><td><code>setMax()</code>, <code>setNoMax(true)</code>, <code>setUnitLabel()</code>, <code>setInfo()</code></td><td>Maximum, no maximum (the value label has no "/max"), unit, info text after the label</td></tr>
+<tr><td><code>setAriaLabel()</code>, <code>setAriaHidden(true)</code>, <code>setCssClass()</code>, <code>setProgressAnimationEnabled(true)</code></td><td>Accessible name, decorative bar, width class (<code>o_progress_quota</code> 250px, <code>o_progress_completion</code> 100px), striped animation or radial animation (<code>o_animateRadialProgress()</code>)</td></tr>
+</tbody>
+</table>
+
+<table>
+<thead><tr><th><code>BarColor</code></th><th>Class of a bar segment</th><th>Radial class</th></tr></thead>
+<tbody>
+<tr><td><code>primary</code></td><td>(none: <code>progress-bar-bg</code>)</td><td>(none)</td></tr>
+<tr><td><code>success</code>, <code>info</code>, <code>warning</code>, <code>danger</code></td><td><code>progress-bar-success</code>, <code>-info</code>, <code>-warning</code>, <code>-danger</code></td><td><code>radial-progress-success</code>, <code>-info</code>, <code>-warning</code>, <code>-danger</code></td></tr>
+<tr><td><code>passed</code>, <code>failed</code></td><td><code>o_progress-bar-passed</code>, <code>o_progress-bar-failed</code> (<code>course-state-passed</code>, <code>course-state-failed</code>)</td><td><code>radial-progress-passed</code>, <code>-failed</code></td></tr>
+<tr><td><code>neutral</code> (also for <code>null</code>)</td><td><code>o_progress-bar-neutral</code> (<code>progress-bar-neutral-bg</code>)</td><td><code>radial-progress-neutral</code></td></tr>
+</tbody>
+</table>
+
+<p>Horizontal bar with two segments, a marker and a label after the bar:</p>
+
+<pre><code>&lt;span class="o_progress o_progress_label_after" id="o_c{id}" role="img" aria-label="Members: 6 active, 2 pending of 10, minimum 5"&gt;
+  &lt;span class="progress o_progress-sm o_progress_with_markers"&gt;
+    &lt;span class="progress-bar progress-bar-success o_progress_bar_first" style="width:60%;" title="6 active" aria-hidden="true"&gt;&lt;/span&gt;
+    &lt;span class="progress-bar progress-bar-warning" style="width:20%;" title="2 pending" aria-hidden="true"&gt;&lt;/span&gt;
+    &lt;span class="o_progress_marker o_progress_marker_neutral" style="left:50%;" title="minimum 5" aria-hidden="true"&gt;&lt;/span&gt;
+  &lt;/span&gt;
+  &lt;span class="o_progress_label_wrapper"&gt;80%&lt;span class="o_progress_info"&gt;...&lt;/span&gt;&lt;/span&gt;
+&lt;/span&gt;</code></pre>
+
+<p>Radial chart (<code>RenderStyle.radial</code>; <code>pie</code> adds <code>radial-progress-pie</code>):</p>
+
+<pre><code>&lt;span class="o_progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" aria-valuetext="65%"&gt;
+  &lt;span class="radial-progress radial-progress-success [radial-progress-sm|-lg|-inline]" data-progress="65" title="65%"&gt;
+    &lt;svg viewBox="0 0 32 32" aria-hidden="true"&gt;
+      &lt;circle r="16" cx="16" cy="16" class="radial-bg"/&gt;
+      &lt;circle r="16" cx="16" cy="16" class="radial-bar"/&gt;      <span style="color:#6c7086">&lt;!-- several segments: circle.radial-segment.radial-segment-{color} --&gt;</span>
+    &lt;/svg&gt;
+    &lt;span class="percentage"&gt;&lt;span class="centeredWrapper"&gt;&lt;span class="number"&gt;&lt;span&gt;65%&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;
+  &lt;/span&gt;
+&lt;/span&gt;</code></pre>
+
+<ul>
+<li><strong>Accessibility:</strong> a bar with one segment and no marker has <code>role="progressbar"</code> with <code>aria-valuemin</code>, <code>aria-valuemax</code>, <code>aria-valuenow</code> (not with <code>setNoMax(true)</code>) and <code>aria-valuetext</code>. Its name is <code>setAriaLabel()</code>, else the label of the segment, else "Progress". A bar with several segments or with markers has <code>role="img"</code> and a name built from the segments and markers ("{aria label}: 6 active, 2 pending of 10, minimum 5"). All segment and marker elements are <code>aria-hidden</code>; their text is in <code>title</code>.</li>
+<li><strong>Corners:</strong> <code>o_progress_bar_first</code> and <code>o_progress_bar_full</code> keep the rounded corners of the bar when <code>o_progress_with_markers</code> sets <code>overflow: visible</code>.</li>
+<li><strong>Markers:</strong> 4px wide, 5px above and below the bar, a 1px ring in <code>--o-bg</code>; the default colour is <code>state-danger-bg</code>, <code>o_progress_marker_{color}</code> sets the colour of the other <code>BarColor</code> values.</li>
+</ul>
+
+<h3 id="empty-state">25.11 Empty State</h3>
+
+<p><span class="version-badge changed">Changed in 21.2.0</span> The empty state is fully responsive (OO-10068). <code>EmptyStateVariant</code> has the values <code>auto</code>, <code>standard</code> and <code>small</code>. An <code>EmptyState</code> component without a variant renders <code>auto</code>; a FlexiTable empty state without a variant renders <code>standard</code> (<code>AbstractFlexiTableRenderer</code>). The hint alignment of OO-9955 (<code>EmptyStateHintAlignment</code>) is removed again: the layout decides. Messages have no final dot. Java: <code>EmptyStateFactory</code>, <code>uifactory.addEmptyState(name, i18nLabel, container)</code> (<code>EmptyStateItem</code>), <code>tableEl.setEmptyStateConfig(EmptyStateConfig.builder()...build())</code>. Styles: <code>.o_empty_state</code> in <code>_various_modules.scss</code>. GUI demo: <strong>Empty States</strong>.</p>
+
+<pre><code>&lt;div class="o_empty_state o_empty_auto o_empty_low" id="{domId}"&gt;     <span style="color:#6c7086">&lt;!-- o_empty_standard / o_empty_small: no o_empty_low, no script --&gt;</span>
+  &lt;div class="o_empty_inner"&gt;
+    &lt;div class="o_empty_circle"&gt;&lt;i class="o_icon o_icon_courserun" aria-hidden="true"&gt;&lt;/i&gt;&lt;/div&gt;
+    &lt;div class="o_empty_body"&gt;
+      &lt;div class="o_empty_texts"&gt;
+        &lt;div class="o_empty_msg"&gt;No courses found&lt;/div&gt;
+        &lt;div class="o_empty_hint"&gt;Hint text&lt;/div&gt;                           <span style="color:#6c7086">&lt;!-- optional --&gt;</span>
+        &lt;div class="o_empty_help"&gt;&lt;a href="..." target="_blank"&gt;... &lt;i class="o_icon o_icon_help"&gt;&lt;/i&gt;&lt;/a&gt;&lt;/div&gt;   <span style="color:#6c7086">&lt;!-- optional --&gt;</span>
+      &lt;/div&gt;
+      &lt;div class="o_empty_action"&gt;...primary button, secondary buttons...&lt;/div&gt;   <span style="color:#6c7086">&lt;!-- optional --&gt;</span>
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;script&gt;o_initEmptyStateAuto('{domId}');&lt;/script&gt;
+&lt;/div&gt;</code></pre>
+
+<table>
+<thead><tr><th>Variant</th><th>Layout</th></tr></thead>
+<tbody>
+<tr><td><code>standard</code></td><td>Large: circle 80px with the icon above the texts, centred, the state fills the free height (<code>flex: 1 1 auto</code>)</td></tr>
+<tr><td><code>small</code></td><td>Low: circle 56px left, texts and buttons in a row, left-aligned</td></tr>
+<tr><td><code>auto</code></td><td><code>o_initEmptyStateAuto()</code> measures the free height with the low layout: the standard layout stays only if it fits, else the class <code>o_empty_low</code> gives the low layout. A <code>ResizeObserver</code> on the parent runs the check again. Used by the table widgets of the dashboards</td></tr>
+</tbody>
+</table>
+
+<ul>
+<li><strong>Width:</strong> the state is a size container (<code>container-type: inline-size</code>). Below a container width of 400px the buttons take the full width, one per line, minimum height 44px. In a popover the state has a minimum width of <code>min(360px, 100vw - 32px)</code>.</li>
+<li><strong>Dialogs:</strong> in a modal dialog the empty state has the normal font size; only panels, portlets and peekviews make it smaller.</li>
+</ul>
+
 <!-- ==================== SECTION 26: COLORS ==================== -->
 <h2 id="css-colors">26. Colour System</h2>
 
 <p><span class="version-badge changed">Changed in 21.2.0</span> The status colours come from 8 semantic states on the palette (OO-10042). The <code>$o-labeled-*</code> variables and the <code>%o_labeled_&lt;colour&gt;</code> placeholders are removed. The theme emits the colour tokens of three layers as CSS custom properties (OO-9994, OO-10043, 26.1, 26.5). The modules read the tokens with <code>var(--o-*)</code> (OO-10043). <code>_config.scss</code> no longer has the 226 colour variables that nothing read. The chooser colours follow one rule for all hues and come in three chooser sets (OO-9993, 6.1).</p>
 
-<h3 id="token-layers">26.1 Token Layers</h3>
+<h3 id="token-layers">26.1 Token Layers <span class="version-badge">New in 21.2.0</span></h3>
 
 <p>Every colour token belongs to one of three layers. The layer tells which code owns the element. It does not limit the references: a token can reference a token of any layer.</p>
 
@@ -2092,7 +2332,7 @@ $mytheme-red: #AA0000;
 
 <p>Goal: the modules read every colour with <code>var(--o-*)</code>. A client theme changes a colour with one CSS line, a dark mode redefines the semantic tokens, and the removal of Bootstrap ports modules that already read tokens. Spec and module inventory: OO-10043.</p>
 
-<h3 id="semantic-states">26.2 Semantic States</h3>
+<h3 id="semantic-states">26.2 Semantic States <span class="version-badge">New in 21.2.0</span></h3>
 
 <p><code>$o-states</code> in <code>_palette.scss</code> maps each state to a palette hue (<code>!default</code>, a client theme can change the hue of a state):</p>
 
@@ -2131,7 +2371,9 @@ $mytheme-red: #AA0000;
 
 <p>The existing status classes keep their names. <code>$o-state-wiring</code> in <code>modules/_states.scss</code> assigns each of the 396 status classes (e.g. <code>o_repo_status_published</code>, <code>o_lp_in_progress</code>, <code>label-success</code>) a state and a style; the module <code>@extend</code>s the placeholder <code>%o_state_&lt;state&gt;_&lt;style&gt;</code>. The map is generated; do not edit it by hand. Two statuses have no state and are wired to the hue lime (<code>$o-state-hue-exceptions</code>): course published for coaches, topic broker enrolment running. The curriculum statuses: preparation <code>neutral</code> solid, provisional <code>warning</code> solid, confirmed and active <code>success</code> solid (confirmed and active mean the same), outline variants <code>o_labeled_light</code> in the text style of the same state. An exception has the styles of a state, but no class <code>.o_state_*</code>. The mixin <code>o-theme</code> includes <code>o-rules-states</code> after all other modules. GUI demo: Colors &gt; tab "Badges / Status".</p>
 
-<h3 id="status-colour-no-label">26.3 Status Colour Without a Label</h3>
+<p><span class="version-badge">New in 21.2.0</span> A status label as an entry of a dropdown menu (<code>.dropdown-menu &gt; li &gt; a.o_labeled</code>, for example the status dropdown of a course or a question) has no fill: the text reads <code>dropdown-link</code>, hover and focus read <code>dropdown-link-hover-bg</code> and <code>dropdown-link-hover</code>, and only the icon has the colour of the state (<code>var(--o-sw-text)</code>) (<code>_states.scss</code>, OO-10156).</p>
+
+<h3 id="status-colour-no-label">26.3 Status Colour Without a Label <span class="version-badge">New in 21.2.0</span></h3>
 
 <p>A component that shows a status without a label (icon, marker, progress bar, chart, timeline) takes the colour of the matching state with <code>o-state-color($state, $role, $style)</code>:</p>
 
@@ -2152,7 +2394,7 @@ $mytheme-red: #AA0000;
 
 <p><code>o-swatch-color($hue, $role)</code> returns a swatch colour of a hue for a colour that is not a status. <code>o-palette($hue, $step)</code> returns a palette step.</p>
 
-<h3 id="color-rules">26.4 Rules for New Code</h3>
+<h3 id="color-rules">26.4 Rules for New Code <span class="version-badge">New in 21.2.0</span></h3>
 
 <ol>
 <li>A new status uses a state: <code>o_labeled o_state_&lt;state&gt;</code> in the template, or a status class added to <code>$o-state-wiring</code>. Do not set a colour on a status class in a module.</li>
@@ -2168,7 +2410,7 @@ $mytheme-red: #AA0000;
 
 <p>The module rules, the Bootstrap state rules (<code>.btn-success</code>, <code>.btn-info</code>, <code>.btn-warning</code>, alerts, labels, progress bars, panels, list groups, form validation, contextual table rows, <code>.text-*</code>, <code>.bg-*</code>, <code>mark</code>), the message boxes and the evaluation form read the state tokens (26.5). The Bootstrap variables <code>$brand-*</code> and <code>$state-*</code> do not change these rules. Only the own rules of a client theme still read them (26.5, <strong>Old state variables</strong>).</p>
 
-<h3 id="colour-tokens">26.5 Colour Tokens</h3>
+<h3 id="colour-tokens">26.5 Colour Tokens <span class="version-badge">New in 21.2.0</span></h3>
 
 <p><code>modules/_tokens.scss</code> emits the tokens on <code>:root</code> in <code>theme.css</code>, <code>content.css</code> and <code>oo-docs.css</code>, not in <code>email.css</code> (mail clients do not support custom properties). The component library page <a href="component-library/colors.html#tokens">Colours</a>, section "Colour Tokens", shows every token with its value and contrast for the selected theme.</p>
 
@@ -3996,6 +4238,9 @@ $o-tokens: (
 <tr><td><code>_search.scss</code></td><td><span class="version-badge changed">Changed in 21.1.0</span> Unified <code>SearchElement</code> styles (variants, reset button, navbar and table widths)</td></tr>
 <tr><td><code>_bento.scss</code></td><td>Bento grid layout</td></tr>
 <tr><td><code>_autocomplete.scss</code></td><td>Autocompletion (typeahead.js <code>tt-*</code> classes)</td></tr>
+<tr><td><code>_overview_nav.scss</code></td><td><span class="version-badge">New in 21.2.0</span> Overview navigation (<code>o_overview_nav</code>, container queries <code>o_overview_nav</code>, <code>o_overview_nav_group</code>)</td></tr>
+<tr><td><code>_repeatable_field_group.scss</code></td><td><span class="version-badge">New in 21.2.0</span> Repeatable field group (<code>o_rfg</code>, line layouts, column widths <code>o_rfg_col_*</code>)</td></tr>
+<tr><td><code>_radial-progress.scss</code></td><td>Radial and pie progress (<code>radial-progress</code>); <span class="version-badge changed">Changed in 21.2.0</span> arcs per segment (<code>radial-segment-{color}</code>) and marker lines</td></tr>
 </tbody>
 </table>
 
@@ -4060,6 +4305,11 @@ $o-tokens: (
 <tr><td><code>o_shareCopyLink()</code> <span class="version-badge">New in 21.1.0</span></td><td>Copy a share link to the clipboard and show a confirmation (new share component <code>o_share_links</code>)</td></tr>
 <tr><td><code>o_table_toggleCheck()</code></td><td>Toggle table row selection</td></tr>
 <tr><td><code>o_initScrollableOverflowIndicator()</code></td><td>Show scroll shadow indicators</td></tr>
+<tr><td><code>o_initEmptyStateAuto(id)</code> <span class="version-badge">New in 21.2.0</span></td><td>Chooses the large or the low layout of an empty state of the variant <code>auto</code> (25.11)</td></tr>
+<tr><td><code>o_initRepeatableFieldGroup(id)</code> <span class="version-badge">New in 21.2.0</span></td><td>Chooses the line layout of a repeatable field group and sizes the content columns (13.3)</td></tr>
+<tr><td><code>o_overviewNav(id)</code> <span class="version-badge">New in 21.2.0</span></td><td>Menu button, Escape and outside click of the overview navigation on small screens (11.1)</td></tr>
+<tr><td><code>o_urlComponent(id)</code></td><td>Copy button, click selection and QR code panel of the URL field (13.4)</td></tr>
+<tr><td><code>o_focusModalField(dialog)</code> <span class="version-badge">New in 21.2.0</span></td><td>Moves the focus from the close link of a new modal to its <code>[autofocus]</code> field or first text field (36.1)</td></tr>
 </tbody>
 </table>
 
@@ -4114,6 +4364,9 @@ if (itemDeleted) {
 <tr><td>MathLive</td><td>-</td><td>Math input</td><td><code>_mathlive.scss</code></td></tr>
 <tr><td>D3.js</td><td>7.9.0</td><td>Charts (pie, bar, radar, statistics) via the jQuery plugins in <code>js/jquery/openolat/</code></td><td>SVG, minimal CSS</td></tr>
 <tr><td>Leaflet</td><td>1.9.4</td><td>Maps in room management (building address)</td><td><code>leaflet.css</code></td></tr>
+<tr><td>Milkdown</td><td><span class="version-badge changed">Changed in 21.2.0</span> 7.23.0, exact versions (<code>js/milkdown/package.json</code>, bundle <code>@frentix/oomilkdown</code>)</td><td>Markdown editor, with tables (OO-9909)</td><td><code>--o-milkdown-*</code> tokens</td></tr>
+<tr><td>Paella Player</td><td><code>paella-core</code> ^1.50.6 (bundle <code>js/paella/oopaella</code>)</td><td>Video player</td><td>own styles of the bundle</td></tr>
+<tr><td>QRCode.js</td><td><code>js/jquery/qrcodejs/qrcode.min.js</code>, loaded on demand by <code>o_QRCode()</code></td><td>QR codes (URL field, info page print)</td><td><code>.o_qrcode</code></td></tr>
 </tbody>
 </table>
 <p>Other OpenOlat scripts: <code>js/openolat/resize.js</code> holds <code>o_adjustContentHeightForAbsoluteElement()</code>, and <code>js/edusharing/edusharing.js</code> holds the edu-sharing integration. Both were moved out of <code>functions.js</code>.</p>
@@ -4210,7 +4463,7 @@ if (itemDeleted) {
 <!-- ==================== SECTION 36: ACCESSIBILITY ==================== -->
 <h2 id="accessibility">36. Accessibility</h2>
 
-<p>This chapter collects the accessibility mechanisms of the frontend layer. Markers show what changed in 21.1.0; the rest is documented here for the first time.</p>
+<p>This chapter collects the accessibility mechanisms of the frontend layer. Markers show what changed in 21.1.0 and in 21.2.0.</p>
 
 <h3>36.1 Focus Management</h3>
 <p><span class="version-badge changed">Changed in 21.2.0</span> One rule in <code>o_ainvoke()</code> puts the focus back after a server redraw. It replaces <code>o_info.lastFormFocusEl</code> and the class <code>o_can_have_focus</code>, which are removed (OO-9603).</p>
@@ -4226,6 +4479,9 @@ if (itemDeleted) {
 <tr><td>Mouse opener</td><td>Safari and Firefox do not focus a button or link on click. A <code>mousedown</code> listener in the capture phase records the clicked link, button, form control or <code>label.control</code> in <code>o_info.lastClickedEl</code>. <code>o_beforeserver()</code> keeps it as <code>o_info.focusBeforeServer</code>; <code>o_ainvoke()</code> reads this value once and uses it for the dialog stack and the redraw rule.</td></tr>
 <tr><td>Scroll and focus</td><td><code>o_scrollTopAndFocus()</code> scrolls to the top first, then sets the focus, so the page does not jump twice. A redraw with a scroll to the top restores the focus without scrolling.</td></tr>
 <tr><td>Dialogs and callouts</td><td><code>o_waitForVisibleThenFocusDialog()</code> waits until the new dialog is visible and focuses its first focusable element. <span class="version-badge changed">Changed in 21.1.0</span> Clipped (hidden) elements are skipped, so the focus no longer lands on the <code>sr-only</code> close button.</td></tr>
+<tr><td>First field of a modal</td><td><span class="version-badge changed">Changed in 21.2.0</span> <code>showModal()</code> puts the focus on the close link in the header of a new <code>dialog.modal</code>. <code>o_focusModalField()</code> moves it to the first usable <code>[autofocus]</code> field, else to the first text field, <code>select</code> or <code>textarea</code> of <code>.modal-body</code>. It skips disabled, read-only and clipped fields and fields that open a popup on focus (<code>.o_date_day</code>, <code>.tt-input</code>, <code>[role=combobox]</code>, <code>[aria-autocomplete]</code>). A box without such a field (confirmation) keeps the focus on the close link. Do not call <code>setFocus(true)</code> on the first field of a modal form.</td></tr>
+<tr><td>Modal focus return</td><td><span class="version-badge changed">Changed in 21.2.0</span> <code>GuiStackNiceImpl</code> sends <code>pushdialogfocus</code> when it pushes a modal dialog (also on the top modal layer) and <code>popdialogfocus</code> when it removes it, so the focus returns to the opener. <code>o_ainvoke()</code> takes as opener the given trigger id, else the trigger of a callout that closed in the same response (the modal takes over its focus anchor), else the element that had the focus before the request (<code>o_info.focusBeforeServer</code>). A modal controller does not send these commands itself.</td></tr>
+<tr><td>Licence and image description</td><td><span class="version-badge changed">Changed in 21.2.0</span> open in a callout (<code>CloseableCalloutWindowController</code>) instead of a Bootstrap popover, so the focus moves into the information and returns to the trigger</td><td><code>LicenseInfoController</code>, <code>LicenseCellRenderer</code></td></tr>
 <tr><td>Focus return</td><td><code>pushdialogfocus</code> / <code>popdialogfocus</code> keep a stack of focus anchors (<code>o_info.focusReturnStack</code>). After the close, <code>o_ainvoke()</code> resolves <code>o_info.pendingFocusReturn</code> with <code>o_resolveFocusTarget()</code> (same fallback chain as the redraw rule) and scrolls it into view only when needed (<code>o_scrollToElementIfInvisible()</code>). See <a href="#callout-a11y">Callout Triggers and Focus</a>.</td></tr>
 <tr><td>Dropdown return</td><td>An action in a Bootstrap dropdown returns the focus to the toggle (<code>hide.bs.dropdown</code>). A focus anchor of a menu item points to the toggle of its menu, except when a redraw replaces only a part inside the open menu.</td></tr>
 <tr><td>Skip link</td><td>The first element of the page is <code>&lt;a href="#o_main_container" class="sr-only"&gt;</code> "Skip to main content" (<code>fullwebapplayout.html</code>).</td></tr>
@@ -4311,7 +4567,14 @@ if (itemDeleted) {
 <tr><td>Tabs</td><td><code>role="tablist"</code>, <code>role="tab" aria-selected</code>, <code>role="tabpanel"</code></td><td><code>TabbedPane</code></td></tr>
 <tr><td>Tree</td><td><code>ul role="tree"</code>, <code>li role="treeitem" aria-selected</code></td><td><code>MenuTree</code></td></tr>
 <tr><td>Search</td><td><code>div role="search"</code>, <code>input role="searchbox" aria-label</code></td><td><a href="#search-element">Search Element</a> (<span class="version-badge">New in 21.1.0</span>)</td></tr>
-<tr><td>Landmarks</td><td><code>role="navigation" aria-label</code> on <code>#o_navbar_wrapper</code> and <code>#o_offcanvas_right</code></td><td>page layout</td></tr>
+<tr><td>Landmarks</td><td><code>role="navigation" aria-label</code> on <code>#o_navbar_wrapper</code> and <code>#o_offcanvas_right</code>; <span class="version-badge changed">Changed in 21.2.0</span> <code>nav[aria-label]</code> on the breadcrumb and on the panel of the overview navigation</td><td>page layout, <code>BreadcrumbBarRenderer</code>, <a href="#overview-nav">Overview Navigation</a></td></tr>
+<tr><td>Current page</td><td><span class="version-badge changed">Changed in 21.2.0</span> <code>span[aria-current=page]</code> for the last crumb</td><td><code>BreadcrumbBarRenderer</code></td></tr>
+<tr><td>Disabled link button</td><td><span class="version-badge changed">Changed in 21.2.0</span> a disabled link with an ARIA role (<code>Link.BUTTON*</code>, <code>setAriaRole</code>, <code>setAriaDialogOpener</code>) keeps <code>role</code>, gets <code>aria-disabled="true"</code> and keeps <code>aria-haspopup</code> and its <code>aria-label</code>; a disabled icon link without text keeps its title as <code>sr-only</code> text. Plain links get no <code>aria-disabled</code></td><td><code>LinkRenderer</code></td></tr>
+<tr><td>Slider</td><td><span class="version-badge changed">Changed in 21.2.0</span> <code>span.ui-slider-handle[role=slider]</code> with <code>aria-valuemin</code>, <code>aria-valuemax</code>, <code>aria-valuenow</code>, <code>aria-valuetext</code>, <code>aria-orientation</code></td><td><code>SliderElementRenderer</code>, rubric of the evaluation form</td></tr>
+<tr><td>Progress</td><td><span class="version-badge changed">Changed in 21.2.0</span> one segment: <code>role="progressbar"</code> with <code>aria-valuenow</code> and <code>aria-valuetext</code>; several segments or markers: <code>role="img"</code> with a name from the segments</td><td><a href="#progress-bar">Progress Bar</a></td></tr>
+<tr><td>Sortable column header</td><td><span class="version-badge changed">Changed in 21.2.0</span> <code>button.o_orderby</code> with <code>aria-label</code> "{header}, Ascending"; <code>th[aria-sort]</code> on the first sort key</td><td><code>FlexiTableClassicRenderer</code></td></tr>
+<tr><td>Group of fields</td><td><span class="version-badge">New in 21.2.0</span> <code>div[role=group][aria-labelledby]</code> per row of a repeatable field group; the time fields of a date field</td><td><a href="#repeatable-field-group">Repeatable Field Group</a>, <code>JSDateChooserRenderer</code></td></tr>
+<tr><td>Invalid field</td><td><span class="version-badge changed">Changed in 21.2.0</span> <code>aria-invalid="true"</code> on a text field with an error</td><td><code>TextElementRenderer</code></td></tr>
 <tr><td>Images</td><td>user initials <code>role="img" aria-label="{name}"</code>; AI pulse SVG <code>role="img" aria-label="OpenOlat AI"</code>; decorative icons <code>aria-hidden="true"</code></td><td>portraits, AI UI, all <code>o_icon</code> in links</td></tr>
 </tbody>
 </table>
@@ -4322,7 +4585,7 @@ if (itemDeleted) {
 <li><strong>Announcements:</strong> the dashboard edit mode writes into <code>#o_dashboard_edit_live</code> (<code>sr-only</code>, <code>aria-live="polite" aria-atomic="true"</code>).</li>
 <li><strong>Errors:</strong> the AI correction error box uses <code>role="alert"</code>.</li>
 <li><strong>Progress:</strong> the AJAX busy dialog <code>#o_ajax_busy</code> contains a <code>role="progressbar"</code> with <code>aria-valuenow</code>, updated by <code>functions.js</code>.</li>
-<li><strong>Gap:</strong> the info messages of <code>showInfoBox()</code> are prepended to <code>#o_messages</code>, which is not a live region. Screen readers do not announce them.</li>
+<li><strong>Gap:</strong> the info messages of <code>showInfoBox()</code> are prepended to the topmost open modal dialog or to <code>#o_messages</code>. Neither is a live region. Screen readers do not announce them.</li>
 </ul>
 
 <h3>36.4 Keyboard Patterns</h3>
@@ -4338,6 +4601,9 @@ if (itemDeleted) {
 <tr><td>Enter / Space / Arrow Down / Arrow Up on a dropdown toggle</td><td>Opens the menu. When a key opened it, the focus moves to the first item (Arrow Up: the last item).</td></tr>
 <tr><td>Escape in a dropdown</td><td>Closes the menu and returns the focus to the toggle, also when the focus is in a field of the menu.</td></tr>
 <tr><td>Tab in a dropdown</td><td>Closes the menu when the focus leaves it; in a <code>role="menu"</code> menu the focus moves on from the toggle.</td></tr>
+<tr><td>Escape in the overview navigation</td><td><span class="version-badge">New in 21.2.0</span> On small screens Escape closes the open menu and returns the focus to the button <code>o_overview_nav_menu</code>.</td></tr>
+<tr><td>Enter on a button of the URL field</td><td>Activates the copy or QR code button; the event does not reach the form, so the form is not submitted.</td></tr>
+<tr><td>Arrow keys on a slider handle</td><td>jQuery UI slider; <span class="version-badge changed">Changed in 21.2.0</span> the handle updates <code>aria-valuenow</code> and <code>aria-valuetext</code>.</td></tr>
 </tbody>
 </table>
 
@@ -4398,10 +4664,9 @@ if (itemDeleted) {
 <tr><td>Formula field (<code>math-field:focus</code>, <code>:focus-within</code>)</td><td>ring also after a click</td><td>a text field; the focus is in the shadow tree of the field</td></tr>
 </table>
 
-<h3>36.7 Known Gaps (verified 2026-09-25, updated 2026-10-27)</h3>
+<h3>36.7 Known Gaps (verified 2026-09-25, updated 2026-12-08)</h3>
 <ul>
-<li>Object selection: the button <code>aria-label</code> contains raw HTML from <code>IdentitySelectionSource</code>; <code>label for</code> points to a non-existent id.</li>
-<li>Error fields have no <code>aria-invalid</code>. Only <code>TextElementRenderer</code> links the error text with <code>aria-describedby</code>.</li>
+<li>Only text fields (<code>TextElementRenderer</code>) have <code>aria-invalid</code> and link the error text with <code>aria-describedby</code>. Other error fields (selects, checkboxes, date fields) have neither.</li>
 <li>An element without a stable id falls back to the closest surviving ancestor. Example: after a stack panel pop (assessment form "Zwischenspeichern") the focus goes to the stack panel container.</li>
 <li><code>#o_messages</code> info boxes are not announced (no live region).</li>
 <li>AI essay marks carry the meaning by colour and <code>title</code> only.</li>
@@ -4409,7 +4674,7 @@ if (itemDeleted) {
 </ul>
 
 <!-- ==================== SECTION 37: MIGRATION REFERENCE ==================== -->
-<h2 id="migration">37. Migration Reference</h2>
+<h2 id="migration">37. Migration Reference <span class="version-badge">New in 21.2.0</span></h2>
 <p>This chapter lists what a client theme must change for the colour system of chapter 26 (OO-9989, OO-10042, OO-9994, OO-10043, OO-9993). Each row names a removed or changed variable or token, its replacement and the result of the compile when a theme still sets the old name.</p>
 <p>Two general rules apply:</p>
 <ul>
@@ -4466,7 +4731,7 @@ if (itemDeleted) {
 
 <p>The 79 removed Bootstrap colour variables (OO-10161): <code>$abbr-border-color</code>, <code>$alert-danger-bg</code>, <code>$alert-danger-border</code>, <code>$alert-danger-text</code>, <code>$alert-info-bg</code>, <code>$alert-info-border</code>, <code>$alert-info-text</code>, <code>$alert-success-bg</code>, <code>$alert-success-border</code>, <code>$alert-success-text</code>, <code>$alert-warning-bg</code>, <code>$alert-warning-border</code>, <code>$alert-warning-text</code>, <code>$btn-danger-bg</code>, <code>$btn-danger-border</code>, <code>$btn-danger-color</code>, <code>$btn-info-bg</code>, <code>$btn-info-border</code>, <code>$btn-info-color</code>, <code>$btn-success-bg</code>, <code>$btn-success-border</code>, <code>$btn-success-color</code>, <code>$btn-warning-bg</code>, <code>$btn-warning-border</code>, <code>$carousel-caption-color</code>, <code>$carousel-control-color</code>, <code>$carousel-indicator-active-bg</code>, <code>$carousel-indicator-border-color</code>, <code>$code-bg</code>, <code>$code-color</code>, <code>$dropdown-caret-color</code>, <code>$dropdown-fallback-border</code>, <code>$gray-darker</code>, <code>$label-danger-bg</code>, <code>$label-info-bg</code>, <code>$label-success-bg</code>, <code>$label-warning-bg</code>, <code>$list-group-active-text-color</code>, <code>$list-group-disabled-text-color</code>, <code>$list-group-link-heading-color</code>, <code>$modal-content-fallback-border-color</code>, <code>$nav-tabs-justified-active-link-border-color</code>, <code>$nav-tabs-justified-link-border-color</code>, <code>$navbar-inverse-brand-color</code>, <code>$navbar-inverse-brand-hover-bg</code>, <code>$navbar-inverse-brand-hover-color</code>, <code>$navbar-inverse-color</code>, <code>$navbar-inverse-link-color</code>, <code>$navbar-inverse-link-disabled-bg</code>, <code>$navbar-inverse-link-disabled-color</code>, <code>$navbar-inverse-toggle-border-color</code>, <code>$navbar-inverse-toggle-hover-bg</code>, <code>$navbar-inverse-toggle-icon-bar-bg</code>, <code>$page-header-border-color</code>, <code>$pager-active-bg</code>, <code>$pager-active-color</code>, <code>$pager-bg</code>, <code>$pager-border</code>, <code>$pagination-hover-color</code>, <code>$panel-danger-border</code>, <code>$panel-danger-heading-bg</code>, <code>$panel-danger-text</code>, <code>$panel-info-border</code>, <code>$panel-info-heading-bg</code>, <code>$panel-info-text</code>, <code>$panel-primary-border</code>, <code>$panel-primary-heading-bg</code>, <code>$panel-primary-text</code>, <code>$panel-success-border</code>, <code>$panel-success-heading-bg</code>, <code>$panel-success-text</code>, <code>$panel-warning-border</code>, <code>$panel-warning-heading-bg</code>, <code>$panel-warning-text</code>, <code>$popover-arrow-outer-fallback-color</code>, <code>$progress-bar-danger-bg</code>, <code>$progress-bar-info-bg</code>, <code>$progress-bar-success-bg</code>, <code>$progress-bar-warning-bg</code>.</p>
 
-<h3 id="migration-contrast">37.1 Contrast Check of a Theme</h3>
+<h3 id="migration-contrast">37.1 Contrast Check of a Theme <span class="version-badge">New in 21.2.0</span></h3>
 <p>The core gives default colours and compile checks. It does not choose a colour for a client theme. Where a default does not fit the colours of the theme, the theme sets the token in <code>$o-tokens</code> or the Sass variable to a plain colour (literal value, palette step, colour variable of the theme). A client theme does not calculate a colour with a Sass function, a mixin or <code>@if</code>. The examples are in <code>themes.README</code>, section "Checking the contrast of a theme".</p>
 <p>The compile checks:</p>
 <ul>

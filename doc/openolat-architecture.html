@@ -343,7 +343,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 
 <h1>OpenOlat Architecture Reference</h1>
 <p>A comprehensive guide to the architecture, design patterns, and internal workings of the OpenOlat Learning Management System.</p>
-<p><strong>Covers release:</strong> OpenOlat 21.2.0 &middot; <strong>Document version:</strong> 2.1 &middot; <strong>Last updated:</strong> 2026-12-07</p>
+<p><strong>Covers release:</strong> OpenOlat 21.2.0 &middot; <strong>Document version:</strong> 2.2 &middot; <strong>Last updated:</strong> 2026-12-08</p>
 <div class="aside"><strong>Version markers:</strong> <span class="version-badge">New in 21.1.0</span> after a heading marks a new mechanism. <span class="version-badge">New in 21.1.0</span> or <span class="version-badge changed">Changed in 21.1.0</span> at the start of a paragraph marks a change inside a section. Mechanisms that shipped with 21.0.x carry no marker, except where the reader needs the version. See <a href="#about">section 40</a> for the list of changes in this revision.</div>
 
 <!-- ============================================================ -->
@@ -362,29 +362,39 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <li><strong>Frontend</strong>: Server-rendered HTML + custom AJAX partial update protocol</li>
 <li><strong>CSS</strong>: SASS-based theming with Bootstrap integration</li>
 <li><strong>Databases</strong>: PostgreSQL, Oracle</li>
+<li><strong>Servlet container</strong>: Apache Tomcat 11.0</li>
+<li><strong>Outbound HTTP</strong>: Apache HttpClient 5, only through <code>HttpClientService</code> (<a href="#httpclient">section 36</a>)</li>
 <li><strong>AI</strong>: LangChain4j (chat and embedding models, see <a href="#spring">section 19</a>)</li>
 </ul>
 
-<p>Key library versions on the 21.1.0 code line (from <code>pom.xml</code> properties):</p>
+<p><span class="version-badge changed">Changed in 21.2.0</span> The code line targets Java 25 and runs on Tomcat 11.0 (OO-9986). MySQL is no longer supported (OO-10013): the MySQL scripts in <code>src/main/resources/database/mysql/</code>, the MySQL JDBC driver, <code>InnoDBAwareDriverManagerDataSource</code> and the Maven profile <code>mysqlunittests</code> are removed. PostgreSQL is the default test database.</p>
+
+<p>Key library versions on the 21.2.0 code line (from <code>pom.xml</code> properties):</p>
 
 <table>
 <thead><tr><th>Library</th><th>Version</th><th>Property</th></tr></thead>
 <tbody>
-<tr><td>Spring Framework</td><td>7.0.9</td><td><code>org.springframework.version</code></td></tr>
-<tr><td>Hibernate ORM</td><td>7.4.10.Final</td><td><code>org.hibernate.version</code></td></tr>
-<tr><td>Hibernate Validator</td><td>9.1.4.Final</td><td><code>org.hibernate.validator.version</code></td></tr>
-<tr><td>Infinispan</td><td>16.2.3</td><td><code>org.infinispan.version</code></td></tr>
-<tr><td>Apache CXF (REST)</td><td>4.2.3</td><td><code>apache.cxf</code></td></tr>
-<tr><td>Jackson</td><td>2.22.3</td><td><code>jackson.version</code></td></tr>
-<tr><td>Undertow core / Undertow EE servlet (test scope)</td><td>2.4.3.Final / 2.0.2.Final</td><td><code>io.undertow</code> / <code>io.undertow.ee</code></td></tr>
-<tr><td>LangChain4j</td><td>1.20.0</td><td><code>dev.langchain4j</code></td></tr>
+<tr><td>Spring Framework</td><td>7.0.11</td><td><code>org.springframework.version</code></td></tr>
+<tr><td>Hibernate ORM</td><td>7.4.17.Final</td><td><code>org.hibernate.version</code></td></tr>
+<tr><td>Hibernate Validator</td><td>9.2.0.Final</td><td><code>org.hibernate.validator.version</code></td></tr>
+<tr><td>Infinispan</td><td>16.3.2</td><td><code>org.infinispan.version</code></td></tr>
+<tr><td>Apache CXF (REST)</td><td>4.2.4</td><td><code>apache.cxf</code></td></tr>
+<tr><td>Jackson</td><td>2.23.0</td><td><code>jackson.version</code></td></tr>
+<tr><td>Undertow core / Undertow EE servlet (test scope)</td><td>2.4.4.Final / 2.0.3.Final</td><td><code>io.undertow</code> / <code>io.undertow.ee</code></td></tr>
+<tr><td>LangChain4j</td><td>1.24.1</td><td><code>dev.langchain4j</code></td></tr>
 <tr><td>Log4j2 / SLF4J</td><td>2.26.1 / 2.0.20</td><td><code>apache.log4j</code> / <code>org.slf4j</code></td></tr>
-<tr><td>Velocity / Quartz / XStream</td><td>2.4.1 / 2.5.2 / 1.4.21</td><td>inline versions</td></tr>
-<tr><td>PostgreSQL</td><td>42.7.13</td><td><code>org.postgresql.version</code></td></tr>
+<tr><td>Velocity / Quartz / XStream</td><td>2.5 / 2.5.2 / 1.4.21</td><td>inline versions</td></tr>
+<tr><td>Apache HttpClient</td><td>5.6.5</td><td>inline version (<code>httpclient5</code>)</td></tr>
+<tr><td>Apache POI</td><td>6.0.0</td><td><code>apache.poi</code></td></tr>
+<tr><td>MCP Java SDK</td><td>2.2.0</td><td><code>mcp.sdk.version</code></td></tr>
+<tr><td>Micrometer / Prometheus metrics</td><td>1.18.0 / 1.10.0</td><td><code>micrometer.version</code> / <code>prometheus.metrics.version</code></td></tr>
+<tr><td>PostgreSQL</td><td>42.7.15</td><td><code>org.postgresql.version</code></td></tr>
 </tbody>
 </table>
 
-<p>These versions come from the regular dependency updates (OO-9367, OO-9656). The 21.0 branch carries the same versions. The Maxima CAS integration and the Nashorn engine are removed (OO-9587, OO-9637).</p>
+<p>These versions come from the regular dependency updates (OO-9367, OO-9656, OO-9873). The Maxima CAS integration and the Nashorn engine are removed (OO-9587, OO-9637).</p>
+
+<p><span class="version-badge changed">Changed in 21.2.0</span> Only the 21.2 code line has Spring 7.0.11, Hibernate 7.4.17, Hibernate Validator 9.2.0, Infinispan 16.3.2 and Apache POI 6.0.0. Apache HttpClient 5 replaces HttpClient 4.5 (OO-9341). The MCP Java SDK (MCP server, <a href="#patterns">section 37</a>) and Micrometer (metrics, <a href="#metrics">section 39</a>) are new dependencies. The 21.1 branch has the other versions of this table.</p>
 
 
 
@@ -436,6 +446,7 @@ org.olat.restapi             REST API (JAX-RS via CXF)</code></pre>
 <div class="layer-label">API Layer</div>
 <div class="layer-content">
 <span class="layer-tag">REST API (CXF/JAX-RS)</span>
+<span class="layer-tag">MCP</span>
 <span class="layer-tag">WebDAV</span>
 <span class="layer-tag">LTI 1.3</span>
 <span class="layer-tag">SCORM</span>
@@ -526,7 +537,7 @@ org.olat.restapi             REST API (JAX-RS via CXF)</code></pre>
 
 <li><strong>UI Layer</strong> is the custom MVC framework. Controllers manage user interaction, components model the UI widget tree, Velocity templates render HTML, and the AJAX engine delivers incremental updates. This layer is unique to OpenOlat and is documented in detail in the following sections.</li>
 
-<li><strong>API Layer</strong> exposes OpenOlat's functionality to external systems. The REST API (built on Apache CXF / JAX-RS) provides CRUD operations for most domain objects. WebDAV allows file-based access. LTI 1.3 enables tool integration with other LMS platforms. SCORM and IMS QTI 2.1 support standardized e-learning content and assessments.</li>
+<li><strong>API Layer</strong> exposes OpenOlat's functionality to external systems. The REST API (built on Apache CXF / JAX-RS) provides CRUD operations for most domain objects. WebDAV allows file-based access. LTI 1.3 enables tool integration with other LMS platforms. SCORM and IMS QTI 2.1 support standardized e-learning content and assessments. <span class="version-badge">New in 21.2.0</span> The MCP server at <code>/mcp</code> lets AI assistants call OpenOlat tools with a personal MCP token (<a href="#patterns">section 37</a> "MCP Server").</li>
 </ul>
 
 <div class="aside">
@@ -678,10 +689,12 @@ org.olat.restapi             REST API (JAX-RS via CXF)</code></pre>
 <tr><td><code>/webdav/</code></td><td><code>WebDAVDispatcher</code></td><td>WebDAV file access</td></tr>
 <tr><td><code>/restapi/</code></td><td><code>CXFServlet</code> (JAX-RS)</td><td>REST API, behind the servlet filter <code>RestApiLoginFilter</code></td></tr>
 <tr><td><code>/lti/</code></td><td><code>LTI13Dispatcher</code></td><td>LTI 1.3 tool integration</td></tr>
+<tr><td><code>/mcp</code></td><td><code>McpEndpointServlet</code></td><td><span class="version-badge">New in 21.2.0</span> MCP server, behind the servlet filter <code>McpAuthFilter</code> (<a href="#patterns">section 37</a>)</td></tr>
+<tr><td><code>/ws/notifications</code></td><td><code>OpenOLATWebSocket</code> (Jakarta WebSocket)</td><td><span class="version-badge">New in 21.2.0</span> Push channel of a browser window (<a href="#ajax">section 11</a>)</td></tr>
 </tbody>
 </table>
 
-<p>Additional routes: <code>/robots.txt</code>, <code>/sitemap.xml</code>, <code>/tiny/</code>, <code>/bigbluebutton/</code>, <code>/teams/</code>, <code>/certificate/</code>, <code>/badge/</code>, <code>/catalog/</code>, <code>/survey/</code>, <code>/csp/</code>, <code>/pdfd/</code>, <code>/edusharing/</code>, <code>/transcoding/</code>.</p>
+<p>Additional routes: <code>/robots.txt</code>, <code>/metrics</code> (<a href="#metrics">section 39</a>), <code>/sitemap.xml</code>, <code>/tiny/</code>, <code>/bigbluebutton/</code>, <code>/teams/</code>, <code>/certificate/</code>, <code>/badge/</code>, <code>/catalog/</code>, <code>/survey/</code>, <code>/csp/</code>, <code>/pdfd/</code>, <code>/edusharing/</code>, <code>/transcoding/</code>.</p>
 
 <p>The registration has three places:</p>
 
@@ -689,7 +702,10 @@ org.olat.restapi             REST API (JAX-RS via CXF)</code></pre>
 <li><code>dispatcherContext.xml</code> maps the path prefixes of the <code>DispatcherModule</code> bean (for example <code>/auth/</code>, <code>/dmz/</code>, <code>/url/</code>, <code>/lti/</code>).</li>
 <li><code>OpenOLATServlet.init()</code> adds <code>/m/</code>, <code>/g/</code> and <code>/webdav/</code> in code.</li>
 <li><code>web.xml</code> (for example <code>src/main/webapp-tomcat/WEB-INF/web.xml</code>) maps the servlets <code>StaticServlet</code> (<code>/raw/*</code>), <code>CXFServlet</code> (<code>/restapi/*</code>), <code>PersonalRSSServlet</code> (<code>/rss/*</code>) and <code>ICalServlet</code> (<code>/ical/*</code>), and the filters <code>SameSiteCookieFilter</code>, <code>RestApiLoginFilter</code> and <code>HeadersFilter</code>.</li>
+<li><span class="version-badge">New in 21.2.0</span> <code>web.xml</code> also maps the servlet <code>McpEndpointServlet</code> (<code>/mcp</code>) and the filter <code>McpAuthFilter</code>. The listener <code>OpenOLATWebSocketContextListener</code> registers the WebSocket endpoint <code>/ws/notifications</code>.</li>
 </ul>
+
+<p>A dispatcher that answers without an HTTP session returns <code>false</code> from <code>Dispatcher.isSessionRequired()</code> or from <code>isSessionRequired(HttpServletRequest)</code>. <code>OpenOLATServlet</code> then does not attach the i18n information to the thread, because that call creates the session. The dispatcher itself must not call <code>request.getSession()</code>. Examples: <code>RobotsDispatcher</code>, <code>SitemapDispatcher</code>, <code>ErrorsDispatcher</code>, <code>LTI13Dispatcher</code>, <code>MetricsDispatcher</code>, and the sitemap requests of <code>WebCatalogDispatcher</code> and <code>ResourceInfoDispatcher</code> (OO-9918, OO-9919, OO-10084). Crawlers and LTI platforms get no <code>JSESSIONID</code> cookie.</p>
 
 <p>The <code>/raw/</code> path is notable: it serves all static webapp resources (JavaScript, CSS, theme files) with versioned URLs (e.g., <code>/raw/61x/...</code>) for aggressive browser caching. The version segment changes on each build, busting caches automatically.</p>
 
@@ -982,18 +998,21 @@ listenTo(editCtrl);</code></pre>
 <tr><td><code>BreadcrumbedStackedPanel</code></td><td>StackedPanel with breadcrumb navigation trail &mdash; the standard drill-down container</td></tr>
 <tr><td><code>TabbedPane</code></td><td>Tabbed container with lazy-loading support for tab content</td></tr>
 
-<tr><td rowspan="4"><strong>Navigation</strong></td><td><code>Link</code></td><td>Clickable element (button, link, icon-only) &mdash; the primary interaction component</td></tr>
+<tr><td rowspan="5"><strong>Navigation</strong></td><td><code>Link</code></td><td>Clickable element (button, link, icon-only) &mdash; the primary interaction component</td></tr>
 <tr><td><code>MenuTree</code></td><td>Hierarchical tree navigation with TreeModel and selection tracking</td></tr>
 <tr><td><code>SegmentViewComponent</code></td><td>Horizontal segment/tab bar for switching between sub-views</td></tr>
 <tr><td><code>Dropdown</code></td><td>Dropdown menu containing Link children, for toolbar actions or context menus</td></tr>
+<tr><td><code>OverviewNavigation</code></td><td><span class="version-badge">New in 21.2.0</span> Groups of links with descriptions on a start page, expandable; the state is a GUI preference. Create it with <code>OverviewNavigationFactory</code> (package <code>core.gui.components.overviewnav</code>, OO-10039).</td></tr>
 
-<tr><td rowspan="7"><strong>Display</strong></td><td><code>ProgressBar</code></td><td>Visual progress indicator (percentage or actual/max values, animated)</td></tr>
+<tr><td rowspan="9"><strong>Display</strong></td><td><code>ProgressBar</code></td><td>Visual progress indicator (percentage or actual/max). <span class="version-badge changed">Changed in 21.2.0</span> one component for bars, radial charts and pie charts, with segments and markers. Create it with <code>ProgressBarFactory</code> or <code>uifactory.addProgressBar()</code> (OO-10053). Details: <code>doc/openolat-frontend.md</code> "Progress Bar".</td></tr>
 <tr><td><code>CountDownComponent</code></td><td>Client-side countdown timer (e.g., exam time remaining)</td></tr>
 <tr><td><code>RatingComponent</code></td><td>Star rating display with optional interactive input</td></tr>
 <tr><td><code>EmptyState</code></td><td>Standardized "no data" placeholder with icon, message, and optional action</td></tr>
 <tr><td><code>FactSheet</code></td><td><span class="version-badge">New in 21.1.0</span> Card with a title, a list of <code>Fact</code> rows (icon, label, value or component) and footer links. Create it with <code>FactSheetFactory</code> (package <code>core.gui.components.factsheet</code>).</td></tr>
 <tr><td><code>Sections</code></td><td><span class="version-badge">New in 21.1.0</span> List of titled, collapsible sections. Create it with <code>SectionsFactory.createSections()</code> and <code>createSection()</code> / <code>createTextSection()</code> / <code>createLinksSection()</code> (package <code>core.gui.components.sections</code>).</td></tr>
 <tr><td><code>ComponentList</code></td><td><span class="version-badge">New in 21.1.0</span> Renders a list of components in order, without a template (package <code>core.gui.components.util</code>).</td></tr>
+<tr><td><code>UrlComponent</code></td><td>Read-only URL with a copy button and an optional QR code (<code>setQrCodeEnabled(true)</code>, package <code>core.gui.components.url</code>). The form item is <code>UrlElement</code>.</td></tr>
+<tr><td><code>FigureCards</code></td><td><span class="version-badge">New in 21.2.0</span> Form item with a row of key-figure cards (<code>FigureCardsFactory.createItem()</code>, <code>createCardLink()</code>, <code>createCardText()</code>, package <code>core.gui.components.figurecards</code>). The curriculum widgets use it.</td></tr>
 
 <tr><td rowspan="3"><strong>Charts</strong></td><td><code>BarChartComponent</code></td><td>Bar chart rendered via D3.js (horizontal or vertical)</td></tr>
 <tr><td><code>PieChartComponent</code></td><td>Pie/donut chart rendered via D3.js</td></tr>
@@ -1025,7 +1044,7 @@ listenTo(editCtrl);</code></pre>
 <li><strong>User messages:</strong> <code>setInfo(msg)</code>, <code>setWarning(msg)</code>, <code>setError(msg)</code> &mdash; displayed as growl-style notifications</li>
 <li><strong>Navigation:</strong> <code>pop()</code> to remove the current layer, <code>makeFlat()</code> to collapse the stack, <code>pushFullScreen(controller)</code> for full-screen views</li>
 <li><strong>Business path:</strong> <code>getBusinessControl()</code> for deep linking (see <a href="#businesspath">section 13</a>)</li>
-<li><strong>Back office:</strong> <code>getWindowBackOffice()</code> to access the command queue, send JS commands to the browser, and register cycle listeners</li>
+<li><strong>Back office:</strong> <code>getWindowBackOffice()</code> to access the command queue, send JS commands to the browser, and register cycle listeners. <span class="version-badge">New in 21.2.0</span> <code>requestImmediateRender()</code> asks the browser window to fetch its dirty components at once (<a href="#ajax">section 11</a> "WebSocket Push").</li>
 </ul>
 
 <p>The <code>WindowBackOffice</code> maintains a <strong>command queue</strong> that accumulates during the request. Controllers can send arbitrary commands to the browser &mdash; JS/CSS inclusions, redirects, scroll commands, business path updates &mdash; via <code>wbo.sendCommandTo(command)</code>. The client-side JavaScript in <code>functions.js</code> processes this queue sequentially after receiving the AJAX response.</p>
@@ -1314,9 +1333,12 @@ $r.contextHelpWithWrapper("page")      <span class="cmt">## help icon with link<
 $r.contextPath()                       <span class="cmt">## server context path</span>
 
 <span class="cmt">## Sections (New in 21.1.0)</span>
-$r.sectionHeader($id, $title, false, true, true)  <span class="cmt">## header row of a collapsible section</span></code></pre>
+$r.sectionHeader($id, $title, false, true, true)  <span class="cmt">## header row of a collapsible section</span>
+$r.sectionHeader($id, $title, 3, true, true)      <span class="cmt">## the same as h3 (New in 21.2.0)</span></code></pre>
 
 <p><span class="version-badge">New in 21.1.0</span> <code>$r.sectionHeader(id, title, subTitle, collapsible, expanded)</code> renders the header row of a titled section with <code>SectionHeaderRenderer</code>. <code>FormSection</code> (section 8) and the <code>Sections</code> component use the same header markup.</p>
+
+<p><span class="version-badge">New in 21.2.0</span> <code>$r.sectionHeader(id, title, headingLevel, collapsible, expanded)</code> sets the heading level (2 to 6) for the document outline. The look stays the one of the default h4 title. A level out of range renders h4 (OO-10143).</p>
 
 <h3>Asynchronous &amp; Background Events</h3>
 
@@ -1468,20 +1490,22 @@ $r.sectionHeader($id, $title, false, true, true)  <span class="cmt">## header ro
 <tr><td rowspan="2"><strong>File</strong></td><td><code>FileElement</code></td><td>File upload with MIME type validation, max size, drag-and-drop, preview</td></tr>
 <tr><td><code>DownloadLink</code></td><td>Download link for an existing file (VFSLeaf or MediaResource)</td></tr>
 
-<tr><td rowspan="7"><strong>Specialized</strong></td><td><code>ColorPickerElement</code></td><td>Color chooser with preset palette and custom hex input</td></tr>
+<tr><td rowspan="10"><strong>Specialized</strong></td><td><code>ColorPickerElement</code></td><td>Colour chooser. <span class="version-badge changed">Changed in 21.2.0</span> the colours come from the chooser sets of <code>ColorService</code> (<code>ColorSet.M</code> for every chooser), the list opens in a callout at window level (OO-9993). <code>color.list</code> and <code>color.default</code> are removed from <code>olat.properties</code>. Details: <code>doc/openolat-frontend.md</code> "Colour Palette for User Colour Choosers".</td></tr>
 <tr><td><code>SliderElement</code></td><td>Range slider with min/max/step and optional value display</td></tr>
 <tr><td><code>IconSelectorElement</code></td><td>Icon chooser from a predefined set of CSS icon classes</td></tr>
 <tr><td><code>AutoCompleter</code></td><td>Text field with server-side autocomplete suggestions (AJAX)</td></tr>
 <tr><td><code>SearchElement</code></td><td><span class="version-badge">New in 21.1.0</span> Unified search field with the variants <code>DEFAULT</code>, <code>LARGE</code> and <code>TYPEAHEAD</code> (<code>SearchVariant</code>). See "Search Element" below.</td></tr>
 <tr><td><code>ObjectSelectionElement</code></td><td>Selection of objects from an <code>ObjectSelectionSource</code>, with option groups (<code>ObjectOptionGroup</code>) and an optional browser controller. <code>IdentitySelectionSource</code> selects users.</td></tr>
 <tr><td><code>MathLiveElement</code></td><td>Mathematical formula editor (LaTeX input)</td></tr>
+<tr><td><code>TagSelection</code></td><td>Tag chooser, <code>uifactory.addTagSelection(name, label, layout, wControl, allTags)</code> (package <code>core.commons.services.tag.ui.component</code>). It replaced <code>TextBoxListElement</code>, which is removed.</td></tr>
+<tr><td><code>UrlElement</code></td><td>Read-only URL with copy button and optional QR code, <code>uifactory.addUrlElement(name, label, url, layout)</code></td></tr>
+<tr><td><code>RepeatableFieldGroupController</code></td><td><span class="version-badge">New in 21.2.0</span> List of rows with the same fields, with add, duplicate and remove actions (OO-9889). The parent implements <code>RepeatableFieldGroupDelegate</code> and passes its root form. Details: <code>doc/openolat-frontend.md</code> "Repeatable Field Group".</td></tr>
 
-<tr><td rowspan="4"><strong>Display Only</strong></td><td><code>StaticTextElement</code></td><td>Read-only HTML text (labels, explanations)</td></tr>
+<tr><td rowspan="5"><strong>Display Only</strong></td><td><code>StaticTextElement</code></td><td>Read-only HTML text (labels, explanations)</td></tr>
 <tr><td><code>SpacerElement</code></td><td>Visual separator / whitespace</td></tr>
 <tr><td><code>FormLink</code></td><td>Clickable link or button within a form &mdash; wraps a <code>Link</code> component</td></tr>
-<tr><td><code>MemoryElement</code></td><td>Hidden element that preserves a value across form rebuilds</td></tr>
-
 <tr><td><code>AutoCompletionMultiSelection</code></td><td>Autocomplete with multiple selections (tags + search)</td></tr>
+<tr><td><code>ProgressBarItem</code></td><td>Progress bar in a form, <code>uifactory.addProgressBar(name, label, layout)</code></td></tr>
 
 <tr><td><strong>Layout</strong></td><td><code>FormSection</code></td><td><span class="version-badge">New in 21.1.0</span> Titled, optionally collapsible part of a form. See "Form Sections" below.</td></tr>
 
@@ -1492,6 +1516,8 @@ $r.sectionHeader($id, $title, false, true, true)  <span class="cmt">## header ro
 <tr><td><strong>Table</strong></td><td><code>FlexiTableElement</code></td><td>Full data table (see <a href="#flexitable">section 9</a>) &mdash; the most complex form element</td></tr>
 </tbody>
 </table>
+
+<p><span class="version-badge changed">Changed in 21.2.0</span> <code>MemoryElement</code> is removed (OO-10053). Use <code>ProgressBarItem</code> for a memory or quota display.</p>
 
 <p><span class="version-badge">New in 21.1.0</span> <code>FormItem.setLabelIconCss(String)</code> shows an icon next to the label, for example <code>"o_icon o_icon_locked"</code> for a read-only field. The icon is only a visual cue. It does not change <code>setMandatory()</code> or <code>setEnabled()</code>.</p>
 
@@ -1657,10 +1683,12 @@ col.setHeaderTooltip(<span class="str">"tooltip.key"</span>);                 <s
 <tr><td><code>YesNoCellRenderer</code></td><td>Boolean value as translated yes/no</td></tr>
 <tr><td><code>TreeNodeFlexiCellRenderer</code></td><td>Indented tree rows with open/close toggle</td></tr>
 <tr><td><code>ActionsCellRenderer</code></td><td>Action column (&ldquo;more&rdquo; menu)</td></tr>
-<tr><td><code>ProgressRadialCellRenderer</code></td><td>Radial progress indicator (package <code>core.gui.components.progressbar</code>)</td></tr>
+<tr><td><code>ProgressBarCellRenderer</code></td><td><span class="version-badge changed">Changed in 21.2.0</span> Number as a bar, a radial chart or a pie chart (package <code>core.gui.components.progressbar</code>)</td></tr>
 <tr><td><code>TranslateCellRenderer</code></td><td><span class="version-badge">New in 21.1.0</span> Marks a cell value that has a translation (OO-9596)</td></tr>
 </tbody>
 </table>
+
+<p><span class="version-badge changed">Changed in 21.2.0</span> <code>ProgressBarCellRenderer(RenderStyle, RenderSize, LabelFormat, BarColor)</code> (package <code>core.gui.components.progressbar</code>) renders a number as a bar, a radial chart or a pie chart. It replaces <code>ProgressRadialCellRenderer</code> (OO-10053).</p>
 
 <pre><code><span class="cmt">// Custom cell renderer:</span>
 <span class="kw">public class</span> <span class="typ">StatusRenderer</span> <span class="kw">implements</span> FlexiCellRenderer {
@@ -1792,6 +1820,8 @@ tableEl.setShowAllRowsEnabled(<span class="kw">true</span>); <span class="cmt">/
 
 <span class="cmt">// Footer row</span>
 tableEl.setFooter(<span class="kw">true</span>);</code></pre>
+
+<p><span class="version-badge changed">Changed in 21.2.0</span> The persisted preferences also hold the filter buttons that the user shows (<code>FlexiTablePreferences.getEnabledFiltersButtons()</code>, OO-10083). The value is the position of each button in the filter list. Change the preference ID (for example <code>my-table-v2</code>) when you reorder or remove filters, else the stored positions point to other filters.</p>
 
 <p>Renderer types (<code>FlexiTableRendererType</code>): <code>classic</code> (HTML table), <code>custom</code> (Velocity-based row templates for card layouts or custom rendering), <code>external</code> (a renderer set with <code>setExternalRenderer()</code>) and <code>verticalTimeLine</code> (timeline rows).</p>
 
@@ -2015,6 +2045,27 @@ wboImpl.fireCycleEvent(Window.AFTER_INLINE_RENDERING);
 
 <p>The full cycle for server-push: another user's action fires a <code>MultiUserEvent</code> via the <code>EventBus</code> &rarr; the listening controller's <code>event()</code> method runs and calls <code>setDirty(true)</code> on the affected component &rarr; the next poll finds the dirty component via <code>handleDirties()</code> and sends the re-rendered HTML to the browser.</p>
 
+<h3 id="ajax-websocket">WebSocket Push <span class="version-badge">New in 21.2.0</span></h3>
+
+<p>The poller has a delay. A WebSocket channel tells a browser window at once that it has dirty components (OO-9839). The poller stays: it opens and checks the channel, and it is the fallback when no channel is open.</p>
+
+<pre><code>other session           server (node of the HTTP session)               browser window
+MultiUserEvent  ──→  listener: setDirty(true)
+                      + wbo.requestImmediateRender()
+                      AjaxController.sendMessage("redraw")  ──ws──→    "redraw"
+                                                            ←─POST──   poll request at once
+                      handleDirties() → JSON                ───────→   DOM update</code></pre>
+
+<ul>
+<li><strong>Switch:</strong> <code>websocket.enabled</code> (default <code>false</code>) in <code>WebSocketModule</code>. The administration has the menu entry "WebSocket" (<code>WebSocketAdminController</code>).</li>
+<li><strong>Endpoint:</strong> <code>/ws/notifications?oow=&lt;window name&gt;</code> (Jakarta WebSocket, package <code>core.util.websocket</code>). <code>OpenOLATWebSocketContextListener</code> in <code>web.xml</code> registers it.</li>
+<li><strong>Handshake:</strong> <code>OpenOLATWebSocketConfigurator</code> accepts only an <code>Origin</code> of the server domain or of the content domain (<code>OriginValidator</code>, HTTPS required when a secure port is configured). It copies the <code>UserSession</code> and the window ID from the HTTP session. <code>OpenOLATWebSocket.onOpen()</code> closes the socket with code 1008 (policy violation) when the session is not authenticated or the window does not exist.</li>
+<li><strong>Channel:</strong> <code>AjaxController</code> keeps one <code>WebSocketChannel</code> per open socket of the window. A channel sends one message at a time and queues at most 32 messages. A message that is already in the queue is not queued twice. The disposal of the window closes its sockets.</li>
+<li><strong>Messages:</strong> the server sends <code>redraw</code>, and the browser sends its poll request at once. With each poll the browser sends <code>ping</code>, and the server answers <code>pong</code>. Without a <code>pong</code> within 15 seconds, the browser closes the socket and opens a new one at the next poll. After code 1008, or after 5 failed connections in a row, the browser stops trying.</li>
+</ul>
+
+<p>Usage in a controller: after an event of another session has changed the UI, mark the components dirty and call <code>getWindow().getWindowBackOffice().requestImmediateRender()</code>. Without an open socket, the call does nothing, and the next poll picks up the change. <code>WindowBackOffice.isWebSocketConnected()</code> tells whether the window has an open socket. <code>ChatController</code> uses it to skip its own refresh interval. The channel lives in the memory of the node that holds the HTTP session (<a href="#clustering">section 28</a>).</p>
+
 <hr>
 
 <!-- ============================================================ -->
@@ -2187,6 +2238,19 @@ String url = baseUri + mKey.getUrl() + <span class="str">"?token="</span> + mKey
 
 <p>A sandboxed mapper stays usable for reloads of the same content session. Only the first request needs the token (OO-9728).</p>
 
+<p>A content-delivery session never opens a business path. <code>AuthenticatedDispatcher</code> and <code>RESTDispatcher</code> forward such a request to the default dispatcher (OO-9845).</p>
+
+<p><code>ContentDomainNavigation</code> handles the browser navigations to the content domain that are not a delivery (OO-10045). <code>OpenOLATServlet</code> calls it before the dispatchers. The content domain never shows a login page or a business path:</p>
+
+<ul>
+<li>A top-level GET navigation gets a redirect (302) to the same path on the main domain.</li>
+<li>A navigation in a frame and a POST navigation get a small page without session. The page hands the path to the OpenOlat window (<code>contentnav.js</code>).</li>
+<li>Delivery paths (<code>/m/</code>, <code>/g/</code>, <code>/library/</code>, <code>/edusharing/</code>, <code>/robots.txt</code>) and requests that are not navigations (images, scripts, fetch) are not changed. The <code>Sec-Fetch-Mode</code> and <code>Sec-Fetch-Dest</code> headers tell the kind of request.</li>
+<li>A link to the main domain in a frame of the content domain (PDF, SCORM, CP) gets the same page, which calls <code>gotopath()</code> of the OpenOlat window.</li>
+</ul>
+
+<p>Links in content on the content domain cannot call <code>parent.gotonode()</code>, because the parent window has another origin (OO-10015, OO-10045). <code>IFrameDeliveryMapper</code> adds <code>b_registerContentLinkBridge()</code> (<code>iframe.js</code>) to each delivered page. A click on a <code>javascript:parent.gotonode('id')</code> or <code>gototool</code> link, or on a link to <code>/auth/</code> or <code>/url/</code>, sends a <code>postMessage</code> to the OpenOlat window. <code>o_initContentDomainBridge()</code> in <code>functions.js</code> accepts a message only from the content origin, from a frame below the window, after a user activation, and with an ID of at most 64 word characters.</p>
+
 <p>---</p>
 
 <hr>
@@ -2332,6 +2396,8 @@ public void activate(UserRequest ureq, List&lt;ContextEntry&gt; entries, StateEn
 <h3>13.6 Session Resumption</h3>
 
 <p>The business path also powers <strong>session resumption</strong>. The <code>HistoryManager</code> persists the user's last navigation point (as a <code>HistoryPoint</code> containing the business path and context entries). On the next login, the <code>ResumeController</code> can offer to restore the previous state by re-launching the saved business path through the same <code>NewControllerFactory.launch()</code> mechanism.</p>
+
+<p><code>ResumeSessionController</code> reads the choice of the user (<code>none</code>, <code>auto</code>, <code>ondemand</code>). Without a choice, it uses <code>history.resume.enabled.default</code>. The default is <code>none</code> (OO-9936, before <code>ondemand</code>): the user goes to the landing page.</p>
 
 <div class="aside">
 <strong>Key Insight:</strong> The business path is what makes a server-centric application feel like a document-oriented web application. Without it, every URL would be a session-specific component address that breaks on refresh. With it, users get bookmarkable URLs, working back/forward buttons, and "open in new tab" &mdash; all while the server maintains full control of the UI state.
@@ -2529,7 +2595,7 @@ calloutCtrl = <span class="kw">new</span> CloseableCalloutWindowController(ureq,
 }</code></pre>
 
 <h3>Entity Mapping</h3>
-<p>All entities use JPA annotations and are registered in <code>src/main/resources/META-INF/persistence.xml</code> (443 <code>&lt;class&gt;</code> entries on 21.1.0). Infrastructure: HikariCP connection pooling (<code>hibernate-hikaricp</code>), Infinispan L2 cache, PostgreSQL/Oracle support.</p>
+<p>All entities use JPA annotations and are registered in <code>src/main/resources/META-INF/persistence.xml</code> (447 <code>&lt;class&gt;</code> entries on 21.2.0). Infrastructure: HikariCP connection pooling (<code>hibernate-hikaricp</code>), Infinispan L2 cache, PostgreSQL/Oracle support.</p>
 
 <p><code>PersistenceHelper</code> has static helpers for JPQL results and query building.</p>
 
@@ -2821,6 +2887,8 @@ UserManager userManager = CoreSpringFactory.getImpl(UserManager.<span class="kw"
 
 <p>Controllers are not Spring beans, but the framework autowires them: <code>@Autowired</code> fields work in every controller. <code>BasicController</code> itself uses an <code>@Autowired MapperService</code>.</p>
 
+<p><span class="version-badge changed">Changed in 21.2.0</span> <code>CoreSpringFactory.getImpl(Class)</code> first tries the bean name that the interface name gives (<code>MyService</code> → <code>myService</code>) and checks its type. Else it asks <code>getBeanNamesForType()</code> and needs exactly one name. It does not create the beans of the other candidates any more, as <code>getBeansOfType()</code> did. The method caches the bean name per class and throws an <code>OLATRuntimeException</code> for zero or several candidates (OO-10099).</p>
+
 <h3 id="spring-ai">AI Services</h3>
 <p>The AI services are Spring beans in <code>org.olat.core.commons.services.ai</code>. Inject the feature service (for example <code>AiMCQuestionService</code>) and never an SPI. Section 31 describes the architecture, the task pools and the user control of AI features.</p>
 
@@ -2986,6 +3054,10 @@ UserManager userManager = CoreSpringFactory.getImpl(UserManager.<span class="kw"
   &lt;property name=<span class="str">"jobClass"</span> value=<span class="str">"org.olat.core.commons.services.scheduler.DummyJob"</span> /&gt;
 &lt;/bean&gt;</code></pre>
 
+<p><span class="version-badge changed">Changed in 21.2.0</span> The scheduler creates the job instances with Spring's <code>SpringBeanJobFactory</code> (<code>schedulerContext.xml</code>). A job class gets its <code>@Autowired</code> fields injected; use them instead of <code>CoreSpringFactory.getImpl()</code> (OO-10099, for example <code>ReminderLecturesJob</code>).</p>
+
+<p><span class="version-badge">New in 21.2.0</span> <code>McpTokenCleanupJob</code> (singleton, every day at 1:51) deletes the expired MCP tokens (<a href="#patterns">section 37</a> "MCP Server").</p>
+
 <p><span class="version-badge">New in 21.1.0</span> <code>ApiAuditLogRetentionJob</code> deletes the rows of the REST API audit log that are older than <code>restapi.auditlog.retention.days</code> (section 37).</p>
 
 <p><span class="version-badge">New in 21.2.0</span> <code>/metrics</code> reports for each job whether it runs, its last start and the duration of its last run, with the label <code>job_name</code> (<a href="#metrics">section 39</a>). The label is the name of the job details bean. Give each <code>JobDetailFactoryBean</code> an <code>id</code> or a <code>name</code> property. An inner bean without a name gets a generated name with a hash, which changes at each start.</p>
@@ -3075,6 +3147,7 @@ taskExecutorManager.execute(<span class="kw">new</span> MyExportTask(export.getK
 
 <ul>
 <li>The task is serialized with XStream. Store keys and simple values, never entities or controllers.</li>
+<li>A changed task class can make the stored XML of waiting tasks unreadable. Keep the fields compatible, or mark the old tasks as failed in an upgrade. <span class="version-badge">New in 21.2.0</span> <code>OLATUpgrade_21_2_0</code> marks the unfinished report tasks whose XML cannot be read as <code>failed</code> (<code>PersistentTaskDAO.deserializeTask()</code>, <code>taskFailed()</code>).</li>
 <li>Look up services with <code>CoreSpringFactory.getImpl()</code> inside <code>run()</code>, because the task is deserialized without Spring.</li>
 <li><code>execute(task, creator, resource, resSubPath, scheduledDate)</code> binds the task to a resource. <code>getTasks(resource)</code> and <code>hasRunningTasks(resources)</code> find it again, for example to show a status.</li>
 <li>A <code>TaskCompanionFactory</code> creates a companion row in the same transaction as the task.</li>
@@ -3110,7 +3183,7 @@ taskExecutorManager.execute(<span class="kw">new</span> MyExportTask(export.getK
 <p>The upgrade system operates in two distinct phases:</p>
 
 <ol>
-<li><strong>Database schema upgrades:</strong> Executed early during Spring context initialization by the <code>DatabaseUpgradeManager</code>. These run SQL ALTER scripts (located in <code>src/main/resources/database/postgresql/</code> and <code>.../oracle/</code>, for example <code>alter_21_0_x_to_21_1_0.sql</code>) to bring the database schema up to date. This happens <em>before</em> most services and modules are initialized, ensuring the schema is ready for application code.</li>
+<li><strong>Database schema upgrades:</strong> Executed early during Spring context initialization by the <code>DatabaseUpgradeManager</code>. These run SQL ALTER scripts (located in <code>src/main/resources/database/postgresql/</code> and <code>.../oracle/</code>, for example <code>alter_21_1_x_to_21_2_0.sql</code>) to bring the database schema up to date. This happens <em>before</em> most services and modules are initialized, ensuring the schema is ready for application code.</li>
 <li><strong>Post-system-init upgrades</strong> &mdash; Executed after the entire application (all Spring beans, modules, and services) has fully initialized. The <code>UpgradeManager</code> listens for the <code>FrameworkStartedEvent</code> and then runs data migration logic in a background thread via <code>TaskExecutorManager</code>. These upgrades can use any service or manager through <code>@Autowired</code> injection.</li>
 </ol>
 
@@ -3227,6 +3300,8 @@ taskExecutorManager.execute(<span class="kw">new</span> MyExportTask(export.getK
 
 <p><span class="version-badge">New in 21.1.0</span> <code>OLATUpgrade_21_1_0</code> shows how to introduce a secure default without a change of behaviour for existing instances. A new instance gets <code>http.ssrf.protection.enabled=true</code>. The upgrade switches the protection off on an existing instance, unless the key is set in <code>olat.local.properties</code> or as a system property (<code>isExplicitlyConfigured()</code>). The same upgrade adds the new user property <code>customerNumber</code> to the usage contexts of instances with a customized user property configuration.</p>
 
+<p><span class="version-badge">New in 21.2.0</span> <code>OLATUpgrade_21_2_0</code> has four tasks. <code>INITIALIZE USER COURSE ACTIVITY</code> computes the new column <code>o_as_user_course_infos.activity</code> in batches (OO-9943). <code>MIGRATE COLOR VALUES</code> and <code>MIGRATE COLOR CATEGORIES</code> rewrite the stored colour values to the keys of the chooser set M, with one idempotent update per old value (OO-9993). <code>REPORT TASKS FAILED</code> marks unreadable report tasks as failed (<a href="#longtasks">section 22</a>).</p>
+
 <h3>State Tracking</h3>
 
 <p>Upgrade progress is persisted as XStream-serialized XML files in the <code>olatdata/system/</code> directory:</p>
@@ -3290,7 +3365,7 @@ prefs.putAndSave(MyController.<span class="kw">class</span>, <span class="str">"
 
 <p>Translation files follow the colocated resource pattern: each UI package contains an <code>_i18n/</code> directory with <code>LocalStrings_XX.properties</code> files (Java <code>.properties</code> format: <code>key=value</code>, <code>#</code> comments, <code>\:</code> escapes colons).</p>
 
-<p><strong>Statistics (21.1.0):</strong> 408 i18n bundles with a <code>LocalStrings_en.properties</code>, about 33,000 English keys, 31 language codes plus the demo overlay <code>en__DEMOVENDOR</code>.</p>
+<p><strong>Statistics (21.2.0):</strong> 413 i18n bundles with a <code>LocalStrings_en.properties</code>, about 34,000 English keys, 31 language codes plus the demo overlay <code>en__DEMOVENDOR</code>.</p>
 
 <h3>Locale Resolution Order</h3>
 
@@ -3599,6 +3674,9 @@ CoordinatorManager.getInstance().getCoordinator().getEventBus()
 <li>REST rate limit: the counters of <code>RequestRateLimiterImpl</code> are per node. The effective limit is the configured value times the number of nodes (section 37).</li>
 <li>AI pools: the effective parallelism against a provider is the pool size times the number of nodes (<code>AiTaskExecutorService</code>).</li>
 <li>Mappers: session-bound mappers live on the node of the session. <code>Serializable</code> mappers are persisted in <code>o_mapper</code>, so any node can serve them (section 12).</li>
+<li><span class="version-badge">New in 21.2.0</span> WebSocket channels live in the <code>AjaxController</code> of the node that holds the HTTP session (<a href="#ajax">section 11</a>).</li>
+<li><span class="version-badge">New in 21.2.0</span> MCP: the identity cache <code>McpManager-identity</code> and the rate limit counters are per node. <code>McpProfileChangedEvent</code> clears the identity cache on all nodes (<a href="#patterns">section 37</a>).</li>
+<li>A password change signs off the sessions of the identity on every node: <code>UserSessionManager.invalidateSessions()</code> fires an <code>InvalidateSessionEvent</code>, and the other nodes invalidate their sessions (OO-9975).</li>
 </ul>
 
 <hr>
@@ -3839,6 +3917,7 @@ String clear = AesGcmCipher.decrypt(key, stored, ownerId);</code></pre>
 <li>Providers and feature mapping are configured in the administration (<code>AiAdminController</code>). Values persist through <code>AiModule</code> and the SPI modules (section 20).</li>
 <li><span class="version-badge changed">Changed in 21.1.0</span> A person without administrator rights can open the AI administration read-only (<code>createAdminController(..., readOnly)</code>).</li>
 <li>Content from users goes through <code>AiContentHardener</code> before it reaches a prompt. Output for learners is sanitised with the HTML filter (section 35).</li>
+<li><span class="version-badge changed">Changed in 21.2.0</span> The AI essay grading has three layers against prompt injection (OO-9938). <code>InjectionPreFilter</code> refuses an answer with instructions to the grader before the call (no AI call, message <code>ai.essay.error.injection</code>). <code>AiEssayGradingServiceImpl</code> puts the answer between a random boundary that is new for each call. <code>GradingPlausibilityCheck</code> corrects the result after the call: it drops a key point hit whose evidence is not in the answer and caps the score and the confidence. <code>EssayFormativeFeedbackService</code> runs the chain.</li>
 <li><code>AiPromptRules.OUTPUT_STYLE_RULES</code> is appended to every generative system prompt.</li>
 </ul>
 
@@ -3948,6 +4027,8 @@ List&lt;Identity&gt; authors = organisationService.getMembersIdentity(organisati
 
 <p><span class="version-badge">New in 21.1.0</span> The profile field <code>customerNumber</code> (column <code>u_customernumber</code>, handler <code>CustomerNumberPropertyHandler</code>). <code>OLATUpgrade_21_1_0</code> adds it to the usage contexts of customized configurations.</p>
 
+<p><span class="version-badge">New in 21.2.0</span> <code>User.getLastModified()</code> (column <code>o_user.lastmodified</code>, OO-10067) is the date of the last change of a user property with a property handler, or of the identity status. The Hibernate listener <code>UserLastModifiedListener</code> sets it only if a handled property really changed; technical fields (preferences, portrait, initials colour, e-mail change key) do not count. <code>BaseSecurityManager</code> sets it when the status changes. The REST API returns it.</p>
+
 <h3>UserPropertyHandler</h3>
 
 <p>User properties are not accessed by direct getter/setter methods. Instead, OpenOlat uses a <strong>dynamic property handler system</strong> where each property (first name, email, phone, etc.) is represented by a <code>UserPropertyHandler</code> implementation. The handler interface provides:</p>
@@ -4048,6 +4129,8 @@ List&lt;UserPropertyHandler&gt; handlers = propConfig.getUserPropertyHandlersFor
 <tr><td>Servlet filters</td><td><code>SameSiteCookieFilter</code>: <code>SameSite</code> attribute of the session cookie (<code>base.security.cookie.samesite</code>, default <code>Lax</code>). A content-delivery session gets <code>SameSite=None; Partitioned</code>.</td><td>section 12</td></tr>
 <tr><td></td><td><code>HeadersFilter</code>: HSTS, <code>X-Content-Type-Options</code>, <code>X-Frame-Options</code>, CSP</td><td>section 35</td></tr>
 <tr><td></td><td><code>RestApiLoginFilter</code>: REST authentication, rate limiting, audit</td><td>section 37</td></tr>
+<tr><td></td><td><code>McpAuthFilter</code>: MCP token, grants, rate limits, audit <span class="version-badge">New in 21.2.0</span></td><td>section 37</td></tr>
+<tr><td></td><td>WebSocket handshake: <code>Origin</code> check with <code>OriginValidator</code>, authenticated session and existing window <span class="version-badge">New in 21.2.0</span></td><td>section 11</td></tr>
 <tr><td>Dispatch</td><td>CSRF token of every <code>Form</code>; timestamps in the URL reject stale requests</td><td>sections 3, 35</td></tr>
 <tr><td>Authorization</td><td><code>Roles</code> per organisation, security callbacks, <code>GroupDAO.hasGrant()</code></td><td>section 32</td></tr>
 <tr><td>Rendering</td><td><code>$r.escapeHtml()</code>, HTML sanitizer <code>OWASPAntiSamyXSSFilter</code></td><td>sections 7, 35</td></tr>
@@ -4055,7 +4138,7 @@ List&lt;UserPropertyHandler&gt; handlers = propConfig.getUserPropertyHandlersFor
 </table>
 
 <h3>Content Isolation</h3>
-<p>User content that may run scripts (HTML pages, SCORM, iframe content) is delivered from a second domain (<code>server.content.domainname</code>) through sandboxed mappers. The content session has no REST access and no access to the main session cookie. Details: section 12 "Sandboxed Mappers &amp; Content Domain".</p>
+<p>User content that may run scripts (HTML pages, SCORM, iframe content) is delivered from a second domain (<code>server.content.domainname</code>) through sandboxed mappers. The content session has no REST access, no business paths and no access to the main session cookie. <code>ContentDomainNavigation</code> sends navigations to the content domain back to the main domain, and links in the content reach the OpenOlat window only through checked <code>postMessage</code> calls. Details: section 12 "Sandboxed Mappers &amp; Content Domain".</p>
 
 <h3>Content Security Policy</h3>
 <p><code>CSPBuilder</code> builds the policy from <code>CSPModule</code> and from all Spring beans that implement <code>CSPDirectiveProvider</code>. A module that embeds an external service adds its URLs through such a provider (for example <code>ContentDeliveryDirectiveProvider</code> for the content domain). The provider methods cover <code>script-src</code>, <code>style-src</code>, <code>img-src</code>, <code>font-src</code>, <code>connect-src</code>, <code>frame-src</code>, <code>frame-ancestors</code>, <code>media-src</code>, <code>form-action</code>, <code>object-src</code> and <code>worker-src</code>. <code>CSPModule</code> can switch the policy to report-only.</p>
@@ -4073,7 +4156,9 @@ List&lt;UserPropertyHandler&gt; handlers = propConfig.getUserPropertyHandlersFor
 <tr><td>Admin changes</td><td><code>setStringProperty()</code> logs with <code>Tracing.M_AUDIT</code></td><td>sections 29, 20</td></tr>
 <tr><td>User actions</td><td><code>ThreadLocalUserActivityLogger</code>, <code>o_loggingtable</code></td><td>section 29</td></tr>
 <tr><td>REST calls</td><td><code>o_api_audit_log</code>, logger <code>org.olat.restapi.access</code>, masked secrets (<strong>New in 21.1.0</strong>)</td><td>sections 29, 37</td></tr>
-<tr><td>AI calls</td><td><code>o_ai_usage_log</code></td><td>section 31</td></tr>
+<tr><td>AI calls</td><td><code>o_ai_usage_log</code>; prompt injection filter and plausibility check of the essay grading <span class="version-badge changed">Changed in 21.2.0</span></td><td>section 31</td></tr>
+<tr><td>MCP calls</td><td>Hashed tokens in <code>o_bs_authentication</code>, profiles, <code>o_api_audit_log</code> channel <code>mcp</code> <span class="version-badge">New in 21.2.0</span></td><td>section 37</td></tr>
+<tr><td>Password change</td><td>Signs off the other sessions of the identity on all nodes and removes its REST tokens, except those of the current session (OO-9975)</td><td>section 28</td></tr>
 <tr><td>Secret keys</td><td><code>SecretPropertyKeys</code>: one name rule for the property viewer and the configuration report <span class="version-badge">New in 21.2.0</span></td><td>sections 20, 39</td></tr>
 <tr><td>Metrics resources</td><td><code>/metrics</code>: off by default, IP allowlist, 404 for proxied requests, optional bearer token <span class="version-badge">New in 21.2.0</span></td><td>section 39</td></tr>
 </tbody>
@@ -4141,6 +4226,8 @@ String safeHtml = filter.filter(userInput);
 
 <p><span class="version-badge changed">Changed in 21.1.0</span> Every factory method takes a <code>ProtectionProfile</code> as last parameter (OO-9310). The methods without a profile are removed. See "Protection Profiles" below and the overview in <a href="#secarch">section 34</a>.</p>
 
+<p><span class="version-badge changed">Changed in 21.2.0</span> The service returns Apache HttpClient 5 clients and builders (<code>org.apache.hc.client5.http.impl.classic</code>, OO-9341). HttpClient 4.5 is removed. The connect and socket timeouts and the DNS filter of the SSRF protection are settings of the connection manager of each builder. The default redirect strategy follows the redirects of every method.</p>
+
 <h3>Why</h3>
 
 <p>The <code>HttpClientService</code> is the single point of configuration for all outbound HTTP traffic. It ensures that:</p>
@@ -4183,9 +4270,18 @@ String safeHtml = filter.filter(userInput);
 <pre><code><span class="cmt">// URL from the configuration of an administrator</span>
 <span class="kw">try</span> (CloseableHttpClient httpClient = httpClientService.createHttpClient(ProtectionProfile.CONFIGURED)) {
     HttpGet request = <span class="kw">new</span> HttpGet(<span class="str">"https://api.example.com/data"</span>);
-    <span class="kw">try</span> (CloseableHttpResponse response = httpClient.execute(request)) {
-        <span class="cmt">// handle response</span>
-    }
+    String body = httpClient.execute(request, response -&gt; {
+        <span class="kw">int</span> status = response.getCode();
+        <span class="kw">return</span> status == 200 ? EntityUtils.toString(response.getEntity()) : <span class="kw">null</span>;
+    }); <span class="cmt">// the handler reads the body; the client releases the connection</span>
+}
+
+<span class="cmt">// Stream from a user URL that is not read to the end: cancel instead of draining</span>
+HttpGet get = <span class="kw">new</span> HttpGet(url);
+<span class="kw">try</span> (CloseableHttpClient httpClient = httpClientService.createHttpClient(ProtectionProfile.USER_PROVIDED);
+        ClassicHttpResponse response = httpClient.executeOpen(<span class="kw">null</span>, get, <span class="kw">null</span>);
+        InputStream in = CancellingInputStream.content(response, get)) {
+    <span class="cmt">// read up to a size limit</span>
 }
 
 <span class="cmt">// URL entered by a user (feed, calendar subscription, external page)</span>
@@ -4236,6 +4332,8 @@ builder.setDefaultHeaders(List.of(<span class="kw">new</span> BasicHeader(<span 
 </ol>
 
 <p>A rejected request throws <code>FilteredHostException</code>. The DNS filter works only as long as no connection manager is set on the builder. Do not call <code>setConnectionManager()</code> on a builder with the profile <code>USER_PROVIDED</code>.</p>
+
+<p><span class="version-badge">New in 21.2.0</span> HttpClient 5 reads the rest of a response body when the response is closed, to reuse the connection. A server behind a user URL can keep the thread busy with an endless body. Wrap such a stream in <code>CancellingInputStream.content(response, request)</code>: its <code>close()</code> cancels the request and discards the connection.</p>
 
 <p>Choose the profile by the origin of the URL, not by the feature. When in doubt, use <code>USER_PROVIDED</code>. On an instance upgraded to 21.1.0, <code>OLATUpgrade_21_1_0</code> switches the protection off, unless the key is set explicitly (section 23). An administrator switches it on in the administration of the HTTP client.</p>
 
@@ -4290,6 +4388,16 @@ getWindowControl().pushAsCallout(helpCtrl.getInitialComponent(), targetDomId, se
 <span class="cmt">// Full-screen takeover</span>
 getWindowControl().pushFullScreen(editorCtrl, <span class="str">"o_editor_body"</span>);</code></pre>
 
+<p><span class="version-badge">New in 21.2.0</span> <code>FooterModalController</code> is a modal dialog with a sticky footer for the buttons. <code>RepositoryEntrySelectionController</code> uses it for the new selection of learning resources (OO-7574): the author list with its filter tabs, filters and columns, and the buttons "Select" and "Cancel" in the footer. The controller fires <code>ReferencableEntriesSearchController.EVENT_REPOSITORY_ENTRY_SELECTED</code> (or <code>EVENT_REPOSITORY_ENTRIES_SELECTED</code> with multiple selection) and <code>Event.CANCELLED_EVENT</code>. Reference: <code>DocumentConfigController</code>.</p>
+
+<pre><code>selectionCtrl = new RepositoryEntrySelectionController(ureq, getWindowControl(), "document-selection-v1",
+        resourceTypes, defaultOrganisations, referenceProvider);
+listenTo(selectionCtrl);
+footerCmc = new FooterModalController(getWindowControl(), translate("close"),
+        selectionCtrl.getBodyComponent(), selectionCtrl.getFooterComponent(), translate("select.title"));
+listenTo(footerCmc);
+footerCmc.activate();</code></pre>
+
 <h3>Module Package Structure</h3>
 
 <p>Well-structured modules (e.g., <code>certificationprogram</code>, <code>grading</code>, <code>topicbroker</code>, <code>curriculum</code>) follow a consistent package layout:</p>
@@ -4326,7 +4434,7 @@ getWindowControl().pushFullScreen(editorCtrl, <span class="str">"o_editor_body"<
 <h3 id="patterns-rest">REST API Conventions</h3>
 <p>Module REST resources live in the <code>restapi/</code> sub-package of their module. Each resource class carries both <code>@Component</code> (Spring bean) and <code>@Path</code> (JAX-RS mount point), and its package must be listed in <code>src/main/java/org/olat/restapi/_spring/restApiContext.xml</code> for OpenAPI scanning. The <code>@Tag(name = "...")</code> annotation determines the section name in the Swagger UI. Reference pattern: <code>org.olat.modules.bigbluebutton.restapi</code>.</p>
 
-<p>Auth convention: call <code>getRoles(httpRequest)</code> early and delegate to a local <code>isAuthorised(Roles)</code> helper before any business logic. For non-admin roles (<code>author</code>, <code>lecturemanager</code>, <code>learnresourcemanager</code>) results are filtered at the DAO layer via a <code>SearchParameters.identity</code> field — the REST resource passes the caller's identity into the search parameters and never re-implements the predicate itself. Fields that must be hidden from non-admins (e.g. <code>externalId</code>, internal notes) are masked inside the VO's <code>valueOf(Entity, Roles)</code> factory rather than in the endpoint method.</p>
+<p>Auth convention: call <code>getRoles(httpRequest)</code> early and delegate to a local <code>isAuthorised(Roles)</code> helper before any business logic. Check a role in the organisation that the change affects (<code>roles.hasRole(organisation, OrganisationRoles.usermanager)</code>), not with <code>isUserManager()</code> over all organisations. Example: the role update of <code>UserWebService</code> changes the roles in the default organisation and accepts only managers of the default organisation (OO-10138). For non-admin roles (<code>author</code>, <code>lecturemanager</code>, <code>learnresourcemanager</code>) results are filtered at the DAO layer via a <code>SearchParameters.identity</code> field. The REST resource passes the caller's identity into the search parameters and never re-implements the predicate itself. Fields that must be hidden from non-admins (e.g. <code>externalId</code>, internal notes) are masked inside the VO's <code>valueOf(Entity, Roles)</code> factory rather than in the endpoint method.</p>
 
 <p>Notable module REST surfaces:</p>
 
@@ -4428,7 +4536,7 @@ getWindowControl().pushFullScreen(editorCtrl, <span class="str">"o_editor_body"<
 </tbody>
 </table>
 
-<p><code>ApiAuditChannel</code> names the source of a row: <code>rest</code> today, <code>mcp</code> for a future MCP server.</p>
+<p><code>ApiAuditChannel</code> names the source of a row: <code>rest</code> or <code>mcp</code>. <span class="version-badge">New in 21.2.0</span> each channel has its own settings through <code>ApiAuditChannelSettings</code> (<code>RestModule</code> for <code>rest</code>, <code>McpModule</code> for <code>mcp</code>, properties <code>mcp.auditlog.*</code>). The MCP server writes its rows with the same service (<a href="#patterns">section 37</a> "MCP Server").</p>
 
 <p>A row is stored for every PUT, POST, PATCH and DELETE, and for every request with the status 401, 403, 429 or 5xx. GET and HEAD requests are stored only with <code>restapi.auditlog.reads=true</code>.</p>
 
@@ -4486,7 +4594,28 @@ String key = <span class="str">"myfeature:id:"</span> + identity.getKey();
     }
 }</code></pre>
 
-<p>---</p>
+<h3 id="patterns-mcp">MCP Server <span class="version-badge">New in 21.2.0</span></h3>
+
+<p>The MCP server lets AI assistants (for example Claude Code or VS Code) call OpenOlat tools for the owner of a personal MCP token (OO-9911, package <code>org.olat.mcp</code>). The full reference with the request pipeline, the tool SPI and the step list for a new tool is <code>src/main/java/org/olat/mcp/package.md</code>.</p>
+
+<pre><code>POST /mcp  (JSON-RPC, Authorization: Bearer oomcp_...)
+  -&gt; McpAuthFilter (servlet filter, web.xml)
+       module switch, Origin check, token hash, attack prevention,
+       identity cache, login block, assessment lock, rate limits
+  -&gt; McpEndpointServlet -&gt; McpServerFactory (MCP Java SDK, stateless transport)
+       McpGrantFilteringTransport: only granted tools in tools/list and tools/call
+  -&gt; McpToolRegistry -&gt; McpToolProvider.execute()   (same services as the UI)
+  &lt;- McpAuditWriter: row in o_api_audit_log, channel mcp</code></pre>
+
+<ul>
+<li><strong>Switch:</strong> <code>mcp.enabled</code> (default <code>false</code>) in <code>McpModule</code>. When it is off, <code>/mcp</code> answers 404. The switch is independent of the REST API.</li>
+<li><strong>Tokens:</strong> a token is a row of <code>o_bs_authentication</code> with the provider <code>MCP</code>. The row holds the SHA-256 hash, never the plaintext. <code>McpTokenService</code> creates, checks and revokes tokens. <code>McpTokenCleanupJob</code> deletes the expired ones.</li>
+<li><strong>Profiles:</strong> an administrator defines which tools a group of users gets (<code>McpProfile</code>, tables <code>o_mcp_profile</code>, <code>o_mcp_profile_to_identity</code>, <code>o_mcp_profile_to_organisation</code>). A <code>system</code> profile applies to organisation roles, a <code>user</code> profile to explicit grants. A profile never widens the rights of a user.</li>
+<li><strong>Stateless:</strong> an MCP request never creates an HTTP session. <code>McpIdentityCache</code> keeps the identity, roles and grants per token hash in a local Infinispan cache and checks them again after 60 seconds. <code>McpProfileChangedEvent</code> clears the cache on every node.</li>
+<li><strong>Shared infrastructure:</strong> <code>RequestRateLimiter</code> (properties <code>mcp.ratelimit.*</code>) and the audit log of the REST API (channel <code>mcp</code>, properties <code>mcp.auditlog.*</code>).</li>
+</ul>
+
+<p>A tool is a Spring bean that implements <code>McpToolProvider</code> in the package <code>&lt;module&gt;.mcp</code> of its module (for example <code>org.olat.modules.project.mcp</code>). It calls the same service methods as the UI controller, in the same order. It checks every object with the security callback of the module, and it validates every value as the form of the UI does (<code>McpToolSupport</code>). An unknown key and a key without permission give the same <code>McpPermissionException</code>.</p>
 
 <hr>
 
@@ -4505,6 +4634,8 @@ String key = <span class="str">"myfeature:id:"</span> + identity.getKey();
 <tr><td><code>OlatRestTestCase</code></td><td>REST API tests</td><td>Embedded Undertow server, real HTTP calls</td></tr>
 </tbody>
 </table>
+
+<p><span class="version-badge changed">Changed in 21.2.0</span> The REST tests send their requests with the Java HTTP client (<code>java.net.http</code>) through <code>RestConnection</code> (<code>createGet()</code>, <code>createPut()</code>, <code>createPost()</code> return an <code>HttpRequest</code>, OO-9341). <code>ConnectionUtilities</code> (<code>org.olat.core.util.httpclient</code>) reads and consumes the <code>HttpResponse&lt;InputStream&gt;</code> and builds multipart bodies. Product code still uses only <code>HttpClientService</code> (<a href="#httpclient">section 36</a>). The unit tests run on PostgreSQL by default (profile <code>postgresqlunittests</code>, property <code>with-postgresql</code>) or on Oracle (<code>with-oracle</code>). The Selenium tests run on Tomcat 11.0 (OO-9986).</p>
 
 <pre><code><span class="cmt">// Spring integration test:</span>
 <span class="kw">public class</span> <span class="typ">MyServiceTest</span> <span class="kw">extends</span> OlatTestCase {
@@ -4640,13 +4771,22 @@ String key = <span class="str">"myfeature:id:"</span> + identity.getKey();
 <table>
 <thead><tr><th>Item</th><th>Value</th></tr></thead>
 <tbody>
-<tr><td>Document version</td><td>2.1</td></tr>
+<tr><td>Document version</td><td>2.2</td></tr>
 <tr><td>Covered release</td><td>OpenOlat 21.2.0 (master, <code>21.2-SNAPSHOT</code>)</td></tr>
-<tr><td>Last updated</td><td>2026-12-07</td></tr>
-<tr><td>Previous content update</td><td>2026-05-19 (commit <code>519afaf02c</code>)</td></tr>
+<tr><td>Last updated</td><td>2026-12-08</td></tr>
+<tr><td>Previous content update</td><td>2026-09-25 (commit <code>59dccb9328</code>)</td></tr>
 <tr><td>HTML view</td><td><code>doc/openolat-architecture.html</code> (same sections, with diagrams)</td></tr>
 </tbody>
 </table>
+
+<p>Changes in version 2.2:</p>
+
+<ul>
+<li><strong>New mechanisms of 21.2.0:</strong> MCP server (sections 2, 3, 21, 28, 34, 37), WebSocket push (sections 3, 5, 11, 28, 34), Apache HttpClient 5 and <code>CancellingInputStream</code> (section 36), bean lookup of <code>CoreSpringFactory</code> and autowired Quartz jobs (sections 19, 21), audit settings per channel (section 37), the selection of learning resources in a <code>FooterModalController</code> (section 37), <code>User.getLastModified()</code> (section 33), prompt injection defence of the AI essay grading (section 31), upgrade tasks of <code>OLATUpgrade_21_2_0</code> (sections 22, 23), persisted filter buttons of tables (section 9), components <code>OverviewNavigation</code>, <code>FigureCards</code>, the new <code>ProgressBar</code>, <code>RepeatableFieldGroupController</code> and the heading level of <code>$r.sectionHeader()</code> (sections 5, 7, 8, 9), removed <code>MemoryElement</code> and <code>ProgressRadialCellRenderer</code>.</li>
+<li><strong>Platform:</strong> Java 25, Tomcat 11.0, MySQL removed, library versions (section 1), REST tests on the Java HTTP client (section 38).</li>
+<li><strong>Documented 21.1.x mechanisms:</strong> dispatchers without HTTP session (section 3), content domain navigation and the link bridge (section 12), the resume default <code>none</code> (section 13), session and token invalidation after a password change (sections 28, 34), role checks per organisation in REST resources (section 37), <code>UrlComponent</code>, <code>UrlElement</code> and <code>TagSelection</code> (sections 5, 8).</li>
+<li><strong>Statistics:</strong> entities (section 16) and i18n bundles (section 25).</li>
+</ul>
 
 <p>Changes in version 2.1:</p>
 
@@ -4718,7 +4858,7 @@ See the <code>NOTICE.TXT</code> file in the project root for a full list of depe
 
 <hr>
 <p style="text-align:center; color:#888; margin-top:2rem; font-size:0.85rem;">
-OpenOlat Architecture Reference &middot; Document version 2.0 &middot; Covers OpenOlat 21.1.0 &middot; Updated 2026-10-27
+OpenOlat Architecture Reference &middot; Document version 2.2 &middot; Covers OpenOlat 21.2.0 &middot; Updated 2026-12-08
 </p>
 
 </main>

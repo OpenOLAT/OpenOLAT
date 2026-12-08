@@ -711,6 +711,7 @@ Peter;Test;peter@example.com</textarea>
     <div class="cl-component-header">
       <h3>Date Picker</h3>
       <p>Date input with a calendar icon button rendered as an <code>input-group</code>. The <code>o_date</code> wrapper provides flex layout for date-time combinations. The <code>o_date_picker</code> class constrains the input width.</p>
+      <p><span class="version-badge changed">Changed in 21.2.0</span> With time: the time is a <code>div.o_time</code> with a <code>label#{id}_time_lbl</code> ("Time") and a <code>div#{id}_time_bloc[role="group"][aria-labelledby]</code>. The hour and minute fields (<code>input.o_date_ms</code>) have an <code>aria-label</code> "{label}, Hour" and "{label}, Minute"; with a second date "{label}, Begin, Hour" and "{label}, End, Hour" (OO-9603).</p>
       <div class="cl-classes">
         <code>o_date</code> <code>o_date_picker</code> <code>input-group</code> <code>input-group-addon</code> <code>o_icon_calendar</code>
       </div>
@@ -898,7 +899,8 @@ Peter;Test;peter@example.com</textarea>
   <div class="cl-component">
     <div class="cl-component-header">
       <h3>Range Slider</h3>
-      <p>Range slider input used in evaluation forms and topic broker. Wrapped in <code>o_slider_wrapper</code> for consistent layout.</p>
+      <p>Range slider input used in evaluation forms and topic broker. Wrapped in <code>o_slider_wrapper</code> for consistent layout. The example uses a native range input; <code>SliderElementRenderer</code> renders a jQuery UI slider.</p>
+      <p><span class="version-badge changed">Changed in 21.2.0</span> The handle of the jQuery UI slider is <code>span.ui-slider-handle[role="slider"][tabindex="0"]</code> with <code>aria-labelledby</code> (the form label) or <code>aria-label</code> (<code>setAriaLabel()</code>), <code>aria-valuemin</code>, <code>aria-valuemax</code>, <code>aria-valuenow</code> (only with a value), <code>aria-valuetext</code>, <code>aria-orientation="vertical"</code> for a vertical slider and <code>aria-disabled="true"</code> when disabled. <code>SliderElement.setValueTexts(List&lt;String&gt;)</code> gives one text per step; the script updates <code>aria-valuenow</code> and <code>aria-valuetext</code> while the handle moves. The rubric of the evaluation form uses the step labels as value texts (OO-9603).</p>
       <div class="cl-classes">
         <code>o_slider_wrapper</code>
       </div>
@@ -939,6 +941,15 @@ Peter;Test;peter@example.com</textarea>
   &lt;span&gt;1&lt;/span&gt;
   &lt;input type="range" min="1" max="5" value="3" step="1"&gt;
   &lt;span&gt;5&lt;/span&gt;
+&lt;/div&gt;
+
+&lt;!-- SliderElementRenderer (jQuery UI) --&gt;
+&lt;div class="o_slider_wrapper"&gt;
+  &lt;div id="{id}_slider" class="o_has_value"&gt;
+    &lt;span id="{id}_slider_handle" class="ui-slider-handle" role="slider" tabindex="0"
+        aria-labelledby="o_cl{id}" aria-valuemin="1" aria-valuemax="5" aria-valuenow="3" aria-valuetext="Agree"&gt;&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;input id="{id}_sinput" type="hidden" name="{id}" value=""/&gt;
 &lt;/div&gt;</pre>
       </div>
     </div>
@@ -1563,6 +1574,124 @@ colorEl.setNonSelectedText(translate("no.color"));
       </div>
     </div>
   </div>
+</section>
+
+<!-- ==================== REPEATABLE FIELD GROUP (21.2) ==================== -->
+<section class="cl-section" id="repeatable-field-group">
+  <h2>Repeatable Field Group <span class="version-badge">New in 21.2.0</span></h2>
+
+  <div class="cl-component">
+    <div class="cl-component-header">
+      <h3>Repeatable Field Group <span class="version-badge">New in 21.2.0</span></h3>
+      <p>Edits a list of rows with the same fields, for example the dates of a topic in the topic broker (OO-9889). <code>RepeatableFieldGroupController</code> with a <code>RepeatableFieldGroupDelegate</code> that creates, copies and validates the rows and gives the width class of each column: <code>o_rfg_col_xs</code> (110px to 150px), <code>o_rfg_col_s</code> (160px to 200px), <code>o_rfg_col_m</code> (from 180px), <code>o_rfg_col_l</code> (from 240px), <code>o_rfg_col_content</code> (the width of the widest cell), <code>o_rfg_col_full</code> (a line of its own). The script <code>o_initRepeatableFieldGroup()</code> chooses the first layout in which every row fits on one line: buttons with text (<code>o_rfg_line o_rfg_line_text</code>), icon buttons (<code>o_rfg_line</code>), buttons on a line of their own (<code>o_rfg_line_actions</code>); else the fields wrap. Each row is a <code>role="group"</code> named by its title ("Date 1"); the title is visible from 6 rows (<code>o_rfg_numbered</code>). The remove button is disabled at the minimum number of rows (<code>setMinRows()</code>, default 1). After add and duplicate the focus goes to the first field of the new row. GUI demo: <strong>Flexi forms &gt; Repeatable field group</strong>. The example shows the line layout with text buttons; the script does not run on this page.</p>
+      <div class="cl-classes">
+        <code>o_rfg</code> <code>o_rfg_line</code> <code>o_rfg_line_text</code> <code>o_rfg_line_actions</code> <code>o_rfg_numbered</code> <code>o_rfg_list</code> <code>o_rfg_head</code> <code>o_rfg_row</code> <code>o_rfg_title</code> <code>o_rfg_fields</code> <code>o_rfg_cell</code> <code>o_rfg_col_{xs,s,m,l,content,full}</code> <code>o_rfg_actions</code> <code>o_rfg_add</code>
+      </div>
+    </div>
+    <div class="cl-component-body">
+      <div class="o_component_example">
+        <div class="cl-example">
+<div class="o_rfg o_rfg_line o_rfg_line_text" id="rfg1_group">
+  <div class="o_rfg_list">
+    <div class="o_rfg_head" aria-hidden="true">
+      <div class="o_rfg_fields"><div class="o_rfg_cell o_rfg_col_m">Start</div><div class="o_rfg_cell o_rfg_col_m">End</div><div class="o_rfg_cell o_rfg_col_l">Location</div></div>
+      <div class="o_rfg_actions"></div>
+    </div>
+    <div class="o_rfg_row" role="group" aria-labelledby="rfg1_1_title">
+      <div id="rfg1_1_title" class="o_rfg_title">Date 1</div>
+      <div class="o_rfg_fields">
+        <div class="o_rfg_cell o_rfg_col_m"><div class="form-group"><label class="control-label sr-only" for="rfg1_1_s">Start</label><input id="rfg1_1_s" type="text" class="form-control" value="12.01.2027"></div></div>
+        <div class="o_rfg_cell o_rfg_col_m"><div class="form-group"><label class="control-label sr-only" for="rfg1_1_e">End</label><input id="rfg1_1_e" type="text" class="form-control" value="12.01.2027"></div></div>
+        <div class="o_rfg_cell o_rfg_col_l"><div class="form-group"><label class="control-label sr-only" for="rfg1_1_l">Location</label><input id="rfg1_1_l" type="text" class="form-control" value="Room 101"></div></div>
+      </div>
+      <div class="o_rfg_actions">
+        <a href="#" onclick="return false" class="btn btn-default btn-sm o_button_ghost" role="button" aria-label="Duplicate Date 1"><i class="o_icon o_icon_duplicate" aria-hidden="true"></i> <span>Duplicate</span></a>
+        <a href="#" onclick="return false" class="btn btn-default btn-sm o_button_ghost o_disabled" role="button" aria-disabled="true" aria-label="Remove Date 1"><i class="o_icon o_icon_remove_entry" aria-hidden="true"></i> <span>Remove</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="o_rfg_add"><a href="#" onclick="return false" class="btn btn-default" role="button"><i class="o_icon o_icon_add" aria-hidden="true"></i> <span>Add date</span></a></div>
+</div>
+        </div>
+      </div>
+      <div class="cl-code">
+        <span class="cl-code-toggle">Show Code</span>
+        <pre>&lt;div id="rfg{n}_group" class="o_rfg [o_rfg_numbered]"&gt;        &lt;!-- the script adds o_rfg_line, o_rfg_line_text or o_rfg_line_actions --&gt;
+  &lt;div class="o_rfg_list"&gt;
+    &lt;div class="o_rfg_head" aria-hidden="true"&gt;               &lt;!-- column labels for the line layout --&gt;
+      &lt;div class="o_rfg_fields"&gt;&lt;div class="o_rfg_cell o_rfg_col_m"&gt;Start&lt;/div&gt;...&lt;/div&gt;
+      &lt;div class="o_rfg_actions"&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="o_rfg_row" role="group" aria-labelledby="rfg{n}_1_title"&gt;
+      &lt;div id="rfg{n}_1_title" class="o_rfg_title"&gt;Date 1&lt;/div&gt;   &lt;!-- visible from 6 rows --&gt;
+      &lt;div class="o_rfg_fields"&gt;
+        &lt;div class="o_rfg_cell o_rfg_col_m"&gt;...form item...&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="o_rfg_actions"&gt;
+        &lt;a ... class="btn btn-default btn-sm o_button_ghost" aria-label="Duplicate Date 1"&gt;...o_icon_duplicate... Duplicate&lt;/a&gt;
+        &lt;a ... class="btn btn-default btn-sm o_button_ghost" aria-label="Remove Date 1"&gt;...o_icon_remove_entry... Remove&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="o_rfg_add"&gt;&lt;a ... class="btn btn-default"&gt;...o_icon_add... Add date&lt;/a&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;o_initRepeatableFieldGroup('rfg{n}_group');&lt;/script&gt;</pre>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ==================== URL FIELD ==================== -->
+<section class="cl-section" id="url-field">
+  <h2>URL Field</h2>
+
+  <div class="cl-component">
+    <div class="cl-component-header">
+      <h3>URL Field with Copy and QR Code</h3>
+      <p>A read-only URL with a copy button and an optional QR code (OO-9982): <code>UrlComponent</code>, or in a form <code>uifactory.addUrlElement(name, i18nLabel, url, container)</code> with <code>setQrCodeEnabled(true)</code>. The first click into the field selects the whole URL. The copy button copies the URL and shows the info message "Link copied to clipboard"; without clipboard access it selects the URL. The QR button toggles the panel below, <code>aria-expanded</code>, the class <code>active</code> (fill <code>--o-primary</code>) and its label "Show QR code" / "Hide QR code". The QR code (<code>o_QRCode()</code>, qrcodejs) is created on the first open; "Download PNG" saves it as <code>qrcode.png</code>. Enter on a button does not submit the form. GUI demo: <strong>Flexi forms &gt; A more advanced form</strong>. The script does not run on this page.</p>
+      <div class="cl-classes">
+        <code>o_url_component</code> <code>o_url_input</code> <code>o_url_copy</code> <code>o_url_qr</code> <code>o_url_qr_panel</code> <code>o_qrcode</code> <code>o_url_qr_download</code>
+      </div>
+    </div>
+    <div class="cl-component-body">
+      <div class="o_component_example">
+        <div class="cl-example">
+<div id="o_url_1" class="o_url_component">
+  <div class="input-group">
+    <input type="text" class="form-control o_url_input" readonly value="https://learn.example.com/url/RepositoryEntry/1234" aria-label="Link to the course">
+    <span class="input-group-btn">
+      <button type="button" class="btn btn-default o_url_copy" title="Copy to clipboard" aria-label="Copy to clipboard"><i class="o_icon o_icon_copy" aria-hidden="true"></i></button>
+      <button type="button" class="btn btn-default o_url_qr" title="Show QR code" aria-label="Show QR code" aria-expanded="false" aria-controls="o_url_1_qr"><i class="o_icon o_icon_qrcode" aria-hidden="true"></i></button>
+    </span>
+  </div>
+  <div id="o_url_1_qr" class="o_url_qr_panel" hidden>
+    <div id="o_url_1_qr_code" class="o_qrcode"></div>
+    <button type="button" class="btn btn-default o_url_qr_download"><i class="o_icon o_icon_download" aria-hidden="true"></i> Download PNG</button>
+  </div>
+</div>
+        </div>
+      </div>
+      <div class="cl-code">
+        <span class="cl-code-toggle">Show Code</span>
+        <pre>&lt;div id="o_url_{id}" class="o_url_component"&gt;
+  &lt;div class="input-group"&gt;
+    &lt;input type="text" class="form-control o_url_input" readonly value="https://..." aria-label="Link to the course"&gt;
+    &lt;span class="input-group-btn"&gt;
+      &lt;button type="button" class="btn btn-default o_url_copy" title="Copy to clipboard" aria-label="Copy to clipboard"&gt;&lt;i class="o_icon o_icon_copy" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+      &lt;button type="button" class="btn btn-default o_url_qr" title="Show QR code" aria-label="Show QR code" aria-expanded="false" aria-controls="o_url_{id}_qr"&gt;&lt;i class="o_icon o_icon_qrcode" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+    &lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div id="o_url_{id}_qr" class="o_url_qr_panel" hidden&gt;
+    &lt;div id="o_url_{id}_qr_code" class="o_qrcode"&gt;&lt;/div&gt;
+    &lt;button type="button" class="btn btn-default o_url_qr_download"&gt;&lt;i class="o_icon o_icon_download" aria-hidden="true"&gt;&lt;/i&gt; Download PNG&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;o_urlComponent('o_url_{id}');&lt;/script&gt;</pre>
+      </div>
+    </div>
+  </div>
+
 </section>
 
 <!-- ==================== FORM LAYOUT ==================== -->

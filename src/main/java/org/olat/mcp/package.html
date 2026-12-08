@@ -123,12 +123,12 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
     </nav>
   </div>
   <div class="header-rule"></div>
-  <h1>MCP Server Architecture</h1>
+  <h1>MCP Server Architecture<span class="version-badge">New in 21.2.0</span></h1>
   <div class="subtitle">Reference for the Model Context Protocol server: tokens, profiles, request pipeline, tool API and tool packs</div>
   <div class="meta">
     <span>Java 25+</span>
     <span>Jakarta EE</span>
-    <span>MCP Java SDK 2.0.1</span>
+    <span>MCP Java SDK 2.2.0</span>
     <span>OpenOlat Module</span>
     <span>~95 Java Files</span>
   </div>
@@ -196,7 +196,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </ol>
 <hr />
 <h2 id="1-overview-and-purpose">1. Overview and Purpose</h2>
-<p>The <code>mcp</code> package implements a <strong>stateless MCP server inside the OpenOlat webapp</strong>. It uses the official MCP Java SDK 2.0.1. A client sends JSON-RPC requests with <code>POST /mcp</code> and the header <code>Authorization: Bearer oomcp_...</code>. The servlet filter <code>McpAuthFilter</code> authenticates the token, resolves the grants of the token owner and applies the rate limits. The SDK transport then hands the request to the one <code>McpStatelessSyncServer</code> of the node. The server runs the tool on the servlet request thread. The tool calls the same services as the UI controllers.</p>
+<p>The <code>mcp</code> package implements a <strong>stateless MCP server inside the OpenOlat webapp</strong>. It uses the official MCP Java SDK 2.2.0. A client sends JSON-RPC requests with <code>POST /mcp</code> and the header <code>Authorization: Bearer oomcp_...</code>. The servlet filter <code>McpAuthFilter</code> authenticates the token, resolves the grants of the token owner and applies the rate limits. The SDK transport then hands the request to the one <code>McpStatelessSyncServer</code> of the node. The server runs the tool on the servlet request thread. The tool calls the same services as the UI controllers.</p>
 <h3 id="key-design-principles">Key design principles</h3>
 <ul>
 <li><strong>Tools on the service layer:</strong> A tool calls the service methods that the UI controllers call, in the same order. Activity log, notifications, news and mails fire as in the UI. The tools do not use the REST API.</li>
@@ -311,7 +311,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
   <line x1="380" y1="150" x2="380" y2="127" stroke="#64748b" stroke-width="1.5" marker-end="url(#d1-arr)"/>
   <line x1="380" y1="250" x2="380" y2="268" stroke="#64748b" stroke-width="1.5" marker-end="url(#d1-arr)"/>
   <line x1="380" y1="322" x2="380" y2="310" stroke="#64748b" stroke-width="1.5" marker-end="url(#d1-arr)"/>
-  <rect x="510" y="40" width="230" height="95" rx="10" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="5 4"/><text x="520" y="34" text-anchor="start" font-family="system-ui,sans-serif" font-size="11" fill="#334155" font-weight="600">MCP Java SDK 2.0.1</text>
+  <rect x="510" y="40" width="230" height="95" rx="10" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="5 4"/><text x="520" y="34" text-anchor="start" font-family="system-ui,sans-serif" font-size="11" fill="#334155" font-weight="600">MCP Java SDK 2.2.0</text>
   <rect x="520" y="55" width="210" height="68" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
   <text x="625.0" y="72.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#1e293b" font-weight="700">mcp-core</text>
   <text x="625.0" y="86.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#475569">McpStatelessSyncServer</text>
@@ -549,7 +549,7 @@ McpIdentityEntry (record, cached)           <span class="cmt"># per token hash: 
 <h3 id="table-o_mcp_profile_to_organisation">Table: <code>o_mcp_profile_to_organisation</code></h3>
 <p><strong>McpProfileToOrganisationImpl</strong> (<code>model/McpProfileToOrganisationImpl.java</code>), entity name <code>mcpprofiletoorganisation</code>. One row per organisation of a profile: <code>id</code>, <code>creationdate</code>, <code>fk_profile</code>, <code>fk_organisation</code>.</p>
 <h3 id="ddl-postgresql">DDL (PostgreSQL)</h3>
-<p>From <code>src/main/resources/database/postgresql/alter_21_1_x_to_21_2_0.sql</code>. The Oracle files and the three <code>setupDatabase.sql</code> files hold the same tables.</p>
+<p>From <code>src/main/resources/database/postgresql/alter_21_1_x_to_21_2_0.sql</code>. The Oracle alter file and the two <code>setupDatabase.sql</code> files (PostgreSQL and Oracle) hold the same tables.</p>
 <pre><code>create table o_mcp_profile (
    id bigserial,
    creationdate timestamp not null,
@@ -799,7 +799,7 @@ create table o_mcp_profile_to_organisation (
 &lt;/filter-mapping&gt;</code></pre>
 <p><code>async-supported</code> stays for a later transport change. The stateless transport does not use it.</p>
 <h3 id="maven">Maven</h3>
-<p><code>pom.xml</code> sets <code>mcp.sdk.version</code> to <code>2.0.1</code> and adds <code>io.modelcontextprotocol.sdk:mcp-core</code> and <code>io.modelcontextprotocol.sdk:mcp-json-jackson2</code>. The exclusions keep the Jackson 2 version of OpenOlat.</p>
+<p><code>pom.xml</code> sets <code>mcp.sdk.version</code> to <code>2.2.0</code> and adds <code>io.modelcontextprotocol.sdk:mcp-core</code> and <code>io.modelcontextprotocol.sdk:mcp-json-jackson2</code>. The exclusions keep the Jackson 2 version of OpenOlat.</p>
 <hr />
 <h2 id="5-authentication-and-request-pipeline">5. Authentication and Request Pipeline</h2>
 <h3 id="components">Components</h3>
@@ -1126,7 +1126,7 @@ server = <span class="typ">McpServer</span>.sync(<span class="kw">new</span> <sp
 <li>The <code>INSTRUCTIONS</code> tell the model to call <code>openolat_whoami</code> first.</li>
 </ul>
 <h3 id="mcpgrantfilteringtransport">McpGrantFilteringTransport</h3>
-<p>The SDK 2.0.1 has no per-request tool filter. The decorator wraps the stateless transport and intercepts the handler that the server installs:</p>
+<p>The SDK has a per-request listing filter since 2.1.0 (<code>McpSyncListFilter</code>, <code>addToolFilter(...)</code>), but OpenOlat does not use it. That filter only hides a tool in <code>tools/list</code>: a hidden tool called by name still runs. The decorator also refuses an ungranted <code>tools/call</code> and fills the request trace. It wraps the stateless transport and intercepts the handler that the server installs:</p>
 <ul>
 <li><strong>Every request:</strong> records the JSON-RPC method in the trace.</li>
 <li><strong><code>tools/call</code>:</strong> <code>denyUngrantedCall(...)</code> records the tool name, the scope and the arguments in the trace. A tool outside the grants, an unknown tool or a tool of a disabled pack gets a tool result with <code>isError</code> and the text "Tool X is not available for this account. Call openolat_whoami to see the granted tools." The check runs before the SDK validates the arguments, so the error message never reveals the input schema of the tool. An unknown tool gets the same text as an ungranted tool.</li>
@@ -2305,7 +2305,7 @@ pack.badge=Badges</code></pre>
 <tr>
 <td>Audit log</td>
 <td><code>ApiAuditLogAdminController</code></td>
-<td>The shared audit log list, opened with <code>ApiAuditChannel.mcp</code>.</td>
+<td>The shared audit log list, opened with <code>ApiAuditChannel.mcp</code>. The segment reloads its rows each time it opens (<code>reloadModel()</code>).</td>
 </tr>
 </tbody>
 </table>
@@ -2493,7 +2493,7 @@ pack.badge=Badges</code></pre>
 <li>Validates the label: mandatory, trimmed, at most 200 characters.</li>
 <li>Takes the cluster lock on the identity (<code>OresHelper.createOLATResourceableInstanceWithoutCheck("MCP", identityKey)</code>), the same lock as <code>BaseSecurity</code> uses.</li>
 <li>Inside the lock: refuses when <code>mcp.user.token.max</code> is reached (<code>IllegalStateException</code>) and when the identity already has a token with the same label, compared ignoring case (<code>IllegalArgumentException</code>).</li>
-<li>Generates a unique token id (5 attempts, compared case-insensitively because of MySQL) and the plaintext.</li>
+<li>Generates a unique token id (5 attempts) and the plaintext. The check for an existing token id ignores case, as every lookup of <code>AuthenticationDAO.getAuthenticationsByAuthusername(...)</code> does.</li>
 <li>Persists the row through <code>AuthenticationDAO.persist</code>. <code>BaseSecurity.createAndPersistAuthentication</code> is not used, because it returns the existing row of the identity and provider and would allow one token per user only.</li>
 <li>Commits, which releases the lock, and logs the token id with <code>Tracing.M_AUDIT</code>.</li>
 </ol>
@@ -2535,7 +2535,7 @@ pack.badge=Badges</code></pre>
 </tbody>
 </table>
 <h3 id="mcptokencleanupjob">McpTokenCleanupJob</h3>
-<p><code>McpTokenCleanupJob</code> (<code>JobWithDB</code>, <code>@DisallowConcurrentExecution</code>) runs every day at 01:51 on the cluster singleton node. It calls <code>McpTokenService.deleteExpiredTokens()</code>, which deletes every MCP row with <code>creationdate</code> older than <code>mcp.token.validity.days</code>. With a validity of <code>0</code> the job does nothing. The job logs the number of deleted rows with <code>Tracing.M_AUDIT</code>. The filter refuses an expired token at once. The job only removes the rows.</p>
+<p><code>McpTokenCleanupJob</code> (<code>JobWithDB</code>, <code>@DisallowConcurrentExecution</code>) runs every day at 01:51 on the cluster singleton node. It calls <code>McpTokenService.deleteExpiredTokens()</code>, which deletes every MCP row with <code>creationdate</code> older than <code>mcp.token.validity.days</code>. With a validity of <code>0</code> the job does nothing. The job logs the number of deleted rows with <code>Tracing.M_AUDIT</code>. The filter refuses an expired token at once. The job only removes the rows. It gets <code>McpModule</code> and <code>McpTokenService</code> through <code>@Autowired</code> fields; the scheduler creates jobs with Spring's <code>SpringBeanJobFactory</code> (OO-10099).</p>
 <h3 id="tokens-and-user-deletion">Tokens and user deletion</h3>
 <p>The tokens are rows of <code>o_bs_authentication</code>. The user deletion removes them with the other authentications. <code>McpService</code> needs no deletion step for tokens.</p>
 <hr />
@@ -2551,7 +2551,7 @@ pack.badge=Badges</code></pre>
 <tbody>
 <tr>
 <td>SDK</td>
-<td><code>io.modelcontextprotocol.sdk:mcp-core:2.0.1</code> and <code>mcp-json-jackson2:2.0.1</code> (Jackson 2)</td>
+<td><code>io.modelcontextprotocol.sdk:mcp-core:2.2.0</code> and <code>mcp-json-jackson2:2.2.0</code> (Jackson 2)</td>
 </tr>
 <tr>
 <td>Server</td>
@@ -2571,7 +2571,7 @@ pack.badge=Badges</code></pre>
 </tr>
 </tbody>
 </table>
-<p>The SDK 2.0.1 has no per-request tool filter. <code>McpGrantFilteringTransport</code> fills the gap. When the SDK ships its filter, the decorator becomes one builder call. A later SDK with the MCP revision 2026-07-28 changes the transport only, not the tool contract.</p>
+<p><code>McpGrantFilteringTransport</code> filters <code>tools/list</code> and refuses ungranted <code>tools/call</code> requests. The listing filter of the SDK (<code>McpSyncListFilter</code>, since 2.1.0) could take over the <code>tools/list</code> part only, because it does not block a call by name. A later SDK with the MCP revision 2026-07-28 changes the transport only, not the tool contract.</p>
 <h3 id="stability-of-the-tool-contract">Stability of the tool contract</h3>
 <p>MCP clients fetch <code>tools/list</code> at the start of every session and give the current schemas to the model. A release reaches every client at its next session. Customers build prompts, skills and automations on the tool names, argument names and output fields.</p>
 <table>
@@ -2809,7 +2809,7 @@ pack.badge=Badges</code></pre>
 </tr>
 <tr>
 <td>DDL</td>
-<td><code>src/main/resources/database/{postgresql,mysql,oracle}/alter_21_1_x_to_21_2_0.sql</code> and <code>setupDatabase.sql</code></td>
+<td><code>src/main/resources/database/{postgresql,oracle}/alter_21_1_x_to_21_2_0.sql</code> and <code>setupDatabase.sql</code></td>
 </tr>
 <tr>
 <td>Properties</td>

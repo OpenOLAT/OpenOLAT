@@ -643,7 +643,7 @@ PageBody (o_ce_page_body)
 <td><code>TableSettings</code></td>
 <td><code>tablesettings</code></td>
 <td>TablePart</td>
-<td><code>rowHeaders</code>, <code>columnHeaders</code>, <code>striped</code>, <code>bordered</code></td>
+<td><code>rowHeaders</code>, <code>columnHeaders</code>, <code>striped</code>, <code>bordered</code>, <code>tableStyle</code></td>
 </tr>
 <tr>
 <td><code>TableContent</code></td>
@@ -703,7 +703,7 @@ PageBody (o_ce_page_body)
 <td><code>AlertBoxSettings</code></td>
 <td><code>alertboxsettings</code></td>
 <td>(shared)</td>
-<td><code>showAlertBox</code>, <code>type</code>, <code>title</code>, <code>withIcon</code>, <code>collapsible</code></td>
+<td><code>showAlertBox</code>, <code>type</code>, <code>title</code>, <code>withIcon</code>, <code>collapsible</code>, <code>icon</code>, <code>color</code></td>
 </tr>
 <tr>
 <td><code>MediaSettings</code></td>
@@ -715,10 +715,16 @@ PageBody (o_ce_page_body)
 <td><code>GeneralStyleSettings</code></td>
 <td><code>generalstylesettings</code></td>
 <td>(shared)</td>
-<td>(general CSS settings)</td>
+<td><code>backgroundColor</code>, <code>showSpacing</code></td>
 </tr>
 </tbody>
 </table>
+<p><span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> The colour of a custom alert box (<code>AlertBoxSettings.color</code>), the background of a block (<code>GeneralStyleSettings.backgroundColor</code>) and the table style (<code>TableSettings.tableStyle</code>) come from the colour set M (<code>ColorSet.M</code> in <code>org.olat.core.commons.services.color</code>, OO-9993):</p>
+<ul>
+<li>The choosers in <code>MediaUIHelper</code> and <code>TableInspectorController</code> offer the colours of <code>ColorSet.M</code>. A stored old value preselects the nearest colour of the set (<code>ColorService.getNearestKey(...)</code>). An alert box without a stored colour preselects the neutral gray (<code>ColorService.NEUTRAL_COLOR_KEY</code>). The stored value changes only when the author picks a colour (<code>ColorUIFactory.getValueToSave(...)</code>).</li>
+<li><code>AlertBoxType.getCssClass(color)</code> and <code>FragmentRendererHelper</code> render the value with <code>ColorService.toStoredValueCssClass(value, prefix)</code>. A key of the set renders as its swatch class (for example <code>o_swatch_blue</code>), an old key as its alias class (<code>o_alert_box_color_lightblue</code>, <code>o_color_lightblue</code>). A value that is no valid CSS class, for example from an imported page, renders as no colour.</li>
+<li><code>ColorUIFactory.toTableCssClass(key)</code> gives the table style <code>b_&lt;key&gt;</code>, and <code>b_gray_hue</code> for gray. An old style of a colour preselects the style of the nearest colour. Another valid old style stays as an extra option of the dropdown. The property <code>ceditor.table.styles</code> was removed (see chapter 14).</li>
+</ul>
 <h3 id="example-reading-and-writing-settings">Example: reading and writing settings</h3>
 <pre><code><span class="cmt">// Reading settings from a TitlePart</span>
 <span class="typ">TitlePart</span> titlePart = ...;
@@ -1948,7 +1954,7 @@ Fragment Component (user actions on toolbar)
 <h4 id="table-table">Table (<code>table</code>)</h4>
 <ul>
 <li><strong>Content column:</strong> <code>TableContent</code> as XStream XML (rows and columns of cell data).</li>
-<li><strong>Layout options:</strong> <code>TableSettings</code> -- <code>rowHeaders</code>, <code>columnHeaders</code>, <code>striped</code>, <code>bordered</code>.</li>
+<li><strong>Layout options:</strong> <code>TableSettings</code> -- <code>rowHeaders</code>, <code>columnHeaders</code>, <code>striped</code>, <code>bordered</code>, <code>tableStyle</code> (<span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> a colour of <code>ColorSet.M</code>, see chapter 4).</li>
 <li><strong>Editor:</strong> <code>TableEditorController</code>.</li>
 <li><strong>Inspector:</strong> <code>TableInspectorController</code>.</li>
 </ul>
@@ -2299,6 +2305,7 @@ creationHandlers.add(calloutHandler);</code></pre>
 </tr>
 </tbody>
 </table>
+<p><span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> The property <code>ceditor.table.styles</code> and the methods <code>ContentEditorModule.getTableStyles()</code> and <code>getTableStyleList()</code> were removed. The table styles are the colours of <code>ColorSet.M</code> (see chapter 4, OO-9993).</p>
 <p>The other configuration happens at the provider level:
 - Which handlers are registered (controls available element types).
 - <code>PageEditorSecurityCallback</code> (controls clone/delete/move permissions).
@@ -2734,9 +2741,11 @@ creationHandlers.add(calloutHandler);</code></pre>
 <li>QTI XML for each generated question into the <code>QuizPart</code>'s storage directory (managed by <code>ContentEditorQti</code>).</li>
 <li>An <code>ai-grading.json</code> companion file for essay items (scoring metadata read by <code>EssayAiGradingFileStore</code>).</li>
 <li>An <code>ai-source.json</code> companion file for MC items (read by <code>AiSourceCompanionFileStore</code>).</li>
-<li>On success the method strips the <code>GENERATING_TITLE_MARKER</code> prefix and sets the final title.</li>
-<li>On failure the title is replaced with <code>EssayGenerationQuizPartSinkImpl.FAILED_TITLE_MARKER</code> (<code>"[AI:failed]"</code>) followed by the reason string.</li>
+<li>On success the method replaces a title with the generating or failed marker by the default title and description of an AI quiz (<code>ai.quiz.default.title</code>, <code>ai.quiz.default.description</code>).</li>
+<li>On failure <code>markGenerationFailed(...)</code> sets the title to <code>EssayGenerationQuizPartSinkImpl.FAILED_TITLE_MARKER</code> (<code>"[AI:failed]"</code>) followed by the base title. The reason goes only to the server log, because learners see the title.</li>
+<li><span class="version-badge" style="margin-left:0">New in 21.2.0</span> When the quiz has questions but one requested part failed (<code>mcFailed</code> or <code>essayFailed</code>), the title gets <code>PARTIAL_MC_TITLE_MARKER</code> (<code>"[AI:partial:mc]"</code>) or <code>PARTIAL_ESSAY_TITLE_MARKER</code> (<code>"[AI:partial:essay]"</code>) before the title (OO-10071). The quiz editor shows <code>ai.generation.partial.mc.editor</code> or <code>ai.generation.partial.essay.editor</code>. The run view treats the quiz as a normal quiz and shows the title without the marker. The note disappears when the author removes the marker from the title.</li>
 </ol>
+<p><span class="version-badge" style="margin-left:0">New in 21.2.0</span> <code>EssayGenerationQuizPartSinkImpl.getAiState(title)</code> returns <code>generating</code>, <code>failed</code>, <code>partial-mc</code>, <code>partial-essay</code> (constants <code>AI_STATE_*</code>) or an empty string. <code>stripAiMarker(title)</code> returns the title without its marker. <code>QuizEditorController</code> and <code>QuizRunController</code> use both methods.</p>
 <h3 id="polling-ui-in-the-editor-quizeditorcontroller">Polling UI in the editor (QuizEditorController)</h3>
 <p><code>QuizEditorController</code> detects the <code>GENERATING_TITLE_MARKER</code> prefix on the <code>QuizPart</code> title. While the marker is present:</p>
 <ul>
@@ -2747,6 +2756,7 @@ creationHandlers.add(calloutHandler);</code></pre>
 <li>Up to <code>MAX_AI_GEN_POLL_ATTEMPTS</code> polls are attempted before the UI gives up.</li>
 </ul>
 <p>The same polling mechanism is present in <code>QuizRunController</code> for the run view.</p>
+<p><span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> When a poll finds that the generation is finished, <code>QuizEditorController</code> fires a <code>ChangePartEvent</code> with the fresh <code>QuizPart</code>, so the page editor and the inspector replace their placeholder copy. <code>QuizInspectorController</code> reloads the part from the database when it opens while the generating marker is present, and before each save. It saves only the edited field (title or description). Before, saving an old copy dropped the generated questions and the storage path (OO-10071).</p>
 <h3 id="essay-items-in-the-quiz-add-menu-and-pool-import">Essay items in the quiz add menu and pool import</h3>
 <p>When AI grading is enabled in the AI module, <code>QuizEditorController</code> allows:</p>
 <ul>
@@ -2763,7 +2773,10 @@ creationHandlers.add(calloutHandler);</code></pre>
 <li>When the correction completes, <code>EssayAiCorrectionService.parseFeedback()</code> deserializes the result into a <code>FormativeFeedback</code> record.</li>
 <li><code>AiEssayFeedbackViewFlattener.flatten()</code> transforms the <code>FormativeFeedback</code> into a Velocity-friendly <code>Map&lt;String, Object&gt;</code> (assessment label, confidence CSS class, key-point hits/misses, warnings) which is put into the Velocity context for the quiz run template.</li>
 <li>If the AI score meets <code>AI_CORRECTION_PASS_THRESHOLD_PERCENT</code> (50 %) and the feedback type is <code>FormativeFeedback.Type.OK</code>, the quiz outcome is marked as passed.</li>
+<li><span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> Every pass state is keyed by the quiz question id (<code>QuizQuestion.getId()</code>), the key of the AI correction. Before, a submitted essay got the entry <code>TRUE</code> under the identifier of the QTI item, and the AI score did not replace it (OO-9938).</li>
+<li><span class="version-badge" style="margin-left:0">New in 21.2.0</span> When the summary is rebuilt after a reload, an AI-corrected essay counts with the score of its newest finished correction (<code>EssayAiCorrectionService.getLatestFeedback(...)</code>), as during the run. The external reference identifier of the item session holds the quiz question id.</li>
 </ol>
+<p>The plausibility check of the AI service caps the score of an answer without a key point hit at 49 %, below the pass threshold (see section 2.12 of the package documentation of <code>org.olat.core.commons.services.ai</code>).</p>
 <h3 id="consent-before-the-ai-correction-quizruncontroller">Consent before the AI correction (QuizRunController)<span class="version-badge">New in 21.1.0</span></h3>
 <p>The AI correction of essay answers asks the learner for consent (OO-9784, AI Act).</p>
 <ul>
@@ -2795,12 +2808,17 @@ creationHandlers.add(calloutHandler);</code></pre>
 <tr>
 <td><code>EssayGenerationQuizPartSinkImpl</code></td>
 <td><code>ceditor.manager</code></td>
-<td>Async callback: writes QTI + JSON, strips placeholder marker</td>
+<td>Async callback: writes QTI + JSON, sets the title markers (generating, failed, <span class="version-badge" style="margin-left:0">New in 21.2.0</span> partial)</td>
 </tr>
 <tr>
 <td><code>QuizEditorController</code></td>
 <td><code>ceditor.ui</code></td>
 <td>Detects generating marker; polling UI in editor mode</td>
+</tr>
+<tr>
+<td><code>QuizInspectorController</code></td>
+<td><code>ceditor.ui</code></td>
+<td><span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> reloads the <code>QuizPart</code> before it saves</td>
 </tr>
 <tr>
 <td><code>QuizRunController</code></td>

@@ -288,6 +288,10 @@ For widgets that display a FlexiTable with key-figure indicators and a "Show all
 extend `TableWidgetController`. This abstract base class provides a standard
 layout and already implements `DashboardWidget`.
 
+**Changed in 21.2.0:** `createIndicators(...)` is now `createTopArea(...)`. `createShowAll(...)` is now
+`createFooterButtons(...)` and returns a list of component names, so a widget can have several footer
+buttons (OO-9950, OO-10052).
+
 ```java
 public class CourseWidgetController extends TableWidgetController {
 
@@ -337,18 +341,29 @@ public class CourseWidgetController extends TableWidgetController {
 
 ### TableWidgetController features
 
-- Standard layout with title, indicators, table, empty state, and "Show all" footer
-- Optional `createHeaderTools()`: a component in the header between the title and the settings button (e.g. the week navigation of the event widget)
+- Standard layout with title, top area, table, empty state, and footer (**Changed in 21.2.0:** footer text and footer buttons)
+- **New in 21.2.0:** Optional `createHeaderTools()`: a component in the header between the title and the settings button (e.g. the week navigation of the event widget)
 - Built-in per-widget preferences (key figures, visible columns, row count) via `TableWidgetConfigProvider`.
   The settings button is only visible when `getConfigProvider()` returns a provider with a non-empty ID.
   The preferences are stored in `GuiPreferences` under `TableWidgetController.class` and the provider ID.
 - **Changed in 21.1.0:** The settings button is marked as a dialog opener with `Link.setAriaDialogOpener()`
   (`role="button"`, `aria-haspopup="dialog"`, `aria-expanded`). The settings callout receives the `FormLink`
   itself, so `CloseableCalloutWindowController` updates `aria-expanded` on open and close (OO-9727).
+- **Changed in 21.2.0:** The settings button has the CSS class `o_button_ghost` (OO-9955).
+- **New in 21.2.0:** `setFooterText(numShown, numTotal, figureLabel)` writes the footer text `table.widget.footer`
+  ("{0} of {1} – {2}") before the footer buttons. The text shows also for 0 items. Without a figure label
+  the footer has no text. `setFooterText(String)` sets any text, `null` removes it (OO-9955).
+- **New in 21.2.0:** `setEmptyState(tableEl, iconCss, objects, figureKey)` sets the empty state of the table:
+  message `table.widget.empty.message`, hint `table.widget.empty.hint`, variant `EmptyStateVariant.auto`
+  (OO-9955, OO-10068).
+- **New in 21.2.0:** `getFigureLabel(figureKey)` returns the label of a key figure from the config provider.
+  `getFigureCards(keyToCard, prefs)` returns the cards of the main figure and of the focus figures, the main
+  figure first. The widgets render the cards with `FigureCardsFactory` (`org.olat.core.gui.components.figurecards`).
 - `wrapCellLink(renderer)` helper to make entire table rows clickable
 - `MaxHeightScrollableDelegate` for scrollable table with max height. `widget_table.html` starts the
   overflow indicator (`o_initScrollableVerticalOverflowIndicator`) in a `requestAnimationFrame` callback,
-  so the calculation runs after the widget is visible.
+  so the calculation runs after the widget is visible. **Changed in 21.2.0:** with the classic renderer the
+  delegate sets only `o_dashboard_table_max_height o_scrollable_vertical` (OO-9955).
 
 ## 6. Edit Mode and Preferences
 
@@ -550,6 +565,8 @@ The dashboard framework uses the following i18n keys in its own
 | `show.all` | "Show all" link from `DashboardUIFactory.createShowAllLink()` |
 | `settings`, `settings.change` | Title of the table widget settings callout and of its button |
 | `settings.header`, `settings.figures`, `settings.main.figure`, `settings.table`, `settings.num.rows` | Labels in `TableWidgetPreferenceController` |
+| `table.widget.footer` | **New in 21.2.0.** Footer text of a table widget ({0} = shown rows, {1} = total, {2} = figure label) |
+| `table.widget.empty.message`, `table.widget.empty.hint` | **New in 21.2.0.** Empty state of a table widget ({0} = objects, {1} = figure label) |
 | `dashboard.system.default.save` | "Save as system default" admin action |
 | `dashboard.system.default.reset` | "Reset system default" admin action |
 | `dashboard.system.default.saved` | Info message after saving system default |

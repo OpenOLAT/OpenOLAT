@@ -82,7 +82,7 @@
 
     <a href="forms.html" class="cl-page-card">
       <h3>Form Elements</h3>
-      <p>Text inputs, textareas, select/dropdowns, radio buttons, checkboxes, date pickers, file upload, sliders, colour choosers, tags, form sections, search field, label icon, object selection, relative date.</p>
+      <p>Text inputs, textareas, select/dropdowns, radio buttons, checkboxes, date pickers, file upload, sliders, colour choosers, form sections, search field, label icon, object selection, relative date, repeatable field group, URL field.</p>
     </a>
 
     <a href="tables.html" class="cl-page-card">
@@ -92,17 +92,17 @@
 
     <a href="navigation.html" class="cl-page-card">
       <h3>Navigation</h3>
-      <p>Top navbar, breadcrumbs, toolbars, menu tree, segmented views, tabbed panes, dropdown menus, scopes.</p>
+      <p>Top navbar, breadcrumbs, overview navigation, toolbars, menu tree, segmented views, tabbed panes, dropdown menus, scopes.</p>
     </a>
 
     <a href="feedback.html" class="cl-page-card">
       <h3>Feedback &amp; Status</h3>
-      <p>Alerts/callouts (info, warning, error, success), empty states, progress bars (horizontal, radial, pie), ratings, badges, labels.</p>
+      <p>Alerts/callouts (info, warning, error, success), empty states (standard, small, auto), progress bars (horizontal, stacked segments, markers, radial, pie), ratings, badges, labels.</p>
     </a>
 
     <a href="layout.html" class="cl-page-card">
       <h3>Layout &amp; Containers</h3>
-      <p>Bento grid, panels (icon, info, bootstrap), widgets (figure, text, table), repository entry card, info page pattern, collapsible sections, accordion, wells.</p>
+      <p>Bento grid, panels (icon, info, bootstrap), widgets (figure, text, table, dashboard table widget), repository entry card, info page pattern, collapsible sections, accordion, wells.</p>
     </a>
 
     <a href="data-display.html" class="cl-page-card">
@@ -128,6 +128,26 @@
   </div>
 </section>
 
+<section class="cl-section">
+  <h2>What is new in 21.2.0</h2>
+  <p>Entries marked with <span class="version-badge">New in 21.2.0</span> or <span class="version-badge changed">Changed in 21.2.0</span> came with release 21.2.0. Changes that shipped in a 21.0.x or 21.1.x update have no marker. The 21.1.0 markers stay.</p>
+  <table class="table table-striped">
+    <thead><tr><th>Component</th><th>Page</th><th>Main classes</th><th>Issue</th></tr></thead>
+    <tbody>
+      <tr><td>Progress bar: one component for horizontal, radial and pie bars, stacked segments, markers</td><td><a href="feedback.html#progress-bars">Feedback &amp; Status</a></td><td><code>o_progress</code>, <code>progress-bar</code>, <code>o_progress_marker</code>, <code>radial-progress</code>, <code>radial-segment</code></td><td>OO-10053</td></tr>
+      <tr><td>Empty state: variant <code>auto</code>, responsive layout</td><td><a href="feedback.html#empty-states">Feedback &amp; Status</a></td><td><code>o_empty_state</code>, <code>o_empty_auto</code>, <code>o_empty_low</code>, <code>o_empty_inner</code></td><td>OO-10068</td></tr>
+      <tr><td>Tip and important box colours</td><td><a href="feedback.html">Feedback &amp; Status</a></td><td><code>o_tip</code>, <code>o_important</code></td><td>OO-9989</td></tr>
+      <tr><td>Repeatable field group</td><td><a href="forms.html#repeatable-field-group">Form Elements</a></td><td><code>o_rfg</code>, <code>o_rfg_row</code>, <code>o_rfg_col_*</code></td><td>OO-9889</td></tr>
+      <tr><td>Slider and time fields: ARIA names and values</td><td><a href="forms.html">Form Elements</a></td><td><code>ui-slider-handle[role=slider]</code>, <code>o_date_ms</code></td><td>OO-9603</td></tr>
+      <tr><td>Sortable column header as a button, sort tooltips</td><td><a href="tables.html">Tables</a></td><td><code>button.o_orderby</code>, <code>o_table_sort_dir</code></td><td>OO-9603, OO-9949</td></tr>
+      <tr><td>Breadcrumb as navigation landmark, current page as text</td><td><a href="navigation.html#breadcrumb-bar">Navigation</a></td><td><code>nav.o_breadcrumb_bar</code>, <code>aria-current="page"</code></td><td>OO-9603</td></tr>
+      <tr><td>Overview navigation</td><td><a href="navigation.html#overview-navigation">Navigation</a></td><td><code>o_overview_nav</code>, <code>o_overview_nav_group</code></td><td>OO-10039</td></tr>
+      <tr><td>Dashboard table widget: footer text, several footer buttons, header tools</td><td><a href="layout.html#dashboard-widgets">Layout &amp; Containers</a></td><td><code>o_dashboard_widget_footer_text</code>, <code>o_dashboard_widget_footer_buttons</code></td><td>OO-10052</td></tr>
+      <tr><td>Colour system: palette, states, tokens</td><td><a href="colors.html">Colours</a></td><td><code>--o-*</code>, <code>o_state_*</code>, <code>o_swatch_*</code></td><td>OO-9989</td></tr>
+    </tbody>
+  </table>
+  <p>Without marker (shipped in 21.1.x): the URL field with copy button and QR code (<a href="forms.html#url-field">Form Elements</a>, <code>o_url_component</code>, OO-9982).</p>
+</section>
 <section class="cl-section">
   <h2>What is new in 21.1.0</h2>
   <p>Entries marked with <span class="version-badge">New in 21.1.0</span> or <span class="version-badge changed">Changed in 21.1.0</span> came with release 21.1.0. Changes that shipped in 21.0.x have no marker.</p>
@@ -163,7 +183,7 @@
       <tr><td><code>btn</code></td><td>Bootstrap button base</td><td><code>btn-primary</code>, <code>btn-default</code>, <code>btn-xs</code></td></tr>
       <tr><td><code>form-</code></td><td>Bootstrap form controls</td><td><code>form-control</code>, <code>form-group</code></td></tr>
       <tr><td><code>o_icon_</code></td><td>Icon classes (Font Awesome mapped)</td><td><code>o_icon_edit</code>, <code>o_icon_delete</code></td></tr>
-      <tr><td><code>o_labeled_</code></td><td>Labeled color system (8 colors x 3 variants)</td><td><code>o_labeled_blue</code>, <code>o_labeled_light_green</code></td></tr>
+      <tr><td><code>o_labeled</code>, <code>o_state_</code></td><td>Status labels; the colour comes from the semantic state</td><td><code>o_labeled o_state_success</code>, <code>o_labeled_light o_state_danger</code></td></tr>
       <tr><td><code>o_button_</code></td><td>Button state variants</td><td><code>o_button_dirty</code>, <code>o_button_ghost</code>, <code>o_button_primary_light</code></td></tr>
       <tr><td><code>o_empty_</code></td><td>Empty state components</td><td><code>o_empty_state</code>, <code>o_empty_visual</code></td></tr>
       <tr><td><code>o_widget</code></td><td>Dashboard widget system</td><td><code>o_widget</code>, <code>o_widget_main_figure</code></td></tr>

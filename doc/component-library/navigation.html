@@ -131,54 +131,120 @@
 </section>
 
 <!-- ==================== BREADCRUMB BAR ==================== -->
-<section class="cl-section">
+<section class="cl-section" id="breadcrumb-bar">
   <h2>Breadcrumb Bar</h2>
 
   <!-- Breadcrumb Bar -->
   <div class="cl-component">
     <div class="cl-component-header">
-      <h3>Breadcrumb Bar</h3>
-      <p>Navigation breadcrumb trail rendered as an ordered list inside the toolbar area. Shows the hierarchical path to the current view. Includes a back button, an optional root link, crumb items, and a close button. The last crumb is displayed as bold non-clickable text. A "more" dropdown collapses intermediate crumbs on narrow viewports.</p>
+      <h3>Breadcrumb Bar <span class="version-badge changed">Changed in 21.2.0</span></h3>
+      <p>Navigation breadcrumb trail rendered by <code>BreadcrumbBarRenderer</code> as an ordered list inside the toolbar area. Shows the hierarchical path to the current view: a back button, an optional root link, the crumbs and a close button. <span class="version-badge changed">Changed in 21.2.0</span> The breadcrumb is a navigation landmark: <code>nav.o_breadcrumb_bar[aria-label]</code> ("Bread-crumb navigation"). The current crumb is a <code>span[aria-current="page"]</code>, not a link; the list items have no <code>role="menuitem"</code> any more, only the entries of the "more" menu have it (OO-9603). The script <code>oobreadcrumb()</code> shows the crumbs that fit (it removes <code>o_display_none</code>) and puts the others into the "more" dropdown (<code>o_breadcrumb_more</code>). Crumb texts are cut after 40 characters; the full text is the <code>title</code>.</p>
       <div class="cl-classes">
-        <code>o_breadcrumb</code> <code>o_breadcrumb_bar</code> <code>breadcrumb</code> <code>o_breadcrumb_back</code> <code>o_breadcrumb_root</code> <code>o_breadcrumb_crumb</code> <code>o_first_crumb</code> <code>o_last_crumb</code> <code>o_breadcrumb_close</code>
+        <code>o_breadcrumb_bar</code> <code>o_breadcrumb</code> <code>breadcrumb</code> <code>o_breadcrumb_back</code> <code>o_breadcrumb_root</code> <code>o_breadcrumb_more</code> <code>o_breadcrumb_menu</code> <code>o_breadcrumb_crumb</code> <code>o_first_crumb</code> <code>o_last_crumb</code> <code>o_breadcrumb_close</code>
       </div>
     </div>
     <div class="cl-component-body">
       <div class="o_component_example">
         <div class="cl-example">
-          <div class="o_toolbar">
-            <div class="o_breadcrumb">
-              <ol class="breadcrumb">
-                <li class="o_breadcrumb_back"><a href="#" onclick="return false"><i class="o_icon o_icon_back"></i> <span class="sr-only">Back</span></a></li>
-                <li class="o_breadcrumb_crumb o_first_crumb"><a href="#" onclick="return false">Kurse</a></li>
-                <li class="o_breadcrumb_crumb"><a href="#" onclick="return false">Mathematik</a></li>
-                <li class="o_breadcrumb_crumb"><a href="#" onclick="return false">Kapitel 1</a></li>
-                <li class="o_breadcrumb_crumb o_last_crumb" aria-current="true"><a href="#" onclick="return false">Aufgabe 3</a></li>
-                <li class="o_breadcrumb_close"><a href="#" onclick="return false"><i class="o_icon o_icon_close"></i> <span class="sr-only">Close</span></a></li>
-              </ol>
-            </div>
-          </div>
+<div class="o_toolbar">
+  <nav id="o_c1001" class="o_breadcrumb_bar o_breadcrumb" aria-label="Bread-crumb navigation">
+    <ol class="breadcrumb">
+      <li class="o_breadcrumb_back"><a href="#" onclick="return false" role="button"><i class="o_icon o_icon_back" aria-hidden="true"></i> <span class="sr-only">Back</span></a></li>
+      <li class="o_breadcrumb_crumb o_first_crumb"><a href="#" onclick="return false">Courses</a></li>
+      <li class="o_breadcrumb_crumb"><a href="#" onclick="return false">Mathematics</a></li>
+      <li class="o_breadcrumb_crumb"><a href="#" onclick="return false">Chapter 1</a></li>
+      <li class="o_breadcrumb_crumb o_last_crumb"><span aria-current="page">Task 3</span></li>
+      <li class="o_breadcrumb_close"><a href="#" onclick="return false" role="button"><i class="o_icon o_icon_close" aria-hidden="true"></i> <span class="sr-only">Close</span></a></li>
+    </ol>
+  </nav>
+</div>
         </div>
       </div>
       <div class="cl-code">
         <span class="cl-code-toggle">Show Code</span>
         <pre>&lt;!-- Breadcrumb must be inside .o_toolbar for proper styling --&gt;
 &lt;div class="o_toolbar"&gt;
-  &lt;div class="o_breadcrumb"&gt;
+  &lt;nav id="o_c{id}" class="o_breadcrumb_bar o_breadcrumb" aria-label="Bread-crumb navigation"&gt;
     &lt;ol class="breadcrumb"&gt;
-      &lt;li class="o_breadcrumb_back"&gt;
-        &lt;a href="#"&gt;&lt;i class="o_icon o_icon_back"&gt;&lt;/i&gt; &lt;span class="sr-only"&gt;Back&lt;/span&gt;&lt;/a&gt;
+      &lt;li class="o_breadcrumb_back"&gt;&lt;a ...&gt;&lt;i class="o_icon o_icon_back" aria-hidden="true"&gt;&lt;/i&gt; &lt;span class="sr-only"&gt;Back&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+      &lt;li class="o_breadcrumb_root"&gt;&lt;a ...&gt;Home&lt;/a&gt;&lt;/li&gt;                 &lt;!-- optional --&gt;
+      &lt;li class="o_breadcrumb_more" id="o_c{id}_more"&gt;                   &lt;!-- crumbs that do not fit --&gt;
+        &lt;a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="menu" aria-expanded="false" id="o_c{id}_dd"&gt;...&lt;/a&gt;
+        &lt;ul class="o_breadcrumb_menu dropdown-menu" aria-labelledby="o_c{id}_dd" id="o_c{id}_dm" role="menu"&gt;
+          &lt;li class="o_breadcrumb_menu_item" role="menuitem"&gt;&lt;a ...&gt;Courses&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
       &lt;/li&gt;
-      &lt;li class="o_breadcrumb_crumb o_first_crumb"&gt;&lt;a href="#"&gt;Kurse&lt;/a&gt;&lt;/li&gt;
-      &lt;li class="o_breadcrumb_crumb"&gt;&lt;a href="#"&gt;Mathematik&lt;/a&gt;&lt;/li&gt;
-      &lt;li class="o_breadcrumb_crumb o_last_crumb" aria-current="true"&gt;
-        &lt;a href="#"&gt;Aufgabe 3&lt;/a&gt;
-      &lt;/li&gt;
-      &lt;li class="o_breadcrumb_close"&gt;
-        &lt;a href="#"&gt;&lt;i class="o_icon o_icon_close"&gt;&lt;/i&gt;&lt;/a&gt;
-      &lt;/li&gt;
+      &lt;li class="o_breadcrumb_crumb o_display_none o_first_crumb"&gt;&lt;a ...&gt;Courses&lt;/a&gt;&lt;/li&gt;
+      &lt;li class="o_breadcrumb_crumb o_display_none"&gt;&lt;a ...&gt;Mathematics&lt;/a&gt;&lt;/li&gt;
+      &lt;li class="o_breadcrumb_crumb o_display_none o_last_crumb"&gt;&lt;span aria-current="page"&gt;Task 3&lt;/span&gt;&lt;/li&gt;
+      &lt;li class="o_breadcrumb_close"&gt;&lt;a ...&gt;&lt;i class="o_icon o_icon_close" aria-hidden="true"&gt;&lt;/i&gt;&lt;/a&gt;&lt;/li&gt;
     &lt;/ol&gt;
+  &lt;/nav&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ==================== OVERVIEW NAVIGATION (21.2) ==================== -->
+<section class="cl-section" id="overview-navigation">
+  <h2>Overview Navigation <span class="version-badge">New in 21.2.0</span></h2>
+
+  <div class="cl-component">
+    <div class="cl-component-header">
+      <h3>Overview Navigation <span class="version-badge">New in 21.2.0</span></h3>
+      <p>Navigation of the start page of the coaching tool and the course planner (OO-10039). <code>OverviewNavigation</code> (<code>OverviewNavigationFactory.createOverviewNavigation(name, guiPrefsKey, ureq, vc)</code>) renders groups of links with a heading; <code>createGroup(heading, items...)</code>, <code>createItem(link, description)</code>. In the expanded state each link shows its description below; <code>Link.setAriaDescribedBy()</code> links the description to the link. The toggle link "Collapse" / "Expand" switches the state, which is stored in the GUI preferences. The group heading is an <code>h3</code>. Container queries size the groups: <code>--o-onav-cols</code> is half the number of visible links (rounded up). On small screens the panel is a menu behind the button <code>o_overview_nav_menu</code>; Escape, a click outside and a focus that leaves the component close it. Styles: <code>_overview_nav.scss</code>. The script does not run on this page.</p>
+      <div class="cl-classes">
+        <code>o_overview_nav</code> <code>o_expanded</code> <code>o_collapsed</code> <code>o_open</code> <code>o_overview_nav_menu</code> <code>o_overview_nav_panel</code> <code>o_overview_nav_group</code> <code>o_overview_nav_heading</code> <code>o_overview_nav_items</code> <code>o_overview_nav_item</code> <code>o_overview_nav_desc</code> <code>o_overview_nav_toggle</code>
+      </div>
+    </div>
+    <div class="cl-component-body">
+      <div class="o_component_example">
+        <div class="cl-example">
+<div id="o_onav_1" class="o_overview_nav o_expanded">
+  <button type="button" class="btn btn-default o_overview_nav_menu" aria-expanded="false" aria-controls="o_onav_1_panel"><i class="o_icon o_icon_list" aria-hidden="true"></i> Menu <i class="o_icon o_icon_caret" aria-hidden="true"></i></button>
+  <nav id="o_onav_1_panel" class="o_overview_nav_panel" aria-label="Coaching tool">
+    <section class="o_overview_nav_group" style="--o-onav-cols:2" aria-labelledby="o_onav_1_g0">
+      <h3 id="o_onav_1_g0" class="o_overview_nav_heading">Participants</h3>
+      <ul class="o_overview_nav_items">
+        <li class="o_overview_nav_item"><a id="o_c11" href="#" onclick="return false" aria-describedby="o_onav_11_desc"><span>Participants</span></a><span id="o_onav_11_desc" class="o_overview_nav_desc">Progress and assessment of your participants</span></li>
+        <li class="o_overview_nav_item"><a id="o_c12" href="#" onclick="return false" aria-describedby="o_onav_12_desc"><span>Absences</span></a><span id="o_onav_12_desc" class="o_overview_nav_desc">Absence notices and lecture blocks</span></li>
+        <li class="o_overview_nav_item"><a id="o_c13" href="#" onclick="return false" aria-describedby="o_onav_13_desc"><span>Certificates</span></a><span id="o_onav_13_desc" class="o_overview_nav_desc">Issued certificates</span></li>
+      </ul>
+    </section>
+    <section class="o_overview_nav_group" style="--o-onav-cols:1" aria-labelledby="o_onav_1_g1">
+      <h3 id="o_onav_1_g1" class="o_overview_nav_heading">Courses</h3>
+      <ul class="o_overview_nav_items">
+        <li class="o_overview_nav_item"><a id="o_c14" href="#" onclick="return false" aria-describedby="o_onav_14_desc"><span>My courses</span></a><span id="o_onav_14_desc" class="o_overview_nav_desc">Courses in which you are coach</span></li>
+      </ul>
+    </section>
+  </nav>
+  <div class="o_overview_nav_toggle"><a href="#" onclick="return false" class="btn btn-default btn-xs o_button_details" role="button" aria-expanded="true"><span>Collapse</span></a></div>
+</div>
+        </div>
+      </div>
+      <div class="cl-code">
+        <span class="cl-code-toggle">Show Code</span>
+        <pre>&lt;div id="o_onav_{id}" class="o_overview_nav o_expanded"&gt;          &lt;!-- o_collapsed: no descriptions; o_open: menu open on small screens --&gt;
+  &lt;button type="button" class="btn btn-default o_overview_nav_menu" aria-expanded="false" aria-controls="o_onav_{id}_panel"&gt;
+    &lt;i class="o_icon o_icon_list" aria-hidden="true"&gt;&lt;/i&gt; Menu &lt;i class="o_icon o_icon_caret" aria-hidden="true"&gt;&lt;/i&gt;
+  &lt;/button&gt;
+  &lt;nav id="o_onav_{id}_panel" class="o_overview_nav_panel" aria-label="..."&gt;
+    &lt;section class="o_overview_nav_group" style="--o-onav-cols:2" aria-labelledby="o_onav_{id}_g0"&gt;
+      &lt;h3 id="o_onav_{id}_g0" class="o_overview_nav_heading"&gt;Participants&lt;/h3&gt;
+      &lt;ul class="o_overview_nav_items"&gt;
+        &lt;li class="o_overview_nav_item"&gt;
+          &lt;a id="o_c{linkId}" ... aria-describedby="o_onav_{linkId}_desc"&gt;...&lt;/a&gt;
+          &lt;span id="o_onav_{linkId}_desc" class="o_overview_nav_desc"&gt;Description&lt;/span&gt;   &lt;!-- expanded only --&gt;
+        &lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/section&gt;
+  &lt;/nav&gt;
+  &lt;div class="o_overview_nav_toggle"&gt;
+    &lt;a ... class="btn btn-default btn-xs o_button_details" aria-expanded="true"&gt;Collapse&lt;/a&gt;   &lt;!-- collapsed: "Expand" --&gt;
   &lt;/div&gt;
+  &lt;script&gt;o_overviewNav('o_onav_{id}');&lt;/script&gt;
 &lt;/div&gt;</pre>
       </div>
     </div>

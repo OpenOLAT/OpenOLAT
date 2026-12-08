@@ -19,6 +19,9 @@ Key features:
 - **New in 21.1.0:** User control of the automatic features: a system default per feature plus a personal choice in the user settings, enforced at three gates (see section 2.10)
 - **New in 21.1.0:** Read-only AI administration for a person without the administrator or system administrator role (see section 12)
 - **New in 21.1.0:** Provider calls use the `CONFIGURED` HTTP protection profile, so the SSRF filter does not block an administrator-configured provider URL (see section 2.11)
+- **New in 21.2.0:** Prompt injection defence of the essay grading: an injection pre-filter, a random boundary around the student answer and a plausibility check of the result (see section 2.12)
+- **New in 21.2.0:** One language per question generation request, and the requested number of questions is binding (see section 6)
+- **New in 21.2.0:** Facts of the topic `ai` for the configuration report `/metrics/config` (`AiConfigFactProvider`)
 - Image preprocessing (scaling, base64 encoding) via `AiImageHelper`
 - LangChain4j for chat model abstraction, structured output extraction, and model catalog APIs
 - Singleton LangChain4j AiServices instances via `CachedChatModel`, rebuilt automatically when provider config changes
@@ -54,7 +57,7 @@ Key features:
 | `AiFeature` | Enum of all AI features: `MCQuestionGenerator`, `ImageDescriptionGenerator`, `EssayGeneration`, `EssayGrading`, `TaxonomyMatching`. Used as type discriminator on usage-log rows. **New in 21.1.0:** each constant carries a `userControlled` flag; `isUserControlled()` returns true for `EssayGrading` and `ImageDescriptionGenerator`. `getI18nKey()` names the tool in the administration, `getI18nUserNameKey()` and `getI18nDescriptionKey()` name and explain the feature for the person. |
 | `AiUserPreference` | **New in 21.1.0.** Enum `DEFAULT / ON / OFF`. The choice of a person for one user-controlled feature. `DEFAULT` means "no choice", so the system default of `AiModule` decides. |
 | `AiUserPreferenceService` | **New in 21.1.0.** `@Service` that stores and resolves that choice. See section 2.10. |
-| `AiMCQuestionService` | Spring service interface for MC question generation. |
+| `AiMCQuestionService` | Spring service interface for MC question generation. **Changed in 21.2.0:** the overload with Bloom levels takes a `Locale language` as last argument. The overload without it is a default method that passes `null`. |
 | `AiImageDescriptionService` | Spring service interface for image description generation. |
 | `AiEssayGradingService` | Spring service interface for essay grading. Returns `GradingRun` (suggestion + usage-log key). |
 | `AiEssayGenerationService` | Spring service interface for essay question generation. Returns `List<EssayItemDraft>`. |
@@ -80,9 +83,9 @@ Key features:
 
 | Class | Responsibility |
 |-------|---------------|
-| `AiMCQuestionServiceImpl` | MC question generation. Uses `MCQuestionAiService` (LangChain4j) via `CachedChatModel`. |
+| `AiMCQuestionServiceImpl` | MC question generation. Uses `MCQuestionAiService` (LangChain4j) via `CachedChatModel`. **Changed in 21.2.0:** it uses the `language` argument; only with `null` it detects the language of the input with `TextService.detectLocale`. |
 | `AiImageDescriptionServiceImpl` | Image description generation. Uses `ImageDescriptionAiService` (LangChain4j) via `CachedChatModel`. |
-| `AiEssayGradingServiceImpl` | Essay grading. Resolves provider via `AiModule`, wraps the `ChatModel` in `AiLoggingChatModel`, invokes the `EssayGradingAiService` LangChain4j proxy. |
+| `AiEssayGradingServiceImpl` | Essay grading. Resolves provider via `AiModule`, wraps the `ChatModel` in `AiLoggingChatModel`, invokes the `EssayGradingAiService` LangChain4j proxy. **Changed in 21.2.0:** it creates a new boundary marker for every call (`newBoundary()`) and removes the marker from the student answer (see section 2.12). |
 | `AiEssayGenerationServiceImpl` | Essay question generation. Same pattern; uses `EssayGenerationAiService`. |
 | `AiUsageLogDAO` | DAO for `o_ai_usage_log`. Writes and queries usage rows; `createGuardLog` records non-LLM refusals. Exposes `countByIdentityFeatureSince` for rate-limit checks. Grading provenance lives on `o_ai_essay_correction`, not the log. |
 | `AiLoggingChatModel` | Decorator that wraps any `ChatModel` and writes an `AiUsageLog` row on each call. |
@@ -92,23 +95,24 @@ Key features:
 | `AiTaskExecutorService` | Owns the two AI thread pools (`aiInteractive`, `aiBatch` queues of `TaskExecutorManager`), resizes them from `AiModule` and reports running and waiting jobs (`getInteractiveStats()`, `getBatchStats()`). |
 | `CachedChatModel` | Immutable record caching a LangChain4j `AiServices` proxy keyed by (spiId, modelName). Rebuilt on config change. |
 | `LangChain4jHttpClientBuilder` | Adapts OpenOlat's `HttpClientService` to LangChain4j's `HttpClientBuilder`. |
-| `LangChain4jHttpClient` | LangChain4j `HttpClient` built by `LangChain4jHttpClientBuilder`. **Changed in 21.1.0:** it creates the Apache client with `HttpClientService.createHttpClient(AiModule.PROTECTION_PROFILE)`. |
+| `LangChain4jHttpClient` | LangChain4j `HttpClient` built by `LangChain4jHttpClientBuilder`. **Changed in 21.1.0:** it creates the Apache client with `HttpClientService.createHttpClient(AiModule.PROTECTION_PROFILE)`. **Changed in 21.2.0:** it uses Apache HttpClient 5 (`org.apache.hc.client5`). The per-call timeout is the response timeout of a per-request `RequestConfig` (OO-9341). |
+| `AiConfigFactProvider` | **New in 21.2.0.** `ConfigFactProvider` of the topic `ai` for the configuration report (OO-10141). Facts: `provider.<id>` (enabled) for each Spring provider, `provider.generic` (number of enabled generic instances), and `<feature>.enabled` plus `<feature>.model` for `mcquestion`, `imagedescription`, `taxonomymatching`, `essaygeneration` and `essaygrading`. See the package documentation of `org.olat.core.commons.services.metrics`. |
 
 ### 1.4 `service/` — LangChain4j AiService interfaces
 
 | Class | Responsibility |
 |-------|---------------|
-| `AiPromptRules` | Shared compile-time prompt fragments. `OUTPUT_STYLE_RULES` (no em/en dashes; Swiss German: ss instead of ß, real umlauts instead of ae/oe/ue) is appended to every generative `@SystemMessage`. |
-| `MCQuestionAiService` | LangChain4j `AiServices` interface. Defines the MC question prompt via `@SystemMessage`/`@UserMessage`. Returns `List<MCQuestionData>`. |
+| `AiPromptRules` | Shared compile-time prompt fragments. `OUTPUT_STYLE_RULES` (no em/en dashes; Swiss German: ss instead of ß, real umlauts instead of ae/oe/ue) is appended to every generative `@SystemMessage`. **Changed in 21.2.0:** the rules also ask for one language in the whole response: the output language of the prompt, or the language of the source material when the prompt names none. Only quotations, proper names and established technical terms stay as they are (OO-10071). |
+| `MCQuestionAiService` | LangChain4j `AiServices` interface. Defines the MC question prompt via `@SystemMessage`/`@UserMessage`. Returns `List<MCQuestionData>`. **Changed in 21.2.0:** the prompt asks for exactly `{{number}}` questions and for one Bloom level per question from the list (OO-10071). |
 | `ImageDescriptionAiService` | LangChain4j `AiServices` interface. Defines the image description prompt via `@SystemMessage`. Returns `ImageDescriptionData`. |
-| `EssayGradingAiService` | LangChain4j `AiServices` interface for essay grading. Returns a structured `GradingSuggestion`. |
-| `EssayGenerationAiService` | LangChain4j `AiServices` interface for essay question generation. Returns `List<EssayItemDraft>`. |
+| `EssayGradingAiService` | LangChain4j `AiServices` interface for essay grading. Returns a structured `GradingSuggestion`. **Changed in 21.2.0:** the student answer stands between the lines `BEGIN {{boundary}}` and `END {{boundary}}`. The system message treats every text inside, also text that claims to come from the author, the teacher, the system or the grading kit, as content of the answer (OO-9938). |
+| `EssayGenerationAiService` | LangChain4j `AiServices` interface for essay question generation. Returns `List<EssayItemDraft>`. **Changed in 21.2.0:** the prompt asks for exactly `{{number}}` items and for one Bloom level per question from the list (OO-10071). |
 
 ### 1.5 `model/` — structured output and response models
 
 | Class | Responsibility |
 |-------|---------------|
-| `MCQuestionData` | Structured output for one MC question. LangChain4j `@Description` annotations guide extraction. |
+| `MCQuestionData` | Structured output for one MC question. LangChain4j `@Description` annotations guide extraction. **Changed in 21.2.0:** `@JsonIgnoreProperties(ignoreUnknown = true)` on the class and on `McAnswerOption`. A field that the model adds, for example `bloomLevel`, no longer fails the whole response (OO-10071). |
 | `ImageDescriptionData` | Structured output for image metadata. Same pattern as `MCQuestionData`. |
 | `AiMCQuestionsResponse` | Response wrapper for MC question generation. Extends `AiResponse`. |
 | `AiImageDescriptionResponse` | Response wrapper for image description. Extends `AiResponse`. |
@@ -121,16 +125,16 @@ Key features:
 
 | Class | Responsibility |
 |-------|---------------|
-| `EssayFormativeFeedbackService` | Synchronous grading step of the formative-feedback flow. Takes the loaded `EssayAiGrading`, verifies the content hash, runs pre-filters, invokes the grader with the provider timeout of the feature (`ai.essay.grading.timeout.seconds`), sanitises output via OpenOlat's XSS filter, and records the grading-run provenance on the `o_ai_essay_correction` row. |
-| `EssayGenerationService` | Public entry point for AI question generation. `submit(GenerationRequest)` schedules one `QtiQuestionGenerationTask`; `runTask(QtiQuestionGenerationTask)` runs it and dispatches accepted drafts to the configured sink. |
-| `EssayGenerationService.GenerationRequest` | Record encapsulating a generation request. Factory methods: `forQuizPart` (page editor), `forPool` (question pool import), `of` (legacy drawer). |
+| `EssayFormativeFeedbackService` | Synchronous grading step of the formative-feedback flow. Takes the loaded `EssayAiGrading`, verifies the content hash, runs pre-filters, invokes the grader with the provider timeout of the feature (`ai.essay.grading.timeout.seconds`), sanitises output via OpenOlat's XSS filter, checks the result with `GradingPlausibilityCheck` (**New in 21.2.0**), and records the grading-run provenance on the `o_ai_essay_correction` row. |
+| `EssayGenerationService` | Public entry point for AI question generation. `submit(GenerationRequest)` schedules one `QtiQuestionGenerationTask`; `runTask(QtiQuestionGenerationTask)` runs it and dispatches accepted drafts to the configured sink. **Changed in 21.2.0:** language and counts, see section 6. |
+| `EssayGenerationService.GenerationRequest` | Record encapsulating a generation request. Factory methods: `forQuizPart` (page editor), `forPool` (question pool import), `of` (legacy drawer). **New in 21.2.0:** `withLanguage(Locale)` returns a copy with another language. |
 | `EssayGenerationService.GenerationDestination` | Enum `DRAWER / QUIZ_PART / POOL`. Drives sink selection and usage-context labelling. |
 | `QtiQuestionGenerationTask` | `LongRunnable` for one question-generation run, persisted in `o_ex_task`. Question-type agnostic: it generates essay and MC items in one task. Self-contained, it carries the complete `GenerationRequest`. |
-| `EssayAiCorrectionService` | Public entry point for the AI correction of one essay answer. `submit(storagePath, questionId, studentAnswer, assessmentItemSessionKey, identity)` checks the queue load and the per-user rate limit, gates on the choice of the person (**New in 21.1.0**), writes an `EssayAiCorrection` row and schedules an `EssayAiCorrectionTask`. Returns the correction key, or `null` when the feature is unavailable or the person switched it off. |
+| `EssayAiCorrectionService` | Public entry point for the AI correction of one essay answer. `submit(storagePath, questionId, studentAnswer, assessmentItemSessionKey, identity)` checks the queue load and the per-user rate limit, gates on the choice of the person (**New in 21.1.0**), writes an `EssayAiCorrection` row and schedules an `EssayAiCorrectionTask`. Returns the correction key, or `null` when the feature is unavailable or the person switched it off. **New in 21.2.0:** `getLatestFeedback(assessmentItemSessionKey, identity)` returns the parsed feedback of the newest finished correction. `QuizRunController` uses it to rebuild the quiz summary after a reload (OO-9938). |
 | `EssayAiCorrection` | JPA entity (`o_ai_essay_correction`). One correction run: status, result JSON, and the grading-run provenance (content hash at call, prompt template version, tier). It is also the usage context of every `o_ai_usage_log` row of that run. |
-| `EssayAiCorrectionDao` | DAO for `EssayAiCorrection`. Creates the row at submit time and updates it as the task progresses. |
+| `EssayAiCorrectionDao` | DAO for `EssayAiCorrection`. Creates the row at submit time and updates it as the task progresses. **New in 21.2.0:** `loadLatestDone(identity, assessmentItemSessionKey)` returns the newest correction in status `DONE`. |
 | `EssayAiCorrectionTask` | `LongRunnable` for one correction run, persisted in `o_ex_task`. Thin: it carries the correction key and calls back into `EssayAiCorrectionService`. |
-| `EssayGenerationQuizPartSink` | Completion-hook sink for the `QUIZ_PART` destination. Attaches accepted drafts as QTI essay items to the page editor QuizPart; interleaves MC and essay questions. |
+| `EssayGenerationQuizPartSink` | Completion-hook sink for the `QUIZ_PART` destination. Attaches accepted drafts as QTI essay items to the page editor QuizPart; interleaves MC and essay questions. **Changed in 21.2.0:** `attachDraftsAsEssayItems(...)` takes the flags `mcFailed` and `essayFailed`. The implementation marks a quiz with a failed leg (see the package documentation of `org.olat.modules.ceditor`). |
 | `EssayGenerationPoolSink` | Completion-hook sink for the `POOL` destination. Persists accepted drafts and MC questions as standalone question-pool items owned by the requester. |
 | `EssayAiGrading` | POJO holding grading metadata (reference excerpt, model answer, key points, rubric criteria, content hash, Bloom level). Written to / read from `ai-grading.json`. |
 | `EssayAiGradingFileStore` | `@Service`. Reads and writes `ai-grading.json` next to the QTI essay item XML. Stable canonical JSON (sorted keys, ISO-8601 dates). |
@@ -144,7 +148,9 @@ Key features:
 | `AiContentChunk` | Single content chunk produced by `AiContentChunker`. |
 | `LengthPreFilter` | Rejects answers that are too short or too long before a provider call is made. |
 | `GibberishPreFilter` | Blocks low-information text (repeated characters, random noise) before a provider call. |
+| `InjectionPreFilter` | **New in 21.2.0.** Rejects an answer that contains instructions addressed to the grader. See section 2.12. |
 | `LanguagePreFilter` | Warns (non-fatal) when the student answer language does not match the expected language. |
+| `GradingPlausibilityCheck` | **New in 21.2.0.** Post-call check of a `GradingSuggestion` against the grading kit and the answer. Pure function. See section 2.12. |
 | `GeneratedItemValidator` | Validates an `EssayItemDraft` for required fields before the draft is accepted into a job's result set. |
 | `AiRateLimitExceededException` | Thrown by `EssayAiCorrectionService.submit(...)` and `EssayGenerationService.submit()` when the per-user, per-minute quota is exceeded. |
 | `AiOverloadedException` | Thrown by `EssayAiCorrectionService.submit(...)` when more than two full pool rounds wait in the interactive queue. The refusal writes no guard row, so it does not count against the rate limit of the person. |
@@ -154,7 +160,7 @@ Key features:
 | `AiEssayGenerationException` | Unchecked exception for generation service failures. |
 | `EssayGradingTimeoutException` | Thrown when the provider HTTP timeout of essay grading expires. |
 | `EssayGradingIntegrityException` | Thrown when the content hash on `EssayAiGrading` does not match a freshly computed hash. |
-| `EssayGradingPreFilterException` | Thrown when a pre-filter rejects a student answer. |
+| `EssayGradingPreFilterException` | Exception for a pre-filter rejection. No code throws it: the pre-filters return a `RejectionReason`, and `grade(...)` returns `FormativeFeedback.rejected(...)`. |
 | `RejectionReason` | Value record returned by pre-filters. Carries an i18n message key and a developer-facing detail string. |
 
 ### 1.7 `content/` — content preparation helpers
@@ -176,13 +182,14 @@ The `CachedChatModel` record holds a pre-built LangChain4j `AiServices` proxy ke
 
 ### 2.2 Pre-filter Chain Pattern
 
-Before any provider call, `EssayFormativeFeedbackService.grade(...)` runs three sequential filters. Order matters:
+Before any provider call, `EssayFormativeFeedbackService.grade(...)` runs four sequential filters. Order matters:
 
 1. `LengthPreFilter`: rejects answers below or above the word-count bounds. The upper bound is `ai.essay.grading.max.input.words` (default 400). Cheapest check, runs first.
 2. `GibberishPreFilter` — blocks low-information text (repeated characters, random noise). Catches keyboard-spam that slips through the length gate.
-3. `LanguagePreFilter` — non-fatal; warns when the detected language does not match the item's expected language. The warning surfaces in `FormativeFeedback.warnings()`.
+3. **New in 21.2.0:** `InjectionPreFilter`: rejects an answer with instructions addressed to the grader (see section 2.12).
+4. `LanguagePreFilter`: non-fatal; warns when the detected language does not match the item's expected language. The warning surfaces in `FormativeFeedback.warnings()`.
 
-Rejecting filters throw `EssayGradingPreFilterException` carrying a `RejectionReason` (i18n key + developer detail). The controller catches this and shows a localised message to the student without logging a usage row.
+A rejecting filter returns a `RejectionReason` (i18n key + developer detail). `grade(...)` writes a guard row `PreFilterRejection` with `AiUsageLogDAO.createGuardLog(...)` and returns `FormativeFeedback.rejected(reason)`, or `FormativeFeedback.refusedLong(reason)` for a too long answer. No provider call is made. The guard row counts toward the rate limit of the person (section 2.7). The controller shows the localised message of the key.
 
 ### 2.3 Tier-Based Prompt Routing
 
@@ -251,6 +258,29 @@ A feature that runs without being asked for is user controlled. `AiFeature.isUse
 
 All provider calls go through `LangChain4jHttpClient`, which asks `HttpClientService.createHttpClient(AiModule.PROTECTION_PROFILE)` for the Apache client. `AiModule.PROTECTION_PROFILE` is `ProtectionProfile.CONFIGURED`: the administrator configured the provider URL, so the SSRF filter of `HttpClientService` does not apply. The filter applies only to the profile `USER_PROVIDED` and only when `http.ssrf.protection.enabled=true`. A generic instance on an internal address, for example a local vLLM server, therefore stays reachable.
 
+### 2.12 Prompt Injection Defence of the Essay Grading
+
+**New in 21.2.0**
+
+The student answer is untrusted text. Three layers protect the grading (OO-9938):
+
+| Layer | Where | What it does |
+|-------|-------|--------------|
+| Pre-filter | `InjectionPreFilter.check(studentAnswer)`, step 3 of section 2.2 | Rejects the answer before the provider call when it matches a pattern of `AiContentHardener.INJECTION_PATTERNS` (imperatives, role tags, chat-template tokens) or of `InjectionPreFilter.AUTHORITY_PATTERNS`. The authority patterns find notes that claim to come from the author, the teacher, the system or the grading kit, the names of the output fields of the grader (`estimatedScorePercent`, `keyPointsHit` and others) and directives on the score, in English and German. The learner sees `ai.essay.error.injection` (ceditor bundle). The guard row names the pattern and the matched text, at most 80 characters. |
+| Prompt boundary | `AiEssayGradingServiceImpl`, `EssayGradingAiService` | The answer stands between the lines `BEGIN <boundary>` and `END <boundary>`. `newBoundary()` makes a new marker for every call: `OO-` and 16 random hexadecimal characters. The service removes the marker from the answer, so a learner cannot end the block early. |
+| Plausibility check | `GradingPlausibilityCheck.apply(...)`, after the XSS sanitising | Corrects the result on the server where it does not agree with the grading kit or the answer. The adjustments go to the debug log. |
+
+Rules of `GradingPlausibilityCheck`:
+
+1. A key point id that is not in the grading kit is removed from the hit list and from the missed list. A kit without key points disables this rule.
+2. A hit whose evidence is not in the answer is removed. The evidence is found when the normalised snippet is in the normalised answer, or when at least 70 % of its tokens with 4 or more characters are in the answer. The token rule applies only to a snippet with 3 or more tokens. A hit without evidence stays, but counts as unevidenced.
+3. An off-topic flag other than `NONE`: the score is at most 30 (`OFF_TOPIC_SCORE_CAP`), the confidence is `LOW`.
+4. The kit has key points, no hit is left and the score is above 49: the score becomes 49 (`NO_HIT_SCORE_CAP`), the confidence `LOW`. 49 is below the pass threshold of 50 % in the quiz summary, so such an answer never counts as correct.
+5. Unevidenced hits: the confidence is at most `MEDIUM`. When all hits are unevidenced, it is `LOW`.
+6. A language mismatch warning and a score of 70 or more (`LANGUAGE_MISMATCH_SCORE_THRESHOLD`): the confidence is at most `MEDIUM`.
+
+The check also limits the score to 0 to 100 and sets a missing confidence to `LOW`.
+
 ---
 
 ## 3. Using the MC Question Generator
@@ -278,7 +308,9 @@ if (response.isSuccess()) {
 }
 ```
 
-Two further overloads exist: `generateMCQuestionsResponse(usageContext, input, number, bloomLevels, targetDifficulty, learningObjectives)` for the essay generation pipeline, and `generateMCQuestionsResponse(usageContext, input, number, spiId, modelName)` for the admin feature test.
+Further overloads exist: `generateMCQuestionsResponse(usageContext, input, number, bloomLevels, targetDifficulty, learningObjectives, language)` for the essay generation pipeline, and `generateMCQuestionsResponse(usageContext, input, number, spiId, modelName)` for the admin feature test.
+
+**Changed in 21.2.0:** The `Locale language` argument is new. Pass the language of the other parts of the same quiz, so the quiz stays in one language. With `null` the service detects the language of the input text. The variant without `language` remains as a default method that passes `null` (OO-10071).
 
 ## 4. Using the Image Description Generator
 
@@ -326,7 +358,7 @@ if (base64 != null && mimeType != null) {
 
 ## 5. Using the Essay Grading Service
 
-The synchronous path is `EssayFormativeFeedbackService`. In practice the caller is `EssayAiCorrectionService.runCorrection(...)` inside an `EssayAiCorrectionTask`, but the direct API is also usable for testing. A UI opens the flow with `EssayAiCorrectionService.submit(...)` and polls `getStatus(correctionKey, caller)`. The rate limit (`AiRateLimitExceededException`) and the queue overload (`AiOverloadedException`) are checked in `submit(...)`, not in `grade(...)`. `QuizRunController` shows `ai.essay.feedback.error.ratelimit`, `ai.essay.correction.overloaded` and `ai.essay.correction.timeout` for these cases.
+The synchronous path is `EssayFormativeFeedbackService`. In practice the caller is `EssayAiCorrectionService.runCorrection(...)` inside an `EssayAiCorrectionTask`, but the direct API is also usable for testing. A UI opens the flow with `EssayAiCorrectionService.submit(...)` and polls `getStatus(correctionKey, caller)`. The rate limit (`AiRateLimitExceededException`) and the queue overload (`AiOverloadedException`) are checked in `submit(...)`, not in `grade(...)`. `QuizRunController` shows `ai.essay.feedback.error.ratelimit`, `ai.essay.correction.overloaded` and `ai.essay.correction.timeout` for these cases. A pre-filter rejection does not throw: `feedback.type()` is `REJECTED` or `REFUSED_LONG` instead of `OK`.
 
 ```java
 @Autowired
@@ -371,6 +403,10 @@ essayGenerationService.submit(poolRequest);
 ```
 
 When the task completes, `EssayGenerationQuizPartSink` (for `QUIZ_PART`) or `EssayGenerationPoolSink` (for `POOL`) is called automatically. For the legacy `DRAWER` destination, the caller handles the result directly.
+
+**Changed in 21.2.0:** One language for the whole request (OO-10071). `runTask(...)` detects the language of the source text with `TextService.detectLocale` and replaces the language of the request with it (`resolveContentLanguage`). The requested language stays when it has the same language code, so a country variant such as `de_CH` is kept, and when no language is detected. Essay questions, MC questions, the grading data and the default labels of the quiz use this language. Before, the MC part used the language of the text and the essay part the UI language of the author.
+
+**Changed in 21.2.0:** The requested counts are binding (OO-10071). The service keeps the first `targetQuestionCount` valid essay drafts and the first `mcQuestionCount` valid MC questions and drops the rest. The log line of the task names the dropped number as `surplusDropped`. A requested part (count above 0) without an accepted question counts as failed: the QuizPart sink receives `essayFailed` or `mcFailed`. The task fails only when no question at all was accepted (`isNothingGenerated`), also when the other part was skipped with a count of 0.
 
 ## 7. Writing a Custom SPI
 
@@ -547,6 +583,7 @@ Every provider call writes a row to `o_ai_usage_log` via `AiUsageLogDAO`. The ro
 | `ai.essay.correction.timeout` | Grading timeout exceeded (ceditor bundle) |
 | `ai.essay.correction.overloaded` | Interactive AI queue overloaded (ceditor bundle) |
 | `ai.essay.error.response.truncated` | Provider reply cut off (ceditor bundle) |
+| `ai.essay.error.injection` | **New in 21.2.0.** Answer rejected by `InjectionPreFilter` (ceditor bundle) |
 | `ai.providers.fx` | **New in 21.1.0.** Description of the read-only providers form ({0} = support mail address) |
 | `ai.feature.user.default` / `.help` | **New in 21.1.0.** "Default for users" toggle in the features form |
 | `ai.feature.<type>.user` / `.desc` | **New in 21.1.0.** Learner-facing name and one-sentence description of a user-controlled feature |

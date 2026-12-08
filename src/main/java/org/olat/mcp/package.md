@@ -1,5 +1,7 @@
 # MCP Server (`mcp`) Package Documentation
 
+**New in 21.2.0**
+
 > **Package:** `org.olat.mcp`
 > **Source root:** `src/main/java/org/olat/mcp/`
 > **Purpose:** Provides the Model Context Protocol (MCP) server of OpenOlat. AI assistants such as Claude Code, VS Code or langchain4j agents connect to the endpoint `/mcp` with a personal MCP token. They call tools that read and change OpenOlat data for the token owner. Administrators decide with MCP profiles which tools a group of users gets. Every tool checks the object permissions again with the security callbacks of its module.
@@ -28,7 +30,7 @@
 
 ## 1. Overview and Purpose
 
-The `mcp` package implements a **stateless MCP server inside the OpenOlat webapp**. It uses the official MCP Java SDK 2.0.1. A client sends JSON-RPC requests with `POST /mcp` and the header `Authorization: Bearer oomcp_...`. The servlet filter `McpAuthFilter` authenticates the token, resolves the grants of the token owner and applies the rate limits. The SDK transport then hands the request to the one `McpStatelessSyncServer` of the node. The server runs the tool on the servlet request thread. The tool calls the same services as the UI controllers.
+The `mcp` package implements a **stateless MCP server inside the OpenOlat webapp**. It uses the official MCP Java SDK 2.2.0. A client sends JSON-RPC requests with `POST /mcp` and the header `Authorization: Bearer oomcp_...`. The servlet filter `McpAuthFilter` authenticates the token, resolves the grants of the token owner and applies the rate limits. The SDK transport then hands the request to the one `McpStatelessSyncServer` of the node. The server runs the tool on the servlet request thread. The tool calls the same services as the UI controllers.
 
 ### Key design principles
 
@@ -71,7 +73,7 @@ The arrows point from the user of a class to the class. The packs depend on the 
 
 ```mermaid
 flowchart LR
-    subgraph SDK["MCP Java SDK 2.0.1"]
+    subgraph SDK["MCP Java SDK 2.2.0"]
         SDKCORE["mcp-core<br/>McpStatelessSyncServer<br/>HttpServletStatelessServerTransport"]
         SDKJSON["mcp-json-jackson2"]
     end
@@ -299,7 +301,7 @@ public class McpProfileImpl implements McpProfile, Persistable {
 
 ### DDL (PostgreSQL)
 
-From `src/main/resources/database/postgresql/alter_21_1_x_to_21_2_0.sql`. The Oracle files and the three `setupDatabase.sql` files hold the same tables.
+From `src/main/resources/database/postgresql/alter_21_1_x_to_21_2_0.sql`. The Oracle alter file and the two `setupDatabase.sql` files (PostgreSQL and Oracle) hold the same tables.
 
 ```sql
 create table o_mcp_profile (
@@ -438,7 +440,7 @@ The retention of the audit rows follows `restapi.auditlog.retention.days`. One r
 
 ### Maven
 
-`pom.xml` sets `mcp.sdk.version` to `2.0.1` and adds `io.modelcontextprotocol.sdk:mcp-core` and `io.modelcontextprotocol.sdk:mcp-json-jackson2`. The exclusions keep the Jackson 2 version of OpenOlat.
+`pom.xml` sets `mcp.sdk.version` to `2.2.0` and adds `io.modelcontextprotocol.sdk:mcp-core` and `io.modelcontextprotocol.sdk:mcp-json-jackson2`. The exclusions keep the Jackson 2 version of OpenOlat.
 
 ---
 
@@ -618,7 +620,7 @@ server = McpServer.sync(new McpGrantFilteringTransport(transport, toolRegistry))
 
 ### McpGrantFilteringTransport
 
-The SDK 2.0.1 has no per-request tool filter. The decorator wraps the stateless transport and intercepts the handler that the server installs:
+The SDK has a per-request listing filter since 2.1.0 (`McpSyncListFilter`, `addToolFilter(...)`), but OpenOlat does not use it. That filter only hides a tool in `tools/list`: a hidden tool called by name still runs. The decorator also refuses an ungranted `tools/call` and fills the request trace. It wraps the stateless transport and intercepts the handler that the server installs:
 
 - **Every request:** records the JSON-RPC method in the trace.
 - **`tools/call`:** `denyUngrantedCall(...)` records the tool name, the scope and the arguments in the trace. A tool outside the grants, an unknown tool or a tool of a disabled pack gets a tool result with `isError` and the text "Tool X is not available for this account. Call openolat_whoami to see the granted tools." The check runs before the SDK validates the arguments, so the error message never reveals the input schema of the tool. An unknown tool gets the same text as an ungranted tool.
@@ -1308,7 +1310,7 @@ flowchart TD
 | Configuration | `McpConfigurationController` | Module switch, endpoint URL, Claude Code command with a token placeholder, token rules (self-service, maximum, validity, session timeout), rate limits, audit log. Every setter of `McpModule` for an administrator has a form element. |
 | Profiles | `McpProfileListController` | Table of the profiles with name, identifier, type, organisations, enabled, number of tools, members, rate limit. Buttons "Create profile" and "Access check". Actions edit, delete and, for a user profile, manage members. |
 | Tokens | `McpTokenAdminController` | Every token of every user, paginated, with a search on label, token id, username and email. Columns for the audited requests and the last audited use (`McpTokenUsage`). Revocation after a confirmation. |
-| Audit log | `ApiAuditLogAdminController` | The shared audit log list, opened with `ApiAuditChannel.mcp`. |
+| Audit log | `ApiAuditLogAdminController` | The shared audit log list, opened with `ApiAuditChannel.mcp`. The segment reloads its rows each time it opens (`reloadModel()`). |
 
 ### Profile editor
 
@@ -1453,7 +1455,7 @@ stateDiagram-v2
 1. Validates the label: mandatory, trimmed, at most 200 characters.
 2. Takes the cluster lock on the identity (`OresHelper.createOLATResourceableInstanceWithoutCheck("MCP", identityKey)`), the same lock as `BaseSecurity` uses.
 3. Inside the lock: refuses when `mcp.user.token.max` is reached (`IllegalStateException`) and when the identity already has a token with the same label, compared ignoring case (`IllegalArgumentException`).
-4. Generates a unique token id (5 attempts, compared case-insensitively because of MySQL) and the plaintext.
+4. Generates a unique token id (5 attempts) and the plaintext. The check for an existing token id ignores case, as every lookup of `AuthenticationDAO.getAuthenticationsByAuthusername(...)` does.
 5. Persists the row through `AuthenticationDAO.persist`. `BaseSecurity.createAndPersistAuthentication` is not used, because it returns the existing row of the identity and provider and would allow one token per user only.
 6. Commits, which releases the lock, and logs the token id with `Tracing.M_AUDIT`.
 
@@ -1486,7 +1488,7 @@ Revocation paths:
 
 ### McpTokenCleanupJob
 
-`McpTokenCleanupJob` (`JobWithDB`, `@DisallowConcurrentExecution`) runs every day at 01:51 on the cluster singleton node. It calls `McpTokenService.deleteExpiredTokens()`, which deletes every MCP row with `creationdate` older than `mcp.token.validity.days`. With a validity of `0` the job does nothing. The job logs the number of deleted rows with `Tracing.M_AUDIT`. The filter refuses an expired token at once. The job only removes the rows.
+`McpTokenCleanupJob` (`JobWithDB`, `@DisallowConcurrentExecution`) runs every day at 01:51 on the cluster singleton node. It calls `McpTokenService.deleteExpiredTokens()`, which deletes every MCP row with `creationdate` older than `mcp.token.validity.days`. With a validity of `0` the job does nothing. The job logs the number of deleted rows with `Tracing.M_AUDIT`. The filter refuses an expired token at once. The job only removes the rows. It gets `McpModule` and `McpTokenService` through `@Autowired` fields; the scheduler creates jobs with Spring's `SpringBeanJobFactory` (OO-10099).
 
 ### Tokens and user deletion
 
@@ -1500,13 +1502,13 @@ The tokens are rows of `o_bs_authentication`. The user deletion removes them wit
 
 | Item | Value |
 |------|-------|
-| SDK | `io.modelcontextprotocol.sdk:mcp-core:2.0.1` and `mcp-json-jackson2:2.0.1` (Jackson 2) |
+| SDK | `io.modelcontextprotocol.sdk:mcp-core:2.2.0` and `mcp-json-jackson2:2.2.0` (Jackson 2) |
 | Server | `McpStatelessSyncServer`, one instance per node |
 | Transport | `HttpServletStatelessServerTransport`: streamable HTTP in the stateless shape, POST only, JSON responses only, no SSE stream, no `Mcp-Session-Id` |
 | Protocol revisions | The transport announces `2025-03-26`, `2025-06-18` and `2025-11-25`. A client that speaks a newer revision negotiates down to `2025-11-25`. |
 | Server info | Name `OpenOlat`, version `Settings.getVersion()` |
 
-The SDK 2.0.1 has no per-request tool filter. `McpGrantFilteringTransport` fills the gap. When the SDK ships its filter, the decorator becomes one builder call. A later SDK with the MCP revision 2026-07-28 changes the transport only, not the tool contract.
+`McpGrantFilteringTransport` filters `tools/list` and refuses ungranted `tools/call` requests. The listing filter of the SDK (`McpSyncListFilter`, since 2.1.0) could take over the `tools/list` part only, because it does not block a call by name. A later SDK with the MCP revision 2026-07-28 changes the transport only, not the tool contract.
 
 ### Stability of the tool contract
 
@@ -1580,7 +1582,7 @@ The release notes carry a section "MCP tools" with new tools, new arguments and 
 | ToDo pack | `src/main/java/org/olat/modules/todo/mcp/` |
 | Notification pack | `src/main/java/org/olat/core/commons/services/notifications/mcp/` |
 | Entity registration | `src/main/resources/META-INF/persistence.xml` |
-| DDL | `src/main/resources/database/{postgresql,mysql,oracle}/alter_21_1_x_to_21_2_0.sql` and `setupDatabase.sql` |
+| DDL | `src/main/resources/database/{postgresql,oracle}/alter_21_1_x_to_21_2_0.sql` and `setupDatabase.sql` |
 | Properties | `src/main/resources/serviceconfig/olat.properties`, section "Model Context Protocol (MCP) server" |
 | Servlet and filter mapping | `src/main/webapp-{tomcat,wildfly,jbosseap}/WEB-INF/web.xml` |
 | Cleanup trigger | `src/main/java/org/olat/core/commons/services/scheduler/_spring/schedulerContext.xml` |

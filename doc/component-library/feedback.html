@@ -69,7 +69,7 @@
   <div class="cl-component">
     <div class="cl-component-header">
       <h3>Alert Boxes (Plain)</h3>
-      <p>Styled message boxes for different semantic levels. Used via <code>&lt;div class="o_info"&gt;</code> etc. These are OpenOlat-specific alert styles, not Bootstrap alerts. The boxes <code>o_info</code>, <code>o_note</code>, <code>o_success</code>, <code>o_warning</code> and <code>o_error</code> show the states neutral, inactive, success, warning and danger. The fill reads <code>--o-box-{info,note,success,warning,error}-bg</code> (default: the soft fill of the state), the border <code>--o-box-*-border</code> (the soft border of the state), the icon <code>--o-box-*-icon</code> (the soft text of the state, 3:1 on the fill) and a coloured text <code>--o-box-*-text</code> (the text of the state). The info box is different: the fill is near white (neutral 25), the border is the fill of the neutral state (blue 500, 4.65:1 on the fill), the icon and a coloured text are the text of the neutral state. The info message at the top of the page (<code>.o_alert_info</code>, <code>showInfoBox()</code>) reads the same fill and border. The tip and the important box have the fill cyan 50 (<code>--o-box-tip-bg</code>, <code>--o-box-important-bg</code>). The border of the tip box is <code>$o-color-tip</code> (neutral 600), the border and the icon of the important box are <code>$o-color-important</code> (cyan 500, 3:1 on the fill). A theme that sets <code>$o-box-*</code> or <code>$o-color-*</code> keeps its colours. The error message under a form field has the border <code>--o-form-error-border</code> (default: the text of the danger state).</p>
+      <p>Styled message boxes for different semantic levels. Used via <code>&lt;div class="o_info"&gt;</code> etc. These are OpenOlat-specific alert styles, not Bootstrap alerts. The boxes <code>o_info</code>, <code>o_note</code>, <code>o_success</code>, <code>o_warning</code> and <code>o_error</code> show the states neutral, inactive, success, warning and danger. The fill reads <code>--o-box-{info,note,success,warning,error}-bg</code> (default: the soft fill of the state), the border <code>--o-box-*-border</code> (the soft border of the state), the icon <code>--o-box-*-icon</code> (the soft text of the state, 3:1 on the fill) and a coloured text <code>--o-box-*-text</code> (the text of the state). The info box is different: the fill is near white (neutral 25), the border is the fill of the neutral state (blue 500, 4.65:1 on the fill), the icon and a coloured text are the text of the neutral state. The info message at the top of the page (<code>.o_alert_info</code>, <code>showInfoBox()</code>) reads the same fill and border. The tip and the important box have no state. The tip box has the fill cyan 50 (<code>--o-box-tip-bg</code>), the border cyan 100 (<code>--o-box-tip-border</code>) and the icon cyan 700 (<code>--o-box-tip-icon</code>). The important box has the soft swatch of violet: the fill violet 50 (<code>--o-box-important-bg</code>), the border violet 100 (<code>--o-box-important-border</code>) and the icon violet 800 (<code>--o-box-important-icon</code>). A theme that sets <code>$o-box-*</code>, <code>$o-color-tip</code> or <code>$o-color-important</code> keeps its colours. The error message under a form field has the border <code>--o-form-error-border</code> (default: the text of the danger state).</p>
       <div class="cl-classes">
         <code>o_info</code> <code>o_note</code> <code>o_tip</code> <code>o_important</code>
         <code>o_success</code> <code>o_warning</code> <code>o_error</code>
@@ -190,49 +190,54 @@
 </section>
 
 <!-- ==================== EMPTY STATES ==================== -->
-<section class="cl-section">
-  <h2>Empty States</h2>
+<section class="cl-section" id="empty-states">
+  <h2>Empty States <span class="version-badge changed">Changed in 21.2.0</span></h2>
 
   <div class="cl-component">
     <div class="cl-component-header">
       <h3>Empty State - Standard</h3>
-      <p>Shown when a list/table has no content. Features a circle with icon, message, hint text, and optional action buttons. Rendered by <code>EmptyStateRenderer</code>.</p>
+      <p>Shown when a list, a table or a page has no content: a circle with an icon, a message, an optional hint, an optional help link (<code>div.o_empty_help</code>) and optional buttons. Rendered by <code>EmptyStateRenderer</code> (<code>EmptyStateFactory</code>, <code>uifactory.addEmptyState()</code>, <code>FlexiTableElement.setEmptyStateConfig()</code>). The standard variant is large and centred and fills the free height. The message has no final dot. The state is a size container: below a width of 400px the buttons take the full width, one per line.</p>
       <div class="cl-classes">
-        <code>o_empty_state</code> <code>o_empty_standard</code> <code>o_empty_circle</code>
-        <code>o_empty_msg</code> <code>o_empty_hint</code> <code>o_empty_action</code>
+        <code>o_empty_state</code> <code>o_empty_standard</code> <code>o_empty_inner</code> <code>o_empty_circle</code> <code>o_empty_body</code> <code>o_empty_texts</code> <code>o_empty_msg</code> <code>o_empty_hint</code> <code>o_empty_help</code> <code>o_empty_action</code>
       </div>
     </div>
     <div class="cl-component-body">
       <div class="o_component_example">
         <div class="cl-example">
-          <div class="o_empty_state">
-            <div class="o_empty_standard">
-              <div class="o_empty_circle">
-                <i class="o_icon o_icon_search"></i>
-              </div>
-            </div>
-            <div class="o_empty_msg">No learning resources found matching your search.</div>
-            <div class="o_empty_hint">Try adjusting your search criteria.</div>
-            <div class="o_empty_action">
-              <a href="#" class="btn btn-primary" onclick="return false">Primary Action</a>
-              <a href="#" class="btn btn-default" onclick="return false">Secondary Action</a>
-            </div>
+          <div style="height:320px;display:flex;flex-direction:column;">
+<div class="o_empty_state o_empty_standard">
+  <div class="o_empty_inner">
+    <div class="o_empty_circle"><i class="o_icon o_icon_courserun" aria-hidden="true"></i></div>
+    <div class="o_empty_body">
+      <div class="o_empty_texts">
+        <div class="o_empty_msg">No courses found</div>
+        <div class="o_empty_hint">Create a course or import one from a file</div>
+      </div>
+      <div class="o_empty_action">
+        <a href="#" class="btn btn-primary" onclick="return false">Create course</a>
+        <a href="#" class="btn btn-default" onclick="return false">Import</a>
+      </div>
+    </div>
+  </div>
+</div>
           </div>
         </div>
       </div>
       <div class="cl-code">
         <span class="cl-code-toggle">Show Code</span>
-        <pre>&lt;div class="o_empty_state"&gt;
-  &lt;div class="o_empty_standard"&gt;
-    &lt;div class="o_empty_circle"&gt;
-      &lt;i class="o_icon o_icon_search"&gt;&lt;/i&gt;
+        <pre>&lt;div class="o_empty_state o_empty_standard"&gt;
+  &lt;div class="o_empty_inner"&gt;
+    &lt;div class="o_empty_circle"&gt;&lt;i class="o_icon o_icon_courserun" aria-hidden="true"&gt;&lt;/i&gt;&lt;/div&gt;
+    &lt;div class="o_empty_body"&gt;
+      &lt;div class="o_empty_texts"&gt;
+        &lt;div class="o_empty_msg"&gt;No courses found&lt;/div&gt;
+        &lt;div class="o_empty_hint"&gt;Create a course or import one from a file&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="o_empty_action"&gt;
+        &lt;a href="#" class="btn btn-primary" onclick="return false"&gt;Create course&lt;/a&gt;
+        &lt;a href="#" class="btn btn-default" onclick="return false"&gt;Import&lt;/a&gt;
+      &lt;/div&gt;
     &lt;/div&gt;
-  &lt;/div&gt;
-  &lt;div class="o_empty_msg"&gt;No learning resources found matching your search.&lt;/div&gt;
-  &lt;div class="o_empty_hint"&gt;Try adjusting your search criteria.&lt;/div&gt;
-  &lt;div class="o_empty_action"&gt;
-    &lt;a href="#" class="btn btn-primary"&gt;Primary Action&lt;/a&gt;
-    &lt;a href="#" class="btn btn-default"&gt;Secondary Action&lt;/a&gt;
   &lt;/div&gt;
 &lt;/div&gt;</pre>
       </div>
@@ -241,32 +246,90 @@
 
   <div class="cl-component">
     <div class="cl-component-header">
-      <h3>Empty State - Form Variant</h3>
-      <p>Used inside forms when a sub-section has no entries yet. Simpler variant without the <code>o_empty_standard</code> circle wrapper.</p>
+      <h3>Empty State - Small</h3>
+      <p>The low layout: a smaller circle on the left, texts and buttons in one row. For an empty state inside a box or a widget with little height.</p>
       <div class="cl-classes">
-        <code>o_empty_state</code> <code>o_empty_msg</code> <code>o_empty_hint</code> <code>o_empty_action</code>
+        <code>o_empty_state</code> <code>o_empty_small</code>
       </div>
     </div>
     <div class="cl-component-body">
       <div class="o_component_example">
         <div class="cl-example">
-          <div class="o_empty_state">
-            <div class="o_empty_msg">No elements in this form yet.</div>
-            <div class="o_empty_hint">Additional text to help the user.</div>
-            <div class="o_empty_action">
-              <a href="#" class="btn btn-primary" onclick="return false">Primary Action</a>
-            </div>
-          </div>
+<div class="o_empty_state o_empty_small">
+  <div class="o_empty_inner">
+    <div class="o_empty_circle"><i class="o_icon o_icon_courserun" aria-hidden="true"></i></div>
+    <div class="o_empty_body">
+      <div class="o_empty_texts">
+        <div class="o_empty_msg">No courses found</div>
+        <div class="o_empty_hint">Create a course or import one from a file</div>
+      </div>
+      <div class="o_empty_action">
+        <a href="#" class="btn btn-primary" onclick="return false">Create course</a>
+        <a href="#" class="btn btn-default" onclick="return false">Import</a>
+      </div>
+    </div>
+  </div>
+</div>
         </div>
       </div>
       <div class="cl-code">
         <span class="cl-code-toggle">Show Code</span>
-        <pre>&lt;div class="o_empty_state"&gt;
-  &lt;div class="o_empty_msg"&gt;No elements in this form yet.&lt;/div&gt;
-  &lt;div class="o_empty_hint"&gt;Additional text to help the user.&lt;/div&gt;
-  &lt;div class="o_empty_action"&gt;
-    &lt;a href="#" class="btn btn-primary"&gt;Primary Action&lt;/a&gt;
+        <pre>&lt;div class="o_empty_state o_empty_small"&gt;
+  &lt;div class="o_empty_inner"&gt;
+    &lt;div class="o_empty_circle"&gt;&lt;i class="o_icon o_icon_courserun" aria-hidden="true"&gt;&lt;/i&gt;&lt;/div&gt;
+    &lt;div class="o_empty_body"&gt;
+      &lt;div class="o_empty_texts"&gt;
+        &lt;div class="o_empty_msg"&gt;No courses found&lt;/div&gt;
+        &lt;div class="o_empty_hint"&gt;Create a course or import one from a file&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="o_empty_action"&gt;
+        &lt;a href="#" class="btn btn-primary" onclick="return false"&gt;Create course&lt;/a&gt;
+        &lt;a href="#" class="btn btn-default" onclick="return false"&gt;Import&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
   &lt;/div&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="cl-component">
+    <div class="cl-component-header">
+      <h3>Empty State - Auto <span class="version-badge">New in 21.2.0</span></h3>
+      <p>The variant <code>auto</code> chooses the layout by the free height (OO-10068). The renderer writes <code>o_empty_low</code> and the script <code>o_initEmptyStateAuto(id)</code>. The script measures the state with the low layout and removes <code>o_empty_low</code> only when the standard layout fits; a <code>ResizeObserver</code> on the parent runs the check again. An <code>EmptyState</code> component without a variant renders <code>auto</code>; the table widgets of the dashboards use it. The example shows the low layout; the script does not run on this page.</p>
+      <div class="cl-classes">
+        <code>o_empty_auto</code> <code>o_empty_low</code>
+      </div>
+    </div>
+    <div class="cl-component-body">
+      <div class="o_component_example">
+        <div class="cl-example">
+<div class="o_empty_state o_empty_auto o_empty_low">
+  <div class="o_empty_inner">
+    <div class="o_empty_circle"><i class="o_icon o_icon_courserun" aria-hidden="true"></i></div>
+    <div class="o_empty_body">
+      <div class="o_empty_texts">
+        <div class="o_empty_msg">No courses in "Upcoming"</div>
+        <div class="o_empty_hint">This list shows courses from the main figure "Upcoming". You can change it in the settings</div>
+      </div>
+    </div>
+  </div>
+</div>
+        </div>
+      </div>
+      <div class="cl-code">
+        <span class="cl-code-toggle">Show Code</span>
+        <pre>&lt;div class="o_empty_state o_empty_auto o_empty_low" id="o_empty_42"&gt;
+  &lt;div class="o_empty_inner"&gt;
+    &lt;div class="o_empty_circle"&gt;&lt;i class="o_icon o_icon_courserun" aria-hidden="true"&gt;&lt;/i&gt;&lt;/div&gt;
+    &lt;div class="o_empty_body"&gt;
+      &lt;div class="o_empty_texts"&gt;
+        &lt;div class="o_empty_msg"&gt;No courses in "Upcoming"&lt;/div&gt;
+        &lt;div class="o_empty_hint"&gt;This list shows courses from the main figure "Upcoming". You can change it in the settings&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;script&gt;o_initEmptyStateAuto('o_empty_42');&lt;/script&gt;
 &lt;/div&gt;</pre>
       </div>
     </div>
@@ -274,64 +337,128 @@
 </section>
 
 <!-- ==================== PROGRESS BARS ==================== -->
-<section class="cl-section">
-  <h2>Progress Bars</h2>
+<section class="cl-section" id="progress-bars">
+  <h2>Progress Bars <span class="version-badge changed">Changed in 21.2.0</span></h2>
 
   <div class="cl-component">
     <div class="cl-component-header">
       <h3>Horizontal Progress Bar</h3>
-      <p>Linear progress indicator with percentage, actual/max values, and optional label. Can align label left, right, or inside the bar.</p>
+      <p>One component for all progress bars (OO-10053): <code>ProgressBar</code>, rendered by <code>ProgressBarRenderer</code>. Created with <code>ProgressBarFactory.createProgressBar()</code>, in a form with <code>uifactory.addProgressBar()</code>, in a table with <code>ProgressBarCellRenderer</code>. Sizes: <code>medium</code> (default), <code>small</code> (<code>o_progress-sm</code>, 5px), <code>large</code> (<code>o_progress-lg</code>, 40px), <code>inline</code> (<code>o_progress-inline</code>, 6em, in a line of text). The label is in the bar for medium and large and after the bar for small and inline (<code>o_progress_label_after</code>). Label formats: <code>percent</code>, <code>value</code> ("92/100 MB"), <code>percentAndValue</code>. Colours: <code>progress-bar-success</code>, <code>-info</code>, <code>-warning</code>, <code>-danger</code>, <code>o_progress-bar-passed</code>, <code>o_progress-bar-failed</code>, <code>o_progress-bar-neutral</code>; primary has no class. A bar with one segment is a <code>role="progressbar"</code> with <code>aria-valuenow</code> and <code>aria-valuetext</code>. The width class <code>o_progress_quota</code> gives 250px.</p>
       <div class="cl-classes">
-        <code>o_progress</code> <code>progress</code> <code>progress-bar</code> <code>o_progress_info</code> <code>o_progress_label</code>
+        <code>o_progress</code> <code>progress</code> <code>progress-bar</code> <code>o_progress-sm</code> <code>o_progress-lg</code> <code>o_progress-inline</code> <code>o_progress_inline</code> <code>o_progress_label_after</code> <code>o_progress_label_wrapper</code> <code>o_progress_label</code> <code>o_progress_info</code> <code>o_progress_quota</code>
       </div>
     </div>
     <div class="cl-component-body">
       <div class="o_component_example">
         <div class="cl-example">
           <div class="cl-example-stack">
-            <!-- Basic progress bar (renderer uses <span> with explicit width on .progress) -->
-            <span class="o_progress">
-              <span class="progress" style="width:200px;">
-                <span class="progress-bar" role="progressbar" style="width:50px;" title="25%"></span>
-                <span class="o_progress_label_wrapper">25%</span>
-              </span>
-            </span>
-            <!-- With label right -->
-            <span class="o_progress">
-              <span class="progress" style="width:200px;">
-                <span class="progress-bar" role="progressbar" style="width:130px;" title="65%"></span>
-                <span class="o_progress_label_wrapper">65%</span>
-              </span>
-              <span class="o_progress_info">65/100% &nbsp; Disk usage</span>
-            </span>
-            <!-- High value / danger -->
-            <span class="o_progress">
-              <span class="progress" style="width:200px;">
-                <span class="progress-bar progress-bar-danger" role="progressbar" style="width:184px;" title="92%"></span>
-                <span class="o_progress_label_wrapper">92%</span>
-              </span>
-              <span class="o_progress_info">92/100 MB &nbsp; Storage</span>
-            </span>
+<span class="o_progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" aria-valuetext="65%">
+  <span class="progress">
+    <span class="progress-bar o_progress_bar_first" style="width:65%;" title="65%" aria-hidden="true"></span>
+    <span class="o_progress_label_wrapper">65%</span>
+  </span>
+</span>
+<span class="o_progress o_progress_quota o_progress_label_after" role="progressbar" aria-label="Disk usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="92" aria-valuetext="92/100 MB">
+  <span class="progress o_progress-sm">
+    <span class="progress-bar progress-bar-danger o_progress_bar_first" style="width:92%;" title="92%" aria-hidden="true"></span>
+  </span>
+  <span class="o_progress_label_wrapper"><span class="o_progress_label">92/100 MB</span></span>
+</span>
+<span class="o_progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" aria-valuetext="40% (4/10)">
+  <span class="progress o_progress-lg">
+    <span class="progress-bar o_progress-bar-passed o_progress_bar_first" style="width:40%;" title="40%" aria-hidden="true"></span>
+    <span class="o_progress_label_wrapper">40% (<span class="o_progress_label">4/10</span>)</span>
+  </span>
+</span>
+<p>Completed <span class="o_progress o_progress_inline o_progress_label_after" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75" aria-valuetext="75%">
+  <span class="progress o_progress-inline">
+    <span class="progress-bar progress-bar-success o_progress_bar_first" style="width:75%;" title="75%" aria-hidden="true"></span>
+  </span>
+  <span class="o_progress_label_wrapper">75%</span>
+</span> of the course elements</p>
           </div>
         </div>
       </div>
       <div class="cl-code">
         <span class="cl-code-toggle">Show Code</span>
-        <pre>&lt;!-- Renderer uses &lt;span&gt; elements with explicit width on .progress --&gt;
-&lt;span class="o_progress"&gt;
-  &lt;span class="progress" style="width:200px;"&gt;
-    &lt;span class="progress-bar" style="width:50px;" title="25%"&gt;&lt;/span&gt;
-    &lt;span class="o_progress_label_wrapper"&gt;25%&lt;/span&gt;
+        <pre>&lt;span class="o_progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" aria-valuetext="65%"&gt;
+  &lt;span class="progress"&gt;
+    &lt;span class="progress-bar o_progress_bar_first" style="width:65%;" title="65%" aria-hidden="true"&gt;&lt;/span&gt;
+    &lt;span class="o_progress_label_wrapper"&gt;65%&lt;/span&gt;
   &lt;/span&gt;
 &lt;/span&gt;
 
-&lt;!-- With info label --&gt;
-&lt;span class="o_progress"&gt;
-  &lt;span class="progress" style="width:200px;"&gt;
-    &lt;span class="progress-bar" style="width:130px;"&gt;&lt;/span&gt;
-    &lt;span class="o_progress_label_wrapper"&gt;65%&lt;/span&gt;
+&lt;span class="o_progress o_progress_quota o_progress_label_after" role="progressbar" aria-label="Disk usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="92" aria-valuetext="92/100 MB"&gt;
+  &lt;span class="progress o_progress-sm"&gt;
+    &lt;span class="progress-bar progress-bar-danger o_progress_bar_first" style="width:92%;" title="92%" aria-hidden="true"&gt;&lt;/span&gt;
   &lt;/span&gt;
-  &lt;span class="o_progress_info"&gt;65/100%  Disk usage&lt;/span&gt;
+  &lt;span class="o_progress_label_wrapper"&gt;&lt;span class="o_progress_label"&gt;92/100 MB&lt;/span&gt;&lt;/span&gt;
+&lt;/span&gt;
+
+&lt;span class="o_progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" aria-valuetext="40% (4/10)"&gt;
+  &lt;span class="progress o_progress-lg"&gt;
+    &lt;span class="progress-bar o_progress-bar-passed o_progress_bar_first" style="width:40%;" title="40%" aria-hidden="true"&gt;&lt;/span&gt;
+    &lt;span class="o_progress_label_wrapper"&gt;40% (&lt;span class="o_progress_label"&gt;4/10&lt;/span&gt;)&lt;/span&gt;
+  &lt;/span&gt;
+&lt;/span&gt;
+
+&lt;p&gt;Completed &lt;span class="o_progress o_progress_inline o_progress_label_after" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75" aria-valuetext="75%"&gt;
+  &lt;span class="progress o_progress-inline"&gt;
+    &lt;span class="progress-bar progress-bar-success o_progress_bar_first" style="width:75%;" title="75%" aria-hidden="true"&gt;&lt;/span&gt;
+  &lt;/span&gt;
+  &lt;span class="o_progress_label_wrapper"&gt;75%&lt;/span&gt;
+&lt;/span&gt; of the course elements&lt;/p&gt;</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="cl-component">
+    <div class="cl-component-header">
+      <h3>Stacked Segments and Markers <span class="version-badge">New in 21.2.0</span></h3>
+      <p>A bar has one or more segments (<code>Segment(value, BarColor, cssClass, label)</code>), each with its own colour, and optional markers (<code>Marker(value, BarColor, label)</code>), for example the minimum and the maximum number of participants. A marker is a vertical line 4px wide that reaches 5px above and below the bar; the default colour is the danger fill, <code>o_progress_marker_{color}</code> sets another one. <code>setSegmentLabelFormat()</code> writes the label (and the value) into the segments (<code>o_progress_segment_labels</code>). A bar with several segments or with markers is a <code>role="img"</code> with a name built from the segments and markers; the segment and marker elements are <code>aria-hidden</code> and show their text as <code>title</code>.</p>
+      <div class="cl-classes">
+        <code>o_progress_with_markers</code> <code>o_progress_marker</code> <code>o_progress_marker_{color}</code> <code>o_progress_segment_labels</code> <code>o_progress_bar_first</code> <code>o_progress_bar_full</code>
+      </div>
+    </div>
+    <div class="cl-component-body">
+      <div class="o_component_example">
+        <div class="cl-example">
+          <div class="cl-example-stack">
+<span class="o_progress o_progress_label_after" role="img" aria-label="Members: 6 active, 2 pending of 10, minimum 5">
+  <span class="progress o_progress-sm o_progress_with_markers">
+    <span class="progress-bar progress-bar-success o_progress_bar_first" style="width:60%;" title="6 active" aria-hidden="true"></span>
+    <span class="progress-bar progress-bar-warning" style="width:20%;" title="2 pending" aria-hidden="true"></span>
+    <span class="o_progress_marker o_progress_marker_neutral" style="left:50%;" title="minimum 5" aria-hidden="true"></span>
+  </span>
+  <span class="o_progress_label_wrapper"><span class="o_progress_label">8/10</span></span>
+</span>
+<span class="o_progress" role="img" aria-label="Seats: 3 booked, 5 reserved, 2 free of 10">
+  <span class="progress o_progress-lg o_progress_segment_labels">
+    <span class="progress-bar progress-bar-success o_progress_bar_first" style="width:30%;" title="3 booked" aria-hidden="true">3 booked</span>
+    <span class="progress-bar progress-bar-info" style="width:50%;" title="5 reserved" aria-hidden="true">5 reserved</span>
+    <span class="progress-bar o_progress-bar-neutral o_progress_bar_full" style="width:20%;" title="2 free" aria-hidden="true">2 free</span>
+  </span>
+</span>
+          </div>
+        </div>
+      </div>
+      <div class="cl-code">
+        <span class="cl-code-toggle">Show Code</span>
+        <pre>&lt;span class="o_progress o_progress_label_after" role="img" aria-label="Members: 6 active, 2 pending of 10, minimum 5"&gt;
+  &lt;span class="progress o_progress-sm o_progress_with_markers"&gt;
+    &lt;span class="progress-bar progress-bar-success o_progress_bar_first" style="width:60%;" title="6 active" aria-hidden="true"&gt;&lt;/span&gt;
+    &lt;span class="progress-bar progress-bar-warning" style="width:20%;" title="2 pending" aria-hidden="true"&gt;&lt;/span&gt;
+    &lt;span class="o_progress_marker o_progress_marker_neutral" style="left:50%;" title="minimum 5" aria-hidden="true"&gt;&lt;/span&gt;
+  &lt;/span&gt;
+  &lt;span class="o_progress_label_wrapper"&gt;&lt;span class="o_progress_label"&gt;8/10&lt;/span&gt;&lt;/span&gt;
+&lt;/span&gt;
+
+&lt;span class="o_progress" role="img" aria-label="Seats: 3 booked, 5 reserved, 2 free of 10"&gt;
+  &lt;span class="progress o_progress-lg o_progress_segment_labels"&gt;
+    &lt;span class="progress-bar progress-bar-success o_progress_bar_first" style="width:30%;" title="3 booked" aria-hidden="true"&gt;3 booked&lt;/span&gt;
+    &lt;span class="progress-bar progress-bar-info" style="width:50%;" title="5 reserved" aria-hidden="true"&gt;5 reserved&lt;/span&gt;
+    &lt;span class="progress-bar o_progress-bar-neutral o_progress_bar_full" style="width:20%;" title="2 free" aria-hidden="true"&gt;2 free&lt;/span&gt;
+  &lt;/span&gt;
 &lt;/span&gt;</pre>
       </div>
     </div>
@@ -340,46 +467,68 @@
   <div class="cl-component">
     <div class="cl-component-header">
       <h3>Radial / Pie Progress</h3>
-      <p>Circular progress indicators for dashboards. Available as radial (donut) and pie chart styles. Rendered via SVG.</p>
+      <p>The same component with <code>RenderStyle.radial</code> (ring) or <code>RenderStyle.pie</code> (<code>radial-progress-pie</code>). The SVG has a fixed <code>viewBox</code> of 32; the CSS draws the arc of one segment from <code>data-progress</code> (0 to 100). <span class="version-badge changed">Changed in 21.2.0</span> Several segments are one <code>circle.radial-segment.radial-segment-{color}</code> each, with <code>stroke-dasharray</code> and <code>stroke-dashoffset</code>; markers are <code>line.o_progress_marker</code> from the inner ring (from the centre in a pie) to the edge. Sizes: <code>radial-progress-inline</code>, <code>-sm</code>, default, <code>-lg</code>. <code>setProgressAnimationEnabled(true)</code> starts at 0 and animates with <code>o_animateRadialProgress()</code>.</p>
       <div class="cl-classes">
-        <code>radial-progress</code>
+        <code>radial-progress</code> <code>radial-progress-pie</code> <code>radial-progress-sm</code> <code>radial-progress-lg</code> <code>radial-progress-inline</code> <code>radial-progress-{color}</code> <code>radial-bg</code> <code>radial-bar</code> <code>radial-segment</code> <code>percentage</code>
       </div>
     </div>
     <div class="cl-component-body">
       <div class="o_component_example">
         <div class="cl-example">
-          <div class="cl-example-row" style="gap:32px;">
-            <!-- Radial progress using CSS -->
-            <div style="text-align:center">
-              <svg viewBox="0 0 36 36" width="100" height="100">
-                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#eee" stroke-width="3"/>
-                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#337ab7" stroke-width="3" stroke-dasharray="65, 100"/>
-                <text x="18" y="20" text-anchor="middle" font-size="8" fill="#337ab7" font-weight="bold">65%</text>
-              </svg>
-              <div style="font-size:13px;color:#666;">65/100%</div>
-            </div>
-            <div style="text-align:center">
-              <svg viewBox="0 0 36 36" width="80" height="80">
-                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#eee" stroke-width="3"/>
-                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#5cb85c" stroke-width="3" stroke-dasharray="100, 100"/>
-                <text x="18" y="20" text-anchor="middle" font-size="8" fill="#5cb85c" font-weight="bold">100%</text>
-              </svg>
-              <div style="font-size:13px;color:#666;">Complete</div>
-            </div>
+          <div class="cl-example-row" style="gap:32px;align-items:center;">
+<span class="o_progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" aria-valuetext="65%">
+  <span class="radial-progress radial-progress-success" data-progress="65" title="65%">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle r="16" cx="16" cy="16" class="radial-bg"/><circle r="16" cx="16" cy="16" class="radial-bar"/></svg>
+    <span class="percentage"><span class="centeredWrapper"><span class="number"><span>65%</span></span></span></span>
+  </span>
+</span>
+<span class="o_progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30" aria-valuetext="30%">
+  <span class="radial-progress radial-progress-pie radial-progress-sm radial-progress-warning" data-progress="30" title="30%">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle r="16" cx="16" cy="16" class="radial-bg"/><circle r="16" cx="16" cy="16" class="radial-bar"/></svg>
+    <span class="percentage"><span class="centeredWrapper"><span class="number"><span>30%</span></span></span></span>
+  </span>
+</span>
+<span class="o_progress" role="img" aria-label="Members: 6 active, 2 pending of 10, minimum 5">
+  <span class="radial-progress radial-progress-success" data-progress="80" title="80%">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <circle r="16" cx="16" cy="16" class="radial-bg"/>
+      <circle r="16" cx="16" cy="16" pathLength="100" class="radial-segment radial-segment-success" stroke-dasharray="60 100" stroke-dashoffset="-0"><title>6 active</title></circle>
+      <circle r="16" cx="16" cy="16" pathLength="100" class="radial-segment radial-segment-warning" stroke-dasharray="20 100" stroke-dashoffset="-60"><title>2 pending</title></circle>
+      <line class="o_progress_marker o_progress_marker_neutral" x1="5.0" y1="16.0" x2="0.0" y2="16.0"><title>minimum 5</title></line>
+    </svg>
+    <span class="percentage"><span class="centeredWrapper"><span class="number"><span>80%</span></span></span></span>
+  </span>
+</span>
           </div>
         </div>
       </div>
       <div class="cl-code">
         <span class="cl-code-toggle">Show Code</span>
-        <pre>&lt;!-- Radial progress is rendered server-side as SVG --&gt;
-&lt;svg viewBox="0 0 36 36" width="100" height="100"&gt;
-  &lt;path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831
-    a 15.9155 15.9155 0 0 1 0 -31.831"
-    fill="none" stroke="#eee" stroke-width="3"/&gt;
-  &lt;path d="..." fill="none" stroke="#337ab7" stroke-width="3"
-    stroke-dasharray="65, 100"/&gt;
-  &lt;text x="18" y="20" text-anchor="middle"&gt;65%&lt;/text&gt;
-&lt;/svg&gt;</pre>
+        <pre>&lt;span class="o_progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" aria-valuetext="65%"&gt;
+  &lt;span class="radial-progress radial-progress-success" data-progress="65" title="65%"&gt;
+    &lt;svg viewBox="0 0 32 32" aria-hidden="true"&gt;&lt;circle r="16" cx="16" cy="16" class="radial-bg"/&gt;&lt;circle r="16" cx="16" cy="16" class="radial-bar"/&gt;&lt;/svg&gt;
+    &lt;span class="percentage"&gt;&lt;span class="centeredWrapper"&gt;&lt;span class="number"&gt;&lt;span&gt;65%&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;
+  &lt;/span&gt;
+&lt;/span&gt;
+
+&lt;span class="o_progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30" aria-valuetext="30%"&gt;
+  &lt;span class="radial-progress radial-progress-pie radial-progress-sm radial-progress-warning" data-progress="30" title="30%"&gt;
+    &lt;svg viewBox="0 0 32 32" aria-hidden="true"&gt;&lt;circle r="16" cx="16" cy="16" class="radial-bg"/&gt;&lt;circle r="16" cx="16" cy="16" class="radial-bar"/&gt;&lt;/svg&gt;
+    &lt;span class="percentage"&gt;&lt;span class="centeredWrapper"&gt;&lt;span class="number"&gt;&lt;span&gt;30%&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;
+  &lt;/span&gt;
+&lt;/span&gt;
+
+&lt;span class="o_progress" role="img" aria-label="Members: 6 active, 2 pending of 10, minimum 5"&gt;
+  &lt;span class="radial-progress radial-progress-success" data-progress="80" title="80%"&gt;
+    &lt;svg viewBox="0 0 32 32" aria-hidden="true"&gt;
+      &lt;circle r="16" cx="16" cy="16" class="radial-bg"/&gt;
+      &lt;circle r="16" cx="16" cy="16" pathLength="100" class="radial-segment radial-segment-success" stroke-dasharray="60 100" stroke-dashoffset="-0"&gt;&lt;title&gt;6 active&lt;/title&gt;&lt;/circle&gt;
+      &lt;circle r="16" cx="16" cy="16" pathLength="100" class="radial-segment radial-segment-warning" stroke-dasharray="20 100" stroke-dashoffset="-60"&gt;&lt;title&gt;2 pending&lt;/title&gt;&lt;/circle&gt;
+      &lt;line class="o_progress_marker o_progress_marker_neutral" x1="5.0" y1="16.0" x2="0.0" y2="16.0"&gt;&lt;title&gt;minimum 5&lt;/title&gt;&lt;/line&gt;
+    &lt;/svg&gt;
+    &lt;span class="percentage"&gt;&lt;span class="centeredWrapper"&gt;&lt;span class="number"&gt;&lt;span&gt;80%&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;
+  &lt;/span&gt;
+&lt;/span&gt;</pre>
       </div>
     </div>
   </div>

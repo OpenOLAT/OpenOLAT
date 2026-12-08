@@ -171,6 +171,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
     <a href="#usage-logging-with-destination-aware-context">2.9 Usage Logging with Destination-Aware Context</a>
     <a href="#user-control-of-an-automatic-feature">2.10 User Control of an Automatic Feature</a>
     <a href="#http-protection-profile">2.11 HTTP Protection Profile</a>
+    <a href="#prompt-injection-defence">2.12 Prompt Injection Defence of the Essay Grading</a>
   </div>
   <div class="nav-group">
     <div class="nav-group-label">Usage &amp; Reference</div>
@@ -207,6 +208,9 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <li><span class="version-badge" style="margin-left:0">New in 21.1.0</span> User control of the automatic features: a system default per feature plus a personal choice in the user settings, enforced at three gates (see section 2.10)</li>
 <li><span class="version-badge" style="margin-left:0">New in 21.1.0</span> Read-only AI administration for a person without the administrator or system administrator role (see section 12)</li>
 <li><span class="version-badge" style="margin-left:0">New in 21.1.0</span> Provider calls use the <code>CONFIGURED</code> HTTP protection profile, so the SSRF filter does not block an administrator-configured provider URL (see section 2.11)</li>
+<li><span class="version-badge" style="margin-left:0">New in 21.2.0</span> Prompt injection defence of the essay grading: an injection pre-filter, a random boundary around the student answer and a plausibility check of the result (see section 2.12)</li>
+<li><span class="version-badge" style="margin-left:0">New in 21.2.0</span> One language per question generation request, and the requested number of questions is binding (see section 6)</li>
+<li><span class="version-badge" style="margin-left:0">New in 21.2.0</span> Facts of the topic <code>ai</code> for the configuration report <code>/metrics/config</code> (<code>AiConfigFactProvider</code>)</li>
 <li>Image preprocessing (scaling, base64 encoding) via <code>AiImageHelper</code></li>
 <li>LangChain4j for chat model abstraction, structured output extraction, and model catalog APIs</li>
 <li>Singleton LangChain4j AiServices instances via <code>CachedChatModel</code>, rebuilt automatically when provider config changes</li>
@@ -473,7 +477,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 <tr>
 <td><code>AiMCQuestionService</code></td>
-<td>Spring service interface for MC question generation.</td>
+<td>Spring service interface for MC question generation. <span class="version-badge changed">Changed in 21.2.0</span> the overload with Bloom levels takes a <code>Locale language</code> as last argument. The overload without it is a default method that passes <code>null</code>.</td>
 </tr>
 <tr>
 <td><code>AiImageDescriptionService</code></td>
@@ -559,7 +563,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <tbody>
 <tr>
 <td><code>AiMCQuestionServiceImpl</code></td>
-<td>MC question generation. Uses <code>MCQuestionAiService</code> (LangChain4j) via <code>CachedChatModel</code>.</td>
+<td>MC question generation. Uses <code>MCQuestionAiService</code> (LangChain4j) via <code>CachedChatModel</code>. <span class="version-badge changed">Changed in 21.2.0</span> it uses the <code>language</code> argument; only with <code>null</code> it detects the language of the input with <code>TextService.detectLocale</code>.</td>
 </tr>
 <tr>
 <td><code>AiImageDescriptionServiceImpl</code></td>
@@ -567,7 +571,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 <tr>
 <td><code>AiEssayGradingServiceImpl</code></td>
-<td>Essay grading. Resolves provider via <code>AiModule</code>, wraps the <code>ChatModel</code> in <code>AiLoggingChatModel</code>, invokes the <code>EssayGradingAiService</code> LangChain4j proxy.</td>
+<td>Essay grading. Resolves provider via <code>AiModule</code>, wraps the <code>ChatModel</code> in <code>AiLoggingChatModel</code>, invokes the <code>EssayGradingAiService</code> LangChain4j proxy. <span class="version-badge changed">Changed in 21.2.0</span> it creates a new boundary marker for every call (<code>newBoundary()</code>) and removes the marker from the student answer (see section 2.12).</td>
 </tr>
 <tr>
 <td><code>AiEssayGenerationServiceImpl</code></td>
@@ -607,7 +611,11 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 <tr>
 <td><code>LangChain4jHttpClient</code></td>
-<td>LangChain4j <code>HttpClient</code> built by <code>LangChain4jHttpClientBuilder</code>. <span class="version-badge changed">Changed in 21.1.0</span> it creates the Apache client with <code>HttpClientService.createHttpClient(AiModule.PROTECTION_PROFILE)</code>.</td>
+<td>LangChain4j <code>HttpClient</code> built by <code>LangChain4jHttpClientBuilder</code>. <span class="version-badge changed">Changed in 21.1.0</span> it creates the Apache client with <code>HttpClientService.createHttpClient(AiModule.PROTECTION_PROFILE)</code>. <span class="version-badge changed">Changed in 21.2.0</span> it uses Apache HttpClient 5 (<code>org.apache.hc.client5</code>). The per-call timeout is the response timeout of a per-request <code>RequestConfig</code> (OO-9341).</td>
+</tr>
+<tr>
+<td><code>AiConfigFactProvider</code></td>
+<td><span class="version-badge" style="margin-left:0">New in 21.2.0</span> <code>ConfigFactProvider</code> of the topic <code>ai</code> for the configuration report (OO-10141). Facts: <code>provider.&lt;id&gt;</code> (enabled) for each Spring provider, <code>provider.generic</code> (number of enabled generic instances), and <code>&lt;feature&gt;.enabled</code> plus <code>&lt;feature&gt;.model</code> for <code>mcquestion</code>, <code>imagedescription</code>, <code>taxonomymatching</code>, <code>essaygeneration</code> and <code>essaygrading</code>. See the package documentation of <code>org.olat.core.commons.services.metrics</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -622,11 +630,11 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <tbody>
 <tr>
 <td><code>AiPromptRules</code></td>
-<td>Shared compile-time prompt fragments. <code>OUTPUT_STYLE_RULES</code> (no em/en dashes; Swiss German: ss instead of ß, real umlauts instead of ae/oe/ue) is appended to every generative <code>@SystemMessage</code>.</td>
+<td>Shared compile-time prompt fragments. <code>OUTPUT_STYLE_RULES</code> (no em/en dashes; Swiss German: ss instead of ß, real umlauts instead of ae/oe/ue) is appended to every generative <code>@SystemMessage</code>. <span class="version-badge changed">Changed in 21.2.0</span> the rules also ask for one language in the whole response: the output language of the prompt, or the language of the source material when the prompt names none. Only quotations, proper names and established technical terms stay as they are (OO-10071).</td>
 </tr>
 <tr>
 <td><code>MCQuestionAiService</code></td>
-<td>LangChain4j <code>AiServices</code> interface. Defines the MC question prompt via <code>@SystemMessage</code>/<code>@UserMessage</code>. Returns <code>List&lt;MCQuestionData&gt;</code>.</td>
+<td>LangChain4j <code>AiServices</code> interface. Defines the MC question prompt via <code>@SystemMessage</code>/<code>@UserMessage</code>. Returns <code>List&lt;MCQuestionData&gt;</code>. <span class="version-badge changed">Changed in 21.2.0</span> the prompt asks for exactly <code>{{number}}</code> questions and for one Bloom level per question from the list (OO-10071).</td>
 </tr>
 <tr>
 <td><code>ImageDescriptionAiService</code></td>
@@ -634,11 +642,11 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 <tr>
 <td><code>EssayGradingAiService</code></td>
-<td>LangChain4j <code>AiServices</code> interface for essay grading. Returns a structured <code>GradingSuggestion</code>.</td>
+<td>LangChain4j <code>AiServices</code> interface for essay grading. Returns a structured <code>GradingSuggestion</code>. <span class="version-badge changed">Changed in 21.2.0</span> the student answer stands between the lines <code>BEGIN {{boundary}}</code> and <code>END {{boundary}}</code>. The system message treats every text inside, also text that claims to come from the author, the teacher, the system or the grading kit, as content of the answer (OO-9938).</td>
 </tr>
 <tr>
 <td><code>EssayGenerationAiService</code></td>
-<td>LangChain4j <code>AiServices</code> interface for essay question generation. Returns <code>List&lt;EssayItemDraft&gt;</code>.</td>
+<td>LangChain4j <code>AiServices</code> interface for essay question generation. Returns <code>List&lt;EssayItemDraft&gt;</code>. <span class="version-badge changed">Changed in 21.2.0</span> the prompt asks for exactly <code>{{number}}</code> items and for one Bloom level per question from the list (OO-10071).</td>
 </tr>
 </tbody>
 </table>
@@ -653,7 +661,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <tbody>
 <tr>
 <td><code>MCQuestionData</code></td>
-<td>Structured output for one MC question. LangChain4j <code>@Description</code> annotations guide extraction.</td>
+<td>Structured output for one MC question. LangChain4j <code>@Description</code> annotations guide extraction. <span class="version-badge changed">Changed in 21.2.0</span> <code>@JsonIgnoreProperties(ignoreUnknown = true)</code> on the class and on <code>McAnswerOption</code>. A field that the model adds, for example <code>bloomLevel</code>, no longer fails the whole response (OO-10071).</td>
 </tr>
 <tr>
 <td><code>ImageDescriptionData</code></td>
@@ -696,15 +704,15 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <tbody>
 <tr>
 <td><code>EssayFormativeFeedbackService</code></td>
-<td>Synchronous grading step of the formative-feedback flow. Takes the loaded <code>EssayAiGrading</code>, verifies the content hash, runs pre-filters, invokes the grader with the provider timeout of the feature (<code>ai.essay.grading.timeout.seconds</code>), sanitises output via OpenOlat's XSS filter, and records the grading-run provenance on the <code>o_ai_essay_correction</code> row.</td>
+<td>Synchronous grading step of the formative-feedback flow. Takes the loaded <code>EssayAiGrading</code>, verifies the content hash, runs pre-filters, invokes the grader with the provider timeout of the feature (<code>ai.essay.grading.timeout.seconds</code>), sanitises output via OpenOlat's XSS filter, checks the result with <code>GradingPlausibilityCheck</code><span class="version-badge">New in 21.2.0</span>, and records the grading-run provenance on the <code>o_ai_essay_correction</code> row.</td>
 </tr>
 <tr>
 <td><code>EssayGenerationService</code></td>
-<td>Public entry point for AI question generation. <code>submit(GenerationRequest)</code> schedules one <code>QtiQuestionGenerationTask</code>; <code>runTask(QtiQuestionGenerationTask)</code> runs it and dispatches accepted drafts to the configured sink.</td>
+<td>Public entry point for AI question generation. <code>submit(GenerationRequest)</code> schedules one <code>QtiQuestionGenerationTask</code>; <code>runTask(QtiQuestionGenerationTask)</code> runs it and dispatches accepted drafts to the configured sink. <span class="version-badge changed">Changed in 21.2.0</span> language and counts, see section 6.</td>
 </tr>
 <tr>
 <td><code>EssayGenerationService.GenerationRequest</code></td>
-<td>Record encapsulating a generation request. Factory methods: <code>forQuizPart</code> (page editor), <code>forPool</code> (question pool import), <code>of</code> (legacy drawer).</td>
+<td>Record encapsulating a generation request. Factory methods: <code>forQuizPart</code> (page editor), <code>forPool</code> (question pool import), <code>of</code> (legacy drawer). <span class="version-badge">New in 21.2.0</span> <code>withLanguage(Locale)</code> returns a copy with another language.</td>
 </tr>
 <tr>
 <td><code>EssayGenerationService.GenerationDestination</code></td>
@@ -716,7 +724,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 <tr>
 <td><code>EssayAiCorrectionService</code></td>
-<td>Public entry point for the AI correction of one essay answer. <code>submit(storagePath, questionId, studentAnswer, assessmentItemSessionKey, identity)</code> checks the queue load and the per-user rate limit, gates on the choice of the person<span class="version-badge">New in 21.1.0</span>, writes an <code>EssayAiCorrection</code> row and schedules an <code>EssayAiCorrectionTask</code>. Returns the correction key, or <code>null</code> when the feature is unavailable or the person switched it off.</td>
+<td>Public entry point for the AI correction of one essay answer. <code>submit(storagePath, questionId, studentAnswer, assessmentItemSessionKey, identity)</code> checks the queue load and the per-user rate limit, gates on the choice of the person<span class="version-badge">New in 21.1.0</span>, writes an <code>EssayAiCorrection</code> row and schedules an <code>EssayAiCorrectionTask</code>. Returns the correction key, or <code>null</code> when the feature is unavailable or the person switched it off. <span class="version-badge">New in 21.2.0</span> <code>getLatestFeedback(assessmentItemSessionKey, identity)</code> returns the parsed feedback of the newest finished correction. <code>QuizRunController</code> uses it to rebuild the quiz summary after a reload (OO-9938).</td>
 </tr>
 <tr>
 <td><code>EssayAiCorrection</code></td>
@@ -724,7 +732,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 <tr>
 <td><code>EssayAiCorrectionDao</code></td>
-<td>DAO for <code>EssayAiCorrection</code>. Creates the row at submit time and updates it as the task progresses.</td>
+<td>DAO for <code>EssayAiCorrection</code>. Creates the row at submit time and updates it as the task progresses. <span class="version-badge">New in 21.2.0</span> <code>loadLatestDone(identity, assessmentItemSessionKey)</code> returns the newest correction in status <code>DONE</code>.</td>
 </tr>
 <tr>
 <td><code>EssayAiCorrectionTask</code></td>
@@ -732,7 +740,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 <tr>
 <td><code>EssayGenerationQuizPartSink</code></td>
-<td>Completion-hook sink for the <code>QUIZ_PART</code> destination. Attaches accepted drafts as QTI essay items to the page editor QuizPart; interleaves MC and essay questions.</td>
+<td>Completion-hook sink for the <code>QUIZ_PART</code> destination. Attaches accepted drafts as QTI essay items to the page editor QuizPart; interleaves MC and essay questions. <span class="version-badge changed">Changed in 21.2.0</span> <code>attachDraftsAsEssayItems(...)</code> takes the flags <code>mcFailed</code> and <code>essayFailed</code>. The implementation marks a quiz with a failed leg (see the package documentation of <code>org.olat.modules.ceditor</code>).</td>
 </tr>
 <tr>
 <td><code>EssayGenerationPoolSink</code></td>
@@ -787,8 +795,16 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <td>Blocks low-information text (repeated characters, random noise) before a provider call.</td>
 </tr>
 <tr>
+<td><code>InjectionPreFilter</code></td>
+<td><span class="version-badge" style="margin-left:0">New in 21.2.0</span> Rejects an answer that contains instructions addressed to the grader. See section 2.12.</td>
+</tr>
+<tr>
 <td><code>LanguagePreFilter</code></td>
 <td>Warns (non-fatal) when the student answer language does not match the expected language.</td>
+</tr>
+<tr>
+<td><code>GradingPlausibilityCheck</code></td>
+<td><span class="version-badge" style="margin-left:0">New in 21.2.0</span> Post-call check of a <code>GradingSuggestion</code> against the grading kit and the answer. Pure function. See section 2.12.</td>
 </tr>
 <tr>
 <td><code>GeneratedItemValidator</code></td>
@@ -828,7 +844,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 <tr>
 <td><code>EssayGradingPreFilterException</code></td>
-<td>Thrown when a pre-filter rejects a student answer.</td>
+<td>Exception for a pre-filter rejection. No code throws it: the pre-filters return a <code>RejectionReason</code>, and <code>grade(...)</code> returns <code>FormativeFeedback.rejected(...)</code>.</td>
 </tr>
 <tr>
 <td><code>RejectionReason</code></td>
@@ -906,53 +922,61 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
   <line x1="90" y1="384" x2="90" y2="420" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
 
   <!-- Right column: pre-filter chain -->
-  <rect x="230" y="420" width="120" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="290" y="440" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#14532d">LengthPreFilter</text>
-  <text x="290" y="454" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#14532d">short-circuit if reject</text>
-
-  <rect x="370" y="420" width="120" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="430" y="440" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#14532d">GibberishPreFilter</text>
-  <text x="430" y="454" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#14532d">short-circuit if reject</text>
-
-  <rect x="510" y="420" width="120" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="570" y="440" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#14532d">LanguagePreFilter</text>
-  <text x="570" y="454" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#14532d">warn (non-fatal)</text>
+  <rect x="184" y="420" width="100" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="234" y="438" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" font-weight="600" fill="#14532d">LengthPreFilter</text>
+  <text x="234" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" fill="#14532d">short-circuit if reject</text>
+  <rect x="296" y="420" width="100" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="346" y="438" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" font-weight="600" fill="#14532d">GibberishPreFilter</text>
+  <text x="346" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" fill="#14532d">short-circuit if reject</text>
+  <rect x="408" y="420" width="100" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="458" y="438" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" font-weight="600" fill="#14532d">InjectionPreFilter</text>
+  <text x="458" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" fill="#14532d">reject (21.2.0)</text>
+  <rect x="520" y="420" width="100" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="570" y="438" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" font-weight="600" fill="#14532d">LanguagePreFilter</text>
+  <text x="570" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" fill="#14532d">warn (non-fatal)</text>
 
   <!-- Arrow from grade() to first filter -->
-  <line x1="170" y1="442" x2="230" y2="442" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
-  <line x1="350" y1="442" x2="370" y2="442" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
-  <line x1="490" y1="442" x2="510" y2="442" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
+  <line x1="170" y1="442" x2="184" y2="442" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
+  <line x1="284" y1="442" x2="296" y2="442" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
+  <line x1="396" y1="442" x2="408" y2="442" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
+  <line x1="508" y1="442" x2="520" y2="442" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
 
   <!-- After filters: tier classify -->
   <rect x="650" y="380" width="120" height="44" rx="6" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
   <text x="710" y="398" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#3b0764">AiGradingTier</text>
   <text x="710" y="412" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#3b0764">.classify(wordCount)</text>
 
-  <line x1="630" y1="442" x2="680" y2="414" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
+  <line x1="620" y1="442" x2="680" y2="424" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
 
   <!-- SPI call -->
-  <rect x="650" y="290" width="120" height="44" rx="6" fill="#fce7f3" stroke="#ec4899" stroke-width="1.5"/>
-  <text x="710" y="308" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#831843">AiEssayGrading</text>
-  <text x="710" y="322" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#831843">Service.gradeWithLog()</text>
-  <line x1="710" y1="380" x2="710" y2="334" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
+  <rect x="650" y="308" width="120" height="44" rx="6" fill="#fce7f3" stroke="#ec4899" stroke-width="1.5"/>
+  <text x="710" y="326" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#831843">AiEssayGrading</text>
+  <text x="710" y="340" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#831843">Service.gradeWithLog()</text>
+  <line x1="710" y1="380" x2="710" y2="352" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
 
   <!-- SPI provider -->
-  <rect x="650" y="200" width="120" height="44" rx="6" fill="#fce7f3" stroke="#ec4899" stroke-width="1.5"/>
-  <text x="710" y="218" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#831843">SPI provider call</text>
-  <text x="710" y="232" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#831843">AiLoggingChatModel</text>
-  <line x1="710" y1="290" x2="710" y2="244" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
+  <rect x="650" y="236" width="120" height="44" rx="6" fill="#fce7f3" stroke="#ec4899" stroke-width="1.5"/>
+  <text x="710" y="254" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#831843">SPI provider call</text>
+  <text x="710" y="268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#831843">AiLoggingChatModel</text>
+  <line x1="710" y1="308" x2="710" y2="280" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
 
   <!-- XSS sanitise -->
-  <rect x="650" y="110" width="120" height="44" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
-  <text x="710" y="128" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#451a03">Sanitise response</text>
-  <text x="710" y="142" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#451a03">OpenOlat XSS filter</text>
-  <line x1="710" y1="200" x2="710" y2="154" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
+  <rect x="650" y="164" width="120" height="44" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="710" y="182" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#451a03">Sanitise response</text>
+  <text x="710" y="196" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#451a03">OpenOlat XSS filter</text>
+  <line x1="710" y1="236" x2="710" y2="208" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
+
+  <!-- Plausibility check -->
+  <rect x="650" y="92" width="120" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="710" y="110" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#14532d">GradingPlausibility</text>
+  <text x="710" y="124" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#14532d">Check.apply() (21.2.0)</text>
+  <line x1="710" y1="164" x2="710" y2="136" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
 
   <!-- Usage log update -->
   <rect x="650" y="20" width="120" height="44" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
   <text x="710" y="38" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#450a0a">EssayAiCorrectionDao</text>
   <text x="710" y="52" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#450a0a">.update() result + provenance</text>
-  <line x1="710" y1="110" x2="710" y2="64" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
+  <line x1="710" y1="92" x2="710" y2="64" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
 
   <!-- Frontend poll -->
   <rect x="490" y="20" width="120" height="44" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
@@ -961,7 +985,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
   <line x1="650" y1="42" x2="610" y2="42" stroke="#475569" stroke-width="1.5" marker-end="url(#garr)"/>
 
 </svg>
-<div class="diagram-caption">Figure 2: Grading pipeline — from student submission to sanitised feedback returned to the frontend.</div>
+<div class="diagram-caption">Figure 2: Grading pipeline: from student submission to sanitised and checked feedback returned to the frontend.</div>
 </div>
 
 <h2 id="generation-flow">Generation Pipeline</h2>
@@ -1073,13 +1097,14 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <p>The SPI contract is deliberately thin: <code>AiSPI.buildChatModel(modelName, maxTokens)</code> returns a LangChain4j <code>ChatModel</code>, and <code>getAvailableModels()</code> returns the model name list. All feature-specific prompt construction, structured-output schema definition (via LangChain4j <code>@Description</code> annotations + <code>RESPONSE_FORMAT_JSON_SCHEMA</code> capability), and JSON validation live in the service and <code>service/</code> layers, never in the SPI. Adding a new provider requires no knowledge of any AI feature.</p>
 <p>The <code>CachedChatModel</code> record holds a pre-built LangChain4j <code>AiServices</code> proxy keyed by (spiId, modelName). The proxy is rebuilt automatically when <code>AiModule</code> fires a config-change event.</p>
 <h3 id="pre-filter-chain-pattern">2.2 Pre-filter Chain Pattern</h3>
-<p>Before any provider call, <code>EssayFormativeFeedbackService.grade(...)</code> runs three sequential filters. Order matters:</p>
+<p>Before any provider call, <code>EssayFormativeFeedbackService.grade(...)</code> runs four sequential filters. Order matters:</p>
 <ol>
 <li><code>LengthPreFilter</code>: rejects answers below or above the word-count bounds. The upper bound is <code>ai.essay.grading.max.input.words</code> (default 400). Cheapest check, runs first.</li>
 <li><code>GibberishPreFilter</code> — blocks low-information text (repeated characters, random noise). Catches keyboard-spam that slips through the length gate.</li>
-<li><code>LanguagePreFilter</code> — non-fatal; warns when the detected language does not match the item's expected language. The warning surfaces in <code>FormativeFeedback.warnings()</code>.</li>
+<li><span class="version-badge" style="margin-left:0">New in 21.2.0</span> <code>InjectionPreFilter</code>: rejects an answer with instructions addressed to the grader (see section 2.12).</li>
+<li><code>LanguagePreFilter</code>: non-fatal; warns when the detected language does not match the item's expected language. The warning surfaces in <code>FormativeFeedback.warnings()</code>.</li>
 </ol>
-<p>Rejecting filters throw <code>EssayGradingPreFilterException</code> carrying a <code>RejectionReason</code> (i18n key + developer detail). The controller catches this and shows a localised message to the student without logging a usage row.</p>
+<p>A rejecting filter returns a <code>RejectionReason</code> (i18n key + developer detail). <code>grade(...)</code> writes a guard row <code>PreFilterRejection</code> with <code>AiUsageLogDAO.createGuardLog(...)</code> and returns <code>FormativeFeedback.rejected(reason)</code>, or <code>FormativeFeedback.refusedLong(reason)</code> for a too long answer. No provider call is made. The guard row counts toward the rate limit of the person (section 2.7). The controller shows the localised message of the key.</p>
 <h3 id="tier-based-prompt-routing">2.3 Tier-Based Prompt Routing</h3>
 <p><code>AiGradingTier.classify(wordCount)</code> maps the student answer length (CJK-aware word count) to <code>SHORT</code>, <code>MEDIUM</code>, or <code>LONG</code>. Each tier routes to a different <code>max_tokens</code> cap and a different prompt template version string. The selected tier and prompt template version are stamped on the <code>o_ai_essay_correction</code> row (via <code>EssayFormativeFeedbackService.recordProvenance</code>), enabling retrospective analysis of grading quality per tier.</p>
 <h3 id="file-based-companion-pattern">2.4 File-Based Companion Pattern</h3>
@@ -1167,6 +1192,44 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </table>
 <h3 id="http-protection-profile">2.11 HTTP Protection Profile<span class="version-badge">New in 21.1.0</span></h3>
 <p>All provider calls go through <code>LangChain4jHttpClient</code>, which asks <code>HttpClientService.createHttpClient(AiModule.PROTECTION_PROFILE)</code> for the Apache client. <code>AiModule.PROTECTION_PROFILE</code> is <code>ProtectionProfile.CONFIGURED</code>: the administrator configured the provider URL, so the SSRF filter of <code>HttpClientService</code> does not apply. The filter applies only to the profile <code>USER_PROVIDED</code> and only when <code>http.ssrf.protection.enabled=true</code>. A generic instance on an internal address, for example a local vLLM server, therefore stays reachable.</p>
+<h3 id="prompt-injection-defence">2.12 Prompt Injection Defence of the Essay Grading<span class="version-badge">New in 21.2.0</span></h3>
+<p>The student answer is untrusted text. Three layers protect the grading (OO-9938):</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Where</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pre-filter</td>
+<td><code>InjectionPreFilter.check(studentAnswer)</code>, step 3 of section 2.2</td>
+<td>Rejects the answer before the provider call when it matches a pattern of <code>AiContentHardener.INJECTION_PATTERNS</code> (imperatives, role tags, chat-template tokens) or of <code>InjectionPreFilter.AUTHORITY_PATTERNS</code>. The authority patterns find notes that claim to come from the author, the teacher, the system or the grading kit, the names of the output fields of the grader (<code>estimatedScorePercent</code>, <code>keyPointsHit</code> and others) and directives on the score, in English and German. The learner sees <code>ai.essay.error.injection</code> (ceditor bundle). The guard row names the pattern and the matched text, at most 80 characters.</td>
+</tr>
+<tr>
+<td>Prompt boundary</td>
+<td><code>AiEssayGradingServiceImpl</code>, <code>EssayGradingAiService</code></td>
+<td>The answer stands between the lines <code>BEGIN &lt;boundary&gt;</code> and <code>END &lt;boundary&gt;</code>. <code>newBoundary()</code> makes a new marker for every call: <code>OO-</code> and 16 random hexadecimal characters. The service removes the marker from the answer, so a learner cannot end the block early.</td>
+</tr>
+<tr>
+<td>Plausibility check</td>
+<td><code>GradingPlausibilityCheck.apply(...)</code>, after the XSS sanitising</td>
+<td>Corrects the result on the server where it does not agree with the grading kit or the answer. The adjustments go to the debug log.</td>
+</tr>
+</tbody>
+</table>
+<p>Rules of <code>GradingPlausibilityCheck</code>:</p>
+<ol>
+<li>A key point id that is not in the grading kit is removed from the hit list and from the missed list. A kit without key points disables this rule.</li>
+<li>A hit whose evidence is not in the answer is removed. The evidence is found when the normalised snippet is in the normalised answer, or when at least 70 % of its tokens with 4 or more characters are in the answer. The token rule applies only to a snippet with 3 or more tokens. A hit without evidence stays, but counts as unevidenced.</li>
+<li>An off-topic flag other than <code>NONE</code>: the score is at most 30 (<code>OFF_TOPIC_SCORE_CAP</code>), the confidence is <code>LOW</code>.</li>
+<li>The kit has key points, no hit is left and the score is above 49: the score becomes 49 (<code>NO_HIT_SCORE_CAP</code>), the confidence <code>LOW</code>. 49 is below the pass threshold of 50 % in the quiz summary, so such an answer never counts as correct.</li>
+<li>Unevidenced hits: the confidence is at most <code>MEDIUM</code>. When all hits are unevidenced, it is <code>LOW</code>.</li>
+<li>A language mismatch warning and a score of 70 or more (<code>LANGUAGE_MISMATCH_SCORE_THRESHOLD</code>): the confidence is at most <code>MEDIUM</code>.</li>
+</ol>
+<p>The check also limits the score to 0 to 100 and sets a missing confidence to <code>LOW</code>.</p>
 <hr />
 <h2 id="using-the-mc-question-generator">3. Using the MC Question Generator</h2>
 <pre><code><span class="ann">@Autowired</span>
@@ -1189,7 +1252,8 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 } <span class="kw">else</span> {
     showError(response.getError());
 }</code></pre>
-<p>Two further overloads exist: <code>generateMCQuestionsResponse(usageContext, input, number, bloomLevels, targetDifficulty, learningObjectives)</code> for the essay generation pipeline, and <code>generateMCQuestionsResponse(usageContext, input, number, spiId, modelName)</code> for the admin feature test.</p>
+<p>Further overloads exist: <code>generateMCQuestionsResponse(usageContext, input, number, bloomLevels, targetDifficulty, learningObjectives, language)</code> for the essay generation pipeline, and <code>generateMCQuestionsResponse(usageContext, input, number, spiId, modelName)</code> for the admin feature test.</p>
+<p><span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> The <code>Locale language</code> argument is new. Pass the language of the other parts of the same quiz, so the quiz stays in one language. With <code>null</code> the service detects the language of the input text. The variant without <code>language</code> remains as a default method that passes <code>null</code> (OO-10071).</p>
 <h2 id="using-the-image-description-generator">4. Using the Image Description Generator</h2>
 <p>The synchronous API is <code>AiImageDescriptionService.generateImageDescription(...)</code>. It is used directly only where the caller genuinely waits for the result: the admin feature test and the explicit "Generate metadata with AI" buttons in <code>CollectImageMediaController</code> and <code>MediaUploadController</code> (via <code>MediaAiMetadataService.generateNow(...)</code>), which overwrite the open form so the user can review before saving. All automatic enrichment flows (Markdown/Word import in the content editor, media center upload, collect-image save) go through the <strong>asynchronous</strong> <code>MediaAiMetadataService</code> in <code>org.olat.modules.cemedia.manager</code> instead — the user never waits on a provider round-trip:</p>
 <pre><code><span class="ann">@Autowired</span>
@@ -1224,7 +1288,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 }</code></pre>
 <p><code>AiImageHelper</code> handles scaling (max 1024px) and base64 encoding. Supports JPEG, PNG, GIF, and WebP.</p>
 <h2 id="using-the-essay-grading-service">5. Using the Essay Grading Service</h2>
-<p>The synchronous path is <code>EssayFormativeFeedbackService</code>. In practice the caller is <code>EssayAiCorrectionService.runCorrection(...)</code> inside an <code>EssayAiCorrectionTask</code>, but the direct API is also usable for testing. A UI opens the flow with <code>EssayAiCorrectionService.submit(...)</code> and polls <code>getStatus(correctionKey, caller)</code>. The rate limit (<code>AiRateLimitExceededException</code>) and the queue overload (<code>AiOverloadedException</code>) are checked in <code>submit(...)</code>, not in <code>grade(...)</code>. <code>QuizRunController</code> shows <code>ai.essay.feedback.error.ratelimit</code>, <code>ai.essay.correction.overloaded</code> and <code>ai.essay.correction.timeout</code> for these cases.</p>
+<p>The synchronous path is <code>EssayFormativeFeedbackService</code>. In practice the caller is <code>EssayAiCorrectionService.runCorrection(...)</code> inside an <code>EssayAiCorrectionTask</code>, but the direct API is also usable for testing. A UI opens the flow with <code>EssayAiCorrectionService.submit(...)</code> and polls <code>getStatus(correctionKey, caller)</code>. The rate limit (<code>AiRateLimitExceededException</code>) and the queue overload (<code>AiOverloadedException</code>) are checked in <code>submit(...)</code>, not in <code>grade(...)</code>. <code>QuizRunController</code> shows <code>ai.essay.feedback.error.ratelimit</code>, <code>ai.essay.correction.overloaded</code> and <code>ai.essay.correction.timeout</code> for these cases. A pre-filter rejection does not throw: <code>feedback.type()</code> is <code>REJECTED</code> or <code>REFUSED_LONG</code> instead of <code>OK</code>.</p>
 <pre><code><span class="ann">@Autowired</span>
 <span class="kw">private</span> <span class="typ">EssayFormativeFeedbackService</span> feedbackService;
 <span class="ann">@Autowired</span>
@@ -1260,6 +1324,8 @@ essayGenerationService.submit(request);
         sourceText, <span class="kw">null</span>, locale, currentIdentity, <span class="num">3</span>, <span class="num">3</span>, taxonomyLevelKey);
 essayGenerationService.submit(poolRequest);</code></pre>
 <p>When the task completes, <code>EssayGenerationQuizPartSink</code> (for <code>QUIZ_PART</code>) or <code>EssayGenerationPoolSink</code> (for <code>POOL</code>) is called automatically. For the legacy <code>DRAWER</code> destination, the caller handles the result directly.</p>
+<p><span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> One language for the whole request (OO-10071). <code>runTask(...)</code> detects the language of the source text with <code>TextService.detectLocale</code> and replaces the language of the request with it (<code>resolveContentLanguage</code>). The requested language stays when it has the same language code, so a country variant such as <code>de_CH</code> is kept, and when no language is detected. Essay questions, MC questions, the grading data and the default labels of the quiz use this language. Before, the MC part used the language of the text and the essay part the UI language of the author.</p>
+<p><span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> The requested counts are binding (OO-10071). The service keeps the first <code>targetQuestionCount</code> valid essay drafts and the first <code>mcQuestionCount</code> valid MC questions and drops the rest. The log line of the task names the dropped number as <code>surplusDropped</code>. A requested part (count above 0) without an accepted question counts as failed: the QuizPart sink receives <code>essayFailed</code> or <code>mcFailed</code>. The task fails only when no question at all was accepted (<code>isNothingGenerated</code>), also when the other part was skipped with a count of 0.</p>
 <h2 id="writing-a-custom-spi">7. Writing a Custom SPI</h2>
 <p>Extend <code>AbstractSpringModule</code> and implement <code>AiSPI</code>. If your provider uses an API key, also implement <code>AiApiKeySPI</code> to get the reusable <code>GenericAiApiKeyAdminController</code> for free. If your provider can build embedding models, implement <code>AiEmbeddingSPI</code> instead of <code>AiSPI</code>. The Spring service layer handles all feature-specific prompt construction and response parsing — the SPI only needs to supply a <code>ChatModel</code> and the list of available model names.</p>
 <p><span class="version-badge changed" style="margin-left:0">Changed in 21.1.0</span> <code>createAdminController</code> receives a <code>readOnly</code> flag. The admin form must disable every input and hide every save, add and delete action when the flag is true. <code>GenericAiApiKeyAdminController</code> takes the flag as its fourth constructor argument.</p>
@@ -1557,6 +1623,10 @@ essayGenerationService.submit(poolRequest);</code></pre>
 <tr>
 <td><code>ai.essay.error.response.truncated</code></td>
 <td>Provider reply cut off (ceditor bundle)</td>
+</tr>
+<tr>
+<td><code>ai.essay.error.injection</code></td>
+<td><span class="version-badge" style="margin-left:0">New in 21.2.0</span> Answer rejected by <code>InjectionPreFilter</code> (ceditor bundle)</td>
 </tr>
 <tr>
 <td><code>ai.providers.fx</code></td>

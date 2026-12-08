@@ -103,9 +103,10 @@ Spring collects every `MediaHandler` bean into `MediaServiceImpl.mediaHandlers`.
 | `MediaDetailsController` | Details of one media: metadata, versions, usage, relations and log. |
 | `MediaOverviewController`, `MediaMetadataController` | Preview and metadata of a media. |
 | `MediaUsageController` | Where the media is used. |
-| `MediaRelationsController` | Shares of the media. |
+| `MediaRelationsController` | Shares of the media. **Changed in 21.2.0:** the course selection for a share uses `RepositoryEntrySelectionController` in a `FooterModalController`, with the tab "My courses" (`my.courses`) and own empty states, instead of the author list (OO-7574). |
 | `MediaLogController` | Change log. |
 | `MediaAdminController` | Admin form: taxonomies, share rights per role, forced license check. Registered in `modules/_spring/modulesContext.xml` under the navigation key `mediacenter`. |
+| `MediaUIHelper` | Shared form parts of the content editor inspectors: layout, alert box and general style tabs. **Changed in 21.2.0:** the colour choosers offer the colour set M (`ColorSet.M`) in a callout. See chapter 4 of the package documentation of `org.olat.modules.ceditor` (OO-9993). |
 
 `ui/medias/` holds one set of controllers per type: `Add*Controller` (new media), `Collect*MediaController` (metadata form while collecting), `*MediaController` (view), `NewFileMediaVersionController`, `UpdateTextVersionController` and `StandardEditMediaController`.
 
@@ -145,6 +146,8 @@ The result is a list of `MediaUsage` records with page, binder and status. `Medi
 `MediaService.addRelation(media, editable, target)` shares a media with an identity, an organisation, a business group or a repository entry. `MediaModule` defines which roles may share with which target. `isMediaEditable(...)`, `isMediaShared(...)` and `isAdminOf(...)` answer the access questions.
 
 **Changed in 21.1.0:** `MediaDetailsController` shows the delete link only when the person is the author of the media (OO-9774). The admin media center (`MediaCenterConfig.managementConfig()`) no longer offers the multi-select delete.
+
+**Changed in 21.2.0:** Where the multi-select delete is on (`MediaCenterConfig.withMultiSelectDelete()`, set by `valueOfMy()` and `valueOfChooser(...)`), the person can select only own media. `MediaDataModel.isSelectable(row)` is true only for a row with `MediaRow.isOwnMedia()`, that is the person is the author of the media. The table has no "select all" (OO-10128).
 
 ### 2.5 Tags and Taxonomy
 

@@ -302,7 +302,7 @@ All settings classes live in `org.olat.modules.ceditor.model`:
 | `TitleSettings`             | `titlesettings`             | TitlePart       | `size` (1-6), `layoutSettings`                                 |
 | `TextSettings`              | `textsettings`              | ParagraphPart   | (text-specific settings)                                       |
 | `CodeSettings`              | `codesettings`              | CodePart        | `codeLanguage`, `lineNumbersEnabled`, `displayAllLines`, `numberOfLinesToDisplay` |
-| `TableSettings`             | `tablesettings`             | TablePart       | `rowHeaders`, `columnHeaders`, `striped`, `bordered`           |
+| `TableSettings`             | `tablesettings`             | TablePart       | `rowHeaders`, `columnHeaders`, `striped`, `bordered`, `tableStyle` |
 | `TableContent`              | `tablecontent`              | TablePart       | `List<TableRow>` containing `List<TableColumn>`                |
 | `ContainerSettings`         | `containersettings`         | ContainerPart   | `numOfColumns`, `type` (ContainerLayout), `List<ContainerColumn>` |
 | `ImageSettings`             | `imagesettings`             | MediaPart       | alignment, size, title position                                |
@@ -312,9 +312,15 @@ All settings classes live in `org.olat.modules.ceditor.model`:
 | `QuizSettings`              | `quizsettings`              | QuizPart        | `List<QuizQuestion>`                                           |
 | `TocSettings`               | `tocsettings`               | TocPart         | `title`, `visibleLevels` (Set&lt;Integer&gt; of 1-5, default 1-4)   |
 | `BlockLayoutSettings`       | `blocklayoutsettings`       | (shared)        | `spacing`, custom spacing per side                             |
-| `AlertBoxSettings`          | `alertboxsettings`          | (shared)        | `showAlertBox`, `type`, `title`, `withIcon`, `collapsible`     |
+| `AlertBoxSettings`          | `alertboxsettings`          | (shared)        | `showAlertBox`, `type`, `title`, `withIcon`, `collapsible`, `icon`, `color` |
 | `MediaSettings`             | `mediasettings`             | MediaPart       | (media-specific)                                               |
-| `GeneralStyleSettings`      | `generalstylesettings`      | (shared)        | (general CSS settings)                                         |
+| `GeneralStyleSettings`      | `generalstylesettings`      | (shared)        | `backgroundColor`, `showSpacing`                               |
+
+**Changed in 21.2.0:** The colour of a custom alert box (`AlertBoxSettings.color`), the background of a block (`GeneralStyleSettings.backgroundColor`) and the table style (`TableSettings.tableStyle`) come from the colour set M (`ColorSet.M` in `org.olat.core.commons.services.color`, OO-9993):
+
+- The choosers in `MediaUIHelper` and `TableInspectorController` offer the colours of `ColorSet.M`. A stored old value preselects the nearest colour of the set (`ColorService.getNearestKey(...)`). An alert box without a stored colour preselects the neutral gray (`ColorService.NEUTRAL_COLOR_KEY`). The stored value changes only when the author picks a colour (`ColorUIFactory.getValueToSave(...)`).
+- `AlertBoxType.getCssClass(color)` and `FragmentRendererHelper` render the value with `ColorService.toStoredValueCssClass(value, prefix)`. A key of the set renders as its swatch class (for example `o_swatch_blue`), an old key as its alias class (`o_alert_box_color_lightblue`, `o_color_lightblue`). A value that is no valid CSS class, for example from an imported page, renders as no colour.
+- `ColorUIFactory.toTableCssClass(key)` gives the table style `b_<key>`, and `b_gray_hue` for gray. An old style of a colour preselects the style of the nearest colour. Another valid old style stays as an extra option of the dropdown. The property `ceditor.table.styles` was removed (see chapter 14).
 
 ### Example: reading and writing settings
 
@@ -1080,7 +1086,7 @@ public PageElement clonePageElement(PageElement element) {
 
 #### Table (`table`)
 - **Content column:** `TableContent` as XStream XML (rows and columns of cell data).
-- **Layout options:** `TableSettings` -- `rowHeaders`, `columnHeaders`, `striped`, `bordered`.
+- **Layout options:** `TableSettings` -- `rowHeaders`, `columnHeaders`, `striped`, `bordered`, `tableStyle` (**Changed in 21.2.0:** a colour of `ColorSet.M`, see chapter 4).
 - **Editor:** `TableEditorController`.
 - **Inspector:** `TableInspectorController`.
 
@@ -1446,6 +1452,8 @@ public enum ContentElementType {
 | `ceditor.import.limit.md` | `51200` | Max upload size for Markdown/ZIP files (KB) |
 | `ceditor.import.limit.docx` | `204800` | Max upload size for DOCX files (KB) |
 
+**Changed in 21.2.0:** The property `ceditor.table.styles` and the methods `ContentEditorModule.getTableStyles()` and `getTableStyleList()` were removed. The table styles are the colours of `ColorSet.M` (see chapter 4, OO-9993).
+
 The other configuration happens at the provider level:
 - Which handlers are registered (controls available element types).
 - `PageEditorSecurityCallback` (controls clone/delete/move permissions).
@@ -1624,8 +1632,11 @@ When the author enables AI generation and submits the import form:
    - QTI XML for each generated question into the `QuizPart`'s storage directory (managed by `ContentEditorQti`).
    - An `ai-grading.json` companion file for essay items (scoring metadata read by `EssayAiGradingFileStore`).
    - An `ai-source.json` companion file for MC items (read by `AiSourceCompanionFileStore`).
-4. On success the method strips the `GENERATING_TITLE_MARKER` prefix and sets the final title.
-5. On failure the title is replaced with `EssayGenerationQuizPartSinkImpl.FAILED_TITLE_MARKER` (`"[AI:failed]"`) followed by the reason string.
+4. On success the method replaces a title with the generating or failed marker by the default title and description of an AI quiz (`ai.quiz.default.title`, `ai.quiz.default.description`).
+5. On failure `markGenerationFailed(...)` sets the title to `EssayGenerationQuizPartSinkImpl.FAILED_TITLE_MARKER` (`"[AI:failed]"`) followed by the base title. The reason goes only to the server log, because learners see the title.
+6. **New in 21.2.0:** When the quiz has questions but one requested part failed (`mcFailed` or `essayFailed`), the title gets `PARTIAL_MC_TITLE_MARKER` (`"[AI:partial:mc]"`) or `PARTIAL_ESSAY_TITLE_MARKER` (`"[AI:partial:essay]"`) before the title (OO-10071). The quiz editor shows `ai.generation.partial.mc.editor` or `ai.generation.partial.essay.editor`. The run view treats the quiz as a normal quiz and shows the title without the marker. The note disappears when the author removes the marker from the title.
+
+**New in 21.2.0:** `EssayGenerationQuizPartSinkImpl.getAiState(title)` returns `generating`, `failed`, `partial-mc`, `partial-essay` (constants `AI_STATE_*`) or an empty string. `stripAiMarker(title)` returns the title without its marker. `QuizEditorController` and `QuizRunController` use both methods.
 
 ### Polling UI in the editor (QuizEditorController)
 
@@ -1638,6 +1649,8 @@ When the author enables AI generation and submits the import form:
 - Up to `MAX_AI_GEN_POLL_ATTEMPTS` polls are attempted before the UI gives up.
 
 The same polling mechanism is present in `QuizRunController` for the run view.
+
+**Changed in 21.2.0:** When a poll finds that the generation is finished, `QuizEditorController` fires a `ChangePartEvent` with the fresh `QuizPart`, so the page editor and the inspector replace their placeholder copy. `QuizInspectorController` reloads the part from the database when it opens while the generating marker is present, and before each save. It saves only the edited field (title or description). Before, saving an old copy dropped the generated questions and the storage path (OO-10071).
 
 ### Essay items in the quiz add menu and pool import
 
@@ -1659,6 +1672,10 @@ When a learner submits an essay answer in a page run view:
 3. When the correction completes, `EssayAiCorrectionService.parseFeedback()` deserializes the result into a `FormativeFeedback` record.
 4. `AiEssayFeedbackViewFlattener.flatten()` transforms the `FormativeFeedback` into a Velocity-friendly `Map<String, Object>` (assessment label, confidence CSS class, key-point hits/misses, warnings) which is put into the Velocity context for the quiz run template.
 5. If the AI score meets `AI_CORRECTION_PASS_THRESHOLD_PERCENT` (50 %) and the feedback type is `FormativeFeedback.Type.OK`, the quiz outcome is marked as passed.
+6. **Changed in 21.2.0:** Every pass state is keyed by the quiz question id (`QuizQuestion.getId()`), the key of the AI correction. Before, a submitted essay got the entry `TRUE` under the identifier of the QTI item, and the AI score did not replace it (OO-9938).
+7. **New in 21.2.0:** When the summary is rebuilt after a reload, an AI-corrected essay counts with the score of its newest finished correction (`EssayAiCorrectionService.getLatestFeedback(...)`), as during the run. The external reference identifier of the item session holds the quiz question id.
+
+The plausibility check of the AI service caps the score of an answer without a key point hit at 49 %, below the pass threshold (see section 2.12 of the package documentation of `org.olat.core.commons.services.ai`).
 
 ### Consent before the AI correction (QuizRunController)
 **New in 21.1.0**
@@ -1683,8 +1700,9 @@ The preference itself and the user settings are documented in the package docume
 | Class | Package | Role |
 |-------|---------|------|
 | `MarkdownImportController` | `ceditor.ui` | Import dialog with AI generation toggle and count fields |
-| `EssayGenerationQuizPartSinkImpl` | `ceditor.manager` | Async callback: writes QTI + JSON, strips placeholder marker |
+| `EssayGenerationQuizPartSinkImpl` | `ceditor.manager` | Async callback: writes QTI + JSON, sets the title markers (generating, failed, **New in 21.2.0:** partial) |
 | `QuizEditorController` | `ceditor.ui` | Detects generating marker; polling UI in editor mode |
+| `QuizInspectorController` | `ceditor.ui` | **Changed in 21.2.0:** reloads the `QuizPart` before it saves |
 | `QuizRunController` | `ceditor.ui` | AI feedback polling at runtime; passes essay to `EssayAiCorrectionService`; **New in 21.1.0:** asks for AI consent |
 | `AiEssayFeedbackViewFlattener` | `ceditor.ui` | Transforms `FormativeFeedback` into a Velocity-ready map |
 | `NewQuestionItemCalloutController` | `ceditor.ui` | Question type selector (essay items gated by AI grading flag) |

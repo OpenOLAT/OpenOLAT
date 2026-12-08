@@ -532,7 +532,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 <tr>
 <td><code>MediaRelationsController</code></td>
-<td>Shares of the media.</td>
+<td>Shares of the media. <span class="version-badge changed">Changed in 21.2.0</span> the course selection for a share uses <code>RepositoryEntrySelectionController</code> in a <code>FooterModalController</code>, with the tab "My courses" (<code>my.courses</code>) and own empty states, instead of the author list (OO-7574).</td>
 </tr>
 <tr>
 <td><code>MediaLogController</code></td>
@@ -541,6 +541,10 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <tr>
 <td><code>MediaAdminController</code></td>
 <td>Admin form: taxonomies, share rights per role, forced license check. Registered in <code>modules/_spring/modulesContext.xml</code> under the navigation key <code>mediacenter</code>.</td>
+</tr>
+<tr>
+<td><code>MediaUIHelper</code></td>
+<td>Shared form parts of the content editor inspectors: layout, alert box and general style tabs. <span class="version-badge changed">Changed in 21.2.0</span> the colour choosers offer the colour set M (<code>ColorSet.M</code>) in a callout. See chapter 4 of the package documentation of <code>org.olat.modules.ceditor</code> (OO-9993).</td>
 </tr>
 </tbody>
 </table>
@@ -571,6 +575,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <h3 id="sharing">2.4 Sharing</h3>
 <p><code>MediaService.addRelation(media, editable, target)</code> shares a media with an identity, an organisation, a business group or a repository entry. <code>MediaModule</code> defines which roles may share with which target. <code>isMediaEditable(...)</code>, <code>isMediaShared(...)</code> and <code>isAdminOf(...)</code> answer the access questions.</p>
 <p><span class="version-badge changed" style="margin-left:0">Changed in 21.1.0</span> <code>MediaDetailsController</code> shows the delete link only when the person is the author of the media (OO-9774). The admin media center (<code>MediaCenterConfig.managementConfig()</code>) no longer offers the multi-select delete.</p>
+<p><span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> Where the multi-select delete is on (<code>MediaCenterConfig.withMultiSelectDelete()</code>, set by <code>valueOfMy()</code> and <code>valueOfChooser(...)</code>), the person can select only own media. <code>MediaDataModel.isSelectable(row)</code> is true only for a row with <code>MediaRow.isOwnMedia()</code>, that is the person is the author of the media. The table has no "select all" (OO-10128).</p>
 <h3 id="tags-and-taxonomy">2.5 Tags and Taxonomy</h3>
 <p><code>updateTags(identity, media, tags)</code> and <code>getTagInfos(...)</code> manage the tags. <code>updateTaxonomyLevels(media, levels)</code> and <code>getTaxonomyLevels(media)</code> manage the taxonomy levels. <code>MediaModule.getTaxonomyRefs()</code> returns the taxonomies of the media center. Without an own setting it falls back to the taxonomies of the repository module.</p>
 <hr />

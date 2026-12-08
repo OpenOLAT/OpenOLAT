@@ -506,6 +506,11 @@ dashboard.addWidget("myStats", null, statsCtrl, BentoBoxSize.box_2_2);</code></p
   extend <code>TableWidgetController</code>. This abstract base class provides a standard
   layout and already implements <code>DashboardWidget</code>.
 </p>
+<p>
+  <span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> <code>createIndicators(...)</code> is now <code>createTopArea(...)</code>. <code>createShowAll(...)</code> is now
+  <code>createFooterButtons(...)</code> and returns a list of component names, so a widget can have several footer
+  buttons (OO-9950, OO-10052).
+</p>
 
 <pre><code>public class CourseWidgetController extends TableWidgetController {
 
@@ -536,7 +541,7 @@ dashboard.addWidget("myStats", null, statsCtrl, BentoBoxSize.box_2_2);</code></p
     }
 
     @Override
-    protected List<String> createFooterButtons(FormLayoutContainer widgetCont) {
+    protected List&lt;String&gt; createFooterButtons(FormLayoutContainer widgetCont) {
         FormLink showAll = DashboardUIFactory.createShowAllLink(widgetCont);
         return List.of(showAll.getName());
     }
@@ -554,18 +559,29 @@ dashboard.addWidget("myStats", null, statsCtrl, BentoBoxSize.box_2_2);</code></p
 
 <h3 id="tablewidgetcontroller-features">TableWidgetController features</h3>
 <ul>
-  <li>Standard layout with title, indicators, table, empty state, and "Show all" footer</li>
-  <li>Optional <code>createHeaderTools()</code>: a component in the header between the title and the settings button (e.g. the week navigation of the event widget)</li>
+  <li>Standard layout with title, top area, table, empty state, and footer (<span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> footer text and footer buttons)</li>
+  <li><span class="version-badge" style="margin-left:0">New in 21.2.0</span> Optional <code>createHeaderTools()</code>: a component in the header between the title and the settings button (e.g. the week navigation of the event widget)</li>
   <li>Built-in per-widget preferences (key figures, visible columns, row count) via <code>TableWidgetConfigProvider</code>.
     The settings button is only visible when <code>getConfigProvider()</code> returns a provider with a non-empty ID.
     The preferences are stored in <code>GuiPreferences</code> under <code>TableWidgetController.class</code> and the provider ID.</li>
   <li><span class="version-badge changed">Changed in 21.1.0</span> The settings button is marked as a dialog opener with <code>Link.setAriaDialogOpener()</code>
     (<code>role="button"</code>, <code>aria-haspopup="dialog"</code>, <code>aria-expanded</code>). The settings callout receives the <code>FormLink</code>
     itself, so <code>CloseableCalloutWindowController</code> updates <code>aria-expanded</code> on open and close (OO-9727).</li>
+  <li><span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> The settings button has the CSS class <code>o_button_ghost</code> (OO-9955).</li>
+  <li><span class="version-badge" style="margin-left:0">New in 21.2.0</span> <code>setFooterText(numShown, numTotal, figureLabel)</code> writes the footer text <code>table.widget.footer</code>
+    ("{0} of {1} – {2}") before the footer buttons. The text shows also for 0 items. Without a figure label
+    the footer has no text. <code>setFooterText(String)</code> sets any text, <code>null</code> removes it (OO-9955).</li>
+  <li><span class="version-badge" style="margin-left:0">New in 21.2.0</span> <code>setEmptyState(tableEl, iconCss, objects, figureKey)</code> sets the empty state of the table:
+    message <code>table.widget.empty.message</code>, hint <code>table.widget.empty.hint</code>, variant <code>EmptyStateVariant.auto</code>
+    (OO-9955, OO-10068).</li>
+  <li><span class="version-badge" style="margin-left:0">New in 21.2.0</span> <code>getFigureLabel(figureKey)</code> returns the label of a key figure from the config provider.
+    <code>getFigureCards(keyToCard, prefs)</code> returns the cards of the main figure and of the focus figures, the main
+    figure first. The widgets render the cards with <code>FigureCardsFactory</code> (<code>org.olat.core.gui.components.figurecards</code>).</li>
   <li><code>wrapCellLink(renderer)</code> helper to make entire table rows clickable</li>
   <li><code>MaxHeightScrollableDelegate</code> for scrollable table with max height. <code>widget_table.html</code> starts the
     overflow indicator (<code>o_initScrollableVerticalOverflowIndicator</code>) in a <code>requestAnimationFrame</code> callback,
-    so the calculation runs after the widget is visible.</li>
+    so the calculation runs after the widget is visible. <span class="version-badge changed">Changed in 21.2.0</span> with the classic renderer the
+    delegate sets only <code>o_dashboard_table_max_height o_scrollable_vertical</code> (OO-9955).</li>
 </ul>
 
 <!-- ================================================================ -->
@@ -816,6 +832,8 @@ dashboard.addWidget("myStats", null, statsCtrl, BentoBoxSize.box_2_2);</code></p
   <tr><td><code>show.all</code></td><td>"Show all" link from <code>DashboardUIFactory.createShowAllLink()</code></td></tr>
   <tr><td><code>settings</code>, <code>settings.change</code></td><td>Title of the table widget settings callout and of its button</td></tr>
   <tr><td><code>settings.header</code>, <code>settings.figures</code>, <code>settings.main.figure</code>, <code>settings.table</code>, <code>settings.num.rows</code></td><td>Labels in <code>TableWidgetPreferenceController</code></td></tr>
+  <tr><td><code>table.widget.footer</code></td><td><span class="version-badge" style="margin-left:0">New in 21.2.0</span> Footer text of a table widget ({0} = shown rows, {1} = total, {2} = figure label)</td></tr>
+  <tr><td><code>table.widget.empty.message</code>, <code>table.widget.empty.hint</code></td><td><span class="version-badge" style="margin-left:0">New in 21.2.0</span> Empty state of a table widget ({0} = objects, {1} = figure label)</td></tr>
   <tr><td><code>dashboard.system.default.save</code></td><td>"Save as system default" admin action</td></tr>
   <tr><td><code>dashboard.system.default.reset</code></td><td>"Reset system default" admin action</td></tr>
   <tr><td><code>dashboard.system.default.saved</code></td><td>Info message after saving system default</td></tr>

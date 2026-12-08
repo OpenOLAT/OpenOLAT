@@ -53,6 +53,7 @@ o_ce_page (PageImpl) ──1:1──> o_ce_page_body (PageBodyImpl) ──1:N or
 - `ContentEditorXStream.toXml(obj)` / `ContentEditorXStream.fromXml(xml, Class)`
 - Dual storage: `content` column for HTML/data, `layoutOptions` for XStream XML settings
 - All settings registered with explicit type permissions in ContentEditorXStream
+- **Changed in 21.2.0** (OO-9993): colours `AlertBoxSettings.color`, `GeneralStyleSettings.backgroundColor`, `TableSettings.tableStyle` come from `ColorSet.M`. Chooser preselects `ColorService.getNearestKey(...)` (alert box default `NEUTRAL_COLOR_KEY` gray), stores only when the author picks (`ColorUIFactory.getValueToSave`). Render via `ColorService.toStoredValueCssClass(value, prefix)`: set key → `o_swatch_<key>`, old key → alias (`o_alert_box_color_*`, `o_color_*`), invalid → no colour. Table style `ColorUIFactory.toTableCssClass(key)` = `b_<key>`, gray = `b_gray_hue`; other valid old style kept as extra option.
 
 ## Programmatic Element Creation
 
@@ -123,11 +124,13 @@ block_1col(1), block_2cols(2), block_3cols(3), block_4cols(4,deprecated), block_
 - Essay items in the quiz (pool import filter in `QuizEditorController`, and the AI correction) require `AiEssayGradingService.isEnabled()`.
 - Saving an AI-generated question in `EditQuestionController` writes `supervisedBy` into `ai-source.json` and clears `unsupervisedGenerated`.
 - Runtime correction: `QuizRunController` → `EssayAiCorrectionService.submit()` (row `o_ai_essay_correction`, `EssayAiCorrectionTask` on `Queue.aiInteractive`) → poll `getStatus()` every 2000 ms, max polls from `AiModule.getEssayGradingTimeoutSeconds()` → `parseFeedback()` → `FormativeFeedback`. Errors: `ai.essay.correction.timeout`, `ai.essay.correction.overloaded`, `ai.essay.feedback.error.ratelimit`.
+- **Changed in 21.2.0** (OO-9938): pass state keyed by quiz question id (`QuizQuestion.getId()`), not the QTI item identifier; after a reload an AI-corrected essay counts with `EssayAiCorrectionService.getLatestFeedback(itemSessionKey, identity)` (score >= 50 % = passed). AI grading caps a no-key-point-hit answer at 49 %.
+- **New in 21.2.0** (OO-10071): title markers `[AI:generating]`, `[AI:failed]` (+ base title, never the reason), `[AI:partial:mc]`, `[AI:partial:essay]`; `EssayGenerationQuizPartSinkImpl.getAiState(title)` / `stripAiMarker(title)`. Partial = quiz has questions, one requested part failed; editor note `ai.generation.partial.*.editor`, run view shows a normal quiz. Finished poll → `QuizEditorController` fires `ChangePartEvent`; `QuizInspectorController` reloads the `QuizPart` before every save and saves only the edited field.
 - **New in 21.1.0:** consent (OO-9784). At quiz start `doAskAiCorrectionConsent(...)` opens `AiCorrectionConsentController` (Allow once / Always allow / Not now) when EssayGrading is available, the person has no stored choice and an essay has `ai-grading.json`. "Always allow" stores `AiUserPreference.ON`. Decision kept in `aiCorrectionAllowedForRun` for this run only, fails closed (dialog open, `SyntheticUserRequest`). Without a run decision `AiUserPreferenceService.isActive(...)` decides. `EssayAiCorrectionService.submit()` returns null for an opted-out person.
 
 ### ContentEditorModule (olat.properties)
 
-`ceditor.image.styles`, `ceditor.image.title.styles` (style lists; the table styles are the colours of `ColorSet.M`, `b_{key}`), `ceditor.import.limit.md` (51200 KB), `ceditor.import.limit.docx` (204800 KB).
+`ceditor.image.styles`, `ceditor.image.title.styles` (style lists; the table styles are the colours of `ColorSet.M`, `b_{key}`), `ceditor.import.limit.md` (51200 KB), `ceditor.import.limit.docx` (204800 KB). **Changed in 21.2.0:** `ceditor.table.styles` and `getTableStyles()` / `getTableStyleList()` removed (OO-9993).
 
 ## Key File Paths
 

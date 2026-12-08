@@ -142,7 +142,7 @@
 </section>
 
 <!-- ==================== WIDGETS ==================== -->
-<section class="cl-section">
+<section class="cl-section" id="dashboard-widgets">
   <h2>Dashboard Widgets</h2>
 
   <div class="cl-component">
@@ -382,6 +382,72 @@
     &lt;div class="o_widget_additional"&gt;
       &lt;a href="#" class="btn btn-default btn-sm"&gt;Show all&lt;/a&gt;
     &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="cl-component">
+    <div class="cl-component-header">
+      <h3>Dashboard Table Widget <span class="version-badge changed">Changed in 21.2.0</span></h3>
+      <p>The table widget of the dashboards (<code>TableWidgetController</code>, template <code>widget_table.html</code>, OO-10052). The header has the title, optional header tools (<code>createHeaderTools()</code>) and the settings button. An optional top area holds key figures (<code>createTopArea()</code>). The footer has a text on the left (<code>setFooterText(numShown, numTotal, figureLabel)</code>: "{shown} of {total} – {key figure}") and one or more buttons on the right (<code>createFooterButtons()</code> returns a list of component names); the footer wraps (flex, gap 10px) and is not rendered without a text or a visible button. Without rows the widget shows an empty state of the variant <code>auto</code> (<code>setEmptyState()</code>). GUI demo: <strong>Dashboard widgets &gt; Tables</strong>.</p>
+      <div class="cl-classes">
+        <code>o_dashboard_widget</code> <code>o_dashboard_table_widget</code> <code>o_dashboard_widget_header_content</code> <code>o_dashboard_widget_title</code>
+        <code>o_dashboard_widget_indicators</code> <code>o_dashboard_widget_table</code> <code>o_dashboard_widget_empty</code> <code>o_dashboard_widget_space</code>
+        <code>o_dashboard_widget_footer</code> <code>o_dashboard_widget_footer_text</code> <code>o_dashboard_widget_footer_buttons</code>
+      </div>
+    </div>
+    <div class="cl-component-body">
+      <div class="o_component_example">
+        <div class="cl-example">
+<div class="o_dashboard_widget o_dashboard_table_widget o_bento_content" style="max-width:520px;">
+  <div class="o_dashboard_widget_header">
+    <div class="o_dashboard_widget_header_content o_flex_first_grow_base">
+      <div class="o_dashboard_widget_title"><h3>Courses</h3></div>
+      <a href="#" class="btn btn-default btn-sm o_button_ghost" role="button" title="Settings" onclick="return false"><i class="o_icon o_icon_customize" aria-hidden="true"></i><span class="sr-only">Settings</span></a>
+    </div>
+  </div>
+  <div class="o_dashboard_widget_table">
+    <div class="o_table_wrapper o_table_flexi">
+      <table class="table table-condensed table-hover">
+        <thead><tr><th>Title</th><th>Start</th></tr></thead>
+        <tbody>
+          <tr><td><a href="#" onclick="return false">Introduction to astronomy</a></td><td>01.09.2026</td></tr>
+          <tr><td><a href="#" onclick="return false">Data protection basics</a></td><td>15.09.2026</td></tr>
+          <tr><td><a href="#" onclick="return false">Project management</a></td><td>01.10.2026</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="o_dashboard_widget_space"></div>
+  <div class="o_dashboard_widget_footer">
+    <div class="o_dashboard_widget_footer_text">3 of 12 – Upcoming</div>
+    <div class="o_dashboard_widget_footer_buttons">
+      <a href="#" class="btn btn-default" role="button" onclick="return false"><span>Second button</span></a>
+      <a href="#" class="btn btn-primary" role="button" onclick="return false"><span>Show all</span></a>
+    </div>
+  </div>
+</div>
+        </div>
+      </div>
+      <div class="cl-code">
+        <span class="cl-code-toggle">Show Code</span>
+        <pre>&lt;div class="o_dashboard_widget o_dashboard_table_widget o_bento_content"&gt;
+  &lt;div class="o_dashboard_widget_header"&gt;
+    &lt;div class="o_dashboard_widget_header_content o_flex_first_grow_base"&gt;
+      &lt;div class="o_dashboard_widget_title"&gt;&lt;h3&gt;Courses&lt;/h3&gt;&lt;/div&gt;
+      &lt;!-- header tools (createHeaderTools), settings button "prefs" (o_button_ghost, o_icon_customize) --&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="o_dashboard_widget_indicators"&gt;...key figures (createTopArea)...&lt;/div&gt;   &lt;!-- optional --&gt;
+  &lt;div class="o_dashboard_widget_table"&gt;...FlexiTable...&lt;/div&gt;
+  &lt;script&gt;requestAnimationFrame(() =&gt; { o_initScrollableVerticalOverflowIndicator('o_c{tableId}'); });&lt;/script&gt;
+  &lt;!-- no rows: &lt;div class="o_dashboard_widget_empty"&gt;...empty state, variant auto...&lt;/div&gt; --&gt;
+  &lt;div class="o_dashboard_widget_space"&gt;&lt;/div&gt;
+  &lt;div class="o_dashboard_widget_footer"&gt;                 &lt;!-- only with a text or a visible button --&gt;
+    &lt;div class="o_dashboard_widget_footer_text"&gt;3 of 12 – Upcoming&lt;/div&gt;
+    &lt;div class="o_dashboard_widget_footer_buttons"&gt;...buttons (createFooterButtons)...&lt;/div&gt;
   &lt;/div&gt;
 &lt;/div&gt;</pre>
       </div>

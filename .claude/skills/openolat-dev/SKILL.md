@@ -8,11 +8,11 @@ allowed-tools: Read, Grep, Glob, Bash(mvn *)
 
 You are an expert OpenOlat developer. Use the architecture knowledge below and the reference files to help developers write correct, idiomatic OpenOlat code.
 
-For compressed architecture knowledge (condensed, covers 21.1.0, same version markers), read `.claude/openolat-architecture-knowledge.md`
+For compressed architecture knowledge (condensed, covers 21.2.0, same version markers), read `.claude/openolat-architecture-knowledge.md`
 
-For detailed architecture documentation, read: `doc/openolat-architecture.md` (covers release 21.1.0; section numbers below refer to it). Package-level details: `package.md` next to the code, e.g. `src/main/java/org/olat/core/commons/services/ai/package.md`.
+For detailed architecture documentation, read: `doc/openolat-architecture.md` (covers release 21.2.0; section numbers below refer to it). Package-level details: `package.md` next to the code, e.g. `src/main/java/org/olat/core/commons/services/ai/package.md`.
 
-Version markers in this skill: `**New in 21.1.0:**` marks a pattern that exists only on the 21.1 code line (master), not on the 21.0 branch.
+Version markers in this skill: `**New in 21.2.0:**` marks a pattern that exists only on the 21.2 code line (master), not on the 21.1 branch. `**New in 21.1.0:**` marks a pattern of the 21.1 code line that the 21.0 branch does not have.
 
 
 ## Project Basics
@@ -43,6 +43,9 @@ HTTP Request → Servlet → Dispatcher → Window (synchronized)
 → RENDER PHASE (no more business logic, no DB by convention)
 → Dirty components rendered → JSON/HTML response
 ```
+
+- A dispatcher that serves crawlers or machines (robots, sitemap, LTI, metrics) returns `false` from `isSessionRequired(HttpServletRequest)` and never calls `request.getSession()` (section 3).
+- **New in 21.2.0:** `/mcp` (MCP server, `McpAuthFilter`) and `/ws/notifications` (WebSocket push, `websocket.enabled`) are further entry points (section 3, 11, 37).
 
 ## Controller Patterns
 
@@ -243,6 +246,13 @@ public class ZoomProfilesTableModel extends DefaultFlexiTableDataModel<ZoomProfi
 - **New in 21.1.0:** `formItem.setLabelIconCss("o_icon o_icon_locked")` shows an icon next to the label (visual cue only).
 - `addRelativeDateElement(name, label, layout, wControl, relativeDateContext)`, `addObjectSelectionElement(...)` with an `ObjectSelectionSource` (`IdentitySelectionSource` for users), `addTwoColumnsFormLayout(...)`.
 - **New in 21.1.0:** Components `FactSheet` (`FactSheetFactory`), `Sections` (`SectionsFactory`), `ComponentList`; `$r.sectionHeader(...)` in templates (section 5, 7).
+- `uifactory.addTagSelection(...)` for tags (`TextBoxListElement` is removed). `uifactory.addUrlElement(name, label, url, layout)` for a read-only URL with copy button and optional QR code.
+- **New in 21.2.0:** Progress: `uifactory.addProgressBar(name, label, layout)` in forms, `ProgressBarFactory.createProgressBar(name, vc, locale)` outside forms, `ProgressBarCellRenderer` in tables. `MemoryElement` and `ProgressRadialCellRenderer` are removed (OO-10053, section 8, 9).
+- **New in 21.2.0:** Rows of the same fields with add, duplicate and remove: `new RepeatableFieldGroupController(ureq, wControl, mainForm, getTranslator(), objectName, addText, delegate)`; the parent implements `RepeatableFieldGroupDelegate` (OO-9889). Do not build such rows by hand.
+- **New in 21.2.0:** Start page with link groups: `OverviewNavigationFactory.createOverviewNavigation(name, guiPrefsKey, ureq, vc)` with `createGroup()`, `createItem()` (OO-10039). Key figures: `FigureCardsFactory` (OO-9955).
+- **New in 21.2.0:** `$r.sectionHeader($id, $title, 3, true, true)` sets the heading level 2 to 6 for the outline (OO-10143). Pick the level from the page structure; the look stays the same.
+- **New in 21.2.0:** Colour choosers use the sets of `ColorService` (`ColorSet.M`); `color.list` is removed. Store the bare key of the set (for example `blue`), not a CSS class (OO-9993, `doc/openolat-frontend.md` "Colour Palette for User Colour Choosers").
+- **New in 21.2.0:** A table that persists preferences also stores the shown filter buttons by position. Change the preference ID (`my-table-v2`) when you reorder or remove filters (OO-10083).
 
 ## Database Access
 
@@ -285,12 +295,15 @@ public class MyManagerImpl implements MyManager {
 MyManager mgr = CoreSpringFactory.getImpl(MyManager.class);
 ```
 
+- **New in 21.2.0:** `getImpl(Class)` needs exactly one bean of the type. Name the bean after the interface (`MyManager` → `myManager`): the lookup tries this name first and does not create other candidate beans (OO-10099, section 19).
+- **New in 21.2.0:** Quartz jobs get `@Autowired` fields (`SpringBeanJobFactory`). Use them in new jobs instead of `CoreSpringFactory.getImpl()` (section 21).
+
 - Config defaults: `src/main/resources/serviceconfig/olat.properties`
 - Local overrides: `olat.local.properties`
 - Module pattern: extend `AbstractSpringModule` for feature toggles (section 20): read values in `init()` (persisted value first, `@Value` default second), re-read in `initFromChangedProperties()`, write with `setStringProperty(key, value, true)`. Values live in `{userdata}/system/configuration/{FQCN}.properties` (not `o_property`); a `PersistedPropertiesChangedEvent` reloads them on all nodes. Secrets: `setSecretStringProperty()`.
 - Cluster-singleton Quartz job: trigger references `myJob.${cluster.singleton.services}`, beans `myJob.enabled` (job class) and `myJob.disabled` (`DummyJob`) (section 21)
 - Async work: a `TaskRunnable`/`LongRunnable` on `TaskExecutorManager`, select the pool with `TaskRunnable.Queue` (`standard`, `sequential`, `lowPriority`, `external`, `aiInteractive`, `aiBatch`)
-- Work that must survive a restart: implement `LongRunnable` (section 22). Keep only keys and simple values (XStream-serialized into `o_ex_task`), look up services with `CoreSpringFactory.getImpl()` in `run()`, make `run()` safe to run twice, return `isDelayed() == false` to start at once. Submit with `taskExecutorManager.execute(task, identity, resource, resSubPath, null)`.
+- Work that must survive a restart: implement `LongRunnable` (section 22). Keep only keys and simple values (XStream-serialized into `o_ex_task`), look up services with `CoreSpringFactory.getImpl()` in `run()`, make `run()` safe to run twice, return `isDelayed() == false` to start at once. Submit with `taskExecutorManager.execute(task, identity, resource, resSubPath, null)`. A change of the class fields can make waiting tasks unreadable: keep the fields compatible, or mark the old tasks as failed in an upgrade (pattern `OLATUpgrade_21_2_0` "REPORT TASKS FAILED").
 - Cluster (section 28): caches, counters and pools are per node; EventBus events go through JMS to every node (asynchronous, `Serializable`, small). Cross-node exclusivity: `Locker` (`oc_lock`) for user locks, `Syncer.doInSync()` (`o_plock` row lock) for short critical sections, `${cluster.singleton.services}` for single-node jobs.
 - Caches: `coordinatorManager.getCoordinator().getCacher().getCache("MyService", "things")` → cache `MyService-things`; declare size/expiry in `infinispan-config.xml` (default 10,000 entries, 15 min idle). `put(key, value, lifespan, maxIdle)` replaced `put(key, value, expiration)`.
 
@@ -397,7 +410,9 @@ public class ExampleController extends BasicController {
 
 ## HTTP Client Service
 
-All outbound HTTP requests **must** use `HttpClientService` (`org.olat.core.util.httpclient.HttpClientService`). Never use `java.net.http.HttpClient`, other HTTP client libraries, or instantiate Apache `HttpClient` directly. The service provides centralized proxy configuration, standardized timeouts, SSRF protection, and frees the DB connection before outbound calls.
+All outbound HTTP requests **must** use `HttpClientService` (`org.olat.core.util.httpclient.HttpClientService`). Never use `java.net.http.HttpClient`, other HTTP client libraries, or instantiate Apache `HttpClient` directly.
+
+**New in 21.2.0:** The service returns Apache HttpClient 5 (`org.apache.hc.client5.http.impl.classic.CloseableHttpClient`, OO-9341). HttpClient 4 is removed. Read the status with `response.getCode()`. Timeouts and the SSRF DNS filter are in the connection manager of each builder. The service provides centralized proxy configuration, standardized timeouts, SSRF protection, and frees the DB connection before outbound calls.
 
 **New in 21.1.0:** Every factory method takes a `ProtectionProfile` (OO-9310):
 - `ProtectionProfile.USER_PROVIDED` for any URL a user entered (feeds, calendars, external pages, images, LTI, video). Private, loopback and link-local addresses are blocked (`FilteredHostException`), except the allow lists `http.ssrf.allowed.addresses` / `.hosts`.
@@ -412,12 +427,19 @@ private HttpClientService httpClientService;
 // In controllers
 HttpClientService httpClientService = CoreSpringFactory.getImpl(HttpClientService.class);
 
-// Simple request
+// Simple request: the response handler reads the body, the client releases the connection
 try (CloseableHttpClient httpClient = httpClientService.createHttpClient(ProtectionProfile.CONFIGURED)) {
     HttpGet request = new HttpGet("https://api.example.com/data");
-    try (CloseableHttpResponse response = httpClient.execute(request)) {
-        // handle response
-    }
+    String body = httpClient.execute(request, response ->
+            response.getCode() == 200 ? EntityUtils.toString(response.getEntity()) : null);
+}
+
+// User URL, stream not read to the end: close() cancels instead of draining an endless body
+HttpGet get = new HttpGet(url);
+try (CloseableHttpClient httpClient = httpClientService.createHttpClient(ProtectionProfile.USER_PROVIDED);
+        ClassicHttpResponse response = httpClient.executeOpen(null, get, null);
+        InputStream in = CancellingInputStream.content(response, get)) {
+    // read up to a size limit
 }
 
 // Thread-safe pooled client for concurrent use
@@ -482,6 +504,10 @@ calloutCtrl = new CloseableCalloutWindowController(ureq, getWindowControl(),
 - **Metrics (New in 21.2.0):** a feature adds a `MeterBinder` bean in its `manager` package; database counts and remote calls extend `AbstractCachedMetrics` with an own group. Names `openolat_*`, label values only from the code. See `org/olat/core/commons/services/metrics/package.md`
 - **Configuration report (New in 21.2.0):** `@ConfigExport` on a `@Value` module field exports it to `/metrics/config`; name secret keys so that `SecretPropertyKeys.isSecret()` recognises them
 - **Toolbar actions:** `toolbarPanel.addTool(link)` for create/export/import buttons
+- **Immediate push (New in 21.2.0):** after an EventBus event of another session changed the UI, mark the components dirty and call `getWindow().getWindowBackOffice().requestImmediateRender()`. With `websocket.enabled` the browser fetches the change at once; else the next poll does. Do not add own refresh timers; check `isWebSocketConnected()` if a timer exists (section 11 "WebSocket Push").
+- **Select learning resources (New in 21.2.0):** `RepositoryEntrySelectionController` in a `FooterModalController` (`getBodyComponent()`, `getFooterComponent()`), listen for `ReferencableEntriesSearchController.EVENT_REPOSITORY_ENTRY_SELECTED` (OO-7574, reference `DocumentConfigController`, section 37)
+- **MCP tools (New in 21.2.0):** a tool is a Spring bean implementing `McpToolProvider` in `<module>.mcp`. Call the same service methods as the UI, check every object with the security callback of the module, validate values as the form does (`McpToolSupport`), same exception for unknown and forbidden keys. See `src/main/java/org/olat/mcp/package.md`
+- **AI on user text (Changed in 21.2.0):** user text in a grading prompt goes through `AiContentHardener` and the pre-filters of `EssayFormativeFeedbackService` (`InjectionPreFilter`), inside a random boundary per call; check the result with `GradingPlausibilityCheck` (OO-9938, section 31)
 - **Security callbacks:** Pass permission objects to controllers, don't check roles inline
 
 ## Writing Upgrades (`org.olat.upgrade`)
@@ -489,8 +515,8 @@ calloutCtrl = new CloseableCalloutWindowController(ureq, getWindowControl(),
 For data migrations between versions, create an upgrade class:
 
 ```java
-public class OLATUpgrade_21_2_0 extends OLATUpgrade {
-    private static final String VERSION = "OLAT_21.2.0";
+public class OLATUpgrade_21_3_0 extends OLATUpgrade {
+    private static final String VERSION = "OLAT_21.3.0";
     private static final String MIGRATE_DATA = "MIGRATE DATA";
 
     @Autowired
@@ -528,7 +554,7 @@ public class OLATUpgrade_21_2_0 extends OLATUpgrade {
 }
 ```
 
-Register in `org/olat/upgrade/_spring/upgradeContext.xml` (append to the list). For SQL schema changes, add the ALTER statements to `src/main/resources/database/postgresql/` and `.../oracle/` (e.g. `alter_21_0_x_to_21_1_0.sql`) and register a `DatabaseUpgrade` bean in `databaseUpgradeContext.xml`. New entities go into `persistence.xml`.
+Register in `org/olat/upgrade/_spring/upgradeContext.xml` (append to the list). For SQL schema changes, add the ALTER statements to `src/main/resources/database/postgresql/` and `.../oracle/` (e.g. `alter_21_1_x_to_21_2_0.sql`) and register a `DatabaseUpgrade` bean in `databaseUpgradeContext.xml`. New entities go into `persistence.xml`.
 
 A new secure default that would change the behaviour of existing instances: enable it for new installs, and switch it off in the upgrade unless it is set explicitly (pattern: `OLATUpgrade_21_1_0.disableSSRFOnExistingInstances`).
 
@@ -539,6 +565,8 @@ A new secure default that would change the behaviour of existing instances: enab
 - Resource class in the `restapi/` sub-package with `@Component` + `@Path` + `@Tag`; list the package in `org/olat/restapi/_spring/restApiContext.xml`. Check `getRoles(httpRequest)` first (section 37 "REST API Conventions").
 - **New in 21.1.0:** Audit log and rate limiting are automatic (`RestApiLoginFilter`, `ApiAuditResponseFilter`, table `o_api_audit_log`, logger `org.olat.restapi.access`). Resource code needs nothing. Secret JSON keys (`password`, `token`, `secret`, ...) are masked; do not invent new secret field names without adding them to `ApiAuditMasking`.
 - **New in 21.1.0:** Clients must handle `429` with `Retry-After`. For your own throttling reuse `RequestRateLimiter` (`acquire()`/`release()` in `finally`, `check()` per 60 s window).
+- Check the doer's role in the organisation that the change affects: `roles.hasRole(organisation, OrganisationRoles.usermanager)`, not `isUserManager()` over all organisations (OO-10138).
+- **New in 21.2.0:** The MCP server (`/mcp`) uses the same audit log (channel `mcp`) and `RequestRateLimiter`. Settings per channel: `ApiAuditChannelSettings`.
 
 ## Testing
 
@@ -552,3 +580,5 @@ A new secure default that would change the behaviour of existing instances: enab
 - Test CSS selectors: prefixed with `o_sel_` for automation
 - Test helper: `JunitTestHelper` for creating users, courses, fixtures
 - Selenium helper: `OOGraphene` for wait helpers (`waitBusy()`, `waitElement()`)
+- **New in 21.2.0:** REST tests use `RestConnection` on `java.net.http` (`createGet()`/`createPut()`/`createPost()` return an `HttpRequest`) and `ConnectionUtilities` to read the response. This is test code only; product code uses `HttpClientService`.
+- **New in 21.2.0:** Unit tests run on PostgreSQL (default) or Oracle; MySQL is removed (OO-10013). Selenium runs on Tomcat 11.0.

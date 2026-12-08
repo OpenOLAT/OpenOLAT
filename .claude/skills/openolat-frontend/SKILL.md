@@ -14,11 +14,11 @@ For detailed frontend documentation, read: `doc/openolat-frontend.md`
 
 For visual documentation with SVG diagrams, open: `doc/openolat-frontend.html`
 
-For live rendered component examples with theme switching, open: `doc/component-library/index.html` (pages: buttons, forms, tables, navigation, feedback, layout, data display, AI UI, room management; all examples use real markup read from the renderers or the localhost DOM)
+For live rendered component examples with theme switching, open: `doc/component-library/index.html` (pages: buttons, forms, tables, navigation, feedback, layout, data display, AI UI, room management, colours; all examples use real markup read from the renderers or the localhost DOM)
 
 `doc/openolat-frontend.md` and `doc/openolat-frontend.html` have the same 37 chapters and numbering. Chapter 35 is the info page pattern, chapter 36 the accessibility chapter.
 
-State of this skill: release 21.1.0 (2026-09-25). `**New in 21.1.0:**` marks changes of 21.1.0. For new components check the GUI demo site (navbar More > gui_demo, needs `guidemo.enabled=true`) and read the rendered DOM there.
+State of this skill: release 21.2.0 (2026-12-08). `**New in 21.2.0:**` marks changes of 21.2.0; the 21.1.0 markers stay. Changes that shipped in a 21.1.x update have no marker. For new components check the GUI demo site (navbar More > gui_demo, needs `guidemo.enabled=true`) and read the rendered DOM there.
 
 ## Technology Stack
 
@@ -171,11 +171,17 @@ Filter buttons: active state `o_filter_active` goes on the `<a>`, NOT the `<li>`
 
 **Tabs:** `.o_tabbed_pane > ul.nav.nav-tabs + .o_tabbed_pane_content`
 
-**Form Elements:** All wrapped in `.form-group` with Bootstrap `.form-control` inputs. Radio cards use `.o_radio_cards`. Toggles are `button.o_button_toggle[role=switch]` (`o_toggle_on`). Form errors: `<div class="o_error">` (block div, NOT span) below the input within `.form-group`. Object selection: `button.o_expand_button.o_selection_display[aria-haspopup=dialog]`, disabled = `disabled o_disabled`.
+**Form Elements:** All wrapped in `.form-group` with Bootstrap `.form-control` inputs. Radio cards use `.o_radio_cards`. Toggles are `button.o_button_toggle[role=switch]` (`o_toggle_on`). Form errors: `<div class="o_error">` (block div, NOT span) below the input within `.form-group`; **New in 21.2.0:** a text field with an error has `aria-invalid="true"` (only `TextElementRenderer`). Object selection: `button.o_expand_button.o_selection_display[aria-haspopup=dialog]`, disabled = `disabled o_disabled`.
 
 **New in 21.1.0, form section:** `FormSection` → `fieldset.o_form_section` with `div.o_section_sub_title` (level SUB_TITLE) or `legend > h4.o_section_title`; collapsible adds `.o_section_toggle[role=button][aria-expanded]` + `.o_section_content.collapse`. Blueprint for settings pages: GUI demo "Example settings". See `doc/openolat-frontend.md` 13.1.
 
 **New in 21.1.0, search:** `SearchElement` → `div.o_search.o_search_{default|large|typeahead}[role=search]` with `input.o_search_input[role=searchbox]`, `a.o_search_reset`, `a.o_search_button`. Used in tables (`.o_table_search`), navbar (`#o_navbar_search`), overviews and selections. See 13.2.
+
+**New in 21.2.0, repeatable field group:** `RepeatableFieldGroupController` + `RepeatableFieldGroupDelegate` → `div.o_rfg > .o_rfg_list > .o_rfg_head[aria-hidden] + .o_rfg_row[role=group][aria-labelledby] (.o_rfg_title, .o_rfg_fields > .o_rfg_cell.o_rfg_col_{xs|s|m|l|content|full}, .o_rfg_actions)` + `.o_rfg_add`; `o_initRepeatableFieldGroup()` picks `o_rfg_line o_rfg_line_text` → `o_rfg_line` → `o_rfg_line o_rfg_line_actions` → stacked. Titles visible from 6 rows (`o_rfg_numbered`). Use it for lists of rows with the same fields (dates of a topic). See 13.3.
+
+**URL field (21.1.x):** `UrlComponent` / `uifactory.addUrlElement()` → `div.o_url_component > .input-group > input.o_url_input[readonly] + button.o_url_copy + button.o_url_qr[aria-expanded]`, panel `.o_url_qr_panel[hidden]`; use it for every copyable link instead of a custom template. See 13.4.
+
+**New in 21.2.0, slider and time:** slider handle `span.ui-slider-handle[role=slider]` with `aria-valuemin/max/now/text` (`SliderElement.setValueTexts()`); the time fields of a date field are a `div[role=group]` with hour and minute `aria-label`s.
 
 **New in 21.1.0, label icon:** `FormItem.setLabelIconCss(css)` → icon before the label text (`aria-hidden`), e.g. `o_icon_locked` for read-only fields.
 
@@ -186,6 +192,18 @@ Filter buttons: active state `o_filter_active` goes on the `<a>`, NOT the `<li>`
 **New in 21.1.0, fact sheet:** `.o_fact_sheet > h3.o_fact_sheet_title + .o_facts > .o_fact > .o_fact_icon + .o_fact_body (.o_fact_label, .o_fact_value, .o_fact_sub_value)`; grid columns min 320px; variables `$o-fact-*`. `ComponentList` → `.o_component_list`. `Sections` → `.o_sections > .o_section` (collapsible, same header as FormSection). See 24.3 and 24.4.
 
 **New in 21.1.0, tables:** `TranslateCellRenderer` → `o_icon_language` link before the term.
+
+**New in 21.2.0, sortable header:** `FlexiTableClassicRenderer` renders `th[aria-sort] > button.o_orderby` (no button look) with `o_icon_sort_order_asc|desc` and `aria-label="{header}, Ascending"` on the sorted column; `a.o_orderby_asc|desc` only in the folder list and the legacy `TableRenderer`. The sort split button has the tooltip "Ascending" / "Descending" on `o_table_sort_dir`. See 23.8.
+
+**New in 21.2.0, progress bar:** `ProgressBar` (`ProgressBarFactory`, `uifactory.addProgressBar()`, `ProgressBarCellRenderer`) is the only progress component: `RenderStyle` horizontal/radial/pie, `RenderSize` inline/small/medium/large, segments (`Segment(value, BarColor, cssClass, label)`) and markers. Markup `span.o_progress[role=progressbar|img] > span.progress > span.progress-bar...` or `span.radial-progress[data-progress] > svg`. `MemoryElement`, `DoneChart`, `PassedChart`, Selectus `StackedProgressBar` are removed: never hand-write a bar. See 25.10.
+
+**Changed in 21.2.0, empty state:** `EmptyStateVariant` auto/standard/small; `div.o_empty_state.o_empty_{variant} > .o_empty_inner > .o_empty_circle + .o_empty_body > (.o_empty_texts > .o_empty_msg + .o_empty_hint + .o_empty_help) + .o_empty_action`; auto adds `o_empty_low` and `o_initEmptyStateAuto()`. No final dot in the message. See 25.11.
+
+**New in 21.2.0, overview navigation:** `OverviewNavigationFactory` → `div.o_overview_nav.o_expanded|o_collapsed > button.o_overview_nav_menu + nav.o_overview_nav_panel[aria-label] > section.o_overview_nav_group > h3 + ul > li > a[aria-describedby] + span.o_overview_nav_desc`; start pages of the coaching tool and the course planner. See 11.1.
+
+**Changed in 21.2.0, dashboard table widget:** `TableWidgetController`: `createTopArea()`, `createHeaderTools()`, `createFooterButtons()` (list), `setFooterText()`, `setEmptyState()`; footer `.o_dashboard_widget_footer > .o_dashboard_widget_footer_text + .o_dashboard_widget_footer_buttons`. See 24.5.
+
+**New in 21.2.0, section heading level:** `$r.sectionHeader(id, title, headingLevel, collapsible, expanded)` / `SectionHeaderRenderer` render `h2`..`h6` with the look of `h4` (class `h4`); pick the level from the heading order of the page. See 24.4.
 
 **New in 21.1.0, info page:** `.o_info_page` with `o_info_page_column_aside` / `o_info_page_column_main` and `o_info_page_item` + item class; one column below `$screen-sm-min` sorted by `order` (column wrappers `display: contents`), `2fr 1fr` from `$screen-md-min`, own print layout. See chapter 35.
 
@@ -219,12 +237,13 @@ Collapsible sections need no per-instance script: one delegated handler in `func
 - Focus after a redraw: one rule in `o_ainvoke()` (since OO-9603). Command 2 records the focused element, the end of the response puts it back when the focus is on `body`. Order: command 11 (first error field only with `validation: true`, else `formItemId`, weak: error field, `[autofocus]`), dialog return, dialog open focus, redraw rule. Nothing happens while an open `<dialog>` has the focus
 - Fallback chain (`o_resolveFocusTarget()`): same id, table row key + slot, table, closest surviving ancestor (temporary `tabindex="-1"`), never `body`
 - No new focus opt-in classes or `onfocus` hooks (`o_can_have_focus` and `o_info.lastFormFocusEl` are removed); a focusable element needs a DOM id that stays the same across redraws
-- Live regions: use `role="status"` / `aria-live="polite"` for async state (AI overlays, `#o_dashboard_edit_live`); `#o_messages` info boxes are NOT announced
+- **New in 21.2.0, modals:** `GuiStackNiceImpl` pushes and pops the dialog focus for every modal, so the focus returns to the opener; `o_focusModalField()` moves the open focus from the close link to `[autofocus]` or the first text field (not date, typeahead or combobox fields). Do not call `setFocus(true)` on the first field of a modal form and do not send `pushdialogfocus` from a modal controller.
+- Live regions: use `role="status"` / `aria-live="polite"` for async state (AI overlays, `#o_dashboard_edit_live`); `#o_messages` info boxes are NOT announced (`showInfoBox()` puts the box into the topmost open modal, else into `#o_messages`)
 - Keyboard: `triggerClick(event, enter, space)` on link buttons; Escape closes the top layer via `o_doEscapeDispatch()`
 - Callout triggers: `Link/FormLink.setAriaDialogOpener()` → `role="button" aria-haspopup="dialog" aria-expanded`; `CloseableCalloutWindowController` toggles `aria-expanded` and returns the focus to the trigger (`pushdialogfocus`/`popdialogfocus`). Pass the trigger component, not its DOM id. **New in 21.1.0:** used on action columns, table tools and filters; the focus goes to the first visible element of the callout.
 - Disabled links: `LinkRenderer` writes `role`, `aria-disabled="true"` and `aria-haspopup` only for links with an ARIA role (all `Link.BUTTON*` presentations, `setAriaRole`, `setAriaDialogOpener`); plain links and breadcrumbs get no `aria-disabled`. Never `aria-expanded` on a disabled trigger. Do not add `aria-disabled` by hand. The tooltip is `setTextReasonForDisabling(...)`, fallback the translated title.
 - Toolbar (`ToolBarRenderer`): the slot lists are in the DOM in visual order (left, center, right, rightEdge), so the tab order is the visual order. `.container-fluid` is the flex container, the center list takes the free space (`flex: 1 1 0`) and wraps its tools inside, right/rightEdge get `margin-left: auto`. Never position slots with floats, CSS `order` or a positive `tabindex` (WCAG 2.4.3, F44).
-- Breadcrumb (`BreadcrumbBarRenderer`): `<nav aria-label>` > `<ol>` > plain `<li>`; the current crumb is `<span aria-current="page">`, not a link. `role="menuitem"` only inside the "more" menu (`ul role="menu"`).
+- **New in 21.2.0,** breadcrumb (`BreadcrumbBarRenderer`): `<nav aria-label>` > `<ol>` > plain `<li>`; the current crumb is `<span aria-current="page">`, not a link. `role="menuitem"` only inside the "more" menu (`ul role="menu"`).
 
 ## Responsive Design
 

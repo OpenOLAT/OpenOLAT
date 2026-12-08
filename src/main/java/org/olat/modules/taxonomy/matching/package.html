@@ -268,7 +268,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 <tr>
 <td><code>TaxonomyEmbeddingIndexJob</code></td>
-<td>Nightly <code>JobWithDB</code>, <code>@DisallowConcurrentExecution</code>. Resets stuck rows, reschedules failed rows up to 5 attempts, reschedules rows of an old model, and calls <code>startIndexing()</code>.</td>
+<td>Nightly <code>JobWithDB</code>, <code>@DisallowConcurrentExecution</code>. Resets stuck rows, reschedules failed rows up to 5 attempts, reschedules rows of an old model, and calls <code>startIndexing()</code>. <span class="version-badge changed">Changed in 21.2.0</span> the job gets its services through <code>@Autowired</code> fields. The scheduler creates jobs with Spring's <code>SpringBeanJobFactory</code> (OO-10099).</td>
 </tr>
 </tbody>
 </table>
@@ -561,6 +561,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tbody>
 </table>
 <p>The Quartz trigger <code>taxonomyEmbeddingIndexTrigger</code> runs the job daily at 03:00 (<code>0 0 3 * * ?</code>), 5 minutes after startup at the earliest. It runs only on the cluster singleton node (<code>${cluster.singleton.services}</code>).</p>
+<p><span class="version-badge" style="margin-left:0">New in 21.2.0</span> The configuration report <code>/metrics/config</code> holds the facts <code>taxonomymatching.enabled</code> and <code>taxonomymatching.model</code> of the topic <code>ai</code> (<code>AiConfigFactProvider</code> in <code>org.olat.core.commons.services.ai.manager</code>, OO-10141).</p>
 <h3 id="admin-ui">7.1 Admin UI</h3>
 <p>The AI administration, segment "AI features", shows the section "Taxonomy Matching (Embeddings)" (<code>ai.feature.taxonomy-matching</code>). It holds the toggle, the embedding SPI (only SPIs that implement <code>AiEmbeddingSPI</code>) and the model (<code>ai.feature.taxonomy-matching.model</code>). The minimum score and the prefixes have no form field. The form respects the read-only mode of the AI administration.</p>
 <hr />
