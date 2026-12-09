@@ -19,6 +19,7 @@
  */
 package org.olat.restapi;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -30,11 +31,14 @@ import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.UriBuilder;
 
 import org.assertj.core.api.Assertions;
+import org.dhatim.fastexcel.reader.ReadableWorkbook;
+import org.dhatim.fastexcel.reader.Sheet;
 import org.junit.Assert;
 import org.junit.Test;
 import org.olat.basesecurity.OrganisationRoles;
@@ -168,6 +172,17 @@ public class ReportsWebServiceTest extends OlatRestTestCase {
 		Assert.assertEquals('P', content[0]);
 		Assert.assertEquals('K', content[1]);
 		conn.close();
+		
+		// Check the reports as at least 2 sheets, all and additional informations
+		try(InputStream in = new ByteArrayInputStream(content);
+				ReadableWorkbook wb = new ReadableWorkbook(in)) {
+			Sheet allSheet = wb.getFirstSheet();
+			Assert.assertNotNull(allSheet);
+			Optional<Sheet> infoSheets = wb.getSheet(1);
+			Assert.assertTrue(infoSheets.isPresent());
+		} catch(IOException e) {
+			throw e;
+		}
 	}
 
 	@Test
