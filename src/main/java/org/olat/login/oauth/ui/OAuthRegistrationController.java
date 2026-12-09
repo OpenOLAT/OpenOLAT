@@ -202,7 +202,7 @@ public class OAuthRegistrationController extends FormBasicController {
 	private void initEmailValidation(UserRequest ureq, TextElement mailEl) {
 		flc.remove(submitBtn);
 		mailValidationCtrl = new MailValidationController(ureq, getWindowControl(), mainForm,
-				null, Flow.REGISTRATION, false, null, mailEl);
+				null, false, Flow.REGISTRATION, false, null, mailEl);
 		listenTo(mailValidationCtrl);
 		flc.add(mailValidationCtrl.getInitialFormItem());
 	}
