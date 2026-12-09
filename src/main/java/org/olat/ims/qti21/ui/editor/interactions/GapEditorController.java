@@ -741,6 +741,8 @@ public class GapEditorController extends FormBasicController {
 		
 		InlineChoiceInteractionWrapper sourceInteraction = getInteraction(sourceResponseIdentifier);
 		if(sourceInteraction != null) {
+			interaction.setShuffle(sourceInteraction.isShuffle());
+			
 			Identifier sourceCorrectResponseIdentifier = sourceInteraction.getCorrectResponseId();
 			List<InlineChoice> sourceInlineChoices = sourceInteraction.getInlineChoices();
 			if(!sourceInlineChoices.isEmpty()) {
