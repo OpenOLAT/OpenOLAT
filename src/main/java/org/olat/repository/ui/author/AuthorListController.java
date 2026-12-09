@@ -850,7 +850,7 @@ public class AuthorListController extends FormBasicController implements Activat
 		if(roles.isAuthor() || hasAdministratorRight) {
 			offerableStatus.add(RepositoryEntryStatusEnum.trash);
 		}
-		if(configuration.isSharedWithMeTab()) {
+		if(configuration.isRedesignedSelectionDialog()) {
 			offerableStatus.removeIf(RepositoryEntryStatusEnum::decommissioned);
 		}
 		if(excludePreparation) {
