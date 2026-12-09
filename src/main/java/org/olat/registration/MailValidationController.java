@@ -98,6 +98,7 @@ public class MailValidationController extends FormBasicController {
 
 	private String invitationEmail;
 	private TemporaryKey temporaryKey;
+	private final boolean emailReadOnly;
 
 	private FormLayoutContainer validationCont;
 	private FormLayoutContainer codeNotReceivedCont;
@@ -117,12 +118,12 @@ public class MailValidationController extends FormBasicController {
 	@Autowired
 	private OrganisationService organisationService;
 
-	public MailValidationController(UserRequest ureq, WindowControl wControl, Form mainForm, String invitationEmail,
+	public MailValidationController(UserRequest ureq, WindowControl wControl, Form mainForm, String invitationEmail, boolean emailReadOnly,
 			Flow process, boolean isUserManager, StepsRunContext runContext) {
-		this(ureq, wControl, mainForm, invitationEmail, process, isUserManager, runContext, null);
+		this(ureq, wControl, mainForm, invitationEmail, emailReadOnly, process, isUserManager, runContext, null);
 	}
 
-	public MailValidationController(UserRequest ureq, WindowControl wControl, Form mainForm, String invitationEmail,
+	public MailValidationController(UserRequest ureq, WindowControl wControl, Form mainForm, String invitationEmail, boolean emailReadOnly,
 			Flow process, boolean isUserManager, StepsRunContext runContext,
 			TextElement externalMailEl) {
 		super(ureq, wControl, LAYOUT_VERTICAL, null, mainForm);
@@ -131,6 +132,7 @@ public class MailValidationController extends FormBasicController {
 		this.invitationEmail = invitationEmail;
 		this.runContext = runContext;
 		this.externalMailEl = externalMailEl;
+		this.emailReadOnly = emailReadOnly;
 		initForm(ureq);
 	}
 
@@ -186,7 +188,9 @@ public class MailValidationController extends FormBasicController {
 			resendOtpLink = uifactory.addFormLink("reg.otp.resend", codeNotReceivedCont, Link.LINK);
 			StaticTextElement orStaticText = uifactory.addStaticTextElement("reg.otp.or", translate("reg.otp.or"), codeNotReceivedCont);
 			orStaticText.showLabel(false);
+			orStaticText.setVisible(!emailReadOnly);
 			changeMailLink = uifactory.addFormLink("reg.change.mail", codeNotReceivedCont, Link.LINK);
+			changeMailLink.setVisible(!emailReadOnly);
 
 			codeNotReceivedStaticText.setVisible(false);
 			codeNotReceivedCont.setVisible(false);
