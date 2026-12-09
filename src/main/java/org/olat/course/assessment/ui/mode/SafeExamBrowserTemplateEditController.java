@@ -132,8 +132,6 @@ public class SafeExamBrowserTemplateEditController extends FormBasicController {
 		statusDropdown.setEmbbeded(true);
 		statusDropdown.setLabeled(true, true);
 		statusDropdown.setEnabled(sebTemplate == null || !sebTemplate.isDefault());
-		boolean active = sebTemplate == null || sebTemplate.isActive();
-		updateStatus(active ? ACTIVE_STATUS_KEY : INACTIVE_STATUS_KEY);
 		
 		activeLink = uifactory.addFormLink("seb.template.active", formLayout, Link.LINK);
 		activeLink.setIconLeftCSS("o_icon o_icon-fw o_icon_seb_template_status_active");
@@ -144,6 +142,9 @@ public class SafeExamBrowserTemplateEditController extends FormBasicController {
 		inactiveLink.setIconLeftCSS("o_icon o_icon-fw o_icon_seb_template_status_inactive");
 		inactiveLink.setElementCssClass("o_labeled o_seb_template_status_inactive");
 		statusDropdown.addElement(inactiveLink);
+		
+		boolean active = sebTemplate == null || sebTemplate.isActive();
+		updateStatus(active ? ACTIVE_STATUS_KEY : INACTIVE_STATUS_KEY);
 	}
 	
 	private void initConfigurationForm(FormItemContainer formLayout, SafeExamBrowserConfiguration config, UserRequest ureq) {
@@ -261,6 +262,8 @@ public class SafeExamBrowserTemplateEditController extends FormBasicController {
 		statusDropdown.setInnerText(translate("seb.template." + status));
 		statusDropdown.setToggleCSS("o_labeled o_seb_template_status_" + status);
 		statusDropdown.setUserObject(status);
+		activeLink.setVisible(!ACTIVE_STATUS_KEY.equals(status));
+		inactiveLink.setVisible(!INACTIVE_STATUS_KEY.equals(status));
 	}
 
 	private void updateUI() {

@@ -120,6 +120,9 @@ public class CertificationProgramDetailsController extends BasicController imple
 		}
 		
 		for (CertificationProgramStatusEnum programStatus : CertificationProgramStatusEnum.values()) {
+			if (programStatus == currentStatus) {
+				continue;
+			}
 			Link statusLink = LinkFactory.createCustomLink("certification.status." + programStatus, "status", "certification.status." + programStatus, Link.LINK, mainVC, this);
 			statusLink.setIconLeftCSS("o_icon o_icon-fw o_icon_certification_status_" + programStatus);
 			statusLink.setElementCssClass("o_labeled o_certification_status_" + programStatus);
