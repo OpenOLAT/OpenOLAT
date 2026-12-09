@@ -65,7 +65,7 @@ public class ChangeMailController extends FormBasicController {
 		uifactory.addStaticTextElement("change.mail.current", currentMail, mailCont);
 
 		mailValidationCtrl = new MailValidationController(ureq, getWindowControl(), formLayout.getRootForm(),
-				null, Flow.EMAIL_CHANGE, isUserManager, null);
+				null, true, Flow.EMAIL_CHANGE, isUserManager, null);
 		listenTo(mailValidationCtrl);
 		formLayout.add(mailValidationCtrl.getInitialFormItem());
 

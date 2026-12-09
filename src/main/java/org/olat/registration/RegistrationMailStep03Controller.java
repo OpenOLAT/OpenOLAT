@@ -49,7 +49,7 @@ public class RegistrationMailStep03Controller extends StepFormBasicController {
 		this.runContext = runContext;
 		this.registrationStepsListener = registrationStepsListener;
 		String invitationEmail = invitation == null ? null : invitation.getMail();
-		emailForm = new MailValidationController(ureq, wControl, rootForm, invitationEmail, Flow.REGISTRATION, false, runContext);
+		emailForm = new MailValidationController(ureq, wControl, rootForm, invitationEmail, invitation != null, Flow.REGISTRATION, false, runContext);
 
 		initForm(ureq);
 	}
