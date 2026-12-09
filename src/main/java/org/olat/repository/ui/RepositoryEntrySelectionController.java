@@ -128,12 +128,6 @@ public class RepositoryEntrySelectionController extends BasicController {
 		if (allowedRuntimeTypes != null && !allowedRuntimeTypes.isEmpty()) {
 			searchParams.setRuntimeTypes(allowedRuntimeTypes);
 		}
-		if (defaultOrganisations != null && !defaultOrganisations.isEmpty()) {
-			List<OrganisationRef> organisationRefs = defaultOrganisations.stream()
-					.map(OrganisationRef.class::cast)
-					.collect(Collectors.toList());
-			searchParams.setEntryOrganisations(organisationRefs);
-		}
 		if (searchParamsCustomizer != null) {
 			searchParamsCustomizer.accept(searchParams);
 		}
