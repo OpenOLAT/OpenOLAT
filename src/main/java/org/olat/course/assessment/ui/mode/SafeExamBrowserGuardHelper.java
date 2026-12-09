@@ -119,8 +119,8 @@ public class SafeExamBrowserGuardHelper {
 					translator.translate("seb.version.desc", StringHelper.escapeHtml(getMinimalVersion(check, assessmentModule))),
 					false, false);
 			case WRONG_CONFIG -> new SafeExamBrowserDialog(cssStatus, translator.translate("seb.config.title"),
-					translator.translate("seb.config.desc.supervision"),
-					false, false);
+					translator.translate(configDownloadAllowed ? "seb.config.desc" : "seb.config.desc.supervision"),
+					false, configDownloadAllowed);
 			default -> null;
 		};
 	}
