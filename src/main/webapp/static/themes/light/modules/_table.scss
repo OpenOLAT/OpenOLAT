@@ -808,7 +808,8 @@ $_o-table-scroll-cells: "> :where(.o_scrollable) > :where(table) > * > :where(tr
 		font-weight: inherit;
 		text-align: inherit;
 		
-		.o_icon {
+		.o_icon_sort_order_asc,
+		.o_icon_sort_order_desc {
 			color: var(--o-primary-text);
 			margin-left: 5px;
 		}

@@ -715,7 +715,7 @@ public class AuthorListController extends FormBasicController implements Activat
 		if(configuration.isInfos()) {
 			DefaultFlexiColumnModel infosColumn = new DefaultFlexiColumnModel(Cols.infos.i18nKey(), Cols.infos.ordinal(), "infos",
 					new StaticFlexiCellRenderer("", "infos", null, "o_icon-lg o_icon_resource", translate("infos")));
-			infosColumn.setIconHeader("o_icon o_icon-fw o_icon-lg o_icon_info_resource");
+			infosColumn.setIconHeader("o_icon o_icon-lg o_icon_info_resource");
 			infosColumn.setHeaderLabel(translate("infos"));
 			infosColumn.setExportable(false);
 			infosColumn.setDefaultVisible(true);
