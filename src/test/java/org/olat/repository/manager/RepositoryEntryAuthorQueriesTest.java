@@ -37,6 +37,7 @@ import org.olat.basesecurity.manager.GroupDAO;
 import org.olat.core.commons.persistence.DB;
 import org.olat.core.id.Identity;
 import org.olat.core.id.Organisation;
+import org.olat.core.id.OrganisationRef;
 import org.olat.core.id.Roles;
 import org.olat.modules.taxonomy.Taxonomy;
 import org.olat.modules.taxonomy.TaxonomyLevel;
@@ -1055,6 +1056,13 @@ public class RepositoryEntryAuthorQueriesTest extends OlatTestCase {
 		RepositoryEntry lr5 = createTestSettingLr(author2, org11, true, RepositoryEntryStatusEnum.preparation);
 		RepositoryEntry lr6 = createTestSettingLr(author2, org11, true, RepositoryEntryStatusEnum.published);
 
+		// 3 courses: the course that would host the resource picker
+		// in the real IQConfigurationController/RepositoryEntrySelectionController flow - each
+		// administratively tagged to one org level and owned by the matching author
+		RepositoryEntry co1 = createTestSettingLr(author1, org1, false, RepositoryEntryStatusEnum.preparation);
+		RepositoryEntry co2 = createTestSettingLr(author2, org11, false, RepositoryEntryStatusEnum.preparation);
+		RepositoryEntry co3 = createTestSettingLr(author3, org111, false, RepositoryEntryStatusEnum.preparation);
+
 		dbInstance.commitAndCloseSession();
 
 		List<RepositoryEntry> allSix = List.of(lr1, lr2, lr3, lr4, lr5, lr6);
@@ -1071,6 +1079,22 @@ public class RepositoryEntryAuthorQueriesTest extends OlatTestCase {
 		assertTestSettingVisibility(admin2, allSix, List.of(lr4, lr5, lr6), List.of(), List.of());
 		assertTestSettingVisibility(admin3, allSix, List.of(), List.of(), List.of());
 		assertTestSettingVisibility(admin4, allSix, List.of(lr3, lr6), List.of(), List.of(lr3, lr6));
+
+		// Course independence
+		RepositoryEntryAuthorViewResults lrm1FromCo1Bugged = searchTestSettingTabFromCourse(lrm1, false, false, co1);
+		assertThat(contains(lr1, lrm1FromCo1Bugged)).as("lrm1 All from CO1 (org1) - lr1").isTrue();
+		assertThat(contains(lr4, lrm1FromCo1Bugged)).as("lrm1 All from CO1 (org1) - lr4 (would be wrongly hidden by the old course-org filter)").isFalse();
+
+		RepositoryEntryAuthorViewResults lrm1FromCo2Bugged = searchTestSettingTabFromCourse(lrm1, false, false, co2);
+		assertThat(contains(lr4, lrm1FromCo2Bugged)).as("lrm1 All from CO2 (org11) - lr4").isTrue();
+		assertThat(contains(lr1, lrm1FromCo2Bugged)).as("lrm1 All from CO2 (org11) - lr1 (would be wrongly hidden by the old course-org filter)").isFalse();
+
+		RepositoryEntryAuthorViewResults lrm1FromCo3Bugged = searchTestSettingTabFromCourse(lrm1, false, false, co3);
+		for (RepositoryEntry lr : allSix) {
+			assertThat(contains(lr, lrm1FromCo3Bugged))
+					.as("lrm1 All from CO3 (org111) - " + lr.getDisplayname() + " (would be wrongly hidden, CO3's org tags none of the LRs)")
+					.isFalse();
+		}
 	}
 
 	private RepositoryEntry createTestSettingLr(Identity owner, Organisation administrativeAccessOrg,
@@ -1108,6 +1132,21 @@ public class RepositoryEntryAuthorQueriesTest extends OlatTestCase {
 		params.setExcludeDecommissionedStatus(true);
 		params.setRestrictStatusToReviewToPublished(true);
 		params.setSharedOrganisations(roles.getOrganisationsWithRole(OrganisationRoles.author));
+		return repositoryEntryAuthorViewQueries.searchViews(params, 0, -1);
+	}
+
+	private RepositoryEntryAuthorViewResults searchTestSettingTabFromCourse(Identity identity, boolean owned,
+			boolean shared, RepositoryEntry hostingCourse) {
+		Roles roles = securityManager.getRoles(identity);
+		SearchAuthorRepositoryEntryViewParams params = new SearchAuthorRepositoryEntryViewParams(identity, roles);
+		params.setOwned(owned);
+		params.setShared(shared);
+		params.setCanReference(true);
+		params.setExcludeDecommissionedStatus(true);
+		params.setRestrictStatusToReviewToPublished(true);
+		params.setSharedOrganisations(roles.getOrganisationsWithRole(OrganisationRoles.author));
+		List<Organisation> hostingCourseOrgs = repositoryService.getOrganisations(hostingCourse);
+		params.setEntryOrganisations(hostingCourseOrgs.stream().map(OrganisationRef.class::cast).toList());
 		return repositoryEntryAuthorViewQueries.searchViews(params, 0, -1);
 	}
 }
