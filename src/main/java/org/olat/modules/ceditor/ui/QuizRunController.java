@@ -32,6 +32,7 @@ import org.olat.core.commons.services.ai.AiUserPreference;
 import org.olat.core.commons.services.ai.AiUserPreferenceService;
 import org.olat.core.commons.services.ai.essay.AiOverloadedException;
 import org.olat.core.commons.services.ai.essay.AiRateLimitExceededException;
+import org.olat.core.commons.services.ai.essay.EssayAiCorrection;
 import org.olat.core.commons.services.ai.essay.EssayAiCorrectionService;
 import org.olat.core.commons.services.ai.essay.EssayAiGrading;
 import org.olat.core.commons.services.ai.essay.EssayAiGradingFileStore;
@@ -114,6 +115,8 @@ public class QuizRunController extends BasicController implements PageRunElement
 	private int questionIndex = 0;
 	private ProgressBar progressBar;
 	private Map<String, Boolean> questionPassedState = new HashMap<>();
+	// Question id -> key of an AI correction still running when the person left the question
+	private final Map<String, Long> pendingAiCorrections = new HashMap<>();
 	private QuizQuestion currentQuizQuestion;
 
 	/** Poll cadence for essay AI correction (matches {@link #updateQuizUI()},
@@ -756,6 +759,8 @@ public class QuizRunController extends BasicController implements PageRunElement
 		assessmentItemDisplayController = null;
 		currentQuizQuestion = null;
 		questionIndex = 0;
+		questionPassedState.clear();
+		pendingAiCorrections.clear();
 		state = State.intro;
 	}
 
@@ -877,6 +882,13 @@ public class QuizRunController extends BasicController implements PageRunElement
 	}
 
 	private void doNext(UserRequest ureq) {
+		if (aiCorrectionKey != null && aiCorrectionForQuestionId != null) {
+			// The person moves on before the AI result arrived: the poll stops
+			// here. The essay does not count until the result says so, the
+			// summary reads it at the end (OO-9938).
+			pendingAiCorrections.put(aiCorrectionForQuestionId, aiCorrectionKey);
+			questionPassedState.put(aiCorrectionForQuestionId, Boolean.FALSE);
+		}
 		List<QuizQuestion> questions = quizPart.getSettings().getQuestions();
 		if ((questionIndex + 1) < questions.size()) {
 			questionIndex++;
@@ -921,8 +933,26 @@ public class QuizRunController extends BasicController implements PageRunElement
 	}
 
 	private void doShowResult(UserRequest ureq) {
+		applyPendingAiCorrections();
 		state = State.result;
 		updateUI(ureq);
+	}
+
+	/**
+	 * Reads the AI corrections that were still running when the person left
+	 * their question. A finished correction counts with its score, one that
+	 * is still running or failed does not count.
+	 */
+	private void applyPendingAiCorrections() {
+		for (Map.Entry<String, Long> pending : pendingAiCorrections.entrySet()) {
+			EssayAiCorrectionService.CorrectionStatusView status = essayAiCorrectionService
+					.getStatus(pending.getValue(), getIdentity());
+			if (status != null && status.status() == EssayAiCorrection.Status.DONE) {
+				FormativeFeedback feedback = essayAiCorrectionService.parseFeedback(status.feedbackJson());
+				questionPassedState.put(pending.getKey(), isAiPassed(feedback));
+			}
+		}
+		pendingAiCorrections.clear();
 	}
 
 	@Override
@@ -953,8 +983,10 @@ public class QuizRunController extends BasicController implements PageRunElement
 					// submitted response is valid and must NOT be rendered as
 					// "wrong". We treat the submission as passed so progress
 					// counters and the "show solution" flow behave correctly.
-					// An AI correction overrides this entry with its score.
-					questionPassedState.put(questionId, Boolean.TRUE);
+					// Only a fallback: outcomes(...) fires again on "Continue"
+					// (next) and must not overwrite the AI score or the
+					// empty-answer state set after the submit (OO-9938).
+					questionPassedState.putIfAbsent(questionId, Boolean.TRUE);
 					mainVC.contextPut("quizOutcomeClass", "o_submitted");
 				} else {
 					boolean passed = score != null && score >= 1;
@@ -1032,6 +1064,11 @@ public class QuizRunController extends BasicController implements PageRunElement
 			// response processing. Only essays send a StringInput — other types
 			// (MC, upload, ...) produce no answer here.
 			String essayAnswer = extractEssayAnswer(stringResponseMap);
+			if (!isEndAttemptSubmit(source) && currentQuizQuestion != null
+					&& StringHelper.containsNonWhitespace(currentQuizQuestion.getId())) {
+				// A new answer replaces the state of the previous one.
+				questionPassedState.remove(currentQuizQuestion.getId());
+			}
 			super.handleResponses(ureq, stringResponseMap, fileResponseMap, candidateComment, source);
 			if (isEndAttemptSubmit(source)) {
 				// The hint button (or any other endAttemptInteraction) submits the
