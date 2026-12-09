@@ -540,11 +540,11 @@ public class AuthorListController extends FormBasicController implements Activat
 		
 		columnModelList.add(new DefaultFlexiColumnModel(false, Cols.key.i18nKey(), Cols.key.ordinal(), true, OrderBy.key.name()));
 		
-		DefaultFlexiColumnModel markColumn = new DefaultFlexiColumnModel(configuration.isDefaultBookmark(),
+		DefaultFlexiColumnModel markColumn = new DefaultFlexiColumnModel(
+				configuration.isDefaultBookmark() || configuration.isRedesignedSelectionDialog(),
 				Cols.mark.i18nKey(), Cols.mark.ordinal(), true, OrderBy.favorit.name());
 		markColumn.setExportable(false);
 		markColumn.setIconHeader("o_icon o_icon_bookmark_header o_icon-lg");
-		markColumn.setDefaultVisible(configuration.isRedesignedSelectionDialog());
 		columnModelList.add(markColumn);
 
 		TableConfiguration tableConfiguration = configuration.getTableConfiguration();
@@ -956,8 +956,8 @@ public class AuthorListController extends FormBasicController implements Activat
 		}
 
 		if (configuration.isRedesignedSelectionDialog()) {
-			// authors / owners
-			filters.add(new FlexiTableTextFilter(translate("cif.authors.owners"), AuthorSourceFilter.AUTHOR.name(), false));
+			// author / owner
+			filters.add(new FlexiTableTextFilter(translate("cif.author.search"), AuthorSourceFilter.AUTHOR.name(), false));
 		}
 		
 		if (!configuration.isRedesignedSelectionDialog()) {
