@@ -580,6 +580,8 @@ public class PositionApplicationsController extends FormBasicController implemen
 	
 	private void initAssignmentDropdown(FormItemContainer formLayout) {
 		if(recruitingModule.isApplicationAssignmentsEnabled() && secCallback.canEditAssignments()) {
+			tableEl.setMultiSelect(true);
+			
 			addAssignmentButton = uifactory.addFormLink("add.assignments", formLayout, Link.LINK);
 			addAssignmentButton.setElementCssClass("o_sel_add_assignments");
 			removeAssignmentButton = uifactory.addFormLink("remove.assignments", formLayout, Link.LINK);
