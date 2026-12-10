@@ -41,15 +41,20 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.olat.modules.lecture.LectureBlockManagedFlag;
+import org.olat.basesecurity.BaseSecurity;
 import org.olat.basesecurity.OrganisationRoles;
+import org.olat.core.id.Identity;
 import org.olat.core.id.Organisation;
 import org.olat.core.id.Roles;
 import org.olat.core.util.DateUtils;
 import org.olat.modules.lecture.LectureBlock;
 import org.olat.modules.roommanagement.Building;
+import org.olat.modules.roommanagement.Room;
 import org.olat.modules.roommanagement.RoomBooking;
+import org.olat.modules.roommanagement.RoomModuleLogAction;
 import org.olat.modules.roommanagement.RoomRef;
 import org.olat.modules.roommanagement.model.CollisionReport;
+import org.olat.modules.roommanagement.model.SearchRoomParameters;
 
 /**
  * Initial date: 12 May 2026<br>
@@ -58,8 +63,11 @@ import org.olat.modules.roommanagement.model.CollisionReport;
 @RunWith(MockitoJUnitRunner.class)
 public class RoomManagementServiceTest {
 
+	@Mock private BaseSecurity securityManager;
 	@Mock private BuildingDAO buildingDao;
+	@Mock private RoomDAO roomDao;
 	@Mock private RoomBookingDAO roomBookingDao;
+	@Mock private RoomModuleLogDAO roomModuleLogDao;
 
 	@InjectMocks private RoomManagementServiceImpl sut;
 
@@ -297,5 +305,67 @@ public class RoomManagementServiceTest {
 
 			assertThat(copied).isEqualTo(0);
 		}
+	}
+
+	@Test
+	public void copyBookingsForLectureBlock_withDoer_skipsRoomWithoutAccessForDoer() {
+		// Regression for OO-10070 / OO-10205: when a doer is given, a room it has no access to
+		// (e.g. organisational restriction) must not be copied, and the doer actually used to
+		// query access must be the one passed in, not dropped as null.
+		LectureBlock source = mock(LectureBlock.class);
+		LectureBlock target = mock(LectureBlock.class);
+		Date targetStart = new Date();
+		Date targetEnd = DateUtils.addMinutes(targetStart, 60);
+		when(target.getStartDate()).thenReturn(targetStart);
+		when(target.getEndDate()).thenReturn(targetEnd);
+
+		Identity doer = mock(Identity.class);
+		Roles doerRoles = mock(Roles.class);
+		when(securityManager.getRoles(doer)).thenReturn(doerRoles);
+
+		Room accessibleRoom = mock(Room.class);
+		when(accessibleRoom.getKey()).thenReturn(1L);
+		Room restrictedRoom = mock(Room.class);
+		when(restrictedRoom.getKey()).thenReturn(2L);
+
+		RoomBooking accessibleBooking = mock(RoomBooking.class);
+		when(accessibleBooking.getRoom()).thenReturn(accessibleRoom);
+		when(accessibleBooking.getBufferBefore()).thenReturn(10);
+		when(accessibleBooking.getBufferAfter()).thenReturn(5);
+		RoomBooking restrictedBooking = mock(RoomBooking.class);
+		when(restrictedBooking.getRoom()).thenReturn(restrictedRoom);
+
+		when(roomBookingDao.getBookingsForLectureBlock(source))
+				.thenReturn(List.of(accessibleBooking, restrictedBooking));
+		// Simulates the org-scoped DB predicate: only the accessible room is returned for this doer
+		when(roomDao.search(any(SearchRoomParameters.class))).thenReturn(List.of(accessibleRoom));
+
+		RoomBooking createdBooking = mock(RoomBooking.class);
+		when(createdBooking.getRoom()).thenReturn(accessibleRoom);
+		when(roomBookingDao.create(accessibleRoom, target, targetStart, targetEnd)).thenReturn(createdBooking);
+		when(roomBookingDao.update(createdBooking)).thenReturn(createdBooking);
+
+		int copied;
+		try (MockedStatic<LectureBlockManagedFlag> flagMock = mockStatic(LectureBlockManagedFlag.class);
+				MockedStatic<RoomManagementXStream> xstreamMock = mockStatic(RoomManagementXStream.class)) {
+			flagMock.when(() -> LectureBlockManagedFlag.isManaged(source, LectureBlockManagedFlag.room))
+					.thenReturn(false);
+			// Mocked out: real XStream serialization chokes on Mockito-mock internals (not under test here)
+			xstreamMock.when(() -> RoomManagementXStream.toXml(any())).thenReturn("");
+
+			copied = sut.copyBookingsForLectureBlock(source, target, doer);
+		}
+
+		assertThat(copied).isEqualTo(1);
+		verify(roomBookingDao).create(accessibleRoom, target, targetStart, targetEnd);
+		verify(roomBookingDao, never()).create(eq(restrictedRoom), any(), any(), any());
+
+		// The doer must actually be used to scope the room search, not dropped
+		ArgumentCaptor<SearchRoomParameters> paramsCaptor = ArgumentCaptor.forClass(SearchRoomParameters.class);
+		verify(roomDao).search(paramsCaptor.capture());
+		assertThat(paramsCaptor.getValue().getIdentity()).isEqualTo(doer);
+
+		verify(roomModuleLogDao).createLog(eq(RoomModuleLogAction.booking_create), isNull(), isNull(),
+				isNull(), any(), isNull(), eq(accessibleRoom), eq(createdBooking), eq(target), eq(doer));
 	}
 }
