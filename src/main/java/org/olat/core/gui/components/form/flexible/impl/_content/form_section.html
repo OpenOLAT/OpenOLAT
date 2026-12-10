@@ -11,14 +11,20 @@
 	$r.render(${item}, "3_9", "form")
 #end
 </div>
-#if($sec_collapsible && $sec_persisted)
+## the server keeps the state of every collapsible section, thus a redraw keeps
+## it; only a section with a persisted status id stores it in the GUI preferences
+#if($sec_collapsible)
 <script>
 "use strict";
-jQuery('#$r.getCId()_content').on('shown.bs.collapse', function() {
-	$r.backgroundCommand("expanded");
+jQuery('#$r.getCId()_content').on('shown.bs.collapse', function(e) {
+	if (e.target === this) {
+		$r.backgroundCommand("expanded");
+	}
 });
-jQuery('#$r.getCId()_content').on('hidden.bs.collapse', function() {
-	$r.backgroundCommand("collapsed");
+jQuery('#$r.getCId()_content').on('hidden.bs.collapse', function(e) {
+	if (e.target === this) {
+		$r.backgroundCommand("collapsed");
+	}
 });
 </script>
 #end

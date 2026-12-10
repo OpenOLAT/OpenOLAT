@@ -26,7 +26,9 @@ import org.olat.core.util.prefs.Preferences;
 
 /**
  * Catches the background command a collapsible {@link FormSection} fires on
- * expand/collapse and persists it in the GUI preferences. No form evaluation,
+ * expand/collapse, keeps the state in the section, thus a redraw shows the
+ * section as the user left it, and persists it in the GUI preferences if
+ * the section has a persisted status id. No form evaluation,
  * no dirty marking - the client has already toggled the section visually.
  *
  * Same pattern as {@code org.olat.core.gui.components.panel.InfoPanel#doDispatchRequest}.
@@ -49,7 +51,10 @@ class FormSectionVelocityContainer extends FormVelocityContainer {
 		String cmd = ureq.getParameter(VelocityContainer.COMMAND_ID);
 		if ("expanded".equals(cmd) || "collapsed".equals(cmd)) {
 			boolean collapsed = "collapsed".equals(cmd);
+			// the client shows the new state already: the toggle alone needs no redraw
+			boolean dirty = isDirty();
 			section.setCollapsed(collapsed);
+			setDirty(dirty);
 
 			String persistedStatusId = section.getPersistedStatusId();
 			if (persistedStatusId != null) {
