@@ -4131,6 +4131,18 @@ document.addEventListener('keydown', function(event) {
 		setTimeout(function() {
 			toggle.focus();
 		});
+	} else if (event.key !== 'Tab' && event.key !== ' ' && event.target.matches('.o_ms_list input[type=checkbox]')) {
+		// Bootstrap ignores keys in fields
+		event.preventDefault();
+		if (event.key === 'Enter') {
+			event.target.click();
+		} else {
+			var items = o_dropdownItems(menu);
+			var item = items[items.indexOf(event.target) + (event.key === 'ArrowDown' ? 1 : -1)];
+			if (item) {
+				item.focus();
+			}
+		}
 	} else if (event.key === 'Tab' && menu && menu.getAttribute('role') === 'menu') {
 		// the menu is closed before the browser moves on from the toggle
 		jQuery(toggle).dropdown('toggle');

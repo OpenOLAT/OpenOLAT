@@ -284,9 +284,11 @@ class JSDateChooserRenderer extends DefaultComponentRenderer {
 		
 		// Allow to close the chooser with return without submitting the form
 		sb.append(" function stopReturnKey(e) {\n")
-		  .append("   if(e.keyCode === 13 && elem.getAttribute('data-oo-show-picker') === 'show') {\n")
+		  .append("   const shown = elem.getAttribute('data-oo-show-picker') === 'show';\n")
+		  .append("   if(e.keyCode === 13 && (shown || e.type === 'keydown')) {\n")
 		  .append("     e.preventDefault();\n")
 		  .append("     e.stopPropagation();\n")
+		  .append("     if(!shown) { datepicker.show(); }\n")
 		  .append("   }\n")
 		  .append(" };\n")
 		  .append(" elem.addEventListener('keydown', stopReturnKey);\n")
