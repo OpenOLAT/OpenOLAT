@@ -699,7 +699,7 @@ public class CurriculumServiceImpl implements CurriculumService, OrganisationDat
 						String externalRef = settings.evaluateIdentifier(blockToCopy.getExternalRef());
 						boolean copyRoomBookings = settings.getCopyRoomBookings() == CopyRoomBookings.rooms;
 						LectureBlock copiedBlock = lectureService.copyLectureBlock(blockToCopy,
-								blockToCopy.getTitle(), externalRef, start, end, null, clone, true, copyRoomBookings);
+								blockToCopy.getTitle(), externalRef, start, end, null, clone, true, copyRoomBookings, doer);
 						lectureBlocksCloned.add(blockToCopy.getKey());
 						lectureBlockDao.addGroupToLectureBlock(copiedBlock, clone.getGroup());
 						if(settings.isCopyCoachesMemberships() && settings.isAddCoachesAsTeacher()) {
@@ -726,7 +726,7 @@ public class CurriculumServiceImpl implements CurriculumService, OrganisationDat
 								String blockExternalRef = settings.evaluateIdentifier(blockToCopy.getExternalRef());
 								boolean copyRoomBookings = settings.getCopyRoomBookings() == CopyRoomBookings.rooms;
 								LectureBlock copiedBlock = lectureService.copyLectureBlock(blockToCopy,
-										blockToCopy.getTitle(), blockExternalRef, start, end, entryCopy, clone, true, copyRoomBookings);
+										blockToCopy.getTitle(), blockExternalRef, start, end, entryCopy, clone, true, copyRoomBookings, doer);
 								lectureBlocksCloned.add(blockToCopy.getKey());
 								if(settings.isCopyCoachesMemberships() && settings.isAddCoachesAsTeacher()) {
 									copyLectureBlockTeachers(blockToCopy, copiedBlock);
@@ -767,7 +767,7 @@ public class CurriculumServiceImpl implements CurriculumService, OrganisationDat
 					String externalRef = settings.evaluateIdentifier(blockToCopy.getExternalRef());
 					boolean copyRoomBookings = settings.getCopyRoomBookings() == CopyRoomBookings.rooms;
 					LectureBlock copiedBlock = lectureService.copyLectureBlock(blockToCopy,
-							blockToCopy.getTitle(), externalRef, start, end, null, clone, true, copyRoomBookings);
+							blockToCopy.getTitle(), externalRef, start, end, null, clone, true, copyRoomBookings, doer);
 					lectureBlocksCloned.add(blockToCopy.getKey());
 					lectureBlockDao.addGroupToLectureBlock(copiedBlock, clone.getGroup());
 					if(settings.isCopyCoachesMemberships() && settings.isAddCoachesAsTeacher()) {

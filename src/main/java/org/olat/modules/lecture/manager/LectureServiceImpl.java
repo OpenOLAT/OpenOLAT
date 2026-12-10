@@ -484,7 +484,7 @@ public class LectureServiceImpl implements LectureService, UserDataDeletable, De
 	@Override
 	public LectureBlock copyLectureBlock(String newTitle, String newExternalRef, LectureBlock block, Identity doer, boolean persist) {
 		LectureBlock copy = copyLectureBlock(block, newTitle, newExternalRef, block.getStartDate(), block.getEndDate(),
-				block.getEntry(), block.getCurriculumElement(), persist, false);
+				block.getEntry(), block.getCurriculumElement(), persist, false, doer);
 		if(persist && roomManagementModule.isEnabled()) {
 			// Pass the doer so that rooms without access for the doer are not copied
 			roomManagementService.copyBookingsForLectureBlock(block, copy, doer);
@@ -558,7 +558,7 @@ public class LectureServiceImpl implements LectureService, UserDataDeletable, De
 
 	@Override
 	public LectureBlock copyLectureBlock(LectureBlock block, String title, String externalRef, Date start, Date end,
-			RepositoryEntry entry, CurriculumElement element, boolean persist, boolean copyRoomBookings) {
+			RepositoryEntry entry, CurriculumElement element, boolean persist, boolean copyRoomBookings, Identity doer) {
 		LectureBlock copy = lectureBlockDao.createLectureBlock(entry, element);
 		copy.setTitle(title);
 		copy.setExternalRef(externalRef);
@@ -574,7 +574,7 @@ public class LectureServiceImpl implements LectureService, UserDataDeletable, De
 		if(persist) {
 			copy = lectureBlockDao.update(copy);
 			if (roomManagementModule.isEnabled() && copyRoomBookings) {
-				roomManagementService.copyBookingsForLectureBlock(block, copy, null);
+				roomManagementService.copyBookingsForLectureBlock(block, copy, doer);
 			}
 		}
 		return copy;
