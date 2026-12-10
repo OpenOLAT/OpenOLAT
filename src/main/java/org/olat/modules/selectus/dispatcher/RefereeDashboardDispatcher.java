@@ -21,6 +21,10 @@ package org.olat.modules.selectus.dispatcher;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
+import java.util.List;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.logging.log4j.Logger;
 import org.olat.basesecurity.Authentication;
@@ -50,9 +54,6 @@ import org.olat.user.UserManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 
@@ -122,12 +123,22 @@ public class RefereeDashboardDispatcher implements Dispatcher {
 		String appUuid = getApplicationUUID(ureq);
 		Application app = CoreSpringFactory.getImpl(RecruitingService.class).getApplicationByApplicantKey(appUuid);
 		if(app != null) {
-			Authentication authentication = CoreSpringFactory.getImpl(BaseSecurity.class)
+			BaseSecurity securityManager = CoreSpringFactory.getImpl(BaseSecurity.class);
+			Authentication authentication = securityManager
 				.findAuthenticationByAuthusername(app.getPerson().getMail(), "OLAT", BaseSecurity.DEFAULT_ISSUER);
-			if(authentication == null && app.getIdentity() == null) {
-				app = createIdentity(app);
-			} else if(authentication != null && app.getIdentity() == null) {
-				app = activateApplication(app, authentication);
+			if(authentication != null && app.getIdentity() == null) {
+ 				app = activateApplication(app, authentication);
+			} else if(authentication == null && app.getIdentity() == null) {
+				List<Identity> identities = userManager.findIdentitiesByEmail(List.of(app.getPerson().getMail()));
+				if(identities.size() == 1) {
+					activateApplication(app,  identities.get(0));
+				} else if(identities.isEmpty()) {
+					app = createIdentity(app);
+				} else {
+					DispatcherModule.redirectToDefaultDispatcher(response);
+					log.error("Cannot link user to applicant, multiple emails adress: {}", app.getPerson().getMail());
+					return;
+				}
 			}
 			redirectDashboard(ureq, app, response);
 		} else {
@@ -147,6 +158,12 @@ public class RefereeDashboardDispatcher implements Dispatcher {
 	
 	private Application activateApplication(Application app, Authentication authentication) {
 		app.setIdentity(authentication.getIdentity());
+		app = recruitingService.saveApplication(app);
+		return app;
+	}
+	
+	private Application activateApplication(Application app, Identity identity) {
+		app.setIdentity(identity);
 		app = recruitingService.saveApplication(app);
 		return app;
 	}

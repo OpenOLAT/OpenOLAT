@@ -39,7 +39,10 @@ public enum PersonTitle {
 	Pfr("Pfr.", "edit.application.title.pfr"),
 	PfrDr("Pfr. Dr.", "edit.application.title.pfrdr"),
 	ProfEmDr("Prof.em.Dr", "edit.application.title.profemdr"),
-	DrMed("Dr med", "edit.application.title.drmed");
+	DrMed("Dr med", "edit.application.title.drmed"),
+	ProfTit("Dr med", "edit.application.title.prof.tit"),
+	ProfTitDit("Dr med", "edit.application.title.prof.tit.dit")
+	;
 	
 	private final String title;
 	private final String i18nKey;

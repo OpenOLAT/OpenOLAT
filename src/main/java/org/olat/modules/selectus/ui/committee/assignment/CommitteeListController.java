@@ -41,6 +41,7 @@ import org.olat.core.gui.control.generic.wizard.StepFormBasicController;
 import org.olat.core.gui.control.generic.wizard.StepsEvent;
 import org.olat.core.gui.control.generic.wizard.StepsRunContext;
 import org.olat.core.id.Identity;
+import org.olat.core.id.UserConstants;
 import org.olat.core.util.Util;
 import org.olat.user.UserManager;
 import org.olat.user.propertyhandlers.UserPropertyHandler;
@@ -120,9 +121,16 @@ public class CommitteeListController extends StepFormBasicController {
 			int colIndex = USER_PROP_OFFSET;
 			for(UserPropertyHandler userPropertyHandler:userPropertyHandlers) {
 				if (userPropertyHandler == null) continue;
-				FlexiColumnModel col = new DefaultFlexiColumnModel(visible, userPropertyHandler.i18nColumnDescriptorLabelKey(),
-						colIndex++, true, userPropertyHandler.getName());
-				columnsModel.addFlexiColumnModel(col);
+				
+				String propertyName = userPropertyHandler.getName();
+				if(UserConstants.FIRSTNAME.equals(propertyName) || UserConstants.LASTNAME.equals(propertyName)
+						|| "title".equals(propertyName) || UserConstants.INSTITUTIONALNAME.equals(propertyName)) {
+					colIndex++;
+				} else {
+					FlexiColumnModel col = new DefaultFlexiColumnModel(visible, userPropertyHandler.i18nColumnDescriptorLabelKey(),
+							colIndex++, true, userPropertyHandler.getName());
+					columnsModel.addFlexiColumnModel(col);
+				}
 			}
 		}
 		
