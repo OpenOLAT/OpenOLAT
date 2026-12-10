@@ -256,10 +256,13 @@ public interface LectureService {
 	 * @param end The new end date
 	 * @param entry The course (optional)
 	 * @param curriculumElement The curriculum element (optional)
+	 * @param doer The identity performing the copy, used to filter out rooms it has no access to
+	 *             when copying room bookings (optional, may be null if unknown)
 	 * @return The new lecture block
 	 */
 	public LectureBlock copyLectureBlock(LectureBlock block, String title, String externalRef, Date start, Date end,
-			RepositoryEntry entry, CurriculumElement curriculumElement, boolean persist, boolean copyRoomBooking);
+			RepositoryEntry entry, CurriculumElement curriculumElement, boolean persist, boolean copyRoomBooking,
+			Identity doer);
 	
 	public LectureBlock moveLectureBlock(LectureBlockRef block, RepositoryEntry newEntry);
 	
