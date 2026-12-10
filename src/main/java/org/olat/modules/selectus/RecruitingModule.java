@@ -1982,11 +1982,15 @@ public class RecruitingModule extends AbstractSpringModule implements ConfigOnOf
 		
 		String mail = null;
 		if(setting == MailSettingEnum.position) {
-			mail = position.getSenderMail();
+			mail = position == null
+					? getStaffMail()
+					: position.getSenderMail();
 		}
 		
 		if(setting == MailSettingEnum.organisationUnit
-				|| (setting == MailSettingEnum.position && position.getOrganisation() != null && !StringHelper.containsNonWhitespace(mail))) {
+				|| (setting == MailSettingEnum.position && position != null
+					&& position.getOrganisation() != null
+					&& !StringHelper.containsNonWhitespace(mail))) {
 			mail = organisationSettings.getStaffMail();
 		}	
 		if(!StringHelper.containsNonWhitespace(mail)) {
