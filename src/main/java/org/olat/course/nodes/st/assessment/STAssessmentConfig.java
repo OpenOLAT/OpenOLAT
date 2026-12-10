@@ -92,7 +92,7 @@ public class STAssessmentConfig implements AssessmentConfig {
 	public Mode getScoreMode() {
 		if (scoreCalculator != null && StringHelper.containsNonWhitespace(scoreCalculator.getScoreExpression())) {
 			return Mode.evaluated;
-		} else if (rootConfig.has(STCourseNode.CONFIG_SCORE_KEY)) {
+		} else if (isRoot && rootConfig.has(STCourseNode.CONFIG_SCORE_KEY)) {
 			return Mode.evaluated;
 		}
 		return Mode.none;
