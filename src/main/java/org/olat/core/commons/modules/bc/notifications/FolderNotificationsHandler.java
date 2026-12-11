@@ -31,9 +31,14 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 
+import jakarta.annotation.PostConstruct;
+
 import org.apache.logging.log4j.Logger;
+import org.olat.basesecurity.BaseSecurity;
 import org.olat.core.commons.modules.bc.FileInfo;
 import org.olat.core.commons.modules.bc.FolderManager;
+import org.olat.core.commons.services.doceditor.DocEditorService;
+import org.olat.core.commons.services.doceditor.DocumentSavedEvent;
 import org.olat.core.commons.services.notifications.NotificationHelper;
 import org.olat.core.commons.services.notifications.NotificationsHandler;
 import org.olat.core.commons.services.notifications.NotificationsManager;
@@ -41,16 +46,23 @@ import org.olat.core.commons.services.notifications.Publisher;
 import org.olat.core.commons.services.notifications.Subscriber;
 import org.olat.core.commons.services.notifications.SubscriptionInfo;
 import org.olat.core.commons.services.notifications.manager.NotificationsUpgradeHelper;
+import org.olat.core.commons.services.notifications.manager.PublisherDAO;
 import org.olat.core.commons.services.notifications.model.SubscriptionListItem;
 import org.olat.core.commons.services.notifications.model.TitleItem;
 import org.olat.core.commons.services.vfs.VFSMetadata;
+import org.olat.core.commons.services.vfs.VFSMetadataRef;
+import org.olat.core.commons.services.vfs.VFSRepositoryService;
+import org.olat.core.gui.control.Event;
 import org.olat.core.gui.translator.Translator;
 import org.olat.core.gui.util.CSSHelper;
+import org.olat.core.id.Identity;
 import org.olat.core.id.context.BusinessControlFactory;
 import org.olat.core.logging.Tracing;
 import org.olat.core.util.FileUtils;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.Util;
+import org.olat.core.util.coordinate.CoordinatorManager;
+import org.olat.core.util.event.GenericEventListener;
 import org.olat.core.util.resource.OresHelper;
 import org.olat.course.nodes.bc.CourseDocumentsFactory;
 import org.olat.group.BusinessGroup;
@@ -70,7 +82,7 @@ import org.springframework.stereotype.Service;
  * @author Felix Jost
  */
 @Service
-public class FolderNotificationsHandler implements NotificationsHandler {
+public class FolderNotificationsHandler implements NotificationsHandler, GenericEventListener {
 	private static final Logger log = Tracing.createLoggerFor(FolderNotificationsHandler.class);
 	
 	@Autowired
@@ -79,6 +91,37 @@ public class FolderNotificationsHandler implements NotificationsHandler {
 	private NotificationsManager notificationsManager;
 	@Autowired
 	private BusinessGroupService businessGroupService;
+	@Autowired
+	private BaseSecurity securityManager;
+	@Autowired
+	private CoordinatorManager coordinatorManager;
+	@Autowired
+	private PublisherDAO publisherDao;
+	@Autowired
+	private VFSRepositoryService vfsRepositoryService;
+	
+	@PostConstruct
+	private void init() {
+		coordinatorManager.getCoordinator().getEventBus().registerFor(this, null, DocEditorService.DOCUMENT_SAVED_EVENT_CHANNEL);
+	}
+	
+	@Override
+	public void event(Event event) {
+		if (event instanceof DocumentSavedEvent savedEvent && savedEvent.isEventOnThisNode()) {
+			VFSMetadata metadata = vfsRepositoryService.getMetadata(VFSMetadataRef.valueOf(savedEvent.getVfsMetadatKey()));
+			if (metadata != null && StringHelper.containsNonWhitespace(metadata.getRelativePath())) {
+				Identity doer = null;
+				for (String path = "/" + metadata.getRelativePath(); path.length() > 1; path = path.substring(0, path.lastIndexOf('/'))) {
+					for (Publisher publisher : publisherDao.getPublishers(getType(), path)) {
+						if (doer == null) {
+							doer = securityManager.loadIdentityByKey(savedEvent.getIdentityKey());
+						}
+						notificationsManager.markPublisherNews(publisher, doer, true);
+					}
+				}
+			}
+		}
+	}
 	
 	
 	@Override
