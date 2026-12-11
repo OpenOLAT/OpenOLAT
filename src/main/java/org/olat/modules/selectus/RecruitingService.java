@@ -640,10 +640,12 @@ public interface RecruitingService {
 	public void sendMail(String to, String subject, String body);
 	
 	public OrganisationUnit createOrganisationUnit(Organisation organisation);
-	
+
 	public OrganisationUnit getOrganisationUnit(PositionRef position);
 	
-	public OrganisationUnit getOrganisationUnit(Organisation organisation);
+	public OrganisationUnit getOrCreateOrganisationUnit(Position position);
+	
+	public OrganisationUnit getOrCreateOrganisationUnit(Organisation organisation);
 	
 	public OrganisationUnit updateOrganisationUnit(OrganisationUnit settings);
 	
