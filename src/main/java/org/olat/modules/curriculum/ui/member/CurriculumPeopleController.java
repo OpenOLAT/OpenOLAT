@@ -92,7 +92,11 @@ import org.olat.modules.curriculum.ui.event.ActivateEvent;
 import org.olat.modules.curriculum.ui.member.CurriculumPeopleTableModel.PeopleCols;
 import org.olat.resource.accesscontrol.ACService;
 import org.olat.resource.accesscontrol.model.ResourceReservationsIdentityInfos;
+import org.olat.user.PortraitUser;
 import org.olat.user.UserManager;
+import org.olat.user.UserPortraitComponent;
+import org.olat.user.UserPortraitFactory;
+import org.olat.user.UserPortraitService;
 import org.olat.user.propertyhandlers.CustomerNumberPropertyHandler;
 import org.olat.user.propertyhandlers.UserPropertyHandler;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -144,6 +148,8 @@ public class CurriculumPeopleController extends FormBasicController implements A
 	@Autowired
 	private OrganisationModule organisationModule;
 	@Autowired
+	private UserPortraitService userPortraitService;
+	@Autowired
 	private IdentityPowerSearchQueries identityPowerSearchQueries;
 	
 	public CurriculumPeopleController(UserRequest ureq, WindowControl wControl, TooledStackedPanel toolbarPanel,
@@ -166,6 +172,7 @@ public class CurriculumPeopleController extends FormBasicController implements A
 	@Override
 	protected void initForm(FormItemContainer formLayout, Controller listener, UserRequest ureq) {
 		FlexiTableColumnModel columnsModel = FlexiTableDataModelFactory.createFlexiTableColumnModel();
+		columnsModel.addFlexiColumnModel(UserPortraitFactory.createPortraitColumn(getTranslator(), PeopleCols.userPortrait));
 		
 		int colIndex = USER_PROPS_OFFSET;
 		String defaultSortKey = null;
@@ -208,7 +215,7 @@ public class CurriculumPeopleController extends FormBasicController implements A
 		initFilters();
 		initFiltersPresets();
 		
-		tableEl.setAndLoadPersistedPreferences(ureq, "curriculum-people-v1");
+		tableEl.setAndLoadPersistedPreferences(ureq, "curriculum-people-v2");
 	}
 	
     private  void initFilters() {
@@ -296,6 +303,7 @@ public class CurriculumPeopleController extends FormBasicController implements A
 			CurriculumPeopleRow row = new CurriculumPeopleRow(member.getIdentity(),
 					member.getRoles(), member.getImplementationsKeys().size(), userPropertyHandlers, getLocale());
 			forgeLinks(row);
+			forgePortrait(row, member.getIdentity());
 			rows.add(row);
 		}
 		
@@ -312,6 +320,7 @@ public class CurriculumPeopleController extends FormBasicController implements A
 			CurriculumPeopleRow row = rowsMap.get(pendingMember.getKey());
 			if(row == null) {
 				row = new CurriculumPeopleRow(pendingMember, List.of(), 0, userPropertyHandlers, getLocale());
+				forgePortrait(row, pendingMember);
 				rows.add(row);
 				rowsMap.put(row.getIdentityKey(), row);
 			}
@@ -337,6 +346,13 @@ public class CurriculumPeopleController extends FormBasicController implements A
 		FormLink toolsLink = ActionsColumnModel.createLink(uifactory, getTranslator());
 		toolsLink.setUserObject(row);
 		row.setToolsLink(toolsLink);
+	}
+	
+	private void forgePortrait(CurriculumPeopleRow row, Identity identity) {
+		PortraitUser portraitUser = userPortraitService.createPortraitUser(getLocale(), identity);
+		UserPortraitComponent portraitComp = UserPortraitFactory.createUserPortrait(tableEl, getTranslator(), row.getIdentityKey(), portraitUser);
+		portraitComp.setDisplayPresence(true);
+		row.setPortraitComponent(portraitComp);
 	}
 	
     private void loadOrganisationsFilterFromModel(List<CurriculumPeopleRow> entries) {
