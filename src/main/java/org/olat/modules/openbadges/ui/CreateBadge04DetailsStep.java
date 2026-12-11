@@ -326,8 +326,8 @@ public class CreateBadge04DetailsStep extends BasicStep {
 		@Override
 		protected void initForm(FormItemContainer formLayout, Controller listener, UserRequest ureq) {
 			setFormTitle("form.details");
-			setFormInfoHelp("manual_user/learningresources/OpenBadges/");
-			setFormContextHelp("manual_user/learningresources/OpenBadges/");
+			setFormInfoHelp("manual_user/learningresources/OpenBadges/Create_and_Edit_Badges/#badge_tool");
+			setFormContextHelp("manual_user/learningresources/OpenBadges/Create_and_Edit_Badges/#badge_tool");
 
 			BadgeClass badgeClass = createContext.getBadgeClass();
 
