@@ -117,7 +117,7 @@ public class MemberInfoController extends FormBasicController {
 		//course informations
 		if(courseInfos != null) {
 			String firstTime = formatter.formatDate(courseInfos.getInitialLaunch());
-			lvBuilder.add(translate("course.membership.creation"), firstTime);
+			lvBuilder.add(translate("course.firstTime"), firstTime);
 			
 		} else if(businessGroupInfos != null) {
 			String creation = formatter.formatDate(businessGroupInfos.creationDate());

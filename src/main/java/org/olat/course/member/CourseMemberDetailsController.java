@@ -152,7 +152,7 @@ public class CourseMemberDetailsController extends FormBasicController {
 
 		if (courseInfos != null) {
 			String addedDate = formatter.formatDate(courseInfos.getInitialLaunch());
-			lvBuilder.add(translate("course.membership.creation"), addedDate);
+			lvBuilder.add(translate("course.firstTime"), addedDate);
 		}
 
 		if (securityModule.isUserLastVisitVisible(ureq.getUserSession().getRoles())) {
