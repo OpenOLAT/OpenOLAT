@@ -224,6 +224,13 @@ public class AuthorListController extends FormBasicController implements Activat
 
 	private static final Logger log = Tracing.createLoggerFor(AuthorListController.class);
 
+	/**
+	 * Fired (only in the redesigned selection dialog, see {@link AuthorListConfiguration#isRedesignedSelectionDialog()})
+	 * whenever the row-select checkboxes/radios change, so a listener can re-evaluate
+	 * {@link #getMultiSelectedRows()} live (e.g. to show a recommendation tip).
+	 */
+	public static final Event AUTHORING_ENTRY_SELECTION_CHANGED_EVENT = new Event("authoringEntrySelectionChanged");
+
 	private static final Cols[] COLS = Cols.values();
 	private static final Set<Cols> templateColumnSet = new HashSet<>(Arrays.asList(Cols.templateValues()));
 
@@ -1594,6 +1601,9 @@ public class AuthorListController extends FormBasicController implements Activat
 					launchMembers(ureq, row);
 				} else if (LicenseCellRenderer.CMD_LICENSE.equals(cmd)) {
 					doOpenLicense(ureq, row, se.getIndex());
+				} else if ((FlexiTableElement.ROW_CHECKED_EVENT.equals(cmd) || FlexiTableElement.ROW_UNCHECKED_EVENT.equals(cmd))
+						&& configuration.isRedesignedSelectionDialog()) {
+					fireEvent(ureq, AUTHORING_ENTRY_SELECTION_CHANGED_EVENT);
 				}
 			} else if (event instanceof FlexiTableFilterTabEvent fte) {
 				doSelectFilterTab(fte.getTab());

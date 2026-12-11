@@ -29,7 +29,10 @@ import org.olat.core.gui.components.Component;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableElementImpl.SelectionMode;
 import org.olat.core.gui.components.link.Link;
 import org.olat.core.gui.components.link.LinkFactory;
+import org.olat.core.gui.components.text.TextComponent;
+import org.olat.core.gui.components.text.TextFactory;
 import org.olat.core.gui.components.velocity.VelocityContainer;
+import org.olat.core.gui.control.Controller;
 import org.olat.core.gui.control.Event;
 import org.olat.core.gui.control.WindowControl;
 import org.olat.core.gui.control.controller.BasicController;
@@ -38,6 +41,7 @@ import org.olat.core.id.OrganisationRef;
 import org.olat.core.util.Util;
 import org.olat.repository.RepositoryEntry;
 import org.olat.repository.RepositoryEntryRuntimeType;
+import org.olat.repository.RepositoryEntryStatusEnum;
 import org.olat.repository.RepositoryManager;
 import org.olat.repository.RepositoryService;
 import org.olat.repository.controllers.ReferencableEntriesSearchController;
@@ -62,6 +66,7 @@ public class RepositoryEntrySelectionController extends BasicController {
 	private final VelocityContainer footerVC;
 	private final Link selectButton;
 	private final Link cancelButton;
+	private final TextComponent recommendationTipEl;
 	private final AuthorListController authorListCtrl;
 	private final boolean multiSelect;
 
@@ -137,6 +142,7 @@ public class RepositoryEntrySelectionController extends BasicController {
 		authorListCtrl.selectFilterTab(ureq, authorListCtrl.getMyTab());
 
 		footerVC = createVelocityContainer("repository_entry_selection_footer");
+		recommendationTipEl = TextFactory.createTextComponentFromString("recommendationTip", null, "o_tip_with_icon text-left", false, footerVC);
 		selectButton = LinkFactory.createButton("select", footerVC, this);
 		selectButton.setElementCssClass("o_sel_re_selection_select");
 		selectButton.setPrimary(true);
@@ -172,6 +178,13 @@ public class RepositoryEntrySelectionController extends BasicController {
 	}
 
 	@Override
+	protected void event(UserRequest ureq, Controller source, Event event) {
+		if (source == authorListCtrl && event == AuthorListController.AUTHORING_ENTRY_SELECTION_CHANGED_EVENT) {
+			doUpdateRecommendationTip();
+		}
+	}
+
+	@Override
 	protected void event(UserRequest ureq, Component source, Event event) {
 		if (source == selectButton) {
 			List<AuthoringEntryRow> rows = authorListCtrl.getMultiSelectedRows();
@@ -191,5 +204,34 @@ public class RepositoryEntrySelectionController extends BasicController {
 		} else if (source == cancelButton) {
 			fireEvent(ureq, Event.CANCELLED_EVENT);
 		}
+	}
+
+	/**
+	 * Shows a tip with the unmet recommended settings (status "published", usage
+	 * "embedding") for the currently selected row(s), or hides the tip if every
+	 * selected row already matches both (or nothing is selected).
+	 */
+	private void doUpdateRecommendationTip() {
+		List<AuthoringEntryRow> rows = authorListCtrl.getMultiSelectedRows();
+		boolean statusNotPublished = rows.stream().anyMatch(row -> row.getEntryStatus() != RepositoryEntryStatusEnum.published);
+		boolean usageNotEmbedding = rows.stream().anyMatch(row -> row.getRuntimeType() != RepositoryEntryRuntimeType.embedded);
+
+		if (rows.isEmpty() || (!statusNotPublished && !usageNotEmbedding)) {
+			recommendationTipEl.setText(null);
+			return;
+		}
+
+		StringBuilder sb = new StringBuilder();
+		sb.append(translate("tip.recommend.settings")).append("<ul>");
+		if (statusNotPublished) {
+			sb.append("<li>").append(translate("tip.recommend.reason",
+					translate("cif.resources.status"), translate("cif.status.published"))).append("</li>");
+		}
+		if (usageNotEmbedding) {
+			sb.append("<li>").append(translate("tip.recommend.reason",
+					translate("table.header.runtime.type"), translate("runtime.type.embedded"))).append("</li>");
+		}
+		sb.append("</ul>");
+		recommendationTipEl.setText(sb.toString());
 	}
 }
