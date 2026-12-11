@@ -48,6 +48,7 @@ import org.olat.course.ICourse;
 import org.olat.course.assessment.AssessmentHelper;
 import org.olat.course.assessment.UserEfficiencyStatement;
 import org.olat.course.assessment.manager.EfficiencyStatementManager;
+import org.olat.course.run.scoring.ScoreScalingHelper;
 import org.olat.group.BusinessGroup;
 import org.olat.group.BusinessGroupService;
 import org.olat.group.model.SearchBusinessGroupParams;
@@ -186,7 +187,8 @@ public class RepositoryEntryDetailsMetadataController extends FormBasicControlle
 								failed = !p.booleanValue();
 							}
 							
-							Float scoreVal = statement.getScore();
+							Float scoreVal = statement.getWeightedScore() != null && ScoreScalingHelper.isEnabled(course.getCourseEnvironment())
+									? statement.getWeightedScore() : statement.getScore();
 							if (scoreVal != null) {
 								score = AssessmentHelper.getRoundedScore(scoreVal);
 							}
