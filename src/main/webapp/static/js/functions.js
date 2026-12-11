@@ -3367,6 +3367,9 @@ function o_debounce(func, timeout = 300){
  		});
  	}
  	rowEl.toggleClass(cssClass);
+ 	if(rowEl.length > 0 && !rowEl.get(0).contains(document.activeElement)) {
+ 		rowEl.find(">td.o_multiselect>input, >td.o_singleselect>input").trigger('focus');
+ 	}
  }
  
  function o_ffTableToggleRowListener(rowId, cssClass) {
