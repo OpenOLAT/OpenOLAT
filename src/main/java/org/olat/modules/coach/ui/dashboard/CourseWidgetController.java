@@ -249,9 +249,8 @@ public class CourseWidgetController extends TableWidgetController
 		keyToFigureCard.get("all").setI18nKey(FigureCardsFactory.createCardText(null, null,
 				String.valueOf(coursesSummary.numCourses()), translate("all")));
 
-		int numRelevant = coursesSummary.numCoachPublished() + coursesSummary.numPublished();
 		keyToFigureCard.get("relevant").setI18nKey(FigureCardsFactory.createCardText(null, null,
-				String.valueOf(numRelevant), translate("relevant")));
+				String.valueOf(coursesSummary.numRelevant()), translate("relevant")));
 		keyToFigureCard.get("marked").setI18nKey(FigureCardsFactory.createCardText("o_course_widget_icon o_icon_bookmark", null,
 				String.valueOf(coursesSummary.numMarked()), translate("search.mark")));
 		keyToFigureCard.get("access").setI18nKey(FigureCardsFactory.createCardText("o_course_widget_icon o_icon_coach", null,

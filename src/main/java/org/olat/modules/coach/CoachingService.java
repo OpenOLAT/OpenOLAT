@@ -49,6 +49,7 @@ import org.olat.modules.curriculum.Curriculum;
 import org.olat.modules.curriculum.CurriculumElement;
 import org.olat.repository.RepositoryEntry;
 import org.olat.repository.RepositoryEntryRef;
+import org.olat.repository.RepositoryEntryStatusEnum;
 import org.olat.user.propertyhandlers.UserPropertyHandler;
 
 /**
@@ -111,6 +112,8 @@ public interface CoachingService {
 	
 	public CoursesSummary getCoursesSummaryStatistics(Identity identity, List<CoachingRoles> roles,
 			CoursesSummaryKeyFigures keyFigure, int maxResults);
+			
+	public List<RepositoryEntryStatusEnum> getRelevantCourseStatus(List<CoachingRoles> roles);
 	
 	public List<CourseStatEntry> getCoursesStatistics(CurriculumElement curriculumElement, Identity identity);
 

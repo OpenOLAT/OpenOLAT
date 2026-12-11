@@ -255,14 +255,19 @@ public class CoachingServiceImpl implements CoachingService {
 				.map(Mark::getOLATResourceable)
 				.map(OLATResourceable::getResourceableId)
 				.collect(Collectors.toSet());
+		List<RepositoryEntryStatusEnum> relevantStatus = getRelevantCourseStatus(roles);
 
 		int numMarked = 0;
+		int numRelevant = 0;
 		int numCoachPublished = 0;
 		int numPublished = 0;
 		int numFinished = 0;
 		for (CourseStatEntry entry : courseStatistics) {
 			if (markedKeys.contains(entry.getRepoKey())) {
 				numMarked++;
+			}
+			if (relevantStatus.contains(entry.getRepoStatus())) {
+				numRelevant++;
 			}
 			
 			if (RepositoryEntryStatusEnum.coachpublished == entry.getRepoStatus()) {
@@ -274,7 +279,7 @@ public class CoachingServiceImpl implements CoachingService {
 			}
 		}
 		
-		Predicate<? super CourseStatEntry> filterPredicate = getFilterPredicate(keyFigure, markedKeys);
+		Predicate<? super CourseStatEntry> filterPredicate = getFilterPredicate(keyFigure, markedKeys, relevantStatus);
 		List<CourseStatEntry> filteredStatistics = courseStatistics.stream()
 				.filter(filterPredicate)
 				.toList();
@@ -287,7 +292,14 @@ public class CoachingServiceImpl implements CoachingService {
 				.toList();
 		loadCoursesStatisticsAdditionalDataByRole(identity, summaryStatistics, CoachingRoles.intersect(roles, List.of(CoachingRoles.owner)));
 		loadCoursesStatisticsAdditionalDataByRole(identity, summaryStatistics, CoachingRoles.intersect(roles, List.of(CoachingRoles.mastercoach, CoachingRoles.coach)));
-		return new CoursesSummary(summaryStatistics, courseStatistics.size(), numMarked, numCoachPublished, numPublished, numFinished);
+		return new CoursesSummary(summaryStatistics, courseStatistics.size(), numMarked, numRelevant, numCoachPublished, numPublished, numFinished);
+	}
+	
+	@Override
+	public List<RepositoryEntryStatusEnum> getRelevantCourseStatus(List<CoachingRoles> roles) {
+		return roles.contains(CoachingRoles.owner)
+				? List.of(RepositoryEntryStatusEnum.preparationToPublished())
+				: List.of(RepositoryEntryStatusEnum.coachpublished, RepositoryEntryStatusEnum.published);
 	}
 	
 	private void loadCoursesStatisticsAdditionalDataByRole(Identity identity, List<CourseStatEntry> statistics, List<CoachingRoles> roles) {
@@ -302,12 +314,12 @@ public class CoachingServiceImpl implements CoachingService {
 		}
 	}
 	
-	private Predicate<CourseStatEntry> getFilterPredicate(CoursesSummaryKeyFigures keyFigure, Set<Long> markedKeys) {
+	private Predicate<CourseStatEntry> getFilterPredicate(CoursesSummaryKeyFigures keyFigure, Set<Long> markedKeys,
+			List<RepositoryEntryStatusEnum> relevantStatus) {
 		if (keyFigure != null) {
 			return switch (keyFigure) {
 				case marked -> entry -> markedKeys.contains(entry.getRepoKey());
-				case relevant -> entry -> RepositoryEntryStatusEnum.published == entry.getRepoStatus()
-											|| RepositoryEntryStatusEnum.coachpublished == entry.getRepoStatus();
+				case relevant -> entry -> relevantStatus.contains(entry.getRepoStatus());
 				case published -> entry -> RepositoryEntryStatusEnum.published == entry.getRepoStatus();
 				case access -> entry -> RepositoryEntryStatusEnum.coachpublished == entry.getRepoStatus();
 				case finished -> entry -> RepositoryEntryStatusEnum.closed == entry.getRepoStatus();
