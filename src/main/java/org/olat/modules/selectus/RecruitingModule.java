@@ -32,6 +32,7 @@ import java.util.Set;
 
 import org.apache.logging.log4j.Logger;
 import org.olat.NewControllerFactory;
+import org.olat.basesecurity.OrganisationModule;
 import org.olat.core.commons.persistence.SortKey;
 import org.olat.core.configuration.AbstractSpringModule;
 import org.olat.core.configuration.ConfigOnOff;
@@ -1415,9 +1416,12 @@ public class RecruitingModule extends AbstractSpringModule implements ConfigOnOf
 	private NotificationPermission[] notificationsPermissionsForCommittee;
 	private NotificationPermission[] notificationsPermissionsForExOfficio;
 	
+	private OrganisationModule organisationModule;
+	
 	@Autowired
-	public RecruitingModule(CoordinatorManager coordinatorManager) {
+	public RecruitingModule(CoordinatorManager coordinatorManager, OrganisationModule organisationModule) {
 		super(coordinatorManager);
+		this.organisationModule = organisationModule;
 	}
 
 	@Override
@@ -1949,6 +1953,11 @@ public class RecruitingModule extends AbstractSpringModule implements ConfigOnOf
 			return MailSettingEnum.system;
 		}
 		
+		List<MailSettingEnum> available = getMailProPositionAvailable();
+		if(available.size() == 1) {
+			return available.get(0);
+		}
+		
 		if(isMailProPositionEnabled() && position.getMailSetting() != null) {
 			MailSettingEnum settings = position.getMailSetting();
 			if(settings == MailSettingEnum.position || settings == MailSettingEnum.system) {
@@ -1991,7 +2000,9 @@ public class RecruitingModule extends AbstractSpringModule implements ConfigOnOf
 				|| (setting == MailSettingEnum.position && position != null
 					&& position.getOrganisation() != null
 					&& !StringHelper.containsNonWhitespace(mail))) {
-			mail = organisationSettings.getStaffMail();
+			mail = organisationSettings == null
+					? getStaffMail()
+					: organisationSettings.getStaffMail();
 		}	
 		if(!StringHelper.containsNonWhitespace(mail)) {
 			mail = getStaffMail();
@@ -2031,9 +2042,26 @@ public class RecruitingModule extends AbstractSpringModule implements ConfigOnOf
 	}
 
 	public boolean isMailProPositionEnabled() {
-		return "enabled".equals(mailProPosition);
+		return mailProPosition != null && ("enabled".equals(mailProPosition)
+				|| mailProPosition.contains(MailSettingEnum.system.name())
+				|| mailProPosition.contains(MailSettingEnum.organisationUnit.name())
+				|| mailProPosition.contains(MailSettingEnum.position.name()));
 	}
 	
+	public List<MailSettingEnum> getMailProPositionAvailable() {
+		List<MailSettingEnum> settings = new ArrayList<>();
+		if("enabled".equals(mailProPosition) || mailProPosition.contains(MailSettingEnum.system.name())) {
+			settings.add(MailSettingEnum.system);
+		}
+		if(organisationModule.isEnabled() && ("enabled".equals(mailProPosition) || mailProPosition.contains(MailSettingEnum.organisationUnit.name()))) {
+			settings.add(MailSettingEnum.organisationUnit);
+		}
+		if("enabled".equals(mailProPosition) || mailProPosition.contains(MailSettingEnum.position.name())) {
+			settings.add(MailSettingEnum.position);
+		}
+		return settings;
+	}
+
 	public MailSettingEnum getMailProPositionDefault() {
 		return MailSettingEnum.secureValueOf(mailProPositionDefault);
 	}

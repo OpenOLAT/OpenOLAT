@@ -178,7 +178,7 @@ public class PositionEditProfileController extends FormBasicController implement
 		this.position = position;
 		this.newPosition = newPosition;
 		this.readOnly = readOnly;
-		organisationSettings = erFrontendManager.getOrganisationUnit(position);
+		organisationSettings = erFrontendManager.getOrCreateOrganisationUnit(position);
 		
 		positionLanguages = recruitingModule.getPositionLocales();
 		positionLanguagesKeys = new String[positionLanguages.length];
@@ -470,7 +470,9 @@ public class PositionEditProfileController extends FormBasicController implement
 		// select mail settings
 		setMailSetting();
 		MailSettingEnum setting = recruitingModule.getMailSetting(position, organisationSettings);
-		mailSettingEl.select(setting.name(), true);
+		if(mailSettingEl.containsKey(setting.name())) {
+			mailSettingEl.select(setting.name(), true);
+		}
 		if(setting == MailSettingEnum.position) {
 			senderMailEl.setValue(position.getSenderMail());
 			bccMailEl.setValue(position.getBccMail());
@@ -489,22 +491,28 @@ public class PositionEditProfileController extends FormBasicController implement
 	public void setMailSetting() {
 		if(!recruitingModule.isMailProPositionEnabled()) return;
 		
+		List<MailSettingEnum> availableSettings = recruitingModule.getMailProPositionAvailable();
 		SelectionValues mailSettings = new SelectionValues();
-		mailSettings.add(SelectionValues.entry(MailSettingEnum.system.name(), translate("mail.setting.system")));
+		if(availableSettings.contains(MailSettingEnum.system)) {
+			mailSettings.add(SelectionValues.entry(MailSettingEnum.system.name(), translate("mail.setting.system")));
+		}
 
 		if(organisationModule.isEnabled()
+				&& availableSettings.contains(MailSettingEnum.organisationUnit)
 				&& (position.getOrganisation() != null || (organisationEl != null && organisationEl.isOneSelected()))
 				&& organisationEl.isOneSelected() && !ORG_UNIT_EMPTY_KEY.equals(organisationEl.getSelectedKey())) {
 			mailSettings.add(SelectionValues.entry(MailSettingEnum.organisationUnit.name(), translate("mail.setting.organisationUnit")));
 		}
-		
-		mailSettings.add(SelectionValues.entry(MailSettingEnum.position.name(), translate("mail.setting.position")));
+
+		if(availableSettings.contains(MailSettingEnum.position)) {
+			mailSettings.add(SelectionValues.entry(MailSettingEnum.position.name(), translate("mail.setting.position")));
+		}
 
 		String selectedKey = mailSettingEl.isOneSelected() ? mailSettingEl.getSelectedKey() : null;
 		mailSettingEl.setKeysAndValues(mailSettings.keys(), mailSettings.values(), null);
 		if(selectedKey != null && mailSettings.containsKey(selectedKey)) {
 			mailSettingEl.select(selectedKey, true);
-		} else {
+		} else if(mailSettingEl.containsKey(selectedKey)) {
 			MailSettingEnum defaultMailSetting = recruitingModule.getMailProPositionDefault();
 			mailSettingEl.select(defaultMailSetting.name(), true);
 		}
@@ -525,7 +533,7 @@ public class PositionEditProfileController extends FormBasicController implement
 			
 			Organisation organisation = getSelectedOrganisation();
 			mockedPosition.setOrganisation(organisation);
-			organisationSettings = erFrontendManager.getOrganisationUnit(organisation);
+			organisationSettings = erFrontendManager.getOrCreateOrganisationUnit(organisation);
 
 			String sender;
 			if(positionMail
@@ -957,7 +965,7 @@ public class PositionEditProfileController extends FormBasicController implement
 			for(TextElement departmentEl:departmentLanguagesEl) {
 				if(!StringHelper.containsNonWhitespace(departmentEl.getValue())) {
 					if(selectedUnit == null) {
-						selectedUnit = erFrontendManager.getOrganisationUnit(selectOrganisation);
+						selectedUnit = erFrontendManager.getOrCreateOrganisationUnit(selectOrganisation);
 						if(selectedUnit == null) {
 							break;
 						}
