@@ -18,6 +18,20 @@
 				@extend %o_undecorated;
 			}
 		}
+		// The title cuts its content (overflow hidden), so the ring of the link
+		// would be cut. The title shows the ring. A wrapper that cuts as well
+		// gets the room for the ring.
+		.o_card_title:has(a:focus-visible) {
+			@include o-focus-ring;
+		}
+		.o_card_title a:focus:focus-visible {
+			outline: 0;
+		}
+		.o_nowrap:has(> .o_card_title) {
+			padding: 4px;
+			margin-block: -4px;
+			margin-left: -4px;
+		}
 	
 		&:hover {
 			border: 1px solid var(--o-card-hover);
