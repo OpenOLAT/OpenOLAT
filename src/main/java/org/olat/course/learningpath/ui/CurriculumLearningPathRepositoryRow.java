@@ -45,7 +45,8 @@ public class CurriculumLearningPathRepositoryRow implements CompletionPassed {
 		this.repositoryEntry = repositoryEntry;
 		this.completion = assessmentEntry != null ? assessmentEntry.getCompletion(): null;
 		this.passed = assessmentEntry != null ? assessmentEntry.getPassed(): null;
-		this.score = assessmentEntry != null && assessmentEntry.getScore() != null? assessmentEntry.getScore(): null;
+		this.score = assessmentEntry == null ? null
+				: assessmentEntry.getWeightedScore() != null ? assessmentEntry.getWeightedScore() : assessmentEntry.getScore();
 	}
 
 	public RepositoryEntry getRepositoryEntry() {
