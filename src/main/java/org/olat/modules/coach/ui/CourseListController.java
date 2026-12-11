@@ -99,8 +99,7 @@ import org.olat.modules.coach.CoachingRoles;
 import org.olat.modules.coach.CoachingService;
 import org.olat.modules.coach.model.CourseStatEntry;
 import org.olat.modules.coach.model.CoursesStatisticsParams;
-import org.olat.modules.coach.model.CoursesStatisticsRuntimeTypesGroup;
-import org.olat.modules.coach.ui.CoursesTableDataModel.Columns;
+import org.olat.modules.coach.model.CoursesStatisticsRuntimeTypesGroup;import org.olat.modules.coach.ui.CoursesTableDataModel.Columns;
 import org.olat.modules.coach.ui.CoursesTableDataModel.CoursesListUIFactory;
 import org.olat.modules.coach.ui.ParticipantsTableDataModel.ParticipantCols;
 import org.olat.modules.coach.ui.component.CompletionCellRenderer;
@@ -538,14 +537,9 @@ implements Activateable2, FlexiTableComponentDelegate, CoursesListUIFactory {
 		allTab.setFiltersExpanded(true);
 		tabs.add(allTab);
 		
-		List<String> statusList = new ArrayList<>();
-		boolean owner = roles.contains(CoachingRoles.owner);
-		if(owner) {
-			statusList.add(RepositoryEntryStatusEnum.preparation.name());
-			statusList.add(RepositoryEntryStatusEnum.review.name());
-		}
-		statusList.add(RepositoryEntryStatusEnum.coachpublished.name());
-		statusList.add(RepositoryEntryStatusEnum.published.name());
+		List<String> statusList = coachingService.getRelevantCourseStatus(roles).stream()
+				.map(RepositoryEntryStatusEnum::name)
+				.toList();
 		relevantTab = FlexiFiltersTabFactory.tabWithImplicitFilters(RELEVANT_TAB_ID, translate("relevant"),
 				TabSelectionBehavior.clear,
 				List.of(FlexiTableFilterValue.valueOf(FILTER_STATUS, statusList)));

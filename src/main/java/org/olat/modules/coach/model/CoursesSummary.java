@@ -27,13 +27,13 @@ import java.util.List;
  * @author srosse, stephane.rosse@frentix.com, https://www.frentix.com
  *
  */
-public record CoursesSummary(List<CourseStatEntry> courseStatistics, int numCourses, int numMarked, int numCoachPublished, int numPublished, int numFinished) {
+public record CoursesSummary(List<CourseStatEntry> courseStatistics, int numCourses, int numMarked, int numRelevant, int numCoachPublished, int numPublished, int numFinished) {
 	
 	public int numOf(CoursesSummaryKeyFigures keyFigure) {
 		if(keyFigure != null) {
 			return switch(keyFigure) {
 				case marked -> numMarked;
-				case relevant -> numCoachPublished + numPublished;
+				case relevant -> numRelevant;
 				case published -> numPublished;
 				case access -> numCoachPublished;
 				case finished -> numFinished;

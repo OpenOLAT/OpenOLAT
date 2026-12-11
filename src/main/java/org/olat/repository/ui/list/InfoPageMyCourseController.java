@@ -52,6 +52,7 @@ import org.olat.course.assessment.handler.AssessmentConfig.Mode;
 import org.olat.course.condition.ConditionNodeAccessProvider;
 import org.olat.course.nodes.CourseNode;
 import org.olat.course.run.scoring.AssessmentEvaluation;
+import org.olat.course.run.scoring.ScoreScalingHelper;
 import org.olat.course.run.leave.ConfirmLeaveController;
 import org.olat.course.run.userview.UserCourseEnvironment;
 import org.olat.group.BusinessGroup;
@@ -152,7 +153,7 @@ public class InfoPageMyCourseController extends BasicController {
 				addStatusFact(facts, assessmentEvaluation);
 			}
 			if (hasScore) {
-				addScoreFact(facts, assessmentEvaluation);
+				addScoreFact(facts, assessmentEvaluation, ScoreScalingHelper.isEnabled(userCourseEnv));
 			}
 			if (gradeModule.isEnabled()) {
 				addGradeFact(facts, assessmentEvaluation);
@@ -176,11 +177,13 @@ public class InfoPageMyCourseController extends BasicController {
 		facts.add(FactSheetFactory.createFact(iconCss, translate("details.label.status"), status));
 	}
 
-	private void addScoreFact(List<Fact> facts, AssessmentEvaluation assessmentEvaluation) {
-		if (assessmentEvaluation.getScore() == null) {
+	private void addScoreFact(List<Fact> facts, AssessmentEvaluation assessmentEvaluation, boolean weighted) {
+		Float scoreVal = weighted && assessmentEvaluation.getWeightedScore() != null
+				? assessmentEvaluation.getWeightedScore() : assessmentEvaluation.getScore();
+		if (scoreVal == null) {
 			return;
 		}
-		String score = AssessmentHelper.getRoundedScore(assessmentEvaluation.getScore());
+		String score = AssessmentHelper.getRoundedScore(scoreVal);
 		if (StringHelper.containsNonWhitespace(score)) {
 			facts.add(FactSheetFactory.createFact("o_icon_score", translate("details.label.score"), score));
 		}

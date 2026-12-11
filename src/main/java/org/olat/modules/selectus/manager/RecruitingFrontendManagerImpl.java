@@ -1825,9 +1825,23 @@ public class RecruitingFrontendManagerImpl implements RecruitingService, Initial
 	}
 
 	@Override
-	public OrganisationUnit getOrganisationUnit(Organisation organisation) {
+	public OrganisationUnit getOrCreateOrganisationUnit(Position position) {
+		OrganisationUnit organisationUnit = getOrganisationUnit(position);
+		if(organisationUnit == null && position.getOrganisation() != null) {
+			organisationUnit = getOrCreateOrganisationUnit(position.getOrganisation());
+		}
+		return organisationUnit;
+	}
+
+	@Override
+	public OrganisationUnit getOrCreateOrganisationUnit(Organisation organisation) {
 		if(organisation == null) return null;
-		return organisationUnitDao.loadOrganisationUnitByOrganisation(organisation);
+		OrganisationUnit organisationUnit = organisationUnitDao.loadOrganisationUnitByOrganisation(organisation);
+		if(organisationUnit == null) {
+			organisationUnit = organisationUnitDao.createOrganisationUnit(organisation);
+			dbInstance.commit();
+		}
+		return organisationUnit;
 	}
 
 	@Override

@@ -2,7 +2,7 @@
 	#if(!$r.isEmpty($legendEntries))
 		<ul class='list-inline'>
 		#foreach($entry in $legendEntries)
-			<li><span class='ident'>$entry.abrev: </span>$entry.full</li>
+			<li><span class='ident'>$entry.abrev: </span>$r.escapeHtml($entry.full)</li>
 		#end
 		</ul>
 	#end

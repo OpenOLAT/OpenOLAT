@@ -260,6 +260,7 @@ public class RubricController extends FormBasicController implements EvaluationF
 			radioEl = uifactory.addRadiosVertical("slider_" + CodeHelper.getRAMUniqueID(), null, flc, stepsSV.keys(), stepsSV.values());
 			radioEl.setDomReplacementWrapperRequired(false);
 		}
+		radioEl.setEscapeHtml(true);
 		radioEl.setAllowNoSelection(true);
 		radioEl.addActionListener(FormEvent.ONCHANGE);
 		
