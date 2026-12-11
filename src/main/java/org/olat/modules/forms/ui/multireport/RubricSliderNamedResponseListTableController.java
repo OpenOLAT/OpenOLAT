@@ -293,6 +293,7 @@ class RubricSliderNamedResponseListTableController extends FormBasicController {
 			radioEl = uifactory.addRadiosVertical("slider_" + (++count), null, flc, radioSteps.keys(), radioSteps.values());
 		}
 		radioEl.setDomReplacementWrapperRequired(false);
+		radioEl.setEscapeHtml(true);
 		radioEl.setAllowNoSelection(true);
 		for(int i=radioSteps.keys().length; i-->0; ) {
 			radioEl.setEnabled(i, false);

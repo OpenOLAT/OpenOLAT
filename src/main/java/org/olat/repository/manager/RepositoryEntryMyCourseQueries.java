@@ -171,7 +171,7 @@ public class RepositoryEntryMyCourseQueries {
 		for (RepositoryEntryMyCourseImpl view: viewImpls) {
 			AssessmentEntryScoring assessmentEntry = repoKeyToAssessmentEntry.getOrDefault(view.getKey(), null);
 			if (assessmentEntry != null) {
-				BigDecimal score = assessmentEntry.getScore();
+				BigDecimal score = assessmentEntry.getWeightedScore() != null ? assessmentEntry.getWeightedScore() : assessmentEntry.getScore();
 				view.setScore(score != null? Float.valueOf(score.floatValue()): null);
 				view.setPassed(assessmentEntry.getPassed());
 				view.setCompletion(assessmentEntry.getCompletion());
@@ -710,7 +710,7 @@ public class RepositoryEntryMyCourseQueries {
 					break;
 				case score:
 					needIdentityKey = true;
-					sb.append(" ,(select ae2.score")
+					sb.append(" ,(select coalesce(ae2.weightedScore, ae2.score)")
 					  .append("     from assessmententry as ae2")
 					  .append("    where ae2.repositoryEntry.key = v.key")
 					  .append("      and ae2.entryRoot = true")
