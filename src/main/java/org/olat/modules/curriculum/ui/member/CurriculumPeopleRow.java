@@ -27,6 +27,7 @@ import org.olat.basesecurity.model.OrganisationWithParents;
 import org.olat.core.gui.components.form.flexible.elements.FormLink;
 import org.olat.core.id.Identity;
 import org.olat.modules.curriculum.CurriculumRoles;
+import org.olat.user.UserPortraitComponent;
 import org.olat.user.UserPropertiesRow;
 import org.olat.user.propertyhandlers.UserPropertyHandler;
 
@@ -39,6 +40,7 @@ import org.olat.user.propertyhandlers.UserPropertyHandler;
 public class CurriculumPeopleRow extends UserPropertiesRow implements IdentityOrganisationsRow {
 	
 	private FormLink toolsLink;
+	private UserPortraitComponent portraitComponent;
 	private int numOfReservations;
 	private final int numOfImplementations;
 	private final List<CurriculumRoles> roles;
@@ -75,6 +77,14 @@ public class CurriculumPeopleRow extends UserPropertiesRow implements IdentityOr
 
 	public void setToolsLink(FormLink toolsLink) {
 		this.toolsLink = toolsLink;
+	}
+	
+	public UserPortraitComponent getPortraitComponent() {
+		return portraitComponent;
+	}
+	
+	public void setPortraitComponent(UserPortraitComponent portraitComponent) {
+		this.portraitComponent = portraitComponent;
 	}
 	
 	public List<OrganisationWithParents> getOrganisations() {

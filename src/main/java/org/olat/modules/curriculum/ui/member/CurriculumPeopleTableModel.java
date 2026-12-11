@@ -189,6 +189,7 @@ implements SortableFlexiTableDataModel<CurriculumPeopleRow>, FilterableFlexiTabl
 	public Object getValueAt(CurriculumPeopleRow row, int col) {
 		if(col >= 0 && col < COLS.length) {
 			return switch(COLS[col]) {
+				case userPortrait -> row.getPortraitComponent();
 				case numOfImplementations -> row.getNumOfImplementations();
 				case role -> row.getRoles();
 				case numOfPendingReservations -> row.getNumOfReservations();
@@ -208,6 +209,7 @@ implements SortableFlexiTableDataModel<CurriculumPeopleRow>, FilterableFlexiTabl
 	
 	public enum PeopleCols implements FlexiSortableColumnDef {
 
+		userPortrait("user.portrait"),
 		numOfImplementations("table.header.num.of.implementations"),
 		role("table.header.role"),
 		numOfPendingReservations("table.header.num.of.pending"),
@@ -226,7 +228,7 @@ implements SortableFlexiTableDataModel<CurriculumPeopleRow>, FilterableFlexiTabl
 
 		@Override
 		public boolean sortable() {
-			return true;
+			return this != userPortrait;
 		}
 
 		@Override
