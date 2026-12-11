@@ -139,8 +139,8 @@ public class CreateBadge06RecipientsStep extends BasicStep {
 		@Override
 		protected void initForm(FormItemContainer formLayout, Controller listener, UserRequest ureq) {
 			setFormTitle("form.recipients.preview");
-			setFormInfoHelp("manual_user/learningresources/OpenBadges/");
-			setFormContextHelp("manual_user/learningresources/OpenBadges/");
+			setFormInfoHelp("manual_user/learningresources/OpenBadges/Create_and_Edit_Badges/#badge_tool");
+			setFormContextHelp("manual_user/learningresources/OpenBadges/Create_and_Edit_Badges/#badge_tool");
 
 			formLayout.setElementCssClass("o_sel_badge_recipients");
 
