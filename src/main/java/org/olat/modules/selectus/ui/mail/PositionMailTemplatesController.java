@@ -400,9 +400,9 @@ implements PositionEditableController, FlexiTableCssDelegate {
 			if(acceptedTypes.contains(Type.comparativeExpert) && recruitingModule.isComparativeAssessmentExpertsEnabled()) {
  				rows.add(new PositionMailTemplateRow(null, translate("type.comparative.expert"),
  						Type.comparativeExpert, translate("recipient.expert"),
-						(isCustomizedI18nKey(position.getExpertRecommandationMailTemplate(), "reference.comparative.expert.mail.body",
+						(isCustomizedI18nKey(position.getComparativeAssessmentExpertMailTemplate(), "reference.comparative.expert.mail.body",
 								position.getComparativeAssessmentExpertMailLetter())
-							|| isCustomizedI18nKey(position.getExpertRecommandationMailSubject(), "reference.comparative.expert.mail.subject", null)),
+							|| isCustomizedI18nKey(position.getComparativeAssessmentExpertMailSubject(), "reference.comparative.expert.mail.subject", null)),
  						position.isComparativeAssessmentExpertEnabled(), false));
 			}
 			if(acceptedTypes.contains(Type.confirmationSubmissionComparativeExpert) && recruitingModule.isComparativeAssessmentExpertsEnabled()) {
