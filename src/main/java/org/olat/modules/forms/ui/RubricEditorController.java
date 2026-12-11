@@ -303,7 +303,7 @@ public class RubricEditorController extends FormBasicController implements PageE
 		for(int i=0; i<rubric.getSteps(); i++) {
 			String sliderStepLabel = sliderStepLabels.size() > i? sliderStepLabels.get(i).getLabel(): null;
 			String name = "step_label_" + CodeHelper.getRAMUniqueID();
-			StaticTextElement labelEl = uifactory.addStaticTextElement(name, sliderStepLabel, cont);
+			StaticTextElement labelEl = uifactory.addStaticTextElement(name, StringHelper.escapeHtml(sliderStepLabel), cont);
 			RubricRating rating = evaluationFormManager.getRubricRating(rubric, scaleType.getStepValue(rubric.getSteps(), (i + 1)));
 			String cssClass = RubricAvgRenderer.getRatingCssClass(rating);
 			labelEl.setElementCssClass(cssClass);
