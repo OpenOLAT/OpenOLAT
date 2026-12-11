@@ -62,7 +62,10 @@ public class IMArchiverController extends BasicController {
 		
 		mainVC = createVelocityContainer("archive");
 		exportLink = LinkFactory.createButton("im.archive.export", mainVC, this);
-		deleteLink = LinkFactory.createButton("delete", mainVC, this);
+		exportLink.setIconLeftCSS("o_icon o_icon_download");
+		deleteLink = LinkFactory.createButton("im.archive.clear", mainVC, this);
+		deleteLink.setIconLeftCSS("o_icon o_icon_delete_item");
+		deleteLink.setCustomEnabledLinkCSS("btn btn-danger");
 		putInitialPanel(mainVC);
 	}
 

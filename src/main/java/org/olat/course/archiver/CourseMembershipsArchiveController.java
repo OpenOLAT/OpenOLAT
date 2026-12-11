@@ -53,7 +53,8 @@ public class CourseMembershipsArchiveController extends BasicController {
 		this.courseEntry = courseEntry;
 		
 		VelocityContainer mainVC = createVelocityContainer("memberships_start");
-		startButton = LinkFactory.createButton("cmd.start", mainVC, this);
+		startButton = LinkFactory.createButton("cmd.download", mainVC, this);
+		startButton.setIconLeftCSS("o_icon o_icon_download");
 		putInitialPanel(mainVC);
 	}
 	

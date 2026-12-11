@@ -77,7 +77,8 @@ public class ScoreAccountingArchiveController extends BasicController {
 
 		myPanel = putInitialPanel(myPanel);
 		myContent = createVelocityContainer("start");
-		startButton = LinkFactory.createButton("cmd.start", myContent, this);
+		startButton = LinkFactory.createButton("cmd.download", myContent, this);
+		startButton.setIconLeftCSS("o_icon o_icon_download");
 		myPanel.setContent(myContent);
 	}
 

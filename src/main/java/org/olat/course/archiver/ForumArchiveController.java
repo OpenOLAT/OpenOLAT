@@ -23,12 +23,18 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.form.flexible.FormItem;
 import org.olat.core.gui.components.form.flexible.FormItemContainer;
 import org.olat.core.gui.components.form.flexible.elements.FormLink;
 import org.olat.core.gui.components.form.flexible.impl.FormEvent;
+import org.olat.core.gui.components.form.flexible.impl.elements.table.BooleanCellRenderer;
+import org.olat.core.gui.components.form.flexible.impl.elements.table.DefaultFlexiColumnModel;
+import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableColumnModel;
+import org.olat.core.gui.components.form.flexible.impl.elements.table.SelectionEvent;
+import org.olat.core.gui.components.form.flexible.impl.elements.table.StaticFlexiCellRenderer;
 import org.olat.core.gui.components.link.Link;
 import org.olat.core.gui.control.Controller;
 import org.olat.core.gui.control.Event;
@@ -39,6 +45,7 @@ import org.olat.core.util.DateRange;
 import org.olat.core.util.DateUtils;
 import org.olat.course.CourseFactory;
 import org.olat.course.ICourse;
+import org.olat.course.archiver.NodeTableDataModel.NodeCols;
 import org.olat.course.assessment.model.AssessmentNodeData;
 import org.olat.course.nodes.CourseNode;
 import org.olat.course.nodes.FOCourseNode;
@@ -56,6 +63,7 @@ import org.olat.modules.fo.archiver.ForumReportExportResource.ForumExportInfos;
 public class ForumArchiveController extends GenericArchiveController {
 
 	private static final String FORUM_REPORT_GENERATOR = "fo.report.generator";
+	private static final String CMD_REPORT = "report";
 
 	private FormLink reportButton;
 
@@ -80,6 +88,18 @@ public class ForumArchiveController extends GenericArchiveController {
 	protected void initForm(FormItemContainer formLayout, Controller listener, UserRequest ureq) {
 		super.initForm(formLayout, listener, ureq);
 		reportButton = uifactory.addFormLink("fo.report", formLayout, Link.BUTTON);
+		reportButton.setIconLeftCSS("o_icon o_icon_download");
+		FormLink postsButton = (FormLink)formLayout.getFormComponent("archive");
+		postsButton.setI18nKey("fo.download.posts");
+		postsButton.setIconLeftCSS("o_icon o_icon_download");
+	}
+	
+	@Override
+	protected void initActionColumns(FlexiTableColumnModel columnsModel) {
+		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel("fo.download.posts", NodeCols.select.ordinal(), "select",
+				new BooleanCellRenderer(new StaticFlexiCellRenderer(translate("fo.download.posts"), "select"), null)));
+		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel("fo.report", NodeCols.select.ordinal(), CMD_REPORT,
+				new BooleanCellRenderer(new StaticFlexiCellRenderer(translate("fo.report"), CMD_REPORT), null)));
 	}
 
 	/**
@@ -87,8 +107,8 @@ public class ForumArchiveController extends GenericArchiveController {
 	 *
 	 * @param ureq
 	 */
-	private void doStartExportReport(UserRequest ureq) {
-		courseNodes = getCourseNodes();
+	private void doStartExportReport(UserRequest ureq, List<CourseNode> nodes) {
+		courseNodes = nodes;
 
 		// show warning if no item was selected in the table
 		if (courseNodes.isEmpty()) {
@@ -98,7 +118,7 @@ public class ForumArchiveController extends GenericArchiveController {
 			forumArchiveReportExportCtrl = new ForumArchiveReportExportController(ureq, getWindowControl());
 			listenTo(forumArchiveReportExportCtrl);
 
-			cmc = new CloseableModalController(getWindowControl(), "cancel", forumArchiveReportExportCtrl.getInitialComponent(),
+			cmc = new CloseableModalController(getWindowControl(), translate("close"), forumArchiveReportExportCtrl.getInitialComponent(),
 					true, translate(FORUM_REPORT_GENERATOR));
 			listenTo(cmc);
 			cmc.activate();
@@ -152,7 +172,11 @@ public class ForumArchiveController extends GenericArchiveController {
 	@Override
 	protected void formInnerEvent(UserRequest ureq, FormItem source, FormEvent event) {
 		if (source == reportButton) {
-			doStartExportReport(ureq);
+			doStartExportReport(ureq, getCourseNodes());
+		} else if (source == tableEl && event instanceof SelectionEvent se && CMD_REPORT.equals(se.getCommand())) {
+			ICourse course = CourseFactory.loadCourse(ores);
+			String ident = nodeTableModel.getObject(se.getIndex()).getIdent();
+			doStartExportReport(ureq, Stream.ofNullable(course.getRunStructure().getNode(ident)).toList());
 		}
 		super.formInnerEvent(ureq, source, event);
 	}
@@ -177,7 +201,10 @@ public class ForumArchiveController extends GenericArchiveController {
 			// after done or canceled, deactivate cmc and clean up
 			deactivateCmc();
 			cleanUp();
+		} else if (source == cmc) {
+			cleanUp();
 		}
+		super.event(ureq, source, event);
 	}
 
 	private void deactivateCmc() {

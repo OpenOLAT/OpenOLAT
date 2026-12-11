@@ -114,9 +114,7 @@ public class GenericArchiveController extends FormBasicController {
 
 			FlexiTableColumnModel columnsModel = FlexiTableDataModelFactory.createFlexiTableColumnModel();
 			columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(NodeCols.data, new IndentedNodeRenderer()));
-			DefaultFlexiColumnModel selectColumn = new DefaultFlexiColumnModel("archive", NodeCols.select.ordinal(), "select",
-					new BooleanCellRenderer(new StaticFlexiCellRenderer(translate("archive"), "select"), null));	
-			columnsModel.addFlexiColumnModel(selectColumn);
+			initActionColumns(columnsModel);
 			
 			nodeTableModel = new NodeTableDataModel(columnsModel);
 			
@@ -138,6 +136,11 @@ public class GenericArchiveController extends FormBasicController {
 		}
 	}
 
+	protected void initActionColumns(FlexiTableColumnModel columnsModel) {
+		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel("archive", NodeCols.select.ordinal(), "select",
+				new BooleanCellRenderer(new StaticFlexiCellRenderer(translate("archive"), "select"), null)));
+	}
+	
 	@Override
 	protected void formOK(UserRequest ureq) {
 		//
