@@ -48,7 +48,7 @@ public class RestModule extends AbstractSpringModule implements ConfigOnOff, Api
 	public static final String RESTAPI_AUTH = "API-Key";
 	
 	private static final String ENABLED = "enabled";
-	private static final String API_ACCESS = "restapi.api.access";
+	public static final String API_ACCESS = "restapi.api.access";
 	private static final String USER_ALLOWED_GENERATE_APIKEY = "restapi.user.generate.apikey";
 	private static final String AUDITLOG_ENABLED = "restapi.auditlog.enabled";
 	private static final String AUDITLOG_READS = "restapi.auditlog.reads";
@@ -66,7 +66,7 @@ public class RestModule extends AbstractSpringModule implements ConfigOnOff, Api
 	private String ipsByPass;
 	@Value("${restapi.user.generate.apikey:false}")
 	private boolean userAllowedGenerateApiKey;
-	@Value("${restapi.api.access:all}")
+	@Value("${restapi.api.access:apikey}")
 	private String apiAccess;
 	@Value("${restapi.auditlog.enabled:true}")
 	private String auditLogEnabled;
@@ -105,7 +105,7 @@ public class RestModule extends AbstractSpringModule implements ConfigOnOff, Api
 		
 		apiAccess = getStringPropertyValue(API_ACCESS, apiAccess);
 		if(!ApiAccess.isValue(apiAccess)) {
-			apiAccess = ApiAccess.all.name();
+			apiAccess = ApiAccess.apikey.name();
 		}
 		
 		auditLogEnabled = getStringPropertyValue(AUDITLOG_ENABLED, auditLogEnabled );
@@ -262,13 +262,17 @@ public class RestModule extends AbstractSpringModule implements ConfigOnOff, Api
 		rateLimitAnonymousRequestsPerMinute = requestsPerMinute;
 		setIntProperty(RATELIMIT_ANONYMOUS_REQUESTS_PER_MINUTE, requestsPerMinute, true);
 	}
+	
+	public boolean hasConfiguredApiAccess() {
+		return hasConfiguredProperty(API_ACCESS);
+	}
 
 	public ApiAccess getApiAccess() {
-		return StringHelper.containsNonWhitespace(apiAccess) ? ApiAccess.valueOf(apiAccess) : ApiAccess.all;
+		return StringHelper.containsNonWhitespace(apiAccess) ? ApiAccess.valueOf(apiAccess) : ApiAccess.apikey;
 	}
 
 	public void setApiAccess(ApiAccess access) {
-		this.apiAccess = access == null ? ApiAccess.all.name() : access.name();
+		this.apiAccess = access == null ? ApiAccess.apikey.name() : access.name();
 		setStringProperty(API_ACCESS, this.apiAccess, true);
 	}
 

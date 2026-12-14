@@ -281,6 +281,10 @@ public class PersistedProperties implements Initializable, Destroyable{
 		}	
 		return keys;
 	}
+	
+	public boolean hasConfiguredProperty(String propertyName) {
+		return configuredProperties.containsKey(propertyName);
+	}
 
 	/**
 	 * Return an int value for a certain propertyName

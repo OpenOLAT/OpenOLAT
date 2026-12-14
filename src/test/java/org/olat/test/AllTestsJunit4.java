@@ -1002,6 +1002,7 @@ import org.junit.runners.Suite;
 	org.olat.course.style.ui.CourseStyleUIFactoryTest.class,
 	org.olat.upgrade.OLATUpgrade_21_2_0Test.class,
 	org.olat.upgrade.OLATUpgrade_21_2_0ReportTasksTest.class,
+	org.olat.upgrade.OLATUpgrade_21_3_0Test.class,
 	org.olat.core.util.DateUtilsTest.class,
 	org.olat.core.util.tree.TreeHelperTest.class,
 	org.olat.core.util.resource.OresHelperTest.class,

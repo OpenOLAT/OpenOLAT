@@ -147,6 +147,10 @@ public abstract class AbstractSpringModule implements GenericEventListener, Init
 	protected Set<Object> getPropertyKeys() {
 		return moduleConfigProperties.getPropertyKeys();
 	}
+	
+	protected boolean hasConfiguredProperty(String propertyName) {
+		return moduleConfigProperties.hasConfiguredProperty(propertyName);
+	}
 
 	/**
 	 * Return a string value for certain propertyName-parameter.
