@@ -61,7 +61,8 @@ public class DataProtectionStepController extends StepFormBasicController {
 
 	public DataProtectionStepController(UserRequest ureq, WindowControl wControl, StepsRunContext runContext, Form rootForm) {
 		super(ureq, wControl, rootForm, runContext, LAYOUT_CUSTOM, "dataprotection");
-		setTranslator(Util.createPackageTranslator(RecruitingMainController.class, getLocale(), getTranslator()));
+		setTranslator(Util.createPackageTranslator(DataProtectionStepController.class, getLocale(),
+				Util.createPackageTranslator(RecruitingMainController.class, getLocale())));
 		flc.getComponent().setTranslator(getTranslator());
 		
 		Application app = (Application)getFromRunContext(WizardConstants.APPLICATION);
@@ -72,7 +73,8 @@ public class DataProtectionStepController extends StepFormBasicController {
 	
 	public DataProtectionStepController(UserRequest ureq, WindowControl wControl, Position position) {
 		super(ureq, wControl, "dataprotection");
-		setTranslator(Util.createPackageTranslator(RecruitingMainController.class, getLocale(), getTranslator()));
+		setTranslator(Util.createPackageTranslator(DataProtectionStepController.class, getLocale(),
+				Util.createPackageTranslator(RecruitingMainController.class, getLocale())));
 		this.position = position;
 		organisationSettings = recruitingService.getOrganisationUnit(position);
 		initForm(ureq);

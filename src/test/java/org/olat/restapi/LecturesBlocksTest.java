@@ -27,6 +27,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -73,6 +74,11 @@ import org.olat.modules.taxonomy.TaxonomyLevel;
 import org.olat.modules.taxonomy.manager.TaxonomyDAO;
 import org.olat.modules.taxonomy.manager.TaxonomyLevelDAO;
 import org.olat.modules.taxonomy.restapi.TaxonomyLevelVO;
+import org.olat.modules.teams.TeamsMeeting;
+import org.olat.modules.teams.TeamsModule;
+import org.olat.modules.teams.TeamsRecordingsPublishedRoles;
+import org.olat.modules.teams.TeamsService;
+import org.olat.modules.teams.restapi.TeamsMeetingVO;
 import org.olat.repository.RepositoryEntry;
 import org.olat.repository.RepositoryService;
 import org.olat.test.JunitTestHelper;
@@ -105,6 +111,10 @@ public class LecturesBlocksTest extends OlatRestTestCase {
 	private OrganisationService organisationService;
 	@Autowired
 	private BigBlueButtonManager bigBlueButtonManager;
+	@Autowired
+	private TeamsModule teamsModule;
+	@Autowired
+	private TeamsService teamsService;
 	@Autowired
 	private LectureBlockToTaxonomyLevelDAO lectureBlockToTaxonomyLevelDao;
 	
@@ -1229,6 +1239,412 @@ public class LecturesBlocksTest extends OlatRestTestCase {
 		Assert.assertEquals(1, survivingLevels.size());
 		Assert.assertEquals(level2, survivingLevels.get(0));
 		conn.close();
+	}
+	
+	/**
+	 * The lecture block signals its Teams meeting.
+	 */
+	@Test
+	public void getLectureBlockWithTeamsMeeting()
+	throws IOException, URISyntaxException, InterruptedException {
+		RepositoryEntry entry = JunitTestHelper.deployBasicCourse(author, defaultUnitTestOrganisation);
+		LectureBlock block = createLectureBlockWithTeamsMeeting(entry);
+		TeamsMeeting meeting = block.getTeamsMeeting();
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
+
+		URI uri = UriBuilder.fromUri(getContextURI()).path("repo").path("entries")
+				.path(entry.getKey().toString()).path("lectureblocks").path(block.getKey().toString()).build();
+		HttpRequest method = conn.createGet(uri, MediaType.APPLICATION_JSON);
+		HttpResponse<InputStream> response = conn.execute(method);
+
+		Assert.assertEquals(200, response.statusCode());
+		LectureBlockVO blockVo = conn.parse(response, LectureBlockVO.class);
+		Assert.assertEquals(block.getKey(), blockVo.getKey());
+		Assert.assertEquals(meeting.getKey(), blockVo.getTeamsMeetingKey());
+		Assert.assertNull(blockVo.getBigBlueButtonMeetingKey());
+		conn.close();
+	}
+	
+	/**
+	 * Get the Teams meeting of a lecture block.
+	 */
+	@Test
+	public void getTeamsMeetingOfLectureBlock()
+	throws IOException, URISyntaxException, InterruptedException {
+		RepositoryEntry courseEntry = JunitTestHelper.deployBasicCourse(author, defaultUnitTestOrganisation);
+		ICourse course = CourseFactory.loadCourse(courseEntry);
+		LectureBlock block = createLectureBlockWithTeamsMeeting(courseEntry);
+		TeamsMeeting meeting = block.getTeamsMeeting();
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
+
+		URI uri = UriBuilder.fromUri(getContextURI()).path("repo").path("courses")
+				.path(course.getResourceableId().toString()).path("lectureblocks")
+				.path(block.getKey().toString()).path("teamsmeeting").build();
+		HttpRequest method = conn.createGet(uri, MediaType.APPLICATION_JSON);
+		HttpResponse<InputStream> response = conn.execute(method);
+
+		Assert.assertEquals(200, response.statusCode());
+		TeamsMeetingVO meetingVo = conn.parse(response, TeamsMeetingVO.class);
+		Assert.assertNotNull(meetingVo);
+		Assert.assertEquals(meeting.getKey(), meetingVo.getKey());
+		Assert.assertEquals("Teams of lecture", meetingVo.getSubject());
+		Assert.assertEquals(Boolean.TRUE, meetingVo.getRecord());
+		Assert.assertEquals(Boolean.TRUE, meetingVo.getRecordAutoStart());
+		Assert.assertEquals("coach", meetingVo.getRecordingsPublishing());
+		conn.close();
+	}
+	
+	/**
+	 * Get the Teams meeting of a lecture block without one: 404.
+	 */
+	@Test
+	public void getTeamsMeetingOfLectureBlockNotFound()
+	throws IOException, URISyntaxException, InterruptedException {
+		RepositoryEntry entry = JunitTestHelper.deployBasicCourse(author, defaultUnitTestOrganisation);
+		LectureBlock block = createLectureBlock(entry);
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
+
+		URI uri = getTeamsMeetingUri(entry, block);
+		HttpRequest method = conn.createGet(uri, MediaType.APPLICATION_JSON);
+		HttpResponse<InputStream> response = conn.execute(method);
+		Assert.assertEquals(404, response.statusCode());
+		RestConnection.consume(response);
+		conn.close();
+	}
+	
+	/**
+	 * Create a Teams meeting with all settings.
+	 */
+	@Test
+	public void putTeamsMeetingInLectureBlock()
+	throws IOException, URISyntaxException, InterruptedException {
+		RepositoryEntry entry = JunitTestHelper.deployBasicCourse(author, defaultUnitTestOrganisation);
+		LectureBlock block = createLectureBlock(entry);
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
+
+		TeamsMeetingVO meetingVo = new TeamsMeetingVO();
+		meetingVo.setSubject("REST Teams meeting");
+		meetingVo.setDescription("Online lesson");
+		meetingVo.setMainPresenter("Prof. Teams");
+		meetingVo.setLeadTime(10);
+		meetingVo.setFollowupTime(5);
+		meetingVo.setGuest(Boolean.TRUE);
+		meetingVo.setAllowedPresenters("organizer");
+		meetingVo.setParticipantsCanOpen(Boolean.TRUE);
+		meetingVo.setRecord(Boolean.TRUE);
+		meetingVo.setRecordAutoStart(Boolean.TRUE);
+		meetingVo.setRecordingsPublishing("coach,participant");
+		// Ignored, the dates of the lecture block are used
+		meetingVo.setPermanent(Boolean.TRUE);
+		meetingVo.setStartDate(new Date(0l));
+		
+		HttpRequest method = conn.createPut(getTeamsMeetingUri(entry, block), meetingVo, MediaType.APPLICATION_JSON);
+		HttpResponse<InputStream> response = conn.execute(method);
+		Assert.assertEquals(200, response.statusCode());
+		
+		TeamsMeetingVO savedVo = conn.parse(response, TeamsMeetingVO.class);
+		Assert.assertNotNull(savedVo.getKey());
+		Assert.assertEquals("REST Teams meeting", savedVo.getSubject());
+		Assert.assertEquals(10, savedVo.getLeadTime());
+		Assert.assertEquals(5, savedVo.getFollowupTime());
+		Assert.assertEquals(Boolean.FALSE, savedVo.getPermanent());
+		Assert.assertEquals(Boolean.TRUE, savedVo.getRecord());
+		Assert.assertEquals(Boolean.TRUE, savedVo.getRecordAutoStart());
+		Assert.assertEquals("coach,participant", savedVo.getRecordingsPublishing());
+		
+		// Check the database
+		LectureBlock reloadedBlock = lectureService.getLectureBlock(new LectureBlockRefImpl(block.getKey()));
+		Assert.assertNotNull(reloadedBlock.getTeamsMeeting());
+		Assert.assertNull(reloadedBlock.getBBBMeeting());
+		TeamsMeeting meeting = teamsService.getMeeting(reloadedBlock.getTeamsMeeting());
+		Assert.assertEquals(savedVo.getKey(), meeting.getKey());
+		Assert.assertEquals("REST Teams meeting", meeting.getSubject());
+		Assert.assertEquals("Online lesson", meeting.getDescription());
+		Assert.assertEquals("Prof. Teams", meeting.getMainPresenter());
+		Assert.assertEquals("Organizer", meeting.getAllowedPresenters());
+		Assert.assertTrue(meeting.isGuest());
+		Assert.assertTrue(meeting.isParticipantsCanOpen());
+		Assert.assertFalse(meeting.isPermanent());
+		Assert.assertTrue(meeting.isRecord());
+		Assert.assertTrue(meeting.isRecordAutoStart());
+		Assertions.assertThat(meeting.getRecordingsPublishingEnum())
+			.containsExactlyInAnyOrder(TeamsRecordingsPublishedRoles.coach, TeamsRecordingsPublishedRoles.participant);
+		Assert.assertNull(meeting.getEntry());
+		Assertions.assertThat(meeting.getStartDate()).isCloseTo(reloadedBlock.getStartDate(), 1000);
+		Assertions.assertThat(meeting.getEndDate()).isCloseTo(reloadedBlock.getEndDate(), 1000);
+		conn.close();
+	}
+	
+	/**
+	 * Update the Teams meeting, disable the recording.
+	 */
+	@Test
+	public void postTeamsMeetingInLectureBlock()
+	throws IOException, URISyntaxException, InterruptedException {
+		RepositoryEntry entry = JunitTestHelper.deployBasicCourse(author, defaultUnitTestOrganisation);
+		LectureBlock block = createLectureBlockWithTeamsMeeting(entry);
+		TeamsMeeting meeting = block.getTeamsMeeting();
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
+
+		TeamsMeetingVO meetingVo = new TeamsMeetingVO();
+		meetingVo.setKey(meeting.getKey());
+		meetingVo.setSubject("Updated Teams meeting");
+		meetingVo.setLeadTime(15);
+		meetingVo.setRecord(Boolean.FALSE);
+		meetingVo.setRecordAutoStart(Boolean.TRUE);
+		
+		HttpRequest method = conn.createPost(getTeamsMeetingUri(entry, block), meetingVo, MediaType.APPLICATION_JSON);
+		HttpResponse<InputStream> response = conn.execute(method);
+		Assert.assertEquals(200, response.statusCode());
+		TeamsMeetingVO savedVo = conn.parse(response, TeamsMeetingVO.class);
+		Assert.assertEquals(meeting.getKey(), savedVo.getKey());
+		
+		TeamsMeeting reloadedMeeting = teamsService.getMeeting(meeting);
+		Assert.assertEquals("Updated Teams meeting", reloadedMeeting.getSubject());
+		Assert.assertEquals(15, reloadedMeeting.getLeadTime());
+		Assert.assertFalse(reloadedMeeting.isRecord());
+		Assert.assertFalse(reloadedMeeting.isRecordAutoStart());
+		Assertions.assertThat(reloadedMeeting.getRecordingsPublishingEnum()).isEmpty();
+		conn.close();
+	}
+	
+	/**
+	 * Update a Teams meeting with the key of another meeting: 409.
+	 */
+	@Test
+	public void postTeamsMeetingInLectureBlockWrongKey()
+	throws IOException, URISyntaxException, InterruptedException {
+		RepositoryEntry entry = JunitTestHelper.deployBasicCourse(author, defaultUnitTestOrganisation);
+		LectureBlock block = createLectureBlockWithTeamsMeeting(entry);
+		LectureBlock otherBlock = createLectureBlockWithTeamsMeeting(entry);
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
+
+		TeamsMeetingVO meetingVo = new TeamsMeetingVO();
+		meetingVo.setKey(otherBlock.getTeamsMeeting().getKey());
+		meetingVo.setSubject("Hijack");
+		
+		HttpRequest method = conn.createPost(getTeamsMeetingUri(entry, block), meetingVo, MediaType.APPLICATION_JSON);
+		HttpResponse<InputStream> response = conn.execute(method);
+		Assert.assertEquals(409, response.statusCode());
+		RestConnection.consume(response);
+		
+		TeamsMeeting otherMeeting = teamsService.getMeeting(otherBlock.getTeamsMeeting());
+		Assert.assertEquals("Teams of lecture", otherMeeting.getSubject());
+		conn.close();
+	}
+	
+	/**
+	 * A lecture block with a BigBlueButton meeting cannot have a Teams meeting.
+	 */
+	@Test
+	public void putTeamsMeetingInLectureBlockWithBigBlueButtonMeeting()
+	throws IOException, URISyntaxException, InterruptedException {
+		RepositoryEntry entry = JunitTestHelper.deployBasicCourse(author, defaultUnitTestOrganisation);
+		LectureBlock block = createLectureBlock(entry);
+		BigBlueButtonMeetingTemplate template = bigBlueButtonManager.getTemplates().get(0);
+		BigBlueButtonMeeting bbbMeeting = bigBlueButtonManager.createAndPersistMeeting("Big blue button 3", entry, null, null, author);
+		bbbMeeting.setTemplate(template);
+		block.setBBBMeeting(bbbMeeting);
+		block = lectureService.save(block, null);
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
+
+		TeamsMeetingVO meetingVo = new TeamsMeetingVO();
+		meetingVo.setSubject("Not possible");
+		HttpRequest method = conn.createPut(getTeamsMeetingUri(entry, block), meetingVo, MediaType.APPLICATION_JSON);
+		HttpResponse<InputStream> response = conn.execute(method);
+		Assert.assertEquals(409, response.statusCode());
+		RestConnection.consume(response);
+		
+		LectureBlock reloadedBlock = lectureService.getLectureBlock(new LectureBlockRefImpl(block.getKey()));
+		Assert.assertNull(reloadedBlock.getTeamsMeeting());
+		Assert.assertNotNull(reloadedBlock.getBBBMeeting());
+		conn.close();
+	}
+	
+	/**
+	 * Teams for lecture blocks is disabled: 409.
+	 */
+	@Test
+	public void putTeamsMeetingInLectureBlockDisabled()
+	throws IOException, URISyntaxException, InterruptedException {
+		RepositoryEntry entry = JunitTestHelper.deployBasicCourse(author, defaultUnitTestOrganisation);
+		LectureBlock block = createLectureBlock(entry);
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
+		boolean lecturesEnabled = teamsModule.isLecturesEnabled();
+		try {
+			teamsModule.setLecturesEnabled(false);
+			waitMessageAreConsumed();
+			
+			TeamsMeetingVO meetingVo = new TeamsMeetingVO();
+			meetingVo.setSubject("Disabled");
+			HttpRequest method = conn.createPut(getTeamsMeetingUri(entry, block), meetingVo, MediaType.APPLICATION_JSON);
+			HttpResponse<InputStream> response = conn.execute(method);
+			Assert.assertEquals(409, response.statusCode());
+			RestConnection.consume(response);
+		} finally {
+			teamsModule.setLecturesEnabled(lecturesEnabled);
+			waitMessageAreConsumed();
+		}
+		
+		LectureBlock reloadedBlock = lectureService.getLectureBlock(new LectureBlockRefImpl(block.getKey()));
+		Assert.assertNull(reloadedBlock.getTeamsMeeting());
+		conn.close();
+	}
+	
+	/**
+	 * Change the dates of the lecture block via REST, the Teams meeting follows.
+	 */
+	@Test
+	public void updateLectureBlockDatesWithTeamsMeeting()
+	throws IOException, URISyntaxException, InterruptedException {
+		RepositoryEntry entry = JunitTestHelper.deployBasicCourse(author, defaultUnitTestOrganisation);
+		LectureBlock block = createLectureBlockWithTeamsMeeting(entry);
+		TeamsMeeting meeting = block.getTeamsMeeting();
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
+
+		Calendar cal = Calendar.getInstance();
+		cal.add(Calendar.DATE, 3);
+		cal.set(Calendar.MILLISECOND, 0);
+		Date start = cal.getTime();
+		cal.add(Calendar.HOUR_OF_DAY, 2);
+		Date end = cal.getTime();
+		
+		LectureBlockVO blockVo = LectureBlockVO.valueOf(block, entry, null);
+		blockVo.setStartDate(start);
+		blockVo.setEndDate(end);
+		
+		URI uri = UriBuilder.fromUri(getContextURI()).path("repo").path("entries")
+				.path(entry.getKey().toString()).path("lectureblocks").build();
+		HttpRequest method = conn.createPost(uri, blockVo, MediaType.APPLICATION_JSON);
+		HttpResponse<InputStream> response = conn.execute(method);
+		Assert.assertEquals(200, response.statusCode());
+		RestConnection.consume(response);
+		
+		TeamsMeeting reloadedMeeting = teamsService.getMeeting(meeting);
+		Assertions.assertThat(reloadedMeeting.getStartDate()).isCloseTo(start, 1000);
+		Assertions.assertThat(reloadedMeeting.getEndDate()).isCloseTo(end, 1000);
+		conn.close();
+	}
+	
+	/**
+	 * Delete the Teams meeting of a lecture block, a second time returns 304.
+	 */
+	@Test
+	public void deleteTeamsMeetingInLectureBlock()
+	throws IOException, URISyntaxException, InterruptedException {
+		RepositoryEntry entry = JunitTestHelper.deployBasicCourse(author, defaultUnitTestOrganisation);
+		LectureBlock block = createLectureBlockWithTeamsMeeting(entry);
+		TeamsMeeting meeting = block.getTeamsMeeting();
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
+
+		HttpRequest method = conn.createDelete(getTeamsMeetingUri(entry, block), MediaType.APPLICATION_JSON);
+		HttpResponse<InputStream> response = conn.execute(method);
+		Assert.assertEquals(200, response.statusCode());
+		RestConnection.consume(response);
+		
+		LectureBlock reloadedBlock = lectureService.getLectureBlock(new LectureBlockRefImpl(block.getKey()));
+		Assert.assertNull(reloadedBlock.getTeamsMeeting());
+		Assert.assertNull(teamsService.getMeeting(meeting));
+		
+		HttpRequest secondMethod = conn.createDelete(getTeamsMeetingUri(entry, block), MediaType.APPLICATION_JSON);
+		HttpResponse<InputStream> secondResponse = conn.execute(secondMethod);
+		Assert.assertEquals(304, secondResponse.statusCode());
+		RestConnection.consume(secondResponse);
+		conn.close();
+	}
+	
+	/**
+	 * Delete a lecture block, its Teams meeting is deleted too.
+	 */
+	@Test
+	public void deleteLectureBlockWithTeamsMeeting()
+	throws IOException, URISyntaxException, InterruptedException {
+		RepositoryEntry entry = JunitTestHelper.deployBasicCourse(author, defaultUnitTestOrganisation);
+		LectureBlock block = createLectureBlockWithTeamsMeeting(entry);
+		TeamsMeeting meeting = block.getTeamsMeeting();
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
+
+		URI uri = UriBuilder.fromUri(getContextURI()).path("repo").path("entries")
+				.path(entry.getKey().toString())
+				.path("lectureblocks").path(block.getKey().toString()).build();
+		HttpRequest method = conn.createDelete(uri, MediaType.APPLICATION_JSON);
+		HttpResponse<InputStream> response = conn.execute(method);
+		Assert.assertEquals(200, response.statusCode());
+		RestConnection.consume(response);
+		
+		Assert.assertNull(lectureService.getLectureBlock(block));
+		Assert.assertNull(teamsService.getMeeting(meeting));
+		conn.close();
+	}
+	
+	/**
+	 * Delete a lecture block, its BigBlueButton meeting is deleted too.
+	 */
+	@Test
+	public void deleteLectureBlockWithBigBlueButtonMeeting()
+	throws IOException, URISyntaxException, InterruptedException {
+		RepositoryEntry entry = JunitTestHelper.deployBasicCourse(author, defaultUnitTestOrganisation);
+		LectureBlock block = createLectureBlock(entry);
+		BigBlueButtonMeetingTemplate template = bigBlueButtonManager.getTemplates().get(0);
+		BigBlueButtonMeeting bbbMeeting = bigBlueButtonManager.createAndPersistMeeting("Big blue button 4", entry, null, null, author);
+		bbbMeeting.setTemplate(template);
+		block.setBBBMeeting(bbbMeeting);
+		block = lectureService.save(block, null);
+		dbInstance.commitAndCloseSession();
+
+		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
+
+		URI uri = UriBuilder.fromUri(getContextURI()).path("repo").path("entries")
+				.path(entry.getKey().toString())
+				.path("lectureblocks").path(block.getKey().toString()).build();
+		HttpRequest method = conn.createDelete(uri, MediaType.APPLICATION_JSON);
+		HttpResponse<InputStream> response = conn.execute(method);
+		Assert.assertEquals(200, response.statusCode());
+		RestConnection.consume(response);
+		
+		Assert.assertNull(lectureService.getLectureBlock(block));
+		Assert.assertNull(bigBlueButtonManager.getMeeting(bbbMeeting));
+		conn.close();
+	}
+	
+	private URI getTeamsMeetingUri(RepositoryEntry entry, LectureBlock block) {
+		return UriBuilder.fromUri(getContextURI()).path("repo").path("entries")
+				.path(entry.getKey().toString()).path("lectureblocks")
+				.path(block.getKey().toString()).path("teamsmeeting").build();
+	}
+	
+	private LectureBlock createLectureBlockWithTeamsMeeting(RepositoryEntry entry) {
+		LectureBlock block = createLectureBlock(entry);
+		TeamsMeeting meeting = teamsService.createMeeting("Teams of lecture", block.getStartDate(), block.getEndDate(),
+				null, null, null, author);
+		meeting.setRecord(true);
+		meeting.setRecordAutoStart(true);
+		meeting.setRecordingsPublishingEnum(new TeamsRecordingsPublishedRoles[] { TeamsRecordingsPublishedRoles.coach });
+		meeting = teamsService.updateMeeting(meeting, false);
+		block.setTeamsMeeting(meeting);
+		return lectureService.save(block, null);
 	}
 	
 	private LectureBlock createLectureBlock(RepositoryEntry entry) {

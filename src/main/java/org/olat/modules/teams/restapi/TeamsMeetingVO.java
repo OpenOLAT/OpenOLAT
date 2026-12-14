@@ -27,8 +27,12 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 
 import org.olat.core.util.StringHelper;
 import org.olat.modules.teams.TeamsMeeting;
+import org.olat.modules.teams.TeamsRecordingsPublishedRoles;
 
 import com.microsoft.graph.models.OnlineMeetingPresenters;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.media.Schema.AccessMode;
 
 
 /**
@@ -54,7 +58,22 @@ public class TeamsMeetingVO {
 	
 	private Boolean guest;
 	private String readableIdentifier;
+	@Schema(description = "Who can present in the meeting (case insensitive)", allowableValues = {
+			"Everyone", "Organization", "RoleIsPresenter", "Organizer" })
 	private String allowedPresenters;
+	@Schema(description = "Participants can open the meeting without a coach")
+	private Boolean participantsCanOpen;
+	
+	@Schema(description = "Enable the recording of the meeting")
+	private Boolean record;
+	@Schema(description = "Start the recording automatically (only if record is enabled)")
+	private Boolean recordAutoStart;
+	@Schema(description = "Comma separated list of the roles which see the recordings (only if record is enabled)",
+			example = "coach,participant")
+	private String recordingsPublishing;
+	
+	@Schema(accessMode = AccessMode.READ_ONLY, description = "The URL to join the meeting in Microsoft Teams, available after the meeting was opened")
+	private String onlineMeetingJoinUrl;
 	
 	public TeamsMeetingVO() {
 		//
@@ -76,6 +95,13 @@ public class TeamsMeetingVO {
 		vo.setGuest(meeting.isGuest());
 		vo.setReadableIdentifier(meeting.getReadableIdentifier());
 		vo.setAllowedPresenters(meeting.getAllowedPresenters());
+		vo.setParticipantsCanOpen(meeting.isParticipantsCanOpen());
+		
+		vo.setRecord(meeting.isRecord());
+		vo.setRecordAutoStart(meeting.isRecordAutoStart());
+		vo.setRecordingsPublishing(TeamsRecordingsPublishedRoles.toString(meeting.getRecordingsPublishingEnum()));
+		
+		vo.setOnlineMeetingJoinUrl(meeting.getOnlineMeetingJoinUrl());
 		return vo;
 	}
 	
@@ -116,6 +142,25 @@ public class TeamsMeetingVO {
 					meeting.setAllowedPresenters(allowed.name());
 				}
 			}
+		}
+		if(meetingVo.getParticipantsCanOpen() != null) {
+			meeting.setParticipantsCanOpen(meetingVo.getParticipantsCanOpen().booleanValue());
+		}
+		
+		if(meetingVo.getRecord() != null) {
+			meeting.setRecord(meetingVo.getRecord().booleanValue());
+		}
+		if(meeting.isRecord()) {
+			if(meetingVo.getRecordAutoStart() != null) {
+				meeting.setRecordAutoStart(meetingVo.getRecordAutoStart().booleanValue());
+			}
+			if(meetingVo.getRecordingsPublishing() != null) {
+				meeting.setRecordingsPublishingEnum(TeamsRecordingsPublishedRoles.toArray(meetingVo.getRecordingsPublishing()));
+			}
+		} else {
+			// Same as the user interface, no recording, no recording settings
+			meeting.setRecordAutoStart(false);
+			meeting.setRecordingsPublishingEnum(null);
 		}
 	}
 	
@@ -213,6 +258,46 @@ public class TeamsMeetingVO {
 
 	public void setAllowedPresenters(String allowedPresenters) {
 		this.allowedPresenters = allowedPresenters;
+	}
+
+	public Boolean getParticipantsCanOpen() {
+		return participantsCanOpen;
+	}
+
+	public void setParticipantsCanOpen(Boolean participantsCanOpen) {
+		this.participantsCanOpen = participantsCanOpen;
+	}
+
+	public Boolean getRecord() {
+		return record;
+	}
+
+	public void setRecord(Boolean record) {
+		this.record = record;
+	}
+
+	public Boolean getRecordAutoStart() {
+		return recordAutoStart;
+	}
+
+	public void setRecordAutoStart(Boolean recordAutoStart) {
+		this.recordAutoStart = recordAutoStart;
+	}
+
+	public String getRecordingsPublishing() {
+		return recordingsPublishing;
+	}
+
+	public void setRecordingsPublishing(String recordingsPublishing) {
+		this.recordingsPublishing = recordingsPublishing;
+	}
+
+	public String getOnlineMeetingJoinUrl() {
+		return onlineMeetingJoinUrl;
+	}
+
+	public void setOnlineMeetingJoinUrl(String onlineMeetingJoinUrl) {
+		this.onlineMeetingJoinUrl = onlineMeetingJoinUrl;
 	}
 
 	@Override

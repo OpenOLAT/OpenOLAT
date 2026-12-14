@@ -49,6 +49,7 @@ import org.olat.basesecurity.Group;
 import org.olat.core.commons.persistence.DB;
 import org.olat.core.id.Identity;
 import org.olat.core.logging.Tracing;
+import org.olat.core.util.StringHelper;
 import org.olat.modules.bigbluebutton.BigBlueButtonManager;
 import org.olat.modules.bigbluebutton.BigBlueButtonMeeting;
 import org.olat.modules.bigbluebutton.BigBlueButtonMeetingTemplate;
@@ -73,6 +74,10 @@ import org.olat.modules.taxonomy.TaxonomyLevelRef;
 import org.olat.modules.taxonomy.TaxonomyService;
 import org.olat.modules.taxonomy.model.TaxonomyLevelRefImpl;
 import org.olat.modules.taxonomy.restapi.TaxonomyLevelVO;
+import org.olat.modules.teams.TeamsMeeting;
+import org.olat.modules.teams.TeamsModule;
+import org.olat.modules.teams.TeamsService;
+import org.olat.modules.teams.restapi.TeamsMeetingVO;
 import org.olat.repository.RepositoryEntry;
 import org.olat.repository.RepositoryEntryRelationType;
 import org.olat.repository.RepositoryService;
@@ -119,6 +124,10 @@ public class LectureBlockWebService {
 	private BigBlueButtonModule bigBlueButtonModule;
 	@Autowired
 	private BigBlueButtonManager bigBlueButtonManager;
+	@Autowired
+	private TeamsModule teamsModule;
+	@Autowired
+	private TeamsService teamsService;
 	@Autowired
 	private LectureBlockToTaxonomyLevelDAO lectureBlockToTaxonomyLevelDao;
 	@Autowired(required = false)
@@ -175,12 +184,13 @@ public class LectureBlockWebService {
 	 * @return Nothing
 	 */
 	@DELETE
-	@Operation(summary = "Delete a specific lecture block", description = "Delete a specific lecture block")
+	@Operation(summary = "Delete a specific lecture block", description = "Delete a specific lecture block and its online meeting (BigBlueButton or Microsoft Teams) if any")
 	@ApiResponse(responseCode = "200", description = "Lecture block deleted")
 	@ApiResponse(responseCode = "401", description = "The roles of the authenticated user are not sufficient.")
 	@ApiResponse(responseCode = "404", description = "Not found.")
 	@Produces({MediaType.APPLICATION_XML, MediaType.APPLICATION_JSON})
 	public Response deleteLectureBlock() {
+		deleteOnlineMeetings();
 		lectureService.deleteLectureBlock(lectureBlock, null);
 		log.info(Tracing.M_AUDIT, "Lecture block deleted: {}", lectureBlock);
 		return Response.ok().build();
@@ -476,8 +486,12 @@ public class LectureBlockWebService {
 	@ApiResponse(responseCode = "200", description = "Meeting deleted successfully")
 	@ApiResponse(responseCode = "304", description = "No meeting to delete")
 	@ApiResponse(responseCode = "401", description = "The roles of the authenticated user are not sufficient")
+	@ApiResponse(responseCode = "403", description = "The roles of the authenticated user are not sufficient")
 	@ApiResponse(responseCode = "404", description = "Not found")
 	public Response deleteBigBlueButtonMeeting() {
+		if(!administrator) {
+			return Response.serverError().status(Status.FORBIDDEN).build();
+		}
 		BigBlueButtonMeeting bigBlueButtonMeeting = lectureBlock.getBBBMeeting();
 		if(bigBlueButtonMeeting != null) {
 			lectureBlock.setBBBMeeting(null);
@@ -487,6 +501,187 @@ public class LectureBlockWebService {
 			return Response.ok().build();
 		}
 		return Response.ok(Status.NOT_MODIFIED).build();
+	}
+	
+	/**
+	 * Return the Microsoft Teams meeting of the lecture block.
+	 * 
+	 * @return The meeting or 404 if the lecture block doesn't have a Teams meeting
+	 */
+	@GET
+	@Path("teamsmeeting")
+	@Operation(summary = "Return the Microsoft Teams meeting of the lecture block",
+			description = "Return the Microsoft Teams meeting of the lecture block")
+	@ApiResponse(responseCode = "200", description = "The Teams meeting", content = {
+			@Content(mediaType = "application/json", schema = @Schema(implementation = TeamsMeetingVO.class)),
+			@Content(mediaType = "application/xml", schema = @Schema(implementation = TeamsMeetingVO.class)) })
+	@ApiResponse(responseCode = "401", description = "The roles of the authenticated user are not sufficient")
+	@ApiResponse(responseCode = "403", description = "The roles of the authenticated user are not sufficient")
+	@ApiResponse(responseCode = "404", description = "The lecture block doesn't have a Teams meeting")
+	@ApiResponse(responseCode = "409", description = "Teams or Teams for lecture blocks is disabled")
+	@Produces({MediaType.APPLICATION_XML, MediaType.APPLICATION_JSON})
+	public Response getTeamsMeeting() {
+		if(!teamsModule.isEnabled() || !teamsModule.isLecturesEnabled()) {
+			return Response.serverError().status(Status.CONFLICT).build();
+		}
+		if(!administrator) {
+			return Response.serverError().status(Status.FORBIDDEN).build();
+		}
+		TeamsMeeting meeting = teamsService.getMeeting(lectureBlock.getTeamsMeeting());
+		if(meeting == null) {
+			return Response.serverError().status(Status.NOT_FOUND).build();
+		}
+		return Response.ok(TeamsMeetingVO.valueOf(meeting)).build();
+	}
+	
+	/**
+	 * Create or update the Microsoft Teams meeting of the lecture block.
+	 * 
+	 * @param meeting The meeting
+	 * @param httpRequest The HTTP request
+	 * @return The updated / created meeting.
+	 */
+	@PUT
+	@Path("teamsmeeting")
+	@Operation(summary = "Create or update the Microsoft Teams meeting of the lecture block",
+			description = "Create or update the Microsoft Teams meeting of the lecture block. The dates of the meeting are "
+					+ "the dates of the lecture block, the start and end dates, and the permanent flag of the meeting are ignored.")
+	@ApiResponse(responseCode = "200", description = "The created or updated online meeting",
+			content = {
+					@Content(mediaType = "application/json", schema = @Schema(implementation = TeamsMeetingVO.class)),
+					@Content(mediaType = "application/xml", schema = @Schema(implementation = TeamsMeetingVO.class))
+				})
+	@ApiResponse(responseCode = "403", description = "The roles of the authenticated user are not sufficient")
+	@ApiResponse(responseCode = "404", description = "The course not found")
+	@ApiResponse(responseCode = "409", description = "Teams or Teams for lecture blocks is disabled, the lecture block has already a BigBlueButton meeting, or the key doesn't match the Teams meeting of the lecture block")
+	@Produces({MediaType.APPLICATION_XML, MediaType.APPLICATION_JSON})
+	@Consumes({MediaType.APPLICATION_XML, MediaType.APPLICATION_JSON})
+	public Response putTeamsMeeting(TeamsMeetingVO meeting, @Context HttpServletRequest httpRequest) {
+		return saveTeamsMeeting(meeting, httpRequest);
+	}
+	
+	/**
+	 * Create or update the Microsoft Teams meeting of the lecture block.
+	 * 
+	 * @param meeting The meeting
+	 * @param httpRequest The HTTP request
+	 * @return The updated / created meeting.
+	 */
+	@POST
+	@Path("teamsmeeting")
+	@Operation(summary = "Create or update the Microsoft Teams meeting of the lecture block",
+			description = "Create or update the Microsoft Teams meeting of the lecture block. The dates of the meeting are "
+					+ "the dates of the lecture block, the start and end dates, and the permanent flag of the meeting are ignored.")
+	@ApiResponse(responseCode = "200", description = "The created or updated online meeting",
+			content = {
+					@Content(mediaType = "application/json", schema = @Schema(implementation = TeamsMeetingVO.class)),
+					@Content(mediaType = "application/xml", schema = @Schema(implementation = TeamsMeetingVO.class))
+				})
+	@ApiResponse(responseCode = "403", description = "The roles of the authenticated user are not sufficient")
+	@ApiResponse(responseCode = "404", description = "The course not found")
+	@ApiResponse(responseCode = "409", description = "Teams or Teams for lecture blocks is disabled, the lecture block has already a BigBlueButton meeting, or the key doesn't match the Teams meeting of the lecture block")
+	@Produces({MediaType.APPLICATION_XML, MediaType.APPLICATION_JSON})
+	@Consumes({MediaType.APPLICATION_XML, MediaType.APPLICATION_JSON})
+	public Response postTeamsMeeting(TeamsMeetingVO meeting, @Context HttpServletRequest httpRequest) {
+		return saveTeamsMeeting(meeting, httpRequest);
+	}
+	
+	private Response saveTeamsMeeting(TeamsMeetingVO meetingVo, HttpServletRequest httpRequest) {
+		if(!teamsModule.isEnabled() || !teamsModule.isLecturesEnabled()) {
+			return Response.serverError().status(Status.CONFLICT).build();
+		}
+		if(!administrator) {
+			return Response.serverError().status(Status.FORBIDDEN).build();
+		}
+		if(meetingVo == null) {
+			return Response.serverError().status(Status.BAD_REQUEST).build();
+		}
+		if(lectureBlock.getBBBMeeting() != null) {
+			// Only one online meeting per lecture block
+			return Response.serverError().status(Status.CONFLICT).build();
+		}
+		
+		TeamsMeeting meeting = teamsService.getMeeting(lectureBlock.getTeamsMeeting());
+		if(meeting == null) {
+			if(meetingVo.getKey() != null) {
+				return Response.serverError().status(Status.CONFLICT).build();
+			}
+			String subject = StringHelper.containsNonWhitespace(meetingVo.getSubject())
+					? meetingVo.getSubject() : lectureBlock.getTitle();
+			meeting = teamsService.createMeeting(subject, lectureBlock.getStartDate(), lectureBlock.getEndDate(),
+					null, null, null, getIdentity(httpRequest));
+		} else if(meetingVo.getKey() != null && !meetingVo.getKey().equals(meeting.getKey())) {
+			return Response.serverError().status(Status.CONFLICT).build();
+		}
+		
+		TeamsMeetingVO.transfer(meetingVo, meeting);
+		// The dates are the one of the lecture block
+		meeting.setPermanent(false);
+		meeting.setStartDate(lectureBlock.getStartDate());
+		meeting.setEndDate(lectureBlock.getEndDate());
+		meeting = teamsService.updateMeeting(meeting, true);
+		
+		lectureBlock.setTeamsMeeting(meeting);
+		lectureBlock.setMeetingTitle(null);
+		lectureBlock.setMeetingUrl(null);
+		lectureBlock = lectureService.save(lectureBlock, null);
+		dbInstance.commit();
+		log.info(Tracing.M_AUDIT, "Teams meeting {} saved for lecture block: {}", meeting.getKey(), lectureBlock.getKey());
+		return Response.ok(TeamsMeetingVO.valueOf(lectureBlock.getTeamsMeeting())).build();
+	}
+	
+	/**
+	 * Delete the Microsoft Teams meeting of the lecture block.
+	 * 
+	 * @return 200 if the meeting is deleted, 304 if there isn't a meeting
+	 */
+	@DELETE
+	@Path("teamsmeeting")
+	@Operation(summary = "Delete the Microsoft Teams meeting of the lecture block",
+			description = "Delete the Microsoft Teams meeting of the lecture block")
+	@ApiResponse(responseCode = "200", description = "Meeting deleted successfully")
+	@ApiResponse(responseCode = "304", description = "No meeting to delete")
+	@ApiResponse(responseCode = "401", description = "The roles of the authenticated user are not sufficient")
+	@ApiResponse(responseCode = "403", description = "The roles of the authenticated user are not sufficient")
+	@ApiResponse(responseCode = "404", description = "Not found")
+	@ApiResponse(responseCode = "409", description = "Teams or Teams for lecture blocks is disabled")
+	public Response deleteTeamsMeeting() {
+		if(!teamsModule.isEnabled() || !teamsModule.isLecturesEnabled()) {
+			return Response.serverError().status(Status.CONFLICT).build();
+		}
+		if(!administrator) {
+			return Response.serverError().status(Status.FORBIDDEN).build();
+		}
+		
+		TeamsMeeting teamsMeeting = lectureBlock.getTeamsMeeting();
+		if(teamsMeeting != null) {
+			lectureBlock.setTeamsMeeting(null);
+			lectureBlock = lectureBlockDao.update(lectureBlock);
+			teamsService.deleteMeeting(teamsMeeting);
+			dbInstance.commit();
+			log.info(Tracing.M_AUDIT, "Teams meeting {} deleted from lecture block: {}", teamsMeeting.getKey(), lectureBlock.getKey());
+			return Response.ok().build();
+		}
+		return Response.notModified().build();
+	}
+	
+	private void deleteOnlineMeetings() {
+		TeamsMeeting teamsMeeting = lectureBlock.getTeamsMeeting();
+		BigBlueButtonMeeting bigBlueButtonMeeting = lectureBlock.getBBBMeeting();
+		if(teamsMeeting == null && bigBlueButtonMeeting == null) {
+			return;
+		}
+		
+		lectureBlock.setTeamsMeeting(null);
+		lectureBlock.setBBBMeeting(null);
+		lectureBlock = lectureBlockDao.update(lectureBlock);
+		if(teamsMeeting != null) {
+			teamsService.deleteMeeting(teamsMeeting);
+		}
+		if(bigBlueButtonMeeting != null) {
+			bigBlueButtonManager.deleteMeeting(bigBlueButtonMeeting, null);
+		}
+		dbInstance.commit();
 	}
 	
 	@GET

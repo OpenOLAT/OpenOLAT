@@ -84,6 +84,8 @@ public class LectureBlockVO implements LectureBlockRef {
 	
 	@Schema(accessMode = AccessMode.READ_ONLY, description = "Signal the presence of a BigBlueButton meeting")
 	private Long bigBlueButtonMeetingKey;
+	@Schema(accessMode = AccessMode.READ_ONLY, description = "Signal the presence of a Microsoft Teams meeting")
+	private Long teamsMeetingKey;
 
 	private Long repoEntryKey;
 	private Long curriculumElementKey;
@@ -128,6 +130,9 @@ public class LectureBlockVO implements LectureBlockRef {
 		}
 		if(block.getBBBMeeting() != null) {
 			vo.setBigBlueButtonMeetingKey(block.getBBBMeeting().getKey());
+		}
+		if(block.getTeamsMeeting() != null) {
+			vo.setTeamsMeetingKey(block.getTeamsMeeting().getKey());
 		}
 		return vo;
 	}
@@ -345,6 +350,14 @@ public class LectureBlockVO implements LectureBlockRef {
 
 	public void setBigBlueButtonMeetingKey(Long bigBlueButtonMeetingKey) {
 		this.bigBlueButtonMeetingKey = bigBlueButtonMeetingKey;
+	}
+
+	public Long getTeamsMeetingKey() {
+		return teamsMeetingKey;
+	}
+
+	public void setTeamsMeetingKey(Long teamsMeetingKey) {
+		this.teamsMeetingKey = teamsMeetingKey;
 	}
 	
 	@Override
