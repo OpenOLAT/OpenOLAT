@@ -342,6 +342,10 @@ public class AssessmentItemMetadata {
 	public void fromBuilder(ManifestMetadataBuilder metadata) {
 		// general
 		keywords = metadata.getGeneralKeywords();
+		String lang = metadata.getLanguage();
+		if(StringHelper.containsNonWhitespace(lang)) {
+			language = lang;
+		}
 		coverage = metadata.getCoverage();
 		
 		//educational

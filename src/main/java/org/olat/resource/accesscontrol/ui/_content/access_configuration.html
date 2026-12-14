@@ -1,12 +1,14 @@
 #if($r.available("overview") && $r.visible("overview"))
+	<div class="o_form form-horizontal">
 	$r.render("overview")
+	</div>
 #end
 
 #if($r.available("settings") && $r.visible("settings"))
 	$r.render("settings")
 #end
 
-<fieldset class="o_form form-horizontal o_ac_configuration">
+<fieldset class="">
 	#if ($off_title) 
 		<legend>		
 			#if ($off_chelp_url) 

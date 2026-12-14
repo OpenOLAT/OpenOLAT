@@ -26,11 +26,11 @@ import java.util.GregorianCalendar;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.StringTokenizer;
 
 import javax.xml.datatype.DatatypeConfigurationException;
 import javax.xml.datatype.DatatypeFactory;
-import javax.xml.namespace.QName;
 
 import jakarta.xml.bind.JAXBElement;
 
@@ -59,7 +59,6 @@ import org.olat.imsmd.xml.manifest.PurposeType;
 import org.olat.imsmd.xml.manifest.RightsType;
 import org.olat.imsmd.xml.manifest.SourceType;
 import org.olat.imsmd.xml.manifest.StatusType;
-import org.olat.imsmd.xml.manifest.StringType;
 import org.olat.imsmd.xml.manifest.TaxonType;
 import org.olat.imsmd.xml.manifest.TaxonpathType;
 import org.olat.imsmd.xml.manifest.TechnicalType;
@@ -92,6 +91,11 @@ public class ManifestMetadataBuilder {
 	
 	public static final String ASSESSMENTTEST_MIMETYPE = "text/x-imsqti-test-xml";
 	public static final String ASSESSMENTITEM_MIMETYPE = "text/x-imsqti-item-xml";
+	
+	private static final String LOM_LANGUAGE = "language";
+	/** Elements of LOM General which follow the language in the IMS MD sequence */
+	private static final Set<String> GENERAL_ELEMENTS_AFTER_LANGUAGE = Set.of("description", "keyword",
+			"coverage", "structure", "aggregationlevel");
 	
 	private MetadataType metadata;
 	private ManifestMetadataType manifestMetadata;
@@ -202,18 +206,53 @@ public class ManifestMetadataBuilder {
 		}
 	}
 	
-	public void setLanguage(String language, String lang) {
-		GeneralType general = getGeneral(true);
+	/**
+	 * Read the LOM General.Language (&lt;imsmd:language&gt;). The language
+	 * saved by older versions of OpenOlat as &lt;imsmd:context&gt; cannot be
+	 * read: JAXB maps it to ContextType and drops its text.
+	 *
+	 * @return The language code or null
+	 */
+	public String getLanguage() {
+		GeneralType general = getGeneral(false);
 		if(general != null) {
-			StringType type = getFromAny(StringType.class, general.getContent());
-			if(type == null) {
-				type = mdObjectFactory.createStringType();
-				QName languageQNAME = new QName("http://www.imsglobal.org/xsd/imsmd_v1p2", "context");
-				JAXBElement<StringType> typeEl = new JAXBElement<>(languageQNAME, StringType.class, null, type);
-				general.getContent().add(typeEl);
+			for(Object any:general.getContent()) {
+				if(any instanceof JAXBElement<?> element) {
+					String localName = element.getName().getLocalPart();
+					if(LOM_LANGUAGE.equals(localName)
+							&& element.getValue() instanceof String language
+							&& StringHelper.containsNonWhitespace(language)) {
+						return language.trim();
+					}
+				}
 			}
-			type.setLang(lang);
-			type.setValue(language);
+		}
+		return null;
+	}
+
+	/**
+	 * Set the LOM General.Language (&lt;imsmd:language&gt;). The element is placed
+	 * at the position the IMS MD schema requires (after identifier, title and
+	 * catalogentry).
+	 *
+	 * @param language The language code (e.g. "en" or "de-CH"), null or empty removes the language
+	 */
+	public void setLanguage(String language) {
+		GeneralType general = getGeneral(StringHelper.containsNonWhitespace(language));
+		if(general != null) {
+			List<Object> content = general.getContent();
+			clearFromAny(LOM_LANGUAGE, content);
+			if(StringHelper.containsNonWhitespace(language)) {
+				int index = content.size();
+				for(int i=0; i<content.size(); i++) {
+					if(content.get(i) instanceof JAXBElement<?> element
+							&& GENERAL_ELEMENTS_AFTER_LANGUAGE.contains(element.getName().getLocalPart())) {
+						index = i;
+						break;
+					}
+				}
+				content.add(index, mdObjectFactory.createLanguage(language.trim()));
+			}
 		}
 	}
 	
@@ -943,8 +982,8 @@ public class ManifestMetadataBuilder {
 		if(StringHelper.containsNonWhitespace(item.getEducationalLearningTime())) {
 			setEducationalLearningTime(item.getEducationalLearningTime());
 		}
-		if(item.getLanguage() != null) {
-			setLanguage(item.getLanguage(), lang);
+		if(StringHelper.containsNonWhitespace(item.getLanguage())) {
+			setLanguage(item.getLanguage());
 		}
 		//LOM : Lifecycle
 		if(StringHelper.containsNonWhitespace(item.getItemVersion())) {

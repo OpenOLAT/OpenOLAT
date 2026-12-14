@@ -54,6 +54,7 @@ import org.apache.logging.log4j.Logger;
 import org.olat.core.commons.services.webdav.WebDAVDispatcher;
 import org.olat.core.commons.services.webdav.WebDAVManager;
 import org.olat.core.commons.services.webdav.WebDAVModule;
+import org.olat.core.dispatcher.ContentDomainNavigation;
 import org.olat.core.dispatcher.Dispatcher;
 import org.olat.core.gui.media.ServletUtil;
 import org.olat.core.helpers.Settings;
@@ -274,7 +275,8 @@ public class WebDAVDispatcherImpl
 	throws ServletException, IOException {
 		if (webDAVManager == null) {
 			resp.setStatus(WebdavStatus.SC_INTERNAL_SERVER_ERROR);
-		} else if(webDAVModule == null || !webDAVModule.isEnabled() || isUserAgentExcluded(req)) {
+		} else if(webDAVModule == null || !webDAVModule.isEnabled()
+				|| isUserAgentExcluded(req) || ContentDomainNavigation.isContentHost(req)) {
 			resp.setStatus(WebdavStatus.SC_FORBIDDEN);
 		} else if (webDAVManager.handleAuthentication(req, resp)) {
 			webdavService(req, resp);
@@ -444,26 +446,34 @@ public class WebDAVDispatcherImpl
     @Override
 	public void doRootOptions(HttpServletRequest req, HttpServletResponse resp)
 	throws ServletException, IOException {
-        resp.addHeader("DAV", "1,2");
-        resp.setHeader("Allow", "OPTIONS, GET, HEAD, POST, DELETE, TRACE, PROPPATCH, COPY, MOVE, LOCK, UNLOCK");
-        
-        resp.addHeader("MS-Author-Via", "DAV");
-		resp.setDateHeader("Date", new Date().getTime());
-        resp.setHeader("Content-Length", "0");
-        resp.setContentLength(0);
-        resp.setStatus(200);
+    	if(ContentDomainNavigation.isContentHost(req)) {
+    		resp.setStatus(WebdavStatus.SC_FORBIDDEN);
+    	} else {
+	        resp.addHeader("DAV", "1,2");
+	        resp.setHeader("Allow", "OPTIONS, GET, HEAD, POST, DELETE, TRACE, PROPPATCH, COPY, MOVE, LOCK, UNLOCK");
+	        
+	        resp.addHeader("MS-Author-Via", "DAV");
+			resp.setDateHeader("Date", new Date().getTime());
+	        resp.setHeader("Content-Length", "0");
+	        resp.setContentLength(0);
+	        resp.setStatus(WebdavStatus.SC_OK);
+    	}
 	}
 
 	@Override
 	public void doWebdavOptions(HttpServletRequest req, HttpServletResponse resp)
 	throws ServletException, IOException {
-        resp.addHeader("DAV", "1,2");
-        resp.setHeader("Allow", "PROPFIND, OPTIONS");
-        resp.addHeader("MS-Author-Via", "DAV");
-		resp.setDateHeader("Date", new Date().getTime());
-        resp.setHeader("Content-Length", "0");
-        resp.setContentLength(0);
-        resp.setStatus(200);
+    	if(ContentDomainNavigation.isContentHost(req)) {
+    		resp.setStatus(WebdavStatus.SC_FORBIDDEN);
+    	} else {
+	        resp.addHeader("DAV", "1,2");
+	        resp.setHeader("Allow", "PROPFIND, OPTIONS");
+	        resp.addHeader("MS-Author-Via", "DAV");
+			resp.setDateHeader("Date", new Date().getTime());
+	        resp.setHeader("Content-Length", "0");
+	        resp.setContentLength(0);
+	        resp.setStatus(WebdavStatus.SC_OK);
+    	}
 	}
 
 	/**

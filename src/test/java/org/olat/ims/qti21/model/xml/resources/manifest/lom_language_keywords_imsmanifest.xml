@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<manifest identifier="manifest-lom-language-keywords"
+	xmlns="http://www.imsglobal.org/xsd/imscp_v1p1"
+	xmlns:imsmd="http://www.imsglobal.org/xsd/imsmd_v1p2"
+	xmlns:imsqti="http://www.imsglobal.org/xsd/imsqti_metadata_v2p1"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.imsglobal.org/xsd/imscp_v1p1 http://www.imsglobal.org/xsd/imscp_v1p2.xsd http://www.imsglobal.org/xsd/imsmd_v1p2 http://www.imsglobal.org/xsd/imsmd_v1p2p4.xsd http://www.imsglobal.org/xsd/imsqti_metadata_v2p1 http://www.imsglobal.org/xsd/qti/qtiv2p1/imsqti_metadata_v2p1.xsd">
+	<metadata>
+		<schema>QTIv2.1 Package</schema>
+		<schemaversion>1.0.0</schemaversion>
+	</metadata>
+	<organizations />
+	<resources>
+		<resource identifier="item-lom-language-keywords" type="imsqti_item_xmlv2p1" href="item.xml">
+			<metadata>
+				<imsmd:lom>
+					<imsmd:general>
+						<imsmd:identifier>id-lom-language-keywords</imsmd:identifier>
+						<imsmd:title>
+							<imsmd:langstring xml:lang="en">LOM language and keywords</imsmd:langstring>
+						</imsmd:title>
+						<!-- LOM 1.3 General.Language -->
+						<imsmd:language>en</imsmd:language>
+						<!-- LOM 1.5 General.Keyword -->
+						<imsmd:keyword>
+							<imsmd:langstring xml:lang="en">Mathematics</imsmd:langstring>
+						</imsmd:keyword>
+						<imsmd:keyword>
+							<imsmd:langstring xml:lang="en">Geometry</imsmd:langstring>
+						</imsmd:keyword>
+						<imsmd:keyword>
+							<imsmd:langstring xml:lang="en">Triangles</imsmd:langstring>
+						</imsmd:keyword>
+					</imsmd:general>
+				</imsmd:lom>
+			</metadata>
+			<file href="item.xml" />
+		</resource>
+	</resources>
+</manifest>

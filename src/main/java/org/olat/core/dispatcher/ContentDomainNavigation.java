@@ -170,9 +170,7 @@ public class ContentDomainNavigation {
 		boolean documentGet = navigation == Navigation.DOCUMENT && ("GET".equals(method) || "HEAD".equals(method));
 		if(isDeliveryPath(path)
 				// the content delivery window (SCORM) lives in a frame, only a bookmark of it is redirected
-				|| (!documentGet && isDispatchUri(path))
-				// WebDAV clients send no Sec-Fetch headers
-				|| (navigation == Navigation.UNKNOWN && path.startsWith(DispatcherModule.WEBDAV_PATH))) {
+				|| (!documentGet && isDispatchUri(path))) {
 			return false;
 		}
 
