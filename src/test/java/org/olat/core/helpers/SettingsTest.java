@@ -137,26 +137,26 @@ public class SettingsTest {
 	}
 	
 	public static Settings createHttpDefaultPortSettings(){
-		Settings settings = createCommonSettingsForPortTests(0, SettingsTest.httpDefaultPort);
+		Settings settings = createCommonSettingsForPortTests(SettingsTest.serverFqnd, 0, SettingsTest.httpDefaultPort);
 		return settings;
 	}
 	
 	public static Settings createHttpOtherPortSettings(){
-		Settings settings = createCommonSettingsForPortTests(0, SettingsTest.httpOtherPort);
+		Settings settings = createCommonSettingsForPortTests(SettingsTest.serverFqnd, 0, SettingsTest.httpOtherPort);
 		return settings;
 	}
 	
 	public static Settings createHttpsDefaultPortSettings(){
-		Settings settings = createCommonSettingsForPortTests(SettingsTest.httpsDefaultPort, 0);
+		Settings settings = createCommonSettingsForPortTests(SettingsTest.serverFqnd, SettingsTest.httpsDefaultPort, 0);
 		return settings;
 	}
 	
 	public static Settings createHttpsOtherPortSettings(){
-		Settings settings = createCommonSettingsForPortTests(SettingsTest.httpsOtherPort, 0);
+		Settings settings = createCommonSettingsForPortTests(SettingsTest.serverFqnd, SettingsTest.httpsOtherPort, 0);
 		return settings;
 	}
 	
-	public static Settings createCommonSettingsForPortTests(int securePort, int insecurePort){
+	public static Settings createCommonSettingsForPortTests(String domain, int securePort, int insecurePort) {
 		Settings settings = new Settings();
 		PersistedProperties persistedPropertiesHttp = new PersistedProperties(new DummyListener());
 		Properties defaultPropertiesHttp = new Properties();
@@ -164,7 +164,7 @@ public class SettingsTest {
 		persistedPropertiesHttp.setDefaultProperties(defaultPropertiesHttp);
 		settings.setServerSecurePort(securePort);
 		settings.setServerInsecurePort(insecurePort);
-		settings.setServerDomainName(SettingsTest.serverFqnd);//${server.domainname}
+		settings.setServerDomainName(domain);//${server.domainname}
 		if (settings.getVersion() == null) {
 			// used by ConfluenceLinkSPITest
 			settings.setVersion("10.4");			
