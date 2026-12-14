@@ -55,7 +55,7 @@ public class CoachSiteDef extends AbstractSiteDefinition implements SiteDefiniti
 
 		// these are the minimal security
 		Roles roles = usess.getRoles();
-		if(roles.isAdministrator() || roles.isPrincipal() || roles.isLearnResourceManager() || roles.isLectureManager()) {
+		if(roles.isAdministrator() || roles.isPrincipal() || roles.isLearnResourceManager()) {
 			return new CoachSite(this, null, null, ureq.getLocale());
 		}
 		OrganisationModule organisationModule = CoreSpringFactory.getImpl(OrganisationModule.class);
