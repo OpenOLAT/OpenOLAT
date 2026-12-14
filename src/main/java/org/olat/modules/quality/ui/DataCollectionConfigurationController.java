@@ -652,7 +652,7 @@ public class DataCollectionConfigurationController extends FormBasicController {
 		formSelectionCtrl = new RepositoryEntrySelectionController(ureq, getWindowControl(), "data-collection-form-v1",
 				List.of(EvaluationFormResource.TYPE_NAME), defaultOrganisations, sharedOrganisations,
 				null, false,
-				searchParams -> searchParams.setRestrictStatusToReviewToPublished(false), referenceProvider);
+				searchParams -> searchParams.setRestrictStatusToReviewToPublished(true), referenceProvider);
 		listenTo(formSelectionCtrl);
 
 		formSelectionFooterCmc = new FooterModalController(getWindowControl(), translate("close"),
