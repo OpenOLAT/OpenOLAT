@@ -1,3 +1,11 @@
+#if($r.available("overview") && $r.visible("overview"))
+	$r.render("overview")
+#end
+
+#if($r.available("settings") && $r.visible("settings"))
+	$r.render("settings")
+#end
+
 <fieldset class="o_form form-horizontal o_ac_configuration">
 	#if ($off_title) 
 		<legend>		
@@ -12,16 +20,7 @@
 	#elseif ($off_chelp_url) 
 		<div class="clearfix">$r.contextHelpWithWrapper("$off_chelp_url")</div>
 	#end
-	
-	#if($r.available("overview") && $r.visible("overview"))
-		$r.render("overview")
-	#end
 
-	#if($r.available("settings") && $r.visible("settings"))
-		$r.render("settings")
-	#end
-
-	<legend>$r.translate("offer.name")</legend>
 	<div class="clearfix"><div class="col-sm-12">
 		<div class="o_hint">$r.translate("offer.hint")</div>
 	</div></div>
