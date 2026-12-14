@@ -75,12 +75,10 @@ import org.olat.modules.quality.ui.event.DataCollectionEvent;
 import org.olat.modules.quality.ui.event.DataCollectionEvent.Action;
 import org.olat.modules.quality.ui.security.DataCollectionSecurityCallback;
 import org.olat.repository.RepositoryEntry;
-import org.olat.repository.RepositoryEntryRuntimeType;
 import org.olat.repository.RepositoryService;
 import org.olat.repository.controllers.ReferencableEntriesSearchController;
 import org.olat.repository.ui.EmptyScreenData;
 import org.olat.repository.ui.RepositoryEntrySelectionController;
-import org.olat.repository.ui.TableConfiguration;
 import org.olat.user.UserManager;
 import org.olat.user.ui.organisation.OrganisationSelectionSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -630,13 +628,6 @@ public class DataCollectionConfigurationController extends FormBasicController {
 		CourseNodeReferenceProvider referenceProvider = new CourseNodeReferenceProvider(repositoryService,
 				List.of(EvaluationFormResource.TYPE_NAME), defaultOrganisations, null,
 				translate("data.collection.form.select"), null) {
-			
-			// Forms are always of runtime type "embedded" (see EvaluationFormHandler), so the
-			// usage column/filter would show the same value for every row.
-			@Override
-			public TableConfiguration getTableConfiguration() {
-				return TableConfiguration.WITHOUT_USAGE;
-			}
 
 			@Override
 			public EmptyScreenData getEmptyScreenDataForNoEntriesYet() {
@@ -660,7 +651,7 @@ public class DataCollectionConfigurationController extends FormBasicController {
 
 		formSelectionCtrl = new RepositoryEntrySelectionController(ureq, getWindowControl(), "data-collection-form-v1",
 				List.of(EvaluationFormResource.TYPE_NAME), defaultOrganisations, sharedOrganisations,
-				List.of(RepositoryEntryRuntimeType.embedded), false,
+				null, false,
 				searchParams -> searchParams.setRestrictStatusToReviewToPublished(false), referenceProvider);
 		listenTo(formSelectionCtrl);
 

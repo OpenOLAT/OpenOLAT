@@ -107,13 +107,11 @@ import org.olat.modules.todo.ui.ToDoTaskSelectionEvent;
 import org.olat.modules.todo.ui.ToDoTasksCompactController;
 import org.olat.course.editor.CourseNodeReferenceProvider;
 import org.olat.repository.RepositoryEntry;
-import org.olat.repository.RepositoryEntryRuntimeType;
 import org.olat.repository.RepositoryService;
 import org.olat.repository.controllers.ReferencableEntriesSearchController;
 import org.olat.repository.model.RepositoryEntryRefImpl;
 import org.olat.repository.ui.EmptyScreenData;
 import org.olat.repository.ui.RepositoryEntrySelectionController;
-import org.olat.repository.ui.TableConfiguration;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
@@ -538,13 +536,6 @@ public class DataCollectionListController extends FormBasicController
 				List.of(EvaluationFormResource.TYPE_NAME), defaultOrganisations, null,
 				translate("data.collection.form.select"), null) {
 
-			// Forms are always of runtime type "embedded" (see EvaluationFormHandler), so the
-			// usage column/filter would show the same value for every row.
-			@Override
-			public TableConfiguration getTableConfiguration() {
-				return TableConfiguration.WITHOUT_USAGE;
-			}
-
 			@Override
 			public EmptyScreenData getEmptyScreenDataForNoEntriesYet() {
 				return new EmptyScreenData("o_FileResource-FORM_icon",
@@ -567,7 +558,7 @@ public class DataCollectionListController extends FormBasicController
 
 		formSelectionCtrl = new RepositoryEntrySelectionController(ureq, getWindowControl(), "data-collection-form-v1",
 				List.of(EvaluationFormResource.TYPE_NAME), defaultOrganisations, sharedOrganisations,
-				List.of(RepositoryEntryRuntimeType.embedded), false,
+				null, false,
 				searchParams -> searchParams.setRestrictStatusToReviewToPublished(false), referenceProvider);
 		listenTo(formSelectionCtrl);
 
