@@ -86,6 +86,7 @@ public class MemberListTableModel extends DefaultFlexiTableDataModel<MemberRow> 
 		if(col >= 0 && col < COLS.length) {
 			switch(COLS[col]) {
 				case identityStatus: return row.getIdentityStatus();
+				case registrationTime: return row.getRegistrationTime();
 				case firstTime: return row.getFirstTime();
 				case lastTime: return row.getLastTime();
 				case role: return row.getMembership();
@@ -158,7 +159,8 @@ public class MemberListTableModel extends DefaultFlexiTableDataModel<MemberRow> 
 	}
 
 	public enum Cols implements FlexiSortableColumnDef {
-		firstTime("table.header.firstTime"),
+		registrationTime("table.header.registrationTime"),
+		firstTime("table.header.lastTime"),
 		lastTime("table.header.lastTime"),
 		role("table.header.role"),
 		origin("table.header.origin"),
