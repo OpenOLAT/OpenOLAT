@@ -23,6 +23,7 @@ import static org.olat.modules.forms.handler.EvaluationFormResource.FORM_XML_FIL
 import static org.olat.modules.quality.ui.QualityUIFactory.emptyArray;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -48,9 +49,12 @@ import org.olat.core.gui.control.Controller;
 import org.olat.core.gui.control.Event;
 import org.olat.core.gui.control.WindowControl;
 import org.olat.core.gui.control.generic.closablewrapper.CloseableModalController;
+import org.olat.core.gui.control.generic.closablewrapper.FooterModalController;
 import org.olat.core.id.Identity;
 import org.olat.core.id.Organisation;
+import org.olat.core.id.OrganisationRef;
 import org.olat.core.util.StringHelper;
+import org.olat.course.editor.CourseNodeReferenceProvider;
 import org.olat.fileresource.FileResourceManager;
 import org.olat.modules.ceditor.DataStorage;
 import org.olat.modules.curriculum.Curriculum;
@@ -71,7 +75,12 @@ import org.olat.modules.quality.ui.event.DataCollectionEvent;
 import org.olat.modules.quality.ui.event.DataCollectionEvent.Action;
 import org.olat.modules.quality.ui.security.DataCollectionSecurityCallback;
 import org.olat.repository.RepositoryEntry;
+import org.olat.repository.RepositoryEntryRuntimeType;
+import org.olat.repository.RepositoryService;
 import org.olat.repository.controllers.ReferencableEntriesSearchController;
+import org.olat.repository.ui.EmptyScreenData;
+import org.olat.repository.ui.RepositoryEntrySelectionController;
+import org.olat.repository.ui.TableConfiguration;
 import org.olat.user.UserManager;
 import org.olat.user.ui.organisation.OrganisationSelectionSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -103,7 +112,8 @@ public class DataCollectionConfigurationController extends FormBasicController {
 	private FormLayoutContainer buttonLayout;
 
 	private CloseableModalController cmc;
-	private ReferencableEntriesSearchController formSearchCtrl;
+	private FooterModalController formSelectionFooterCmc;
+	private RepositoryEntrySelectionController formSelectionCtrl;
 	private TopicIdentitySearchController topicIdentitySearchCtrl;
 	private ReferencableEntriesSearchController topicRepositorySearchCtrl;
 	private RepositoryEntry formEntry;
@@ -132,6 +142,8 @@ public class DataCollectionConfigurationController extends FormBasicController {
 	private CurriculumService curriculumService;
 	@Autowired
 	private EvaluationFormManager evaluationFormManager;
+	@Autowired
+	private RepositoryService repositoryService;
 
 	public DataCollectionConfigurationController(UserRequest ureq, WindowControl wControl,
 			DataCollectionSecurityCallback secCallback, TooledStackedPanel stackPanel,
@@ -368,13 +380,16 @@ public class DataCollectionConfigurationController extends FormBasicController {
 	
 	@Override
 	protected void event(UserRequest ureq, Controller source, Event event) {
-		if (source == formSearchCtrl) {
+		if (source == formSelectionCtrl) {
 			if (event == ReferencableEntriesSearchController.EVENT_REPOSITORY_ENTRY_SELECTED) {
-				RepositoryEntry selectedEntry = formSearchCtrl.getSelectedEntry();
+				RepositoryEntry selectedEntry = formSelectionCtrl.getSelectedEntry();
 				doUpdateFormEntry(selectedEntry);
 				updateUI();
 			}
-			cmc.deactivate();
+			deactivateFormSelectionFooterCmc();
+			cleanUp();
+		} else if (source == formSelectionFooterCmc) {
+			deactivateFormSelectionFooterCmc();
 			cleanUp();
 		} else if (source == topicIdentitySearchCtrl) {
 			if (event instanceof SingleIdentityChosenEvent) {
@@ -397,14 +412,22 @@ public class DataCollectionConfigurationController extends FormBasicController {
 		super.event(ureq, source, event);
 	}
 	
+	private void deactivateFormSelectionFooterCmc() {
+		if (formSelectionFooterCmc != null) {
+			formSelectionFooterCmc.deactivate();
+		}
+	}
+
 	private void cleanUp() {
 		removeAsListenerAndDispose(topicRepositorySearchCtrl);
 		removeAsListenerAndDispose(topicIdentitySearchCtrl);
-		removeAsListenerAndDispose(formSearchCtrl);
+		removeAsListenerAndDispose(formSelectionFooterCmc);
+		removeAsListenerAndDispose(formSelectionCtrl);
 		removeAsListenerAndDispose(cmc);
 		topicRepositorySearchCtrl = null;
 		topicIdentitySearchCtrl = null;
-		formSearchCtrl = null;
+		formSelectionFooterCmc = null;
+		formSelectionCtrl = null;
 		cmc = null;
 	}
 
@@ -599,13 +622,53 @@ public class DataCollectionConfigurationController extends FormBasicController {
 	}
 	
 	private void doSelectFormEntry(UserRequest ureq) {
-		formSearchCtrl = new ReferencableEntriesSearchController(getWindowControl(), ureq,
-				EvaluationFormResource.TYPE_NAME, List.of(), translate("data.collection.form.select"));
-		listenTo(formSearchCtrl);
+		removeAsListenerAndDispose(formSelectionFooterCmc);
+		removeAsListenerAndDispose(formSelectionCtrl);
 
-		cmc = new CloseableModalController(getWindowControl(), translate("close"),
-				formSearchCtrl.getInitialComponent(), true, translate("data.collection.form.select"));
-		cmc.activate();
+		List<Organisation> defaultOrganisations = qualityService.getDefaultOrganisations(getIdentity());
+		List<OrganisationRef> sharedOrganisations = new ArrayList<>(defaultOrganisations);
+		CourseNodeReferenceProvider referenceProvider = new CourseNodeReferenceProvider(repositoryService,
+				List.of(EvaluationFormResource.TYPE_NAME), defaultOrganisations, null,
+				translate("data.collection.form.select"), null) {
+			
+			// Forms are always of runtime type "embedded" (see EvaluationFormHandler), so the
+			// usage column/filter would show the same value for every row.
+			@Override
+			public TableConfiguration getTableConfiguration() {
+				return TableConfiguration.WITHOUT_USAGE;
+			}
+
+			@Override
+			public EmptyScreenData getEmptyScreenDataForNoEntriesYet() {
+				return new EmptyScreenData("o_FileResource-FORM_icon",
+						translate("data.collection.form.select.no.form.yet"),
+						translate("data.collection.form.select.no.form.yet.hint"));
+			}
+
+			@Override
+			public EmptyScreenData getEmptyScreenDataForNoEntriesInView() {
+				return new EmptyScreenData("o_FileResource-FORM_icon",
+						translate("data.collection.form.select.no.forms.in.view"),
+						translate("data.collection.form.select.no.forms.in.view.hint"));
+			}
+
+			@Override
+			public String getEnterSearchTermMessage() {
+				return translate("data.collection.form.select.enter.search.term");
+			}
+		};
+
+		formSelectionCtrl = new RepositoryEntrySelectionController(ureq, getWindowControl(), "data-collection-form-v1",
+				List.of(EvaluationFormResource.TYPE_NAME), defaultOrganisations, sharedOrganisations,
+				List.of(RepositoryEntryRuntimeType.embedded), false,
+				searchParams -> searchParams.setRestrictStatusToReviewToPublished(false), referenceProvider);
+		listenTo(formSelectionCtrl);
+
+		formSelectionFooterCmc = new FooterModalController(getWindowControl(), translate("close"),
+				formSelectionCtrl.getBodyComponent(), formSelectionCtrl.getFooterComponent(),
+				translate("data.collection.form.select"));
+		listenTo(formSelectionFooterCmc);
+		formSelectionFooterCmc.activate();
 	}
 
 	private void doUpdateFormEntry(RepositoryEntry selectedEntry) {
