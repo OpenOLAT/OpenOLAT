@@ -36,7 +36,6 @@ import java.util.UUID;
 import jakarta.ws.rs.core.UriBuilder;
 
 import org.apache.logging.log4j.Logger;
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Test;
 import org.olat.basesecurity.GroupRoles;
@@ -96,20 +95,6 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 	private RepositoryService repositoryService;
 	@Autowired
 	private RepositoryEntryRelationDAO repositoryEntryRelationDao;
-	
-	@After
-	public void resetWebDAVModule() {
-		webDAVModule.setEnableLearnersBookmarksCourse(false);
-		webDAVModule.setEnableLearnersParticipatingCourses(false);
-	}
-	
-	@After
-	public void resetContentDomain() {
-		if(originalContentDomain != null) {
-			Settings.setContentDomainName(originalContentDomain.orElse(null));
-			originalContentDomain = null;
-		}
-	}
 	
 	/**
 	 * Check the DAV, Ms-Author and Allow header
@@ -717,6 +702,10 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 		Assert.assertFalse(publicElementXml.contains("<D:href>/webdav/coursefolders/_other/WebDAV%20course/_courseelementdata/Not%20for%20students/Not%20for%20students/</D:href>"));
 
 		conn.close();
+		
+		webDAVModule.setEnableLearnersBookmarksCourse(false);
+		webDAVModule.setEnableLearnersParticipatingCourses(false);
+		waitMessageAreConsumed();
 	}
 	
 	@Test
@@ -748,6 +737,10 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 		Assert.assertTrue(publicElementXml.contains("<D:href>/webdav/coursefolders/_other/WebDAV%20course/_courseelementdata/Not%20for%20students/Not%20for%20students/</D:href>"));
 
 		conn.close();
+		
+		webDAVModule.setEnableLearnersBookmarksCourse(false);
+		webDAVModule.setEnableLearnersParticipatingCourses(false);
+		waitMessageAreConsumed();
 	}
 	
 	/**
@@ -863,6 +856,10 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 		Assert.assertNull(level5Mkcol);
 	
 		conn.close();
+		
+		webDAVModule.setEnableLearnersBookmarksCourse(false);
+		webDAVModule.setEnableLearnersParticipatingCourses(false);
+		waitMessageAreConsumed();
 	}
 	
 	@Test
@@ -968,6 +965,8 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 			URI publicUri = conn.getBaseURI().path("webdav").path("home").path("public").build();
 			Assert.assertEquals(207, conn.propfindTry(publicUri, 1));
 		}
+		
+		disableContentDomain();
 	}
 	
 	/**
@@ -984,6 +983,8 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 			HttpResponse<InputStream> response = conn.execute(conn.createPropfind(rootUri, 1));
 			assertForbidden(response);
 		}
+		
+		disableContentDomain();
 	}
 	
 	@Test
@@ -997,6 +998,8 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 			HttpResponse<InputStream> response = conn.execute(conn.createPropfind(publicUri, 1));
 			assertForbidden(response);
 		}
+		
+		disableContentDomain();
 	}
 	
 	@Test
@@ -1012,6 +1015,8 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 		}
 		
 		Assert.assertNull(vfsPublic.resolve("cdom"));
+		
+		disableContentDomain();
 	}
 	
 	@Test
@@ -1025,6 +1030,8 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 			HttpResponse<InputStream> response = conn.head(getContentDomainFileUri(conn));
 			assertForbidden(response);
 		}
+		
+		disableContentDomain();
 	}
 	
 	@Test
@@ -1038,6 +1045,8 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 			HttpResponse<InputStream> response = conn.execute(conn.createGet(getContentDomainFileUri(conn)));
 			assertForbidden(response);
 		}
+		
+		disableContentDomain();
 	}
 	
 	@Test
@@ -1055,6 +1064,8 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 		}
 		
 		assertUnchanged(vfsPublic);
+		
+		disableContentDomain();
 	}
 	
 	@Test
@@ -1071,6 +1082,8 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 		}
 		
 		assertUnchanged(vfsPublic);
+		
+		disableContentDomain();
 	}
 	
 	@Test
@@ -1085,6 +1098,8 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 			Assert.assertFalse(response.headers().firstValue("DAV").isPresent());
 			assertForbidden(response);
 		}
+		
+		disableContentDomain();
 	}
 	
 	@Test
@@ -1099,6 +1114,8 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 			Assert.assertFalse(response.headers().firstValue("DAV").isPresent());
 			assertForbidden(response);
 		}
+		
+		disableContentDomain();
 	}
 	
 	private void enableContentDomain() {
@@ -1107,6 +1124,13 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 		}
 		Settings.setContentDomainName(CONTENT_DOMAIN);
 		Assert.assertTrue(Settings.isContentDomainNameEnabled());
+	}
+	
+	private void disableContentDomain() {
+		if(originalContentDomain != null) {
+			Settings.setContentDomainName(originalContentDomain.orElse(null));
+			originalContentDomain = null;
+		}
 	}
 	
 	private WebDAVConnection createContentDomainConnection(IdentityWithLogin user) {
@@ -1313,6 +1337,8 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 			URI uri = privateFileUri(conn, filename);
 			
 			// too few bytes
+			Settings.getContentDomainName();
+			Settings.getServerDomainName();
 			Assert.assertEquals(400, partialPut(conn, uri, "bytes 0-9/10", "abc"));
 			Assert.assertNull(getContent(conn, uri));
 			// too many bytes

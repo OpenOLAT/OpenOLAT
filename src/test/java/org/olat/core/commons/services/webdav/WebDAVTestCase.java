@@ -65,7 +65,7 @@ public abstract class WebDAVTestCase extends OlatTestCase {
 	public static void setUp() throws Exception {
 		try {
 			if(webServer == null) {
-				SettingsTest.createHttpDefaultPortSettings();
+				SettingsTest.createCommonSettingsForPortTests(HOST, 0, PORT);
 				
 				DeploymentInfo servletBuilder = deployment()
 	                    .setClassLoader(WebDAVTestCase.class.getClassLoader())

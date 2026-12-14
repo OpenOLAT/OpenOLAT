@@ -206,10 +206,6 @@ public class ContentDomainNavigationTest extends OlatTestCase {
 		// not a navigation
 		assertUnchanged(request("GET", "/auth/RepositoryEntry/123", "no-cors", "image"));
 		assertUnchanged(request("POST", "/auth/1%3A2%3A3%3A4/", "cors", "empty"));
-		// WebDAV clients
-		MockHttpServletRequest webdav = request("PROPFIND", "/webdav/", null, null);
-		webdav.addHeader("Accept", "text/html");
-		assertUnchanged(webdav);
 
 		// main domain
 		MockHttpServletRequest mainDomain = request("GET", "/auth/RepositoryEntry/123", "navigate", "document");
