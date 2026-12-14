@@ -284,7 +284,7 @@ public abstract class AbstractMemberListController extends FormBasicController i
 				.withIconCss("o_icon_user")
 				.build();
 		membersTable.setEmptyStateConfig(emptyState, false);
-		membersTable.setAndLoadPersistedPreferences(ureq, this.getClass().getSimpleName() + "-v3");
+		membersTable.setAndLoadPersistedPreferences(ureq, this.getClass().getSimpleName() + "-v4");
 		membersTable.setSearchEnabled(true);
 		
 		membersTable.setExportEnabled(true);
@@ -503,7 +503,7 @@ public abstract class AbstractMemberListController extends FormBasicController i
 
 		initOriginColumn(columnsModel);
 		
-		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(Cols.firstTime));
+		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(Cols.registrationTime));
 		if(isLastVisitVisible) {
 			columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(Cols.lastTime));
 		}

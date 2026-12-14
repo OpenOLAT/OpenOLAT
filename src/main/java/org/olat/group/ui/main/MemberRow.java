@@ -40,6 +40,7 @@ import org.olat.user.propertyhandlers.UserPropertyHandler;
  */
 public class MemberRow extends UserPropertiesRow {
 	
+	private Date registrationTime;
 	private Date firstTime;
 	private Date lastTime;
 	
@@ -58,8 +59,7 @@ public class MemberRow extends UserPropertiesRow {
 
 	public MemberRow(MemberView view, List<UserPropertyHandler> userPropertyHandlers, Locale locale) {
 		super(view.getIdentity(), userPropertyHandlers, locale);
-		firstTime = view.getCreationDate();
-		lastTime = view.getLastModified();
+		registrationTime = view.getCreationDate();
 		identityStatus = view.getStatus();
 		membership = view.getMemberShip();
 		groups = view.getGroups();
@@ -123,6 +123,18 @@ public class MemberRow extends UserPropertiesRow {
 		
 		return true;
 	}
+	
+	public Date getRegistrationTime() {
+		return registrationTime;
+	}
+
+	public void setRegistrationTime(Date registrationTime) {
+		if(registrationTime == null) return;
+		if(this.registrationTime == null || this.registrationTime.compareTo(firstTime) > 0) {
+			this.registrationTime = registrationTime;
+		}
+	}
+	
 	
 	public Date getFirstTime() {
 		return firstTime;
