@@ -81,12 +81,10 @@ import org.olat.modules.forms.handler.EvaluationFormResource;
 import org.olat.modules.forms.ui.EvaluationFormExcelExport;
 import org.olat.repository.RepositoryEntry;
 import org.olat.repository.RepositoryEntryRef;
-import org.olat.repository.RepositoryEntryRuntimeType;
 import org.olat.repository.RepositoryService;
 import org.olat.repository.controllers.ReferencableEntriesSearchController;
 import org.olat.repository.ui.EmptyScreenData;
 import org.olat.repository.ui.RepositoryEntrySelectionController;
-import org.olat.repository.ui.TableConfiguration;
 import org.olat.resource.OLATResource;
 import org.olat.resource.accesscontrol.ACService;
 import org.olat.resource.accesscontrol.Offer;
@@ -405,7 +403,7 @@ public class OfferSurveyListController extends FormBasicController implements Fl
 
 		selectionCtrl = new RepositoryEntrySelectionController(ureq, getWindowControl(), "offer-survey-form-v2",
 				List.of(EvaluationFormResource.TYPE_NAME), null, sharedOrganisations,
-				List.of(RepositoryEntryRuntimeType.embedded), false, referenceProvider);
+				null, false, referenceProvider);
 		listenTo(selectionCtrl);
 
 		footerCmc = new FooterModalController(getWindowControl(), translate("close"), selectionCtrl.getBodyComponent(),
@@ -418,11 +416,6 @@ public class OfferSurveyListController extends FormBasicController implements Fl
 
 		public OfferSurveyFormReferenceProvider(RepositoryService repositoryService) {
 			super(repositoryService, List.of(EvaluationFormResource.TYPE_NAME), null, null, null, null);
-		}
-
-		@Override
-		public TableConfiguration getTableConfiguration() {
-			return TableConfiguration.WITHOUT_USAGE;
 		}
 
 		@Override
