@@ -21,11 +21,15 @@ package org.olat.ims.qti21.model.xml;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -80,6 +84,55 @@ public class ManifestPackageTest {
 	}
 	
 	/**
+	 * Read a manifest with LOM compliant General.Language and General.Keyword.
+	 */
+	@Test
+	public void readManifestLomLanguageKeywords() throws URISyntaxException {
+		URL xmlUrl = ManifestPackageTest.class.getResource("resources/manifest/lom_language_keywords_imsmanifest.xml");
+		File xmlFile = new File(xmlUrl.toURI());
+		ManifestBuilder manifest = ManifestBuilder.read(xmlFile);
+		
+		ManifestMetadataBuilder questionMetadata = manifest.getResourceBuilderByHref("item.xml");
+		Assert.assertNotNull(questionMetadata);
+		Assert.assertEquals("en", questionMetadata.getLanguage());
+		Assert.assertEquals("Mathematics Geometry Triangles", questionMetadata.getGeneralKeywords());
+	}
+	
+	/**
+	 * Language is written as LOM <imsmd:language> before the keywords, as the
+	 * IMS MD schema requires,.
+	 */
+	@Test
+	public void writeLomLanguage() throws URISyntaxException, IOException {
+		URL xmlUrl = ManifestPackageTest.class.getResource("resources/manifest/oo_assessmentitem_imsmanifest_12_2.xml");
+		ManifestBuilder manifest = ManifestBuilder.read(new File(xmlUrl.toURI()));
+		ManifestMetadataBuilder questionMetadata = manifest.getResourceBuilderByHref("sca9b540c9684ba58f489f02e8b5c590.xml");
+		questionMetadata.setLanguage("fr");
+		
+		String xml;
+		try(ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+			manifest.write(out);
+			xml = out.toString(StandardCharsets.UTF_8);
+		}
+		Matcher languageMatcher = Pattern.compile("<(\\w+:)?language>fr</(\\w+:)?language>").matcher(xml);
+		Assert.assertTrue(languageMatcher.find());
+		Matcher keywordMatcher = Pattern.compile("<(\\w+:)?keyword>").matcher(xml);
+		Assert.assertTrue(keywordMatcher.find());
+		Assert.assertTrue(languageMatcher.start() < keywordMatcher.start());
+		
+		File tmpDir = new File(WebappHelper.getTmpDir(), "lomlanguage" + UUID.randomUUID());
+		tmpDir.mkdirs();
+		File manifestFile = new File(tmpDir, "imsmanifest.xml");
+		try(FileOutputStream out = new FileOutputStream(manifestFile)) {
+			manifest.write(out);
+		}
+		ManifestBuilder reloadManifest = ManifestBuilder.read(manifestFile);
+		ManifestMetadataBuilder reloadMetadata = reloadManifest.getResourceBuilderByHref("sca9b540c9684ba58f489f02e8b5c590.xml");
+		Assert.assertEquals("fr", reloadMetadata.getLanguage());
+		FileUtils.deleteDirsAndFiles(tmpDir.toPath());
+	}
+	
+	/**
 	 * 
 	 * @throws URISyntaxException
 	 */
@@ -105,8 +158,6 @@ public class ManifestPackageTest {
 		Assert.assertTrue(keywords.contains("data"));
 		Assert.assertTrue(keywords.contains("keywords"));
 		
-		String context = "de";
-		Assert.assertEquals("de", context);
 		
 		//educational
 		String educationContext = questionMetadata.getEducationContext();

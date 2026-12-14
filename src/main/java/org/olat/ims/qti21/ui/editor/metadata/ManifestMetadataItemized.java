@@ -139,7 +139,7 @@ public class ManifestMetadataItemized implements QuestionItem, QuestionItemEdita
 	@Override
 	public void setLanguage(String language) {
 		this.lang = language;
-		metadataBuilder.setLanguage(language, language);
+		metadataBuilder.setLanguage(language);
 	}
 
 	@Override
