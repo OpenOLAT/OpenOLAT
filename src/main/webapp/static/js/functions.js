@@ -3891,10 +3891,6 @@ function o_doEscapeDispatch(event) {
 	if (event.target.type !== undefined && event.target.type.startsWith("select")) {
 		return;
 	}
-	// Ignore when target is a datepicker, close datepicker instead.
-	if (jQuery(event.target).hasClass('hasDatepicker')) {
-		return;
-	}
 	
 	// Check if we are in a lightbox
 	const lightbox = jQuery('.basicLightbox');
@@ -4118,7 +4114,7 @@ document.addEventListener('keydown', function(event) {
 		});
 	}
 	if (event.key === 'Escape' && !event.repeat) {
-		o_info.dropdownEscape = isOpen;
+		o_info.dropdownEscape = isOpen || (event.target.datepicker && event.target.datepicker.active) === true;
 	}
 	if (!isOpen) {
 		return;
