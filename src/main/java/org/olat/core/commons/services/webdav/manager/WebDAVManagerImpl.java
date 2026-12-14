@@ -160,6 +160,10 @@ public class WebDAVManagerImpl implements WebDAVManager, InitializingBean {
 		}
 		
 		UserSession usess = sessionManager.getUserSession(req);
+		if(usess != null && usess.isContentDelivery()) {
+			resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
+			return false;
+		}
 		if(usess != null && usess.isAuthenticated()) {
 			req.setAttribute(REQUEST_USERSESSION_KEY, usess);
 			return true;

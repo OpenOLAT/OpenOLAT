@@ -42,6 +42,7 @@ import org.junit.Test;
 import org.olat.basesecurity.GroupRoles;
 import org.olat.core.commons.modules.bc.FolderConfig;
 import org.olat.core.commons.persistence.DB;
+import org.olat.core.helpers.Settings;
 import org.olat.core.id.Identity;
 import org.olat.core.logging.Tracing;
 import org.olat.core.util.FileUtils;
@@ -76,6 +77,15 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 	
 	private static final Logger log = Tracing.createLoggerFor(WebDAVCommandsTest.class);
 	
+	/**
+	 * The test server listens on localhost, the content domain is simulated
+	 * with 127.0.0.1 which reaches the same server with an other host name.
+	 */
+	private static final String CONTENT_DOMAIN = "127.0.0.1";
+	private static final String CONTENT_DOMAIN_FILENAME = "test_content_domain.txt";
+	
+	private Optional<String> originalContentDomain;
+	
 	@Autowired
 	private DB dbInstance;
 	@Autowired
@@ -91,6 +101,14 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 	public void resetWebDAVModule() {
 		webDAVModule.setEnableLearnersBookmarksCourse(false);
 		webDAVModule.setEnableLearnersParticipatingCourses(false);
+	}
+	
+	@After
+	public void resetContentDomain() {
+		if(originalContentDomain != null) {
+			Settings.setContentDomainName(originalContentDomain.orElse(null));
+			originalContentDomain = null;
+		}
 	}
 	
 	/**
@@ -936,7 +954,190 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 		ConnectionUtilities.consume(emptyResponse);
 		emptyConn.close();
 	}
+
+	/**
+	 * WebDAV on the main domain still works if a content domain is configured (OO-10228).
+	 */
+	@Test
+	public void contentDomain_mainDomainPropfind()
+	throws IOException, URISyntaxException, InterruptedException {
+		IdentityWithLogin user = createAndPersistRndUser("webdav-cdom-");
+		enableContentDomain();
+		
+		try(WebDAVConnection conn = new WebDAVConnection(user)) {
+			URI publicUri = conn.getBaseURI().path("webdav").path("home").path("public").build();
+			Assert.assertEquals(207, conn.propfindTry(publicUri, 1));
+		}
+	}
 	
+	/**
+	 * WebDAV is not available on the content domain (OO-10228).
+	 */
+	@Test
+	public void contentDomain_propfindRoot()
+	throws IOException, URISyntaxException, InterruptedException {
+		IdentityWithLogin user = createAndPersistRndUser("webdav-cdom-");
+		enableContentDomain();
+		
+		try(WebDAVConnection conn = createContentDomainConnection(user)) {
+			URI rootUri = conn.getBaseURI().build();
+			HttpResponse<InputStream> response = conn.execute(conn.createPropfind(rootUri, 1));
+			assertForbidden(response);
+		}
+	}
+	
+	@Test
+	public void contentDomain_propfindPublic()
+	throws IOException, URISyntaxException, InterruptedException {
+		IdentityWithLogin user = createAndPersistRndUser("webdav-cdom-");
+		enableContentDomain();
+		
+		try(WebDAVConnection conn = createContentDomainConnection(user)) {
+			URI publicUri = conn.getBaseURI().path("webdav").path("home").path("public").build();
+			HttpResponse<InputStream> response = conn.execute(conn.createPropfind(publicUri, 1));
+			assertForbidden(response);
+		}
+	}
+	
+	@Test
+	public void contentDomain_mkcol()
+	throws IOException, URISyntaxException, InterruptedException {
+		IdentityWithLogin user = createAndPersistRndUser("webdav-cdom-");
+		VFSContainer vfsPublic = getPublicFolder(user);
+		enableContentDomain();
+		
+		try(WebDAVConnection conn = createContentDomainConnection(user)) {
+			URI newDirUri = conn.getBaseURI().path("webdav").path("home").path("public").path("cdom").build();
+			Assert.assertEquals(403, conn.mkcol(newDirUri));
+		}
+		
+		Assert.assertNull(vfsPublic.resolve("cdom"));
+	}
+	
+	@Test
+	public void contentDomain_head()
+	throws IOException, URISyntaxException, InterruptedException {
+		IdentityWithLogin user = createAndPersistRndUser("webdav-cdom-");
+		createFile(getPublicFolder(user), CONTENT_DOMAIN_FILENAME);
+		enableContentDomain();
+		
+		try(WebDAVConnection conn = createContentDomainConnection(user)) {
+			HttpResponse<InputStream> response = conn.head(getContentDomainFileUri(conn));
+			assertForbidden(response);
+		}
+	}
+	
+	@Test
+	public void contentDomain_get()
+	throws IOException, URISyntaxException, InterruptedException {
+		IdentityWithLogin user = createAndPersistRndUser("webdav-cdom-");
+		createFile(getPublicFolder(user), CONTENT_DOMAIN_FILENAME);
+		enableContentDomain();
+		
+		try(WebDAVConnection conn = createContentDomainConnection(user)) {
+			HttpResponse<InputStream> response = conn.execute(conn.createGet(getContentDomainFileUri(conn)));
+			assertForbidden(response);
+		}
+	}
+	
+	@Test
+	public void contentDomain_put()
+	throws IOException, URISyntaxException, InterruptedException {
+		IdentityWithLogin user = createAndPersistRndUser("webdav-cdom-");
+		VFSContainer vfsPublic = getPublicFolder(user);
+		createFile(vfsPublic, CONTENT_DOMAIN_FILENAME);
+		enableContentDomain();
+		
+		try(WebDAVConnection conn = createContentDomainConnection(user)) {
+			HttpResponse<InputStream> response = conn.execute(conn.createPut(getContentDomainFileUri(conn),
+					BodyPublishers.ofString("Overwritten by the content domain", StandardCharsets.UTF_8)));
+			assertForbidden(response);
+		}
+		
+		assertUnchanged(vfsPublic);
+	}
+	
+	@Test
+	public void contentDomain_delete()
+	throws IOException, URISyntaxException, InterruptedException {
+		IdentityWithLogin user = createAndPersistRndUser("webdav-cdom-");
+		VFSContainer vfsPublic = getPublicFolder(user);
+		createFile(vfsPublic, CONTENT_DOMAIN_FILENAME);
+		enableContentDomain();
+		
+		try(WebDAVConnection conn = createContentDomainConnection(user)) {
+			HttpResponse<InputStream> response = conn.execute(conn.createDelete(getContentDomainFileUri(conn)));
+			assertForbidden(response);
+		}
+		
+		assertUnchanged(vfsPublic);
+	}
+	
+	@Test
+	public void contentDomain_optionsRoot()
+	throws IOException, URISyntaxException, InterruptedException {
+		IdentityWithLogin user = createAndPersistRndUser("webdav-cdom-");
+		enableContentDomain();
+		
+		try(WebDAVConnection conn = createContentDomainConnection(user)) {
+			URI rootUri = conn.getBaseURI().build();
+			HttpResponse<InputStream> response = conn.execute(conn.createOptions(rootUri));
+			Assert.assertFalse(response.headers().firstValue("DAV").isPresent());
+			assertForbidden(response);
+		}
+	}
+	
+	@Test
+	public void contentDomain_optionsWebdav()
+	throws IOException, URISyntaxException, InterruptedException {
+		IdentityWithLogin user = createAndPersistRndUser("webdav-cdom-");
+		enableContentDomain();
+		
+		try(WebDAVConnection conn = createContentDomainConnection(user)) {
+			URI webdavUri = conn.getBaseURI().path("webdav").build();
+			HttpResponse<InputStream> response = conn.execute(conn.createOptions(webdavUri));
+			Assert.assertFalse(response.headers().firstValue("DAV").isPresent());
+			assertForbidden(response);
+		}
+	}
+	
+	private void enableContentDomain() {
+		if(originalContentDomain == null) {
+			originalContentDomain = Optional.ofNullable(Settings.getContentDomainName());
+		}
+		Settings.setContentDomainName(CONTENT_DOMAIN);
+		Assert.assertTrue(Settings.isContentDomainNameEnabled());
+	}
+	
+	private WebDAVConnection createContentDomainConnection(IdentityWithLogin user) {
+		return new WebDAVConnection(WebDAVTestCase.PROTOCOL, CONTENT_DOMAIN, WebDAVTestCase.PORT,
+				user.getLogin(), user.getPassword());
+	}
+	
+	private VFSContainer getPublicFolder(IdentityWithLogin user) {
+		String publicPath = FolderConfig.getUserHome(user.getIdentity()) + "/public";
+		return VFSManager.olatRootContainer(publicPath, null);
+	}
+	
+	private URI getContentDomainFileUri(WebDAVConnection conn) throws URISyntaxException {
+		return conn.getBaseURI().path("webdav").path("home").path("public").path(CONTENT_DOMAIN_FILENAME).build();
+	}
+	
+	private void assertUnchanged(VFSContainer vfsPublic) {
+		VFSItem file = vfsPublic.resolve(CONTENT_DOMAIN_FILENAME);
+		Assert.assertTrue(file instanceof VFSLeaf);
+		Assert.assertEquals(10l, ((VFSLeaf)file).getSize());
+	}
+	
+	/**
+	 * Forbidden without a challenge for authentication.
+	 */
+	private void assertForbidden(HttpResponse<InputStream> response) {
+		Assert.assertEquals(403, response.statusCode());
+		Assert.assertFalse(response.headers().firstValue("WWW-Authenticate").isPresent());
+		ConnectionUtilities.consume(response);
+	}
+
 	private VFSItem createFile(VFSContainer container, String filename) throws IOException {
 		VFSLeaf testLeaf = container.createChildLeaf(filename);
 		try(InputStream in = WebDAVCommandsTest.class.getResourceAsStream("text.txt");
@@ -1194,7 +1395,7 @@ public class WebDAVCommandsTest extends WebDAVTestCase {
 	
 	private int countPartialPutTempFiles() {
 		File tempDir = new File(System.getProperty("java.io.tmpdir"));
-		String[] files = tempDir.list((dir, name) -> name.startsWith("put-part-"));
+		String[] files = tempDir.list((_, name) -> name.startsWith("put-part-"));
 		return files == null ? 0 : files.length;
 	}
 	
