@@ -31,6 +31,8 @@ import org.olat.core.commons.persistence.SortKey;
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.Component;
 import org.olat.core.gui.components.EscapeMode;
+import org.olat.core.gui.components.emptystate.EmptyStateConfig;
+import org.olat.core.gui.components.emptystate.EmptyStateConfigBuilder;
 import org.olat.core.gui.components.form.flexible.FormItem;
 import org.olat.core.gui.components.form.flexible.FormItemContainer;
 import org.olat.core.gui.components.form.flexible.elements.FlexiTableElement;
@@ -45,6 +47,7 @@ import org.olat.core.gui.components.form.flexible.impl.elements.table.DetailsTog
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableColumnModel;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableComponentDelegate;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableDataModelFactory;
+import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableEmptyNextPrimaryActionEvent;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableSearchEvent;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.tab.FlexiFiltersTab;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.tab.FlexiFiltersTabFactory;
@@ -204,6 +207,15 @@ public class OfferSurveyListController extends FormBasicController implements Fl
 		tableEl.setDetailsRenderer(detailsVC, this);
 		tableEl.setMultiDetails(true);
 
+		EmptyStateConfigBuilder emptyStateBuilder = EmptyStateConfig.builder()
+				.withIconCss("o_FileResource-FORM_icon")
+				.withMessageI18nKey("offer.survey.empty.message")
+				.withHintI18nKey("offer.survey.empty.hint");
+		if (!readOnly) {
+			emptyStateBuilder.withPrimaryButton("o_icon o_icon_add", "offer.survey.add", null);
+		}
+		tableEl.setEmptyStateConfig(emptyStateBuilder.build());
+
 		initFilterTabs(ureq);
 	}
 
@@ -315,6 +327,8 @@ public class OfferSurveyListController extends FormBasicController implements Fl
 				loadModel();
 			} else if (event instanceof FlexiTableSearchEvent) {
 				loadModel();
+			} else if (event instanceof FlexiTableEmptyNextPrimaryActionEvent) {
+				doChooseForm(ureq);
 			} else if (event instanceof DetailsToggleEvent toggleEvent) {
 				OfferSurveyRow row = tableModel.getObject(toggleEvent.getRowIndex());
 				if (toggleEvent.isVisible()) {
