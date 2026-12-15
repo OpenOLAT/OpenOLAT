@@ -51,6 +51,7 @@ import org.olat.course.assessment.handler.AssessmentConfig;
 import org.olat.course.assessment.handler.AssessmentConfig.Mode;
 import org.olat.course.condition.ConditionNodeAccessProvider;
 import org.olat.course.nodes.CourseNode;
+import org.olat.course.nodes.ms.MSCourseNodeRunController;
 import org.olat.course.run.scoring.AssessmentEvaluation;
 import org.olat.course.run.scoring.ScoreScalingHelper;
 import org.olat.course.run.leave.ConfirmLeaveController;
@@ -105,7 +106,8 @@ public class InfoPageMyCourseController extends BasicController {
 			boolean isMember, boolean guestOnly, boolean closeTabOnLeave, DetailsHeaderConfig config) {
 		super(ureq, wControl, Util.createPackageTranslator(RepositoryService.class, ureq.getLocale(),
 				Util.createPackageTranslator(GradeUIFactory.class, ureq.getLocale(),
-				Util.createPackageTranslator(CancelBookingController.class, ureq.getLocale()))));
+				Util.createPackageTranslator(MSCourseNodeRunController.class, ureq.getLocale(),
+				Util.createPackageTranslator(CancelBookingController.class, ureq.getLocale())))));
 		this.entry = entry;
 		this.element = element;
 		this.config = config;
@@ -178,14 +180,15 @@ public class InfoPageMyCourseController extends BasicController {
 	}
 
 	private void addScoreFact(List<Fact> facts, AssessmentEvaluation assessmentEvaluation, boolean weighted) {
-		Float scoreVal = weighted && assessmentEvaluation.getWeightedScore() != null
-				? assessmentEvaluation.getWeightedScore() : assessmentEvaluation.getScore();
+		boolean showWeighted = weighted && assessmentEvaluation.getWeightedScore() != null;
+		Float scoreVal = showWeighted ? assessmentEvaluation.getWeightedScore() : assessmentEvaluation.getScore();
 		if (scoreVal == null) {
 			return;
 		}
 		String score = AssessmentHelper.getRoundedScore(scoreVal);
 		if (StringHelper.containsNonWhitespace(score)) {
-			facts.add(FactSheetFactory.createFact("o_icon_score", translate("details.label.score"), score));
+			String subValue = showWeighted ? translate("score.weighted.subtitle") : null;
+			facts.add(FactSheetFactory.createFact("o_icon_score", translate("details.label.score"), score, subValue));
 		}
 	}
 
