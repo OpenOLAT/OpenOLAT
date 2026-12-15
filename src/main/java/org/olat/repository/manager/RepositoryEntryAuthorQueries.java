@@ -662,8 +662,22 @@ public class RepositoryEntryAuthorQueries {
 		sb.append(")");
 	}
 
+	/**
+	 * Whether the status filter in {@code params} still leaves room for a result from the
+	 * org-shared branch, i.e. it overlaps with whatever {@link #sharedOrganisationStatus(SearchAuthorRepositoryEntryViewParams)}
+	 * would use for this same {@code params} (review/coachpublished/published when
+	 * {@link SearchAuthorRepositoryEntryViewParams#isRestrictStatusToReviewToPublished()}, otherwise
+	 * published only). Checking only for "published" here, regardless of that flag, would wrongly
+	 * exclude the whole branch whenever the caller filters for "Review" or "Access for coach" alone.
+	 */
 	private boolean isPublishedStatusAllowed(SearchAuthorRepositoryEntryViewParams params) {
-		return !params.hasStatus() || Arrays.asList(params.getStatus()).contains(RepositoryEntryStatusEnum.published);
+		if (!params.hasStatus()) {
+			return true;
+		}
+		RepositoryEntryStatusEnum[] allowedStatus = params.isRestrictStatusToReviewToPublished()
+				? RepositoryEntryStatusEnum.reviewToPublished()
+				: new RepositoryEntryStatusEnum[] { RepositoryEntryStatusEnum.published };
+		return Arrays.stream(params.getStatus()).anyMatch(status -> RepositoryEntryStatusEnum.isInArray(status, allowedStatus));
 	}
 
 	/**
