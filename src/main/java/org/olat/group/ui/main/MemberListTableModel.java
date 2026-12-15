@@ -160,7 +160,7 @@ public class MemberListTableModel extends DefaultFlexiTableDataModel<MemberRow> 
 
 	public enum Cols implements FlexiSortableColumnDef {
 		registrationTime("table.header.registrationTime"),
-		firstTime("table.header.lastTime"),
+		firstTime("table.header.firstVisit"),
 		lastTime("table.header.lastTime"),
 		role("table.header.role"),
 		origin("table.header.origin"),

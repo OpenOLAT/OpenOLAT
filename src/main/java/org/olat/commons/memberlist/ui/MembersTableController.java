@@ -227,7 +227,7 @@ public class MembersTableController extends FormBasicController {
 				if (repoEntry == null) {
 					BusinessGroupMembership groupmembership = groupmemberships.get(identity.getKey());
 					if(groupmembership != null) {
-						member.setFirstTime(groupmembership.getCreationDate());
+						member.setFirstTime(groupmembership.getCreationDate());//We don't have first visit
 						member.setLastTime(groupmembership.getLastModified());
 					}
 				} else {

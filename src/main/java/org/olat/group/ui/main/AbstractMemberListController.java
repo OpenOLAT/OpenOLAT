@@ -1157,6 +1157,9 @@ public abstract class AbstractMemberListController extends FormBasicController i
 					member.setOnlineStatus(Presence.unavailable.name());
 				}
 			}
+			if(repoEntry == null) {
+				member.setLastTime(memberView.getLastModified());
+			}
 			memberList.add(member);
 			forgeLinks(member);
 			forgePortrait(member, memberView.getIdentity());

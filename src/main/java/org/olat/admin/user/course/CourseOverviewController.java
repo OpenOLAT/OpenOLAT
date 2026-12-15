@@ -178,7 +178,8 @@ public class CourseOverviewController extends FormBasicController  {
 		}
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(false, MSCols.externalRef, TABLE_ACTION_LAUNCH));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(MSCols.role, new CourseRoleCellRenderer(getLocale())));
-		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(MSCols.firstTime));
+		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(MSCols.registrationTime));
+		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(false, MSCols.firstTime));
 		if(isLastVisitVisible) {
 			columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(MSCols.lastTime));
 		}
@@ -204,7 +205,7 @@ public class CourseOverviewController extends FormBasicController  {
 		options.setDefaultOrderBy(new SortKey(MSCols.entry.sortKey(), true));
 		tableEl.setSortSettings(options);
 		
-		String key = "course-overview-v2";
+		String key = "course-overview-v2.1";
 		if(isInvitee) {
 			key += "-invitee";
 		}
@@ -231,7 +232,7 @@ public class CourseOverviewController extends FormBasicController  {
 		List<InvitationWithRepositoryEntry> invitations = invitationService.findInvitationsWithEntries(searchParams, true);
 		Map<Long,Invitation> repoEntryKeyToInvitations = invitations.stream()
 				.filter(invitation -> invitation.getEntry() != null)
-				.collect(Collectors.toMap(InvitationWithRepositoryEntry::getEntryKey, InvitationWithRepositoryEntry::getInvitation, (u,v) -> u));
+				.collect(Collectors.toMap(InvitationWithRepositoryEntry::getEntryKey, InvitationWithRepositoryEntry::getInvitation, (u, v) -> u));
 
 		Map<OLATResource,CourseMemberView> resourceToViewMap = new HashMap<>();
 		for(MemberView membership: memberships) {
