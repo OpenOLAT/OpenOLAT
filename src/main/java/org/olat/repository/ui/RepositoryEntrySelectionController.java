@@ -39,6 +39,7 @@ import org.olat.core.gui.control.controller.BasicController;
 import org.olat.core.id.Organisation;
 import org.olat.core.id.OrganisationRef;
 import org.olat.core.util.Util;
+import org.olat.course.CourseModule;
 import org.olat.repository.RepositoryEntry;
 import org.olat.repository.RepositoryEntryRuntimeType;
 import org.olat.repository.RepositoryEntryStatusEnum;
@@ -214,7 +215,11 @@ public class RepositoryEntrySelectionController extends BasicController {
 	private void doUpdateRecommendationTip() {
 		List<AuthoringEntryRow> rows = authorListCtrl.getMultiSelectedRows();
 		boolean statusNotPublished = rows.stream().anyMatch(row -> row.getEntryStatus() != RepositoryEntryStatusEnum.published);
-		boolean usageNotEmbedding = rows.stream().anyMatch(row -> row.getRuntimeType() != RepositoryEntryRuntimeType.embedded);
+		// Courses (including templates) are legitimately standalone/curricular/template, never "embedded" -
+		// the usage recommendation only makes sense for resources meant to be embedded, e.g. forms.
+		boolean usageNotEmbedding = rows.stream()
+				.filter(row -> !CourseModule.getCourseTypeName().equals(row.getResourceType()))
+				.anyMatch(row -> row.getRuntimeType() != RepositoryEntryRuntimeType.embedded);
 
 		if (rows.isEmpty() || (!statusNotPublished && !usageNotEmbedding)) {
 			recommendationTipEl.setText(null);
