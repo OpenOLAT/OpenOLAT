@@ -51,17 +51,17 @@ public class TeamsMeetingVO {
 	private String mainPresenter;
 	
 	private Date startDate;
-	private long leadTime;
+	private Long leadTime;
 	private Date endDate;
-	private long followupTime;
+	private Long followupTime;
 	private Boolean permanent;
 	
 	private Boolean guest;
 	private String readableIdentifier;
 	@Schema(description = "Who can present in the meeting (case insensitive)", allowableValues = {
-			"Everyone", "Organization", "RoleIsPresenter", "Organizer" })
+			"Everyone", "Organization", "RoleIsPresenter" })
 	private String allowedPresenters;
-	@Schema(description = "Participants can open the meeting without a coach")
+	@Schema(description = "Participants can open the meeting without a coach. Only with presenters Everyone or Organization, and never with recording; otherwise set to false.")
 	private Boolean participantsCanOpen;
 	
 	@Schema(description = "Enable the recording of the meeting")
@@ -119,11 +119,15 @@ public class TeamsMeetingVO {
 		if(meetingVo.getStartDate() != null) {
 			meeting.setStartDate(meetingVo.getStartDate());
 		}
-		meeting.setLeadTime(meetingVo.getLeadTime());
+		if(meetingVo.getLeadTime() != null) {
+			meeting.setLeadTime(meetingVo.getLeadTime());
+		}
 		if(meetingVo.getEndDate() != null) {
 			meeting.setEndDate(meetingVo.getEndDate());
 		}
-		meeting.setFollowupTime(meetingVo.getFollowupTime());
+		if(meetingVo.getFollowupTime() != null) {
+			meeting.setFollowupTime(meetingVo.getFollowupTime());
+		}
 		if(meetingVo.getPermanent() != null) {
 			meeting.setPermanent(meetingVo.getPermanent().booleanValue());
 		}
@@ -138,19 +142,19 @@ public class TeamsMeetingVO {
 		if(StringHelper.containsNonWhitespace(meetingVo.getAllowedPresenters())) {
 			String presented = meetingVo.getAllowedPresenters();
 			for(OnlineMeetingPresenters allowed:OnlineMeetingPresenters.values()) {
-				if(allowed.name().equalsIgnoreCase(presented)) {
+				if(allowed != OnlineMeetingPresenters.Organizer
+						&& allowed.name().equalsIgnoreCase(presented)) {
 					meeting.setAllowedPresenters(allowed.name());
 				}
 			}
-		}
-		if(meetingVo.getParticipantsCanOpen() != null) {
-			meeting.setParticipantsCanOpen(meetingVo.getParticipantsCanOpen().booleanValue());
 		}
 		
 		if(meetingVo.getRecord() != null) {
 			meeting.setRecord(meetingVo.getRecord().booleanValue());
 		}
+
 		if(meeting.isRecord()) {
+			meeting.setParticipantsCanOpen(false);
 			if(meetingVo.getRecordAutoStart() != null) {
 				meeting.setRecordAutoStart(meetingVo.getRecordAutoStart().booleanValue());
 			}
@@ -161,6 +165,13 @@ public class TeamsMeetingVO {
 			// Same as the user interface, no recording, no recording settings
 			meeting.setRecordAutoStart(false);
 			meeting.setRecordingsPublishingEnum(null);
+			
+			if(meetingVo.getParticipantsCanOpen() != null && meetingVo.getParticipantsCanOpen().booleanValue()
+					&& meeting.getAllowedPresentersEnum() != OnlineMeetingPresenters.RoleIsPresenter)  {
+				meeting.setParticipantsCanOpen(meetingVo.getParticipantsCanOpen().booleanValue());
+			} else {
+				meeting.setParticipantsCanOpen(false);
+			}
 		}
 	}
 	
@@ -204,19 +215,19 @@ public class TeamsMeetingVO {
 		this.endDate = endDate;
 	}
 
-	public long getLeadTime() {
+	public Long getLeadTime() {
 		return leadTime;
 	}
 
-	public void setLeadTime(long leadTime) {
+	public void setLeadTime(Long leadTime) {
 		this.leadTime = leadTime;
 	}
 
-	public long getFollowupTime() {
+	public Long getFollowupTime() {
 		return followupTime;
 	}
 
-	public void setFollowupTime(long followupTime) {
+	public void setFollowupTime(Long followupTime) {
 		this.followupTime = followupTime;
 	}
 

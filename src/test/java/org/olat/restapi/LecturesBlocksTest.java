@@ -1334,11 +1334,11 @@ public class LecturesBlocksTest extends OlatRestTestCase {
 		meetingVo.setSubject("REST Teams meeting");
 		meetingVo.setDescription("Online lesson");
 		meetingVo.setMainPresenter("Prof. Teams");
-		meetingVo.setLeadTime(10);
-		meetingVo.setFollowupTime(5);
+		meetingVo.setLeadTime(10L);
+		meetingVo.setFollowupTime(5L);
 		meetingVo.setGuest(Boolean.TRUE);
-		meetingVo.setAllowedPresenters("organizer");
-		meetingVo.setParticipantsCanOpen(Boolean.TRUE);
+		meetingVo.setAllowedPresenters("everyone");
+		meetingVo.setParticipantsCanOpen(Boolean.FALSE);
 		meetingVo.setRecord(Boolean.TRUE);
 		meetingVo.setRecordAutoStart(Boolean.TRUE);
 		meetingVo.setRecordingsPublishing("coach,participant");
@@ -1353,8 +1353,8 @@ public class LecturesBlocksTest extends OlatRestTestCase {
 		TeamsMeetingVO savedVo = conn.parse(response, TeamsMeetingVO.class);
 		Assert.assertNotNull(savedVo.getKey());
 		Assert.assertEquals("REST Teams meeting", savedVo.getSubject());
-		Assert.assertEquals(10, savedVo.getLeadTime());
-		Assert.assertEquals(5, savedVo.getFollowupTime());
+		Assert.assertEquals(Long.valueOf(10L), savedVo.getLeadTime());
+		Assert.assertEquals(Long.valueOf(5L), savedVo.getFollowupTime());
 		Assert.assertEquals(Boolean.FALSE, savedVo.getPermanent());
 		Assert.assertEquals(Boolean.TRUE, savedVo.getRecord());
 		Assert.assertEquals(Boolean.TRUE, savedVo.getRecordAutoStart());
@@ -1369,9 +1369,9 @@ public class LecturesBlocksTest extends OlatRestTestCase {
 		Assert.assertEquals("REST Teams meeting", meeting.getSubject());
 		Assert.assertEquals("Online lesson", meeting.getDescription());
 		Assert.assertEquals("Prof. Teams", meeting.getMainPresenter());
-		Assert.assertEquals("Organizer", meeting.getAllowedPresenters());
+		Assert.assertEquals("Everyone", meeting.getAllowedPresenters());
 		Assert.assertTrue(meeting.isGuest());
-		Assert.assertTrue(meeting.isParticipantsCanOpen());
+		Assert.assertFalse(meeting.isParticipantsCanOpen());
 		Assert.assertFalse(meeting.isPermanent());
 		Assert.assertTrue(meeting.isRecord());
 		Assert.assertTrue(meeting.isRecordAutoStart());
@@ -1399,7 +1399,7 @@ public class LecturesBlocksTest extends OlatRestTestCase {
 		TeamsMeetingVO meetingVo = new TeamsMeetingVO();
 		meetingVo.setKey(meeting.getKey());
 		meetingVo.setSubject("Updated Teams meeting");
-		meetingVo.setLeadTime(15);
+		meetingVo.setLeadTime(15L);
 		meetingVo.setRecord(Boolean.FALSE);
 		meetingVo.setRecordAutoStart(Boolean.TRUE);
 		
@@ -1411,7 +1411,7 @@ public class LecturesBlocksTest extends OlatRestTestCase {
 		
 		TeamsMeeting reloadedMeeting = teamsService.getMeeting(meeting);
 		Assert.assertEquals("Updated Teams meeting", reloadedMeeting.getSubject());
-		Assert.assertEquals(15, reloadedMeeting.getLeadTime());
+		Assert.assertEquals(15L, reloadedMeeting.getLeadTime());
 		Assert.assertFalse(reloadedMeeting.isRecord());
 		Assert.assertFalse(reloadedMeeting.isRecordAutoStart());
 		Assertions.assertThat(reloadedMeeting.getRecordingsPublishingEnum()).isEmpty();
