@@ -130,10 +130,10 @@ public class RepositoryEntryTeamsMeetingTest extends OlatRestTestCase {
 		meetingVo.setMainPresenter("-");
 		meetingVo.setStartDate(start);
 		meetingVo.setEndDate(end);
-		meetingVo.setLeadTime(5);
-		meetingVo.setFollowupTime(10);
+		meetingVo.setLeadTime(5L);
+		meetingVo.setFollowupTime(10L);
 		meetingVo.setPermanent(Boolean.TRUE);
-		meetingVo.setAllowedPresenters("organizer");
+		meetingVo.setAllowedPresenters("RoleIsPresenter");
 		
 		RestConnection conn = new RestConnection(defaultUnitTestAdministrator);
 
@@ -151,11 +151,11 @@ public class RepositoryEntryTeamsMeetingTest extends OlatRestTestCase {
 		Assert.assertEquals("This is a small society about REST", newMeetingVo.getDescription());
 		Assert.assertEquals("-", newMeetingVo.getMainPresenter());
 		Assert.assertNotNull(newMeetingVo.getStartDate());
-		Assert.assertEquals(5, newMeetingVo.getLeadTime());
+		Assert.assertEquals(Long.valueOf(5L), newMeetingVo.getLeadTime());
 		Assert.assertNotNull(newMeetingVo.getEndDate());
-		Assert.assertEquals(10, newMeetingVo.getFollowupTime());
+		Assert.assertEquals(Long.valueOf(10L), newMeetingVo.getFollowupTime());
 		Assert.assertEquals(Boolean.TRUE, newMeetingVo.getPermanent());
-		Assert.assertEquals(OnlineMeetingPresenters.Organizer.name(), newMeetingVo.getAllowedPresenters());
+		Assert.assertEquals(OnlineMeetingPresenters.RoleIsPresenter.name(), newMeetingVo.getAllowedPresenters());
 		
 		// Load the meeting and check
 		TeamsMeeting meeting = teamsService.getMeetingByKey(newMeetingVo.getKey());
@@ -167,7 +167,7 @@ public class RepositoryEntryTeamsMeetingTest extends OlatRestTestCase {
 		Assert.assertNotNull(meeting.getEndDate());
 		Assert.assertEquals(10, meeting.getFollowupTime());
 		Assert.assertTrue(meeting.isPermanent());
-		Assert.assertEquals(OnlineMeetingPresenters.Organizer, meeting.getAllowedPresentersEnum());
+		Assert.assertEquals(OnlineMeetingPresenters.RoleIsPresenter, meeting.getAllowedPresentersEnum());
 		conn.close();
 	}
 	
