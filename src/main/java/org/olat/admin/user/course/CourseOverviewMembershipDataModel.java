@@ -81,6 +81,7 @@ implements SortableFlexiTableDataModel<CourseMemberView>, FlexiBusinessPathModel
 			case role: return view.getMembership();
 			case firstTime: return view.getFirstTime();
 			case lastTime: return view.getLastTime();
+			case registrationTime: return view.getRegistrationTime();
 			case allowLeave: return view.isFullyManaged() ? Boolean.FALSE : Boolean.TRUE;
 			default: return "ERROR";
 		}
@@ -94,7 +95,8 @@ implements SortableFlexiTableDataModel<CourseMemberView>, FlexiBusinessPathModel
 		externalRef("table.header.externalref"),
 		role("table.header.role"),
 		lastTime("table.header.lastTime"),
-		firstTime("table.header.firstTime"),
+		firstTime("table.header.firstVisit"),
+		registrationTime("table.header.registrationTime"),
 		allowLeave("table.header.leave");
 		
 		private final String i18n;

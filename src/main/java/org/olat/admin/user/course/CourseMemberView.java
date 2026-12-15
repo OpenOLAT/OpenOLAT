@@ -41,6 +41,7 @@ public class CourseMemberView {
 
 	private Date firstTime;
 	private Date lastTime;
+	private Date registrationTime;
 	private final MemberView memberView;
 	
 	private final Invitation invitation;
@@ -52,8 +53,7 @@ public class CourseMemberView {
 		this.url = url;
 		this.memberView = view;
 		this.invitation = invitation;
-		firstTime = view.getCreationDate();
-		lastTime = view.getLastModified();
+		registrationTime = view.getCreationDate();
 	}
 	
 	public Long getRepoKey() {
@@ -100,6 +100,14 @@ public class CourseMemberView {
 		if(this.lastTime == null || this.lastTime.compareTo(lastTime) < 0) {
 			this.lastTime = lastTime;
 		}
+	}
+
+	public Date getRegistrationTime() {
+		return registrationTime;
+	}
+
+	public void setRegistrationTime(Date registrationTime) {
+		this.registrationTime = registrationTime;
 	}
 
 	public CourseMembership getMembership() {
