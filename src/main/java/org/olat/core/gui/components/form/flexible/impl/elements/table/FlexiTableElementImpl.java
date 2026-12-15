@@ -2395,10 +2395,15 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 		try {
 			Integer row = Integer.valueOf(rowStr);
 			if(multiSelectedIndex.containsKey(row)) {
-				if(multiSelectedIndex.remove(row) != null && allSelectedNeedLoadOfWholeModel) {
-					allSelectedNeedLoadOfWholeModel = false;
+				// In single-select (radio) mode, the row is already the sole selection: clicking it
+				// again must not deselect it, just as a native radio button cannot be unchecked by
+				// clicking it again.
+				if(multiSelect != SelectionMode.single) {
+					if(multiSelectedIndex.remove(row) != null && allSelectedNeedLoadOfWholeModel) {
+						allSelectedNeedLoadOfWholeModel = false;
+					}
+					doSelect(ureq, ROW_UNCHECKED_EVENT, row.intValue());
 				}
-				doSelect(ureq, ROW_UNCHECKED_EVENT, row.intValue());
 			} else {
 				Object objectRow = dataModel.getObject(row.intValue());
 				if(multiSelect == SelectionMode.single) {
