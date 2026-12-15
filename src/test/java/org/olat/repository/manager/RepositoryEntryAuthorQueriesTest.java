@@ -997,6 +997,45 @@ public class RepositoryEntryAuthorQueriesTest extends OlatTestCase {
 	}
 
 	/**
+	 * Verifies that the generic repository search can return organisation-shared
+	 * entries in review status when the status restriction explicitly allows the
+	 * review-to-published range.
+	 *
+	 * The test creates an organisation, a user, and two repository entries shared
+	 * with that organisation: one in review status and one in published status.
+	 * It then searches with can-reference enabled, the organisation as shared
+	 * organisation, the review-to-published restriction enabled, and an explicit
+	 * status filter limited to review. The expected result is that the reviewed
+	 * shared entry is found, while the published shared entry is excluded by the
+	 * explicit review-only status filter.
+	 */
+	@Test
+	public void searchViews_sharedOrganisations_genericSearch_statusFilterReviewFoundWhenRestrictedToReviewToPublished() {
+		Organisation org1 = organisationService.createOrganisation("Org shared status 5", "org-shared-status-5",
+				null, null, null, JunitTestHelper.getDefaultActor());
+		Identity identity = JunitTestHelper.createAndPersistIdentityAsRndUser("id-shared-status-review-");
+
+		RepositoryEntry reSharedReview = JunitTestHelper.createAndPersistRepositoryEntry(true);
+		reSharedReview = repositoryManager.setStatus(reSharedReview, RepositoryEntryStatusEnum.review);
+		reSharedReview = repositoryManager.setAccess(reSharedReview, false, RepositoryEntryAllowToLeaveOptions.atAnyTime,
+				false, true, false, false, List.of(org1));
+		RepositoryEntry reSharedPublished = JunitTestHelper.createAndPersistRepositoryEntry(true);
+		reSharedPublished = repositoryManager.setAccess(reSharedPublished, false, RepositoryEntryAllowToLeaveOptions.atAnyTime,
+				false, true, false, false, List.of(org1));
+		dbInstance.commitAndCloseSession();
+
+		SearchAuthorRepositoryEntryViewParams params = new SearchAuthorRepositoryEntryViewParams(identity, securityManager.getRoles(identity));
+		params.setCanReference(true);
+		params.setSharedOrganisations(List.of(org1));
+		params.setRestrictStatusToReviewToPublished(true);
+		params.setStatus(new RepositoryEntryStatusEnum[] { RepositoryEntryStatusEnum.review });
+		RepositoryEntryAuthorViewResults results = repositoryEntryAuthorViewQueries.searchViews(params, 0, -1);
+
+		assertThat(contains(reSharedReview, results)).isTrue();
+		assertThat(contains(reSharedPublished, results)).isFalse();
+	}
+
+	/**
 	 * Verifies repository entry search visibility for a matrix of organization roles,
 	 * inherited memberships, resource ownership, can-reference-state, and lifecycle.
 	 *
