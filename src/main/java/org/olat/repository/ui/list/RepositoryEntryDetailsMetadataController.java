@@ -48,6 +48,7 @@ import org.olat.course.ICourse;
 import org.olat.course.assessment.AssessmentHelper;
 import org.olat.course.assessment.UserEfficiencyStatement;
 import org.olat.course.assessment.manager.EfficiencyStatementManager;
+import org.olat.course.nodes.ms.MSCourseNodeRunController;
 import org.olat.course.run.scoring.ScoreScalingHelper;
 import org.olat.group.BusinessGroup;
 import org.olat.group.BusinessGroupService;
@@ -99,6 +100,7 @@ public class RepositoryEntryDetailsMetadataController extends FormBasicControlle
 		super(ureq, wControl, Util.getPackageVelocityRoot(RepositoryEntryDetailsController.class) + "/details_metadata.html");
 		setTranslator(Util.createPackageTranslator(RepositoryService.class, getLocale(), getTranslator()));
 		setTranslator(Util.createPackageTranslator(TaxonomyUIFactory.class, getLocale(), getTranslator()));
+		setTranslator(Util.createPackageTranslator(MSCourseNodeRunController.class, getLocale(), getTranslator()));
 		this.entry = entry;
 		this.isMember = isMember;
 		this.guestOnly = isGuestOnly;
@@ -176,6 +178,7 @@ public class RepositoryEntryDetailsMetadataController extends FormBasicControlle
 				boolean passed = false;
 				boolean failed = false;
 				String score = null;
+				boolean scoreWeighted = false;
 				try {
 					ICourse course = CourseFactory.loadCourse(entry);
 					if (course != null && course.getCourseConfig().isEfficiencyStatementEnabled()) {
@@ -187,8 +190,8 @@ public class RepositoryEntryDetailsMetadataController extends FormBasicControlle
 								failed = !p.booleanValue();
 							}
 							
-							Float scoreVal = statement.getWeightedScore() != null && ScoreScalingHelper.isEnabled(course.getCourseEnvironment())
-									? statement.getWeightedScore() : statement.getScore();
+							scoreWeighted = statement.getWeightedScore() != null && ScoreScalingHelper.isEnabled(course.getCourseEnvironment());
+							Float scoreVal = scoreWeighted ? statement.getWeightedScore() : statement.getScore();
 							if (scoreVal != null) {
 								score = AssessmentHelper.getRoundedScore(scoreVal);
 							}
@@ -200,6 +203,7 @@ public class RepositoryEntryDetailsMetadataController extends FormBasicControlle
 				layoutCont.contextPut("passed", passed);
 				layoutCont.contextPut("failed", failed);
 				layoutCont.contextPut("score", score);
+				layoutCont.contextPut("scoreWeighted", Boolean.valueOf(scoreWeighted));
 			}
 		}
 	}
