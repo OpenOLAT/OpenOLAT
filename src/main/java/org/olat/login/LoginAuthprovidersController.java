@@ -220,6 +220,12 @@ public class LoginAuthprovidersController extends MainLayoutBasicController impl
 		} else if("invitationregistration".equalsIgnoreCase(type)) {
 			invitation = (Invitation)ureq.getUserSession().getEntry(AuthHelper.ATTRIBUTE_INVITATION);
 			doOpenRegistration(ureq);
+		} else {
+			for(Controller authenticationCtrl:authenticationCtrlList) {
+				if(authenticationCtrl instanceof Activateable2 activateableCtrl) {
+					activateableCtrl.activate(ureq, entries, state);
+				}
+			}
 		}
 	}
 
