@@ -45,7 +45,8 @@ import org.apache.logging.log4j.Logger;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
-import org.olat.core.commons.persistence.DBFactory;
+import org.olat.admin.securitygroup.gui.IdentitiesAddEvent;
+import org.olat.core.commons.persistence.DB;
 import org.olat.core.id.Identity;
 import org.olat.core.id.IdentityEnvironment;
 import org.olat.core.logging.Tracing;
@@ -93,9 +94,13 @@ public class AssessmentManagerTest extends OlatTestCase  {
 	private final Boolean passed = Boolean.TRUE;
 	
 	@Autowired
-	private EfficiencyStatementManager efficiencyStatementManager;
+	private DB dbInstance;
 	@Autowired
 	private RepositoryService repositoryService;
+	@Autowired
+	private RepositoryManager repositoryManager;
+	@Autowired
+	private EfficiencyStatementManager efficiencyStatementManager;
 	
 	@Before
 	public void setUp() throws Exception {		
@@ -110,23 +115,26 @@ public class AssessmentManagerTest extends OlatTestCase  {
 			RepositoryEntry repositoryEntry = JunitTestHelper.deployDemoCourse(author);
 			Long resourceableId = repositoryEntry.getOlatResource().getResourceableId();
 			log.info("Demo course imported - resourceableId: " + resourceableId);
+			IdentitiesAddEvent addEvent = new IdentitiesAddEvent(student);
+			repositoryManager.addParticipants(author, null, addEvent, repositoryEntry, null);
 			
-			repositoryService.addRole(student, repositoryEntry, "participant");
-		
 			course = CourseFactory.loadCourse(resourceableId);
-			DBFactory.getInstance().closeSession();
+			dbInstance.commitAndCloseSession();
 						
 			CourseConfig config = course.getCourseEnvironment().getCourseConfig();
 			config.setEfficiencyStatementIsEnabled(true);
+			CourseFactory.openCourseEditSession(resourceableId);
 			CourseFactory.setCourseConfig(course.getResourceableId(), config);
+			CourseFactory.closeCourseEditSession(resourceableId, false);
 			
 			course = CourseFactory.loadCourse(resourceableId);
 			config = course.getCourseEnvironment().getCourseConfig();
 			Assert.assertTrue(config.isEfficiencyStatementEnabled());
+			waitMessageAreConsumed();// Wait processing the events 
 			
 			log.info("setUp done ------------------------");					
 		} catch (RuntimeException e) {
-			log.error("Exception in setUp(): " + e);
+			log.error("Exception in setUp(): ", e);
 		}
 	}
 	
@@ -170,7 +178,7 @@ public class AssessmentManagerTest extends OlatTestCase  {
 		UserCourseEnvironment userCourseEnv = new UserCourseEnvironmentImpl(ienv, course.getCourseEnvironment());
 		boolean incrementAttempts = true;
 		assessmentManager.saveScoreEvaluation(assessableCourseNode, tutor, student, scoreEvaluation, userCourseEnv, incrementAttempts, Role.coach);
-		DBFactory.getInstance().closeSession();
+		dbInstance.commitAndCloseSession();
 		//the attempts mut have been incremented
 		assertEquals(attempts, assessmentManager.getNodeAttempts(assessableCourseNode, student));
 						
@@ -221,7 +229,7 @@ public class AssessmentManagerTest extends OlatTestCase  {
 		EfficiencyStatement efficiencyStatement = checkEfficiencyStatement(courseRepositoryEntry);
 		//force the storing of the efficiencyStatement - this is usually done only at Learnresource/modify properties/Efficiency statement (ON)
 		efficiencyStatementManager.updateEfficiencyStatements(courseRepositoryEntry, identitiyList);
-		DBFactory.getInstance().closeSession();
+		dbInstance.commitAndCloseSession();
 						
 		//archive the efficiencyStatement into a temporary dir
 		try {
@@ -240,9 +248,9 @@ public class AssessmentManagerTest extends OlatTestCase  {
 		
 		//delete the efficiencyStatements for the current course
 		efficiencyStatementManager.deleteEfficiencyStatementsFromCourse(courseRepositoryEntry.getKey());
-		DBFactory.getInstance().closeSession();
+		dbInstance.commitAndCloseSession();
 		efficiencyStatement = efficiencyStatementManager.getUserEfficiencyStatementByCourseRepositoryEntry(courseRepositoryEntry, student);
-		DBFactory.getInstance().closeSession();
+		dbInstance.commitAndCloseSession();
 		assertNull(efficiencyStatement);
 		
 		//updateUserEfficiencyStatement of the student identity
@@ -250,15 +258,15 @@ public class AssessmentManagerTest extends OlatTestCase  {
 		ienv.setIdentity(student);
 		UserCourseEnvironment userCourseEnv = new UserCourseEnvironmentImpl(ienv, course.getCourseEnvironment());
 		efficiencyStatementManager.updateUserEfficiencyStatement(userCourseEnv);
-		DBFactory.getInstance().closeSession();
+		dbInstance.commitAndCloseSession();
 		//check again the stored EfficiencyStatement	
 		efficiencyStatement = checkEfficiencyStatement(courseRepositoryEntry);
 		
 		//delete the efficiencyStatement of the student
 		efficiencyStatementManager.deleteEfficientyStatement(student);
-		DBFactory.getInstance().closeSession();
+		dbInstance.commitAndCloseSession();
 		efficiencyStatement = efficiencyStatementManager.getUserEfficiencyStatementByCourseRepositoryEntry(courseRepositoryEntry, student);
-		DBFactory.getInstance().closeSession();
+		dbInstance.commitAndCloseSession();
 		assertNull(efficiencyStatement);
 	}
 	
