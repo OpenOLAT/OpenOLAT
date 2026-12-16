@@ -140,7 +140,9 @@ public class RegistrationModule extends AbstractSpringModule implements UserProp
 	private String staticPropertyMappingValue;
 	
 	@Value("${registration.enableDisclaimer}")
-	private boolean disclaimerEnabled;	
+	private boolean disclaimerEnabled;
+	@Value("${registration.enablePrivacyDisclaimer:false}")
+	private boolean disclaimerPrivacyEnabled;
 	@Value("${registration.disclaimerAdditionalCheckbox}")
 	private boolean additionalCheckbox;
 	@Value("${registration.disclaimerAdditionalCheckbox2}")
@@ -378,6 +380,13 @@ public class RegistrationModule extends AbstractSpringModule implements UserProp
 	 */
 	public boolean isDisclaimerEnabled() {
 		return disclaimerEnabled;
+	}
+	
+	/**
+	 * @return true to force acceptance of privacy disclaimer on first login; false to skip privacy disclaimer
+	 */
+	public boolean isPrivacyDisclaimerEnabled() {
+		return disclaimerPrivacyEnabled;
 	}
 	
 	/**

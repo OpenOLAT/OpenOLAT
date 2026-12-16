@@ -625,13 +625,30 @@ public class RegistrationManager implements UserDataDeletable, UserDataExportabl
 		List<Property> disclaimerProperties = propertyManager.listProperties(identity, null, null, "user", "dislaimer_accepted");
 		return disclaimerProperties.isEmpty() ? null : disclaimerProperties.get(0).getLastModified();
 	}
+	
+	public boolean needsToConfirmPrivacyDisclaimer(Identity identity) {
+		boolean needsToConfirm = false; // default is not to confirm
+		if (registrationModule.isPrivacyDisclaimerEnabled()) {
+			// don't use the discrete method to be more robust in case that more than one
+			// property is found
+			List<Property> disclaimerProperties = propertyManager.listProperties(identity, null, null, "user", "privacy_accepted");
+			needsToConfirm = disclaimerProperties.isEmpty();
+		}
+		return needsToConfirm;
+	}
+	
+	public void setHasConfirmedPrivacyDislaimer(Identity identity) {		
+		Property disclaimerProperty = propertyManager.createUserPropertyInstance(identity, "user", "privacy_accepted", null, 1l, null, null);
+		propertyManager.saveProperty(disclaimerProperty);
+	}
 
 	/**
 	 * Remove all disclaimer confirmations. This means that every user on the
 	 * system must accept the disclaimer again.
 	 */
 	public void revokeAllConfirmedDisclaimers() {
-		propertyManager.deleteProperties(null, null, null, "user", "dislaimer_accepted");		
+		propertyManager.deleteProperties(null, null, null, "user", "dislaimer_accepted");
+		propertyManager.deleteProperties(null, null, null, "user", "privacy_accepted");		
 	}
 
 	/**

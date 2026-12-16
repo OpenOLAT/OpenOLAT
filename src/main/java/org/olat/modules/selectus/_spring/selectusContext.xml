@@ -12,6 +12,11 @@
 
 	<alias alias="salutationGenerator" name="salutationGenerator${salutation.generator}"/>
 	
+	<bean id="RefereeAuthenticationProvider" class="org.olat.modules.selectus.ui.reference.RefereeDashboardAuthenticationProvider" >
+		<constructor-arg index="0" value="OLAT"/>
+		<constructor-arg index="1" value="org.olat.modules.selectus.ui.reference.RefereeDashboardAuthenticationController"/>
+		<constructor-arg index="2" value="${reference.enable}"/>
+	</bean>
 	
 	<!-- The selectus configuration parent node -->
 	<bean class="org.olat.core.extensions.action.GenericActionExtension"  init-method="initExtensionPoints">

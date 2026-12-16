@@ -3257,6 +3257,9 @@ public class RecruitingModule extends AbstractSpringModule implements ConfigOnOf
 		return "enabled".equals(referenceAdminNotes);
 	}
 	
+	/**
+	 * @return true if referees or experts need to confirm their email address with a one time code
+	 */
 	public boolean isReferenceOneTimeCodeEnabled() {
 		return "enabled".equals(referenceOneTimeCode) || "true".equals(referenceOneTimeCode);
 	}

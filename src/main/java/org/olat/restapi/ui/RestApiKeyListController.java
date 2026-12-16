@@ -93,7 +93,7 @@ public class RestApiKeyListController extends FormBasicController {
 		
 	}
 	
-	private void loadModel() {
+	public void loadModel() {
 		List<Authentication> authentications = securityManager.getAuthentications(getIdentity());
 		List<Authentication> rows = authentications.stream()
 				.filter(auth -> RestModule.RESTAPI_AUTH.equals(auth.getProvider()))

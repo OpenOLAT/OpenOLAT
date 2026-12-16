@@ -75,10 +75,10 @@ public class UserAuthenticationsController extends BasicController {
 		segmentView.addSegment(externalProvidersLink, false);
 	
 		if(!hasOpenOlatAuthentication && hasExternalAuthentications) {
-			doOpenExternalProviders(ureq);
+			doOpenExternalProviders(ureq, false);
 			segmentView.select(externalProvidersLink);
 		} else {
-			doOpenOlatPassword(ureq);
+			doOpenOlatPassword(ureq, false);
 		}
 		putInitialPanel(mainVC);
 	}
@@ -90,21 +90,27 @@ public class UserAuthenticationsController extends BasicController {
 				String segmentCName = sve.getComponentName();
 				Component clickedLink = mainVC.getComponent(segmentCName);
 				if (clickedLink == openOlatPasswordLink) {
-					doOpenOlatPassword(ureq);
+					doOpenOlatPassword(ureq, true);
 				} else if (clickedLink == externalProvidersLink){
-					doOpenExternalProviders(ureq);
+					doOpenExternalProviders(ureq, true);
 				}
 			}
 		}
 	}
 	
-	private void doOpenOlatPassword(UserRequest ureq) {
+	private void doOpenOlatPassword(UserRequest ureq, boolean reload) {
 		addToHistory(ureq, openOlatCtrl);
 		mainVC.put("segmentCmp", openOlatCtrl.getInitialComponent());
+		if(reload) {
+			openOlatCtrl.reloadModel();
+		}
 	}
 	
-	private void doOpenExternalProviders(UserRequest ureq) {
+	private void doOpenExternalProviders(UserRequest ureq, boolean reload) {
 		addToHistory(ureq, externalServicesCtrl);
 		mainVC.put("segmentCmp", externalServicesCtrl.getInitialComponent());
+		if(reload) {
+			externalServicesCtrl.reloadModel();
+		}
 	}
 }

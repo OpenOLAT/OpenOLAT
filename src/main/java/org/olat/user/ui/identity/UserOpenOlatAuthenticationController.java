@@ -161,6 +161,10 @@ public class UserOpenOlatAuthenticationController extends BasicController {
 				(withPasskey && getAuthenticationbyProvider(authentications, OLATWebAuthnManager.PASSKEY) != null);
 	}
 	
+	public void reloadModel() {
+		restApiKeyListCtrl.loadModel();
+	}
+	
 	private void initOverview() {
 		List<PasskeyLevels> possibleLevels = getPossibleLevels();
 		if(withPasskey) {
