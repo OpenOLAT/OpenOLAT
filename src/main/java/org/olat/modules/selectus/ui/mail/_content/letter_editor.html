@@ -9,9 +9,11 @@ $r.render("title-cont")
 			$r.render("preview-cont")
 		</div>
 	</div>
+	#if($r.available("edit.template.variables"))
 	<div class="form-horizontal clearfix">
 		$r.render("edit.template.variables")
 	</div>
+	#end
 	<div class="o_button_group clearfix">
 		$r.render("save")
 		$r.render("cancel")
