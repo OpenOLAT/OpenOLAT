@@ -26,6 +26,7 @@ import java.util.Locale;
 import org.olat.basesecurity.IdentityOrganisationsRow;
 import org.olat.basesecurity.model.OrganisationWithParents;
 import org.olat.core.id.Identity;
+import org.olat.user.UserPortraitComponent;
 import org.olat.user.UserPropertiesRow;
 import org.olat.user.propertyhandlers.UserPropertyHandler;
 
@@ -53,6 +54,7 @@ public class ParticipantStatisticsEntry extends UserPropertiesRow implements Ide
 	private long reservationsConfirmedByAdmin = 0;
 
 	private String onlineStatus;
+	private UserPortraitComponent portraitComp;
 	
 	private List<OrganisationWithParents> organisations;
 	
@@ -72,6 +74,14 @@ public class ParticipantStatisticsEntry extends UserPropertiesRow implements Ide
 
 	public void setOnlineStatus(String onlineStatus) {
 		this.onlineStatus = onlineStatus;
+	}
+	
+	public UserPortraitComponent getPortraitComp() {
+		return portraitComp;
+	}
+	
+	public void setPortraitComp(UserPortraitComponent portraitComp) {
+		this.portraitComp = portraitComp;
 	}
 	
 	public Entries getEntries() {
