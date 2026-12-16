@@ -460,15 +460,17 @@ public class RepositoryEntryListController extends FormBasicController
 		filters.add(new FlexiTableMultiSelectionFilter(translate("filter.execution.period"),
 				FilterButton.DATES.name(), coursesValues, true));
 
-		SelectionValues bookingValues = new SelectionValues();
-		bookingValues.add(SelectionValues.entry(Filter.asParticipant.name(), translate("filter.booked.participant")));
-		bookingValues.add(SelectionValues.entry(Filter.asCoach.name(), translate("filter.booked.coach")));
-		bookingValues.add(SelectionValues.entry(Filter.asOwner.name(), translate("filter.booked.owner")));
-		if(!searchParams.isMembershipMandatory() && !searchParams.isMembershipOnly()) {
-			bookingValues.add(SelectionValues.entry(Filter.notBooked.name(), translate("filter.not.booked")));
+		if(!searchParams.isParticipantsOnly()) {
+			SelectionValues bookingValues = new SelectionValues();
+			bookingValues.add(SelectionValues.entry(Filter.asParticipant.name(), translate("filter.booked.participant")));
+			bookingValues.add(SelectionValues.entry(Filter.asCoach.name(), translate("filter.booked.coach")));
+			bookingValues.add(SelectionValues.entry(Filter.asOwner.name(), translate("filter.booked.owner")));
+			if(!searchParams.isMembershipMandatory() && !searchParams.isMembershipOnly()) {
+				bookingValues.add(SelectionValues.entry(Filter.notBooked.name(), translate("filter.not.booked")));
+			}
+			filters.add(new FlexiTableSingleSelectionFilter(translate("cif.resources.membership"),
+					FilterButton.BOOKING.name(), bookingValues, true));
 		}
-		filters.add(new FlexiTableSingleSelectionFilter(translate("cif.resources.membership"),
-				FilterButton.BOOKING.name(), bookingValues, true));
 
 		SelectionValues passedValues = new SelectionValues();
 		passedValues.add(SelectionValues.entry(Filter.passed.name(), translate("filter.passed")));
