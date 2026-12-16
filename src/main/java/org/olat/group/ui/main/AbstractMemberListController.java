@@ -284,7 +284,7 @@ public abstract class AbstractMemberListController extends FormBasicController i
 				.withIconCss("o_icon_user")
 				.build();
 		membersTable.setEmptyStateConfig(emptyState, false);
-		membersTable.setAndLoadPersistedPreferences(ureq, this.getClass().getSimpleName() + "-v4");
+		membersTable.setAndLoadPersistedPreferences(ureq, this.getClass().getSimpleName() + "-v4.1");
 		membersTable.setSearchEnabled(true);
 		
 		membersTable.setExportEnabled(true);
@@ -504,6 +504,9 @@ public abstract class AbstractMemberListController extends FormBasicController i
 		initOriginColumn(columnsModel);
 		
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(Cols.registrationTime));
+		if(repoEntry != null) {
+			columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(Cols.firstTime));
+		}
 		if(isLastVisitVisible) {
 			columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(Cols.lastTime));
 		}
@@ -1180,12 +1183,15 @@ public abstract class AbstractMemberListController extends FormBasicController i
 			}
 		}
 		
-		if(repoEntry != null && isLastVisitVisible) {
-			Map<Long,Date> lastLaunchDates = userInfosMgr.getRecentLaunchDates(repoEntry.getOlatResource());
+		if(repoEntry != null) {
+			Map<Long,Date> lastLaunchDates = isLastVisitVisible
+					? userInfosMgr.getRecentLaunchDates(repoEntry.getOlatResource())
+					: Map.of();
+			Map<Long,Date> initialLaunches = userInfosMgr.getInitialLaunchDates(repoEntry.getOlatResource());
 			for(MemberRow memberView:keyToMemberMap.values()) {
 				Long identityKey = memberView.getIdentityKey();
-				Date date = lastLaunchDates.get(identityKey);
-				memberView.setLastTime(date);
+				memberView.setFirstTime(initialLaunches.get(identityKey));
+				memberView.setLastTime(lastLaunchDates.get(identityKey));
 			}
 		}
 
