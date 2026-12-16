@@ -171,20 +171,20 @@ public class MapperServiceImpl implements MapperService, InitializingBean {
 			if(newSession.getIdentity() != null && !newSession.getIdentity().equals(parentSession.getIdentity())) {
 				return null;
 			}
-			
-			// Transfer the user session only once
-			if(newSession.getIdentity() == null && newSession.getSessionInfo() == null) {
-				Identity identity = parentSession.getIdentity();
-				if(identity != null) {
-					Tracing.setIdentity(identity);
-					newSession.setIdentity(identity);
-					newSession.setRoles(parentSession.getRoles());
-				}
-				newSession.setLocale(parentSession.getLocale());
-				parentSession.addSandboxSession(newSession);
-			}
-			
+
 			if(token != null && sandboxedMapper.token() != null && token.equals(sandboxedMapper.token())) {
+				// Transfer the user session only once
+				if(newSession.getIdentity() == null && newSession.getSessionInfo() == null) {
+					Identity identity = parentSession.getIdentity();
+					if(identity != null) {
+						Tracing.setIdentity(identity);
+						newSession.setIdentity(identity);
+						newSession.setRoles(parentSession.getRoles());
+					}
+					newSession.setLocale(parentSession.getLocale());
+					parentSession.addSandboxSession(newSession);
+				}
+			
 				MapperKey mapperKey = new MapperKey(parentSession, id);// sandbox() returns a MapperKey with the parent session
 				mapperKeyToMapper.putIfAbsent(mapperKey, mapper);
 				sessionIdToMapperKeys
