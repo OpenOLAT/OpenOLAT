@@ -67,33 +67,33 @@
 		
 		<!-- Dependency versions -->
 		<org.springframework.version>7.0.11</org.springframework.version>
-		<org.hibernate.version>7.4.17.Final</org.hibernate.version>
+		<org.hibernate.version>7.4.18.Final</org.hibernate.version>
 		<org.hibernate.validator.version>9.2.0.Final</org.hibernate.validator.version>
-		<org.glassfish.jaxb.runtime>4.0.9</org.glassfish.jaxb.runtime>
-		<apache.cxf>4.2.4</apache.cxf>
+		<org.glassfish.jaxb.runtime>4.0.10</org.glassfish.jaxb.runtime>
+		<apache.cxf>4.2.5</apache.cxf>
 		<apache.pdfbox>3.0.8</apache.pdfbox>
-		<apache.poi>6.0.0</apache.poi>
+		<apache.poi>6.0.1</apache.poi>
 		<apache.log4j>2.26.1</apache.log4j>
 		<org.slf4j>2.0.20</org.slf4j>
 		<org.bouncycastle>1.87</org.bouncycastle>
 		<io.jsonwebtoken>0.13.0</io.jsonwebtoken>
 		<io.undertow>2.4.4.Final</io.undertow>
 		<io.undertow.ee>2.0.3.Final</io.undertow.ee>
-		<jackson.version>2.23.0</jackson.version>
+		<jackson.version>2.23.1</jackson.version>
 		<jackson.annotations.version>2.23</jackson.annotations.version>
 		<swagger.ui.version>5.36.0</swagger.ui.version>
 		<org.postgresql.version>42.7.15</org.postgresql.version>
-		<org.infinispan.version>16.3.2</org.infinispan.version>
+		<org.infinispan.version>16.3.3</org.infinispan.version>
 		<lucene.version>7.7.0</lucene.version>
-		<version.selenium>4.54.0</version.selenium>
+		<version.selenium>4.55.0</version.selenium>
 		<activemq.artemis.version>2.57.0</activemq.artemis.version>
 		<jakarta.jms.api>3.1.0</jakarta.jms.api>
-		<jakarta.xml.bind-api>4.0.5</jakarta.xml.bind-api>
+		<jakarta.xml.bind-api>4.0.6</jakarta.xml.bind-api>
 		<jakarta.xml.ws-api>4.0.3</jakarta.xml.ws-api>
 		<qtiworks.version>1.0.37</qtiworks.version>
 		<org.commonmark>0.33.0</org.commonmark>
-		<dev.langchain4j>1.24.1</dev.langchain4j>
-		<mcp.sdk.version>2.2.0</mcp.sdk.version>
+		<dev.langchain4j>1.25.0</dev.langchain4j>
+		<mcp.sdk.version>2.2.1</mcp.sdk.version>
 		<micrometer.version>1.18.0</micrometer.version>
 		<prometheus.metrics.version>1.10.0</prometheus.metrics.version>
 	    <!-- properties for testing and Q&A -->
@@ -1510,7 +1510,7 @@
 		<dependency>
 			<groupId>org.dhatim</groupId>
 			<artifactId>fastexcel-reader</artifactId>
-			<version>0.20.3</version>
+			<version>0.20.4</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.poi</groupId>
@@ -1699,7 +1699,7 @@
 		<dependency>
 			<groupId>com.rometools</groupId>
 			<artifactId>rome</artifactId>
-			<version>2.1.0</version>
+			<version>2.1.2</version>
 			<exclusions>
 				<exclusion>
 					<groupId>jdom</groupId>
@@ -1940,7 +1940,7 @@
 		<dependency>
 			<groupId>org.json</groupId>
 			<artifactId>json</artifactId>
-			<version>20260814</version>
+			<version>20261213</version>
 		</dependency>
 		<dependency>
 			<groupId>jazzlib</groupId>
@@ -1980,7 +1980,7 @@
 		<dependency>
 			<groupId>com.nimbusds</groupId>
 			<artifactId>nimbus-jose-jwt</artifactId>
-			<version>10.11</version>		
+			<version>10.11.1</version>		
 		</dependency>
 		<dependency>
 			<groupId>com.neemsoft</groupId>
@@ -2015,7 +2015,7 @@
 		<dependency>
 			<groupId>com.azure</groupId>
 			<artifactId>azure-identity</artifactId>
-			<version>1.19.0</version>
+			<version>1.19.1</version>
 		</dependency>
 		<!-- End Microsoft Graph -->
 		<!-- Lucene dependencies -->
@@ -2181,7 +2181,7 @@
 		<dependency>
 			<groupId>dev.langchain4j</groupId>
 			<artifactId>langchain4j-embeddings</artifactId>
-			<version>${dev.langchain4j}-beta34</version>
+			<version>${dev.langchain4j}-beta35</version>
 		</dependency>
 		<!-- end AI API -->
 
