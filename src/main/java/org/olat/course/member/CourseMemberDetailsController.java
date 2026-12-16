@@ -150,24 +150,21 @@ public class CourseMemberDetailsController extends FormBasicController {
 		}
 		lvBuilder.add(translate("filter.user.type"), translate(typeKey));
 
-		if (courseInfos != null) {
-			String addedDate = formatter.formatDate(courseInfos.getInitialLaunch());
-			lvBuilder.add(translate("course.firstTime"), addedDate);
-		}
+		String addedDate = courseInfos != null && courseInfos.getInitialLaunch() != null
+				? formatter.formatDate(courseInfos.getInitialLaunch()) : "-";
+		lvBuilder.add(translate("course.firstTime"), addedDate);
 
 		if (securityModule.isUserLastVisitVisible(ureq.getUserSession().getRoles())) {
-			if (courseInfos != null) {
-				String lastVisit = "";
-				String numOfVisits = "0";
-				if (courseInfos.getRecentLaunch() != null) {
-					lastVisit = formatter.formatDate(courseInfos.getRecentLaunch());
-				}
-				if (courseInfos.getVisit() >= 0) {
-					numOfVisits = Integer.toString(courseInfos.getVisit());
-				}
-				lvBuilder.add(translate("course.lastTime"), lastVisit);
-				lvBuilder.add(translate("course.numOfVisits"), numOfVisits);
+			String lastVisit = "-";
+			String numOfVisits = "0";
+			if (courseInfos != null && courseInfos.getRecentLaunch() != null) {
+				lastVisit = formatter.formatDate(courseInfos.getRecentLaunch());
 			}
+			if (courseInfos != null && courseInfos.getVisit() >= 0) {
+				numOfVisits = Integer.toString(courseInfos.getVisit());
+			}
+			lvBuilder.add(translate("course.member.lastVisit"), lastVisit);
+			lvBuilder.add(translate("course.numOfVisits"), numOfVisits);
 		}
 
 		UserInfoProfileConfig profileConfig = userPortraitService.createProfileConfig();

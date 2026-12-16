@@ -38,6 +38,7 @@ import org.olat.core.id.Identity;
 import org.olat.core.id.Roles;
 import org.olat.core.util.Formatter;
 import org.olat.core.util.Util;
+import org.olat.course.CourseModule;
 import org.olat.course.assessment.UserCourseInformations;
 import org.olat.course.assessment.manager.UserCourseInformationsManager;
 import org.olat.group.BusinessGroup;
@@ -65,6 +66,7 @@ public class MemberInfoController extends FormBasicController {
 	private final Identity identity;
 	private final Roles identityRoles;
 	private Long repoEntryKey;
+	private boolean course;
 	private UserCourseInformations courseInfos;
 	private BusinessGroupMembershipInfos businessGroupInfos;
 	
@@ -92,6 +94,7 @@ public class MemberInfoController extends FormBasicController {
 		
 		if(repoEntry != null) {
 			repoEntryKey = repoEntry.getKey();
+			course = CourseModule.getCourseTypeName().equals(repoEntry.getOlatResource().getResourceableTypeName());
 			courseInfos = userCourseInfosMgr.getUserCourseInformations(repoEntry.getOlatResource(), identity);
 		} else if(businessGroup != null) {
 			businessGroupInfos = businessGroupService.getMembershipInfos(businessGroup, identity);
@@ -114,27 +117,27 @@ public class MemberInfoController extends FormBasicController {
 		}
 		lvBuilder.add(translate("user.type"), translate(typei18n));
 		
-		//course informations
-		if(courseInfos != null) {
-			String firstTime = formatter.formatDate(courseInfos.getInitialLaunch());
+		if(course) {
+			String firstTime = courseInfos != null && courseInfos.getInitialLaunch() != null
+					? formatter.formatDate(courseInfos.getInitialLaunch()) : "-";
 			lvBuilder.add(translate("course.firstTime"), firstTime);
-			
+
 		} else if(businessGroupInfos != null) {
 			String creation = formatter.formatDate(businessGroupInfos.creationDate());
 			lvBuilder.add(translate("group.membership.creation"), creation);
 		}
 		
 		if(securityModule.isUserLastVisitVisible(ureq.getUserSession().getRoles())) {
-			if(courseInfos != null) {
-				String lastVisit = "";
+			if(course) {
+				String lastVisit = "-";
 				String numOfVisits = "0";
-				if(courseInfos.getRecentLaunch() != null) {
+				if(courseInfos != null && courseInfos.getRecentLaunch() != null) {
 					lastVisit = formatter.formatDate(courseInfos.getRecentLaunch());
 				}
-				if(courseInfos.getVisit() >= 0) {
+				if(courseInfos != null && courseInfos.getVisit() >= 0) {
 					numOfVisits = Integer.toString(courseInfos.getVisit());
 				}
-				lvBuilder.add(translate("course.lastTime"), lastVisit);
+				lvBuilder.add(translate("course.member.lastVisit"), lastVisit);
 				lvBuilder.add(translate("course.numOfVisits"), numOfVisits);
 			} else if(businessGroupInfos != null) {
 				String lastVisit = formatter.formatDate(businessGroupInfos.lastModified());
