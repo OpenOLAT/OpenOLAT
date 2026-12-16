@@ -338,8 +338,8 @@ public abstract class ProjProjectListController extends FormBasicController impl
 	private void initSorters() {
 		List<FlexiTableSort> sorters = new ArrayList<>(3);
 		if (isRelevanceEnabled()) {
-			sorters.add(new FlexiTableSort(translate("orderby.activity"), OrderBy.activity.name()));
-			sorters.add(new FlexiTableSort(translate("orderby.newest"), OrderBy.newest.name()));
+			sorters.add(new FlexiTableSort(translate("sort.activity"), OrderBy.activity.name()));
+			sorters.add(new FlexiTableSort(translate("sort.newest"), OrderBy.newest.name()));
 			sorters.add(new FlexiTableSort(translate("sort.relevance"), OrderBy.relevance.name()));
 		}
 		

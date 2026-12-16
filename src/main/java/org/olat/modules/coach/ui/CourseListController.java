@@ -569,9 +569,9 @@ implements Activateable2, FlexiTableComponentDelegate, CoursesListUIFactory {
     
 	private void initSorters(FlexiTableElement tableElement) {
 		List<FlexiTableSort> sorters = new ArrayList<>(14);
-		sorters.add(new FlexiTableSort(translate("orderby.activity"), Columns.activity.name()));
-		sorters.add(new FlexiTableSort(translate("orderby.newest"), Columns.newest.name()));
-		sorters.add(new FlexiTableSort(translate("orderby.relevance"), Columns.relevance.name()));
+		sorters.add(new FlexiTableSort(translate("sort.activity"), Columns.activity.name()));
+		sorters.add(new FlexiTableSort(translate("sort.newest"), Columns.newest.name()));
+		sorters.add(new FlexiTableSort(translate("sort.relevance"), Columns.relevance.name()));
 		sorters.add(FlexiTableSort.SPACER);
 		sorters.add(new FlexiTableSort(translate(Columns.resourceType.i18nHeaderKey()), Columns.resourceType.name()));
 		sorters.add(new FlexiTableSort(translate(Columns.technicalType.i18nHeaderKey()), Columns.technicalType.name()));

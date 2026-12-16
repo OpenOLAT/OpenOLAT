@@ -1084,8 +1084,8 @@ public class AuthorListController extends FormBasicController implements Activat
 	
 	private void initSort(FlexiTableColumnModel columnsModel) {
 		List<FlexiTableSort> sorts = new ArrayList<>(50);
-		sorts.add(new FlexiTableSort(translate("orderby.activity"), OrderBy.activity.name()));
-		sorts.add(new FlexiTableSort(translate("orderby.newest"), OrderBy.newest.name()));
+		sorts.add(new FlexiTableSort(translate("sort.activity"), OrderBy.activity.name()));
+		sorts.add(new FlexiTableSort(translate("sort.newest"), OrderBy.newest.name()));
 		sorts.add(new FlexiTableSort(translate("sort.relevance"), OrderBy.relevance.name()));
 		sorts.add(FlexiTableSort.SPACER);
 		

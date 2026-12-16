@@ -253,7 +253,7 @@ public class CurriculumMemberImplementationsController extends FormBasicControll
 
 	private void initSorters() {
 		List<FlexiTableSort> sorters = new ArrayList<>(14);
-		sorters.add(new FlexiTableSort(translate("orderby.relevance"), ImplementationCols.relevance.name()));
+		sorters.add(new FlexiTableSort(translate("sort.relevance"), ImplementationCols.relevance.name()));
 		sorters.add(FlexiTableSort.SPACER);
 		sorters.add(new FlexiTableSort(translate(ImplementationCols.key.i18nHeaderKey()), ImplementationCols.key.name()));
 		sorters.add(new FlexiTableSort(translate(ImplementationCols.displayName.i18nHeaderKey()), ImplementationCols.displayName.name()));
