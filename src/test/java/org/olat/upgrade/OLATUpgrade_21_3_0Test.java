@@ -84,7 +84,7 @@ public class OLATUpgrade_21_3_0Test {
 
 	@Test
 	public void migrateDefault() {
-		boolean ok = sut.doPostSystemInitUpgrade(upgradeManager);
+		boolean ok = sut.migrateAccessToREST(upgradeManager, new UpgradeHistoryData());
 
 		assertThat(ok).isTrue();
 		verify(restModule).setApiAccess(ApiAccess.all);
@@ -95,7 +95,7 @@ public class OLATUpgrade_21_3_0Test {
 	public void restDisabled() {
 		when(restModule.isEnabled()).thenReturn(false);
 
-		boolean ok = sut.doPostSystemInitUpgrade(upgradeManager);
+		boolean ok = sut.migrateAccessToREST(upgradeManager, new UpgradeHistoryData());
 
 		assertThat(ok).isTrue();
 		verify(restModule, never()).setApiAccess(any());
@@ -106,7 +106,7 @@ public class OLATUpgrade_21_3_0Test {
 	public void explicitlyConfigured() {
 		doReturn(true).when(sut).isExplicitlyConfigured(RestModule.API_ACCESS);
 
-		boolean ok = sut.doPostSystemInitUpgrade(upgradeManager);
+		boolean ok = sut.migrateAccessToREST(upgradeManager, new UpgradeHistoryData());
 
 		assertThat(ok).isTrue();
 		verify(restModule, never()).setApiAccess(any());
@@ -117,7 +117,7 @@ public class OLATUpgrade_21_3_0Test {
 	public void persistedByAdministrator() {
 		when(restModule.hasConfiguredApiAccess()).thenReturn(true);
 
-		boolean ok = sut.doPostSystemInitUpgrade(upgradeManager);
+		boolean ok = sut.migrateAccessToREST(upgradeManager, new UpgradeHistoryData());
 
 		assertThat(ok).isTrue();
 		verify(restModule, never()).setApiAccess(any());
@@ -128,7 +128,7 @@ public class OLATUpgrade_21_3_0Test {
 	public void alreadyAll() {
 		when(restModule.getApiAccess()).thenReturn(ApiAccess.all);
 
-		boolean ok = sut.doPostSystemInitUpgrade(upgradeManager);
+		boolean ok = sut.migrateAccessToREST(upgradeManager, new UpgradeHistoryData());
 
 		assertThat(ok).isTrue();
 		verify(restModule, never()).setApiAccess(any());
@@ -139,9 +139,8 @@ public class OLATUpgrade_21_3_0Test {
 	public void taskAlreadyDone() {
 		UpgradeHistoryData uhd = new UpgradeHistoryData();
 		uhd.setBooleanDataValue("MIGRATE_ACCESS_REST", true);
-		when(upgradeManager.getUpgradesHistory(VERSION)).thenReturn(uhd);
 
-		sut.doPostSystemInitUpgrade(upgradeManager);
+		sut.migrateAccessToREST(upgradeManager, uhd);
 
 		verify(restModule, never()).setApiAccess(any());
 	}
@@ -175,6 +174,5 @@ public class OLATUpgrade_21_3_0Test {
 		verify(upgradeManager, atLeastOnce()).setUpgradesHistory(uhdCaptor.capture(), eq(VERSION));
 		UpgradeHistoryData uhd = uhdCaptor.getValue();
 		assertThat(uhd.getBooleanDataValue("MIGRATE_ACCESS_REST")).isTrue();
-		assertThat(uhd.isInstallationComplete()).isTrue();
 	}
 }

@@ -87,7 +87,7 @@ public class OLATUpgrade_21_3_0 extends OLATUpgrade {
 		return allOk;
 	}
 	
-	private boolean migrateAccessToREST(UpgradeManager upgradeManager, UpgradeHistoryData uhd) {
+	boolean migrateAccessToREST(UpgradeManager upgradeManager, UpgradeHistoryData uhd) {
 		boolean allOk = true;
 		if (!uhd.getBooleanDataValue(MIGRATE_ACCESS_REST)) {
 			// Only update existing instances. New instances doesn't run this updated
