@@ -546,12 +546,10 @@ abstract class ProjFileListController extends FormBasicController  implements Ac
 	}
 	
 	private void sortTable() {
-		if (tableEl.getSelectedFilterTab() == null || tableEl.getSelectedFilterTab() == tabRecently) {
-			tableEl.sort(new SortKey(FileCols.lastModifiedDate.name(), false));
-		} else if (tableEl.getSelectedFilterTab() == tabNew) {
+		if (tableEl.getSelectedFilterTab() != null && tableEl.getSelectedFilterTab() == tabNew) {
 			tableEl.sort(new SortKey(FileCols.creationDate.name(), false));
 		} else {
-			tableEl.sort(new SortKey(FileCols.displayName.name(), true));
+			tableEl.sort(new SortKey(FileCols.lastModifiedDate.name(), false));
 		}
 	}
 	

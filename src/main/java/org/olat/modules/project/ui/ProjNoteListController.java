@@ -436,12 +436,10 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 	}
 	
 	private void sortTable() {
-		if (tableEl.getSelectedFilterTab() == null || tableEl.getSelectedFilterTab() == tabRecently) {
-			tableEl.sort(new SortKey(NoteCols.lastModifiedDate.name(), false));
-		} else if (tableEl.getSelectedFilterTab() == tabMy || tableEl.getSelectedFilterTab() == tabAll || tableEl.getSelectedFilterTab() == tabDeleted) {
-			tableEl.sort( new SortKey(NoteCols.displayName.name(), true));
-		} else if (tableEl.getSelectedFilterTab() == tabNew) {
+		if (tableEl.getSelectedFilterTab() != null && tableEl.getSelectedFilterTab() == tabNew) {
 			tableEl.sort(new SortKey(NoteCols.creationDate.name(), false));
+		} else {
+			tableEl.sort(new SortKey(NoteCols.lastModifiedDate.name(), false));
 		}
 	}
 	

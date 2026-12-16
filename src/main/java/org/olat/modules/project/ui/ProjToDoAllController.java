@@ -21,6 +21,7 @@ package org.olat.modules.project.ui;
 
 import java.util.Date;
 
+import org.olat.core.commons.persistence.SortKey;
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.form.flexible.FormItem;
 import org.olat.core.gui.components.form.flexible.FormItemContainer;
@@ -73,6 +74,11 @@ public class ProjToDoAllController extends ProjToDoListController {
 		return col != ToDoTaskCols.contextType
 				&& col != ToDoTaskCols.contextTitle
 				&& col != ToDoTaskCols.contextSubTitle;
+	}
+	
+	@Override
+	protected SortKey getSortKey(SortKey[] currentOrderBy) {
+		return new SortKey(ToDoTaskCols.contentLastModifiedDate.name(), false);
 	}
 	
 	@Override

@@ -113,7 +113,6 @@ import org.olat.modules.project.ProjectService;
 import org.olat.modules.project.ProjectStatus;
 import org.olat.modules.project.ui.ProjAppointmentDeleteConfirmationController.Cascade;
 import org.olat.modules.project.ui.ProjCalendarDataModel.CalendarCols;
-import org.olat.modules.project.ui.ProjNoteDataModel.NoteCols;
 import org.olat.modules.project.ui.component.ProjAvatarComponent;
 import org.olat.modules.project.ui.component.ProjAvatarComponent.Size;
 import org.olat.modules.project.ui.event.AppointmentDeleteEvent;
@@ -553,12 +552,10 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 	}
 	
 	private void sortTable() {
-		if (tableEl.getSelectedFilterTab() == null || tableEl.getSelectedFilterTab() == tabRecently) {
-			tableEl.sort(new SortKey(NoteCols.lastModifiedDate.name(), false));
-		} else if (tableEl.getSelectedFilterTab() == tabAll || tableEl.getSelectedFilterTab() == tabDeleted) {
-			tableEl.sort( new SortKey(NoteCols.displayName.name(), true));
-		} else if (tableEl.getSelectedFilterTab() == tabNew) {
-			tableEl.sort(new SortKey(NoteCols.creationDate.name(), false));
+		if (tableEl.getSelectedFilterTab() != null && tableEl.getSelectedFilterTab() == tabNew) {
+			tableEl.sort(new SortKey(CalendarCols.creationDate.name(), false));
+		} else {
+			tableEl.sort(new SortKey(CalendarCols.lastModifiedDate.name(), false));
 		}
 	}
 	
@@ -846,7 +843,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		} else if (source == tableLink) {
 			calVisible = Boolean.FALSE;
 			updateUI();
-			loadModel(false);
+			loadModel(tableEl.getOrderBy() == null);
 		} else if (source == calendarEl) {
 			if (event instanceof CalendarGUIAddEvent caEvent) {
 				doCreateAppointment(ureq, DateUtils.copyTime(caEvent.getStartDate(), new Date()));

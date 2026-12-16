@@ -435,12 +435,10 @@ abstract class ProjDecisionListController extends FormBasicController implements
 	private void sortTable() {
 		if (tableEl.getSelectedFilterTab() == null) {
 			tableEl.sort(new SortKey(DecisionCols.decisionDate.name(), false));
-		} else if ( tableEl.getSelectedFilterTab() == tabRecently) {
-			tableEl.sort(new SortKey(DecisionCols.lastModifiedDate.name(), false));
-		} else if (tableEl.getSelectedFilterTab() == tabMy || tableEl.getSelectedFilterTab() == tabAll || tableEl.getSelectedFilterTab() == tabDeleted) {
-			tableEl.sort( new SortKey(DecisionCols.displayName.name(), true));
 		} else if (tableEl.getSelectedFilterTab() == tabNew) {
 			tableEl.sort(new SortKey(DecisionCols.creationDate.name(), false));
+		} else {
+			tableEl.sort(new SortKey(DecisionCols.lastModifiedDate.name(), false));
 		}
 	}
 	
