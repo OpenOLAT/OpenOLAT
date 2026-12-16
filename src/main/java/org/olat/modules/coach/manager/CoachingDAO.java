@@ -45,13 +45,13 @@ import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.persistence.NativeQueryBuilder;
 import org.olat.core.commons.persistence.PersistenceHelper;
 import org.olat.core.commons.persistence.QueryBuilder;
+import org.olat.core.commons.services.relevance.PersonalRelevanceService;
 import org.olat.core.id.Identity;
 import org.olat.core.id.Organisation;
 import org.olat.core.id.OrganisationRef;
 import org.olat.core.util.StringHelper;
 import org.olat.course.assessment.UserEfficiencyStatement;
 import org.olat.course.assessment.handler.AssessmentConfig.Mode;
-import org.olat.course.assessment.manager.UserCourseInformationsManager;
 import org.olat.group.BusinessGroupRef;
 import org.olat.modules.coach.CoachingRoles;
 import org.olat.modules.coach.model.CompletionStats;
@@ -102,7 +102,7 @@ public class CoachingDAO {
 	@Autowired
 	private RepositoryEntryDAO repositoryEntryDao;
 	@Autowired
-	private UserCourseInformationsManager userCourseInformationsManager;
+	private PersonalRelevanceService personalRelevanceService;
 
 	
 	public boolean isMember(IdentityRef identity, GroupRoles role, RepositoryEntryStatusEnum[] status) {
@@ -791,7 +791,7 @@ public class CoachingDAO {
 				entry.setMyLastVisit((Date)rawStat[19]);
 				entry.setMyVisits(PersistenceHelper.extractPrimitiveInt(rawStat, 20));
 				entry.setMembersSince((Date)rawStat[21]);
-				entry.setRelevance(userCourseInformationsManager.calculateRelevance(entry.getMyActivity(), entry.getMyVisits(), entry.getMembersSince(), now));
+				entry.setRelevance(personalRelevanceService.calculateRelevance(entry.getMyActivity(), entry.getMyVisits(), entry.getMembersSince(), now));
 				return entry;
 			});
 		}

@@ -23,7 +23,7 @@ import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.tab.FlexiFiltersTab;
 import org.olat.core.gui.components.stack.BreadcrumbedStackedPanel;
 import org.olat.core.gui.control.WindowControl;
-import org.olat.modules.project.ProjProjectSearchParams;
+import org.olat.modules.project.model.ProjProjectQueryParams;
 
 /**
  * 
@@ -140,8 +140,13 @@ public class ProjProjectMyController extends ProjProjectListController {
 	}
 	
 	@Override
-	protected ProjProjectSearchParams createSearchParams() {
-		ProjProjectSearchParams searchParams = new ProjProjectSearchParams();
+	protected boolean isRelevanceEnabled() {
+		return true;
+	}
+	
+	@Override
+	protected ProjProjectQueryParams createSearchParams() {
+		ProjProjectQueryParams searchParams = new ProjProjectQueryParams();
 		searchParams.setIdentity(getIdentity());
 		return searchParams;
 	}

@@ -140,9 +140,9 @@ public class ProjNoteController extends FormBasicController {
 		}
 	}
 	
-	private void updateHeaderUI(UserRequest ureq) {
+	private void updateHeaderUI() {
 		List<PortraitUser> portraitUsers = userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(noteInfo.getMembers()));
-		UsersPortraitsComponent usersPortraitCmp = UserPortraitFactory.createUsersPortraits(ureq, "members", null);
+		UsersPortraitsComponent usersPortraitCmp = UserPortraitFactory.createUsersPortraits(getLocale(), "members", null);
 		usersPortraitCmp.setAriaLabel(translate("member.list.aria"));
 		usersPortraitCmp.setSize(PortraitSize.small);
 		usersPortraitCmp.setMaxUsersVisible(5);
@@ -159,7 +159,7 @@ public class ProjNoteController extends FormBasicController {
 
 	private void doOpenView(UserRequest ureq) {
 		cleanUpNoteUI();
-		updateHeaderUI(ureq);
+		updateHeaderUI();
 		
 		noteViewCtrl = new ProjNoteViewController(ureq, getWindowControl(), mainForm, bcFactory, noteInfo, false);
 		listenTo(noteViewCtrl);
@@ -171,7 +171,7 @@ public class ProjNoteController extends FormBasicController {
 	
 	private void doOpenEdit(UserRequest ureq) {
 		cleanUpNoteUI();
-		updateHeaderUI(ureq);
+		updateHeaderUI();
 		
 		OLATResourceable ores = OresHelper.createOLATResourceableInstance(ProjNote.class, noteInfo.getNote().getKey());
 		LockEntry lockEntry = CoordinatorManager.getInstance().getCoordinator().getLocker().getLockEntry(ores, "");

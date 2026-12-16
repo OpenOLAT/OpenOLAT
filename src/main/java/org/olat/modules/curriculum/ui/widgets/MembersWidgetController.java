@@ -111,7 +111,7 @@ public class MembersWidgetController extends TableWidgetController implements Fl
 		businessPath = "[CurriculumAdmin:0][Implementations:0][CurriculumElement:" + curriculumElement.getKey() + "]";
 		this.curriculumElement = curriculumElement;
 		initForm(ureq);
-		loadModel(ureq);
+		loadModel();
 	}
 
 	private CurriculumElementInfos loadInformations(CurriculumElement curriculumElement) {
@@ -181,10 +181,10 @@ public class MembersWidgetController extends TableWidgetController implements Fl
 		return List.of();
 	}
 
-	public void loadModel(UserRequest ureq) {
+	public void loadModel() {
 		curriculumElementInfos = loadInformations(curriculumElement);
 		updateFigure();
-		updateRows(ureq);
+		updateRows();
 		
 		long numPending = curriculumElementInfos.numOfPending();
 		toConfirmLink.setI18nKey(translate("widget.members.to.confirm", format(numPending)));
@@ -265,7 +265,7 @@ public class MembersWidgetController extends TableWidgetController implements Fl
 		return target.toString();
 	}
 
-	private void updateRows(UserRequest ureq) {
+	private void updateRows() {
 		CurriculumElement element = curriculumElementInfos.curriculumElement();
 		SearchMemberParameters params = new SearchMemberParameters(element);
 		params.setRoles(List.of(CurriculumRoles.coach, CurriculumRoles.mastercoach, CurriculumRoles.owner, CurriculumRoles.curriculumelementowner));
@@ -278,21 +278,21 @@ public class MembersWidgetController extends TableWidgetController implements Fl
 			List<Identity> participants = numActive > 0
 					? curriculumService.getMembersIdentity(element, CurriculumRoles.participant, MAX_PORTRAITS)
 					: List.of();
-			rows.add(new MemberRow(createPortraits(ureq, "users_active", participants, numActive), getStateCss(numActive, "o_members_widget_state_active"), "o_icon_check",
+			rows.add(new MemberRow(createPortraits("users_active", participants, numActive), getStateCss(numActive, "o_members_widget_state_active"), "o_icon_check",
 					translateCount(numActive, "widget.members.active"), "[Members:0][Active:0][Participant:0]"));
 			
 			if (numPending > 0 || isPendingPossible(element)) {
 				List<Identity> pending = numPending > 0
 						? acService.getReservations(List.of(element.getResource())).stream().map(ResourceReservation::getIdentity).distinct().limit(MAX_PORTRAITS).toList()
 						: List.of();
-				rows.add(new MemberRow(createPortraits(ureq, "users_pending", pending, numPending), getStateCss(numPending, "o_members_widget_state_pending"), "o_membership_status_pending",
+				rows.add(new MemberRow(createPortraits("users_pending", pending, numPending), getStateCss(numPending, "o_members_widget_state_pending"), "o_membership_status_pending",
 						translateCount(numPending, "widget.members.pending"), "[Members:0][Pending:0][All:0]"));
 			}
 			
-			addStaffRow(ureq, rows, staff, CurriculumRoles.coach, "widget.members.coach", "Coach");
-			addStaffRow(ureq, rows, staff, CurriculumRoles.mastercoach, "widget.members.master.coach", "MasterCoach");
-			addStaffRow(ureq, rows, staff, CurriculumRoles.owner, "widget.members.course.owner", "Owner");
-			addStaffRow(ureq, rows, staff, CurriculumRoles.curriculumelementowner, "widget.members.element.owner", CurriculumRoles.curriculumelementowner.name());
+			addStaffRow(rows, staff, CurriculumRoles.coach, "widget.members.coach", "Coach");
+			addStaffRow(rows, staff, CurriculumRoles.mastercoach, "widget.members.master.coach", "MasterCoach");
+			addStaffRow(rows, staff, CurriculumRoles.owner, "widget.members.course.owner", "Owner");
+			addStaffRow(rows, staff, CurriculumRoles.curriculumelementowner, "widget.members.element.owner", CurriculumRoles.curriculumelementowner.name());
 		}
 		dataModel.setObjects(rows);
 		tableEl.reset(true, true, true);
@@ -303,7 +303,7 @@ public class MembersWidgetController extends TableWidgetController implements Fl
 				.anyMatch(Offer::isConfirmationByManagerRequired);
 	}
 
-	private void addStaffRow(UserRequest ureq, List<MemberRow> rows, List<CurriculumMember> staff, CurriculumRoles role,
+	private void addStaffRow(List<MemberRow> rows, List<CurriculumMember> staff, CurriculumRoles role,
 			String i18nKey, String filter) {
 		List<Identity> identities = staff.stream()
 				.filter(member -> role.name().equals(member.getRole()))
@@ -311,16 +311,16 @@ public class MembersWidgetController extends TableWidgetController implements Fl
 				.distinct()
 				.toList();
 		if (!identities.isEmpty()) {
-			rows.add(new MemberRow(createPortraits(ureq, "users_" + role.name(), identities, identities.size()), null, null,
+			rows.add(new MemberRow(createPortraits("users_" + role.name(), identities, identities.size()), null, null,
 					translateCount(identities.size(), i18nKey), "[Members:0][Active:0][" + filter + ":0]"));
 		}
 	}
 
-	private UsersPortraitsComponent createPortraits(UserRequest ureq, String name, List<Identity> identities, long numUsers) {
+	private UsersPortraitsComponent createPortraits(String name, List<Identity> identities, long numUsers) {
 		if (identities.isEmpty()) {
 			return null;
 		}
-		UsersPortraitsComponent portraitsCmp = UserPortraitFactory.createUsersPortraits(ureq, flc.getFormItemComponent(), getTranslator(), name,
+		UsersPortraitsComponent portraitsCmp = UserPortraitFactory.createUsersPortraits(flc.getFormItemComponent(), getTranslator(), name,
 				userPortraitService.createPortraitUsers(getLocale(), identities), null, MAX_PORTRAITS);
 		portraitsCmp.setPortraitItemsTag(PortraitItemsTag.div);
 		portraitsCmp.setNumUsers(numUsers);

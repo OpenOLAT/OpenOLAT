@@ -783,7 +783,7 @@ public class CurriculumElementDetailsController extends BasicController implemen
 		} else if(tabPane == source) {
 			if(event instanceof TabbedPaneChangedEvent tpce) {
 				if(overviewCtrl != null && tpce.getNewComponent() == overviewCtrl.getInitialComponent()) {
-					updateOverviewDashboard(ureq);
+					updateOverviewDashboard();
 				} else if(resourcesCtrl != null && tpce.getNewComponent() == resourcesCtrl.getInitialComponent()) {
 					resourcesCtrl.loadModel();
 				} else if(lectureBlocksCtrl != null && tpce.getNewComponent() == lectureBlocksCtrl.getInitialComponent() && !tpce.isCreated()) {
@@ -793,7 +793,7 @@ public class CurriculumElementDetailsController extends BasicController implemen
 		}
 	}
 
-	private void updateOverviewDashboard(UserRequest ureq) {
+	private void updateOverviewDashboard() {
 		if(coursesWidgetCtrl != null) {
 			coursesWidgetCtrl.loadModel();
 		}
@@ -804,7 +804,7 @@ public class CurriculumElementDetailsController extends BasicController implemen
 			offersWidgetCtrl.loadModel();
 		}
 		if(membersWidgetCtrl != null) {
-			membersWidgetCtrl.loadModel(ureq);
+			membersWidgetCtrl.loadModel();
 		}
 	}
 	

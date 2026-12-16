@@ -75,7 +75,7 @@ public class CourseMyToDoTaskController extends ToDoTaskListController {
 		doSelectFilterTab(null);
 		setAndLoadPersistedPreferences(ureq, "course-my-todos");
 		
-		reload(ureq);
+		reload();
 	}
 
 	@Override

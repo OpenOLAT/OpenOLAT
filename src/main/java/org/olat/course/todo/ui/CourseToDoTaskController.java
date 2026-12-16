@@ -129,7 +129,7 @@ public class CourseToDoTaskController extends ToDoTaskListController {
 		doSelectFilterTab(null);
 		setAndLoadPersistedPreferences(ureq, "course-todos");
 		
-		reload(ureq);
+		reload();
 	}
 
 	@Override
@@ -245,11 +245,11 @@ public class CourseToDoTaskController extends ToDoTaskListController {
 				getWindowControl().pop();
 			} else if (event == Event.CHANGED_EVENT) {
 				getWindowControl().pop();
-				reload(ureq);
+				reload();
 			}
 		} else if (assigneesAddCtrl == source) {
 			if (event == Event.DONE_EVENT) {
-				loadModel(ureq, false);
+				loadModel(false);
 			}
 			cmc.deactivate();
 			cleanUp();

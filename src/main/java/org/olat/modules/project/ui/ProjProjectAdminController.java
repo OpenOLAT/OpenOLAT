@@ -26,7 +26,7 @@ import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.stack.BreadcrumbedStackedPanel;
 import org.olat.core.gui.control.WindowControl;
 import org.olat.core.id.OrganisationRef;
-import org.olat.modules.project.ProjProjectSearchParams;
+import org.olat.modules.project.model.ProjProjectQueryParams;
 
 /**
  * 
@@ -142,8 +142,13 @@ public class ProjProjectAdminController extends ProjProjectListController {
 	}
 	
 	@Override
-	protected ProjProjectSearchParams createSearchParams() {
-		ProjProjectSearchParams searchParams = new ProjProjectSearchParams();
+	protected boolean isRelevanceEnabled() {
+		return false;
+	}
+	
+	@Override
+	protected ProjProjectQueryParams createSearchParams() {
+		ProjProjectQueryParams searchParams = new ProjProjectQueryParams();
 		searchParams.setProjectOrganisations(projectManagerOrganisations);
 		return searchParams;
 	}

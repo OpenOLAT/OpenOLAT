@@ -204,7 +204,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		
 		initForm(ureq);
 		updateUI();
-		loadModel(ureq, false);
+		loadModel(false);
 	}
 	
 	@Override
@@ -326,7 +326,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		
 		tableEl.setSelectedFilterTab(ureq, tab);
 		doSelectFilterTab(tab);
-		loadModel(ureq, true);
+		loadModel(true);
 	}
 	
 	private void doSelectFilterTab(FlexiFiltersTab tab) {
@@ -345,7 +345,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		}
 	}
 
-	private void loadModel(UserRequest ureq, boolean sort) {
+	private void loadModel(boolean sort) {
 		List<KalendarRenderWrapper> calendarWrappers = calVisible? new ArrayList<>(3): List.of();
 		List<ProjCalendarRow> rows = !calVisible? new ArrayList<>(): List.of();
 		
@@ -399,13 +399,13 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 				List<KalendarEvent> readWriteEvents = calendarManager.getEvents(appointmentReadWriteKalendar,
 						startWindow, endWindow, true);
 				for (KalendarEvent event : readWriteEvents) {
-					ProjCalendarRow row = createAppointmentRow(ureq, event, appointmentIdentToAppointment.get(event.getExternalId()), true);
+					ProjCalendarRow row = createAppointmentRow(event, appointmentIdentToAppointment.get(event.getExternalId()), true);
 					rows.add(row);
 				}
 				List<KalendarEvent> readOnlyEvents = calendarManager.getEvents(appointmentReadOnlyKalendar,
 						startWindow, endWindow, true);
 				for (KalendarEvent event : readOnlyEvents) {
-					ProjCalendarRow row = createAppointmentRow(ureq, event, appointmentIdentToAppointment.get(event.getExternalId()), false);
+					ProjCalendarRow row = createAppointmentRow(event, appointmentIdentToAppointment.get(event.getExternalId()), false);
 					rows.add(row);
 				}
 				
@@ -414,7 +414,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 				appointmentInfos = projectService.getAppointmentInfos(appointmentSearchParams, ProjArtefactInfoParams.ALL);
 				
 				for (ProjAppointmentInfo info : appointmentInfos) {
-					ProjCalendarRow row = createAppointmentRow(ureq, null, info, secCallback.canEditAppointment(info.getAppointment()));
+					ProjCalendarRow row = createAppointmentRow(null, info, secCallback.canEditAppointment(info.getAppointment()));
 					rows.add(row);
 				}
 			}
@@ -448,7 +448,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 			} else {
 				List<ProjMilestoneInfo> milestoneInfos = projectService.getMilestoneInfos(milestoneSearchParams, ProjArtefactInfoParams.of(true, false, true));
 				for (ProjMilestoneInfo milestoneInfo : milestoneInfos) {
-					ProjCalendarRow row = createMilestoneRow(ureq, milestoneInfo);
+					ProjCalendarRow row = createMilestoneRow(milestoneInfo);
 					rows.add(row);
 				}
 			}
@@ -562,7 +562,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		}
 	}
 	
-	private ProjCalendarRow createAppointmentRow(UserRequest ureq, KalendarEvent event, ProjAppointmentInfo info, boolean canEdit) {
+	private ProjCalendarRow createAppointmentRow(KalendarEvent event, ProjAppointmentInfo info, boolean canEdit) {
 		ProjAppointment appointment = info.getAppointment();
 		ProjCalendarRow row = new ProjCalendarRow(appointment, event);
 		
@@ -598,7 +598,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		
 		if (!calVisible) {
 			row.setMemberKeys(info.getMembers().stream().map(Identity::getKey).collect(Collectors.toSet()));
-			row.setUserPortraits(createUsersPortraits(ureq, "appointment_" + row.getKey() + "_" + (row.getStartDate() != null ? row.getStartDate().getTime() : 0), info.getMembers()));
+			row.setUserPortraits(createUsersPortraits("appointment_" + row.getKey() + "_" + (row.getStartDate() != null ? row.getStartDate().getTime() : 0), info.getMembers()));
 		}
 		
 		if (canEdit) {
@@ -608,7 +608,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		return row;
 	}
 	
-	private ProjCalendarRow createMilestoneRow(UserRequest ureq, ProjMilestoneInfo info) {
+	private ProjCalendarRow createMilestoneRow(ProjMilestoneInfo info) {
 		ProjMilestone milestone = info.getMilestone();
 		ProjCalendarRow row = new ProjCalendarRow(milestone);
 		
@@ -634,7 +634,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		
 		if (!calVisible) {
 			row.setMemberKeys(info.getMembers().stream().map(Identity::getKey).collect(Collectors.toSet()));
-			row.setUserPortraits(createUsersPortraits(ureq, "milestone_" + row.getKey(), info.getMembers()));
+			row.setUserPortraits(createUsersPortraits("milestone_" + row.getKey(), info.getMembers()));
 		}
 		
 		if (secCallback.canEditMilestone(milestone)) {
@@ -644,8 +644,8 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		return row;
 	}
 	
-	private UsersPortraitsComponent createUsersPortraits(UserRequest ureq, String rowKey, Set<Identity> members) {
-		return UserPortraitFactory.createUsersPortraits(ureq, flc.getFormItemComponent(), getTranslator(), rowKey,
+	private UsersPortraitsComponent createUsersPortraits(String rowKey, Set<Identity> members) {
+		return UserPortraitFactory.createUsersPortraits(flc.getFormItemComponent(), getTranslator(), rowKey,
 				userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members)), "involved", 10);
 	}
 	
@@ -701,7 +701,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 	protected void event(UserRequest ureq, Controller source, Event event) {
 		if (appointmentEditCtrl == source) {
 			if (event == Event.DONE_EVENT) {
-				loadModel(ureq, false);
+				loadModel(false);
 			}
 			cmc.deactivate();
 			cleanUp();
@@ -733,7 +733,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 			}
 		} else if (source == appointmentMoveAllCtr) {
 			if (event instanceof CalendarGUIUpdateEvent calEvent) {
-				doMoveRecurringAppointment(ureq, appointmentMoveAllCtr.getKalendarEvent(),
+				doMoveRecurringAppointment(appointmentMoveAllCtr.getKalendarEvent(),
 						calEvent.getCascade(), appointmentMoveAllCtr.getDayDelta(),
 						appointmentMoveAllCtr.getMinuteDelta(), appointmentMoveAllCtr.getChangeBegin());
 			}
@@ -743,13 +743,13 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 			if (event == Event.DONE_EVENT) {
 				Object userObject = appointmentDeleteConfirmationCtrl.getUserObject();
 				if (userObject instanceof KalendarEvent kalendarEvent)
-				doDeleteAppointment(ureq, kalendarEvent, appointmentDeleteConfirmationCtrl.getCascade());
+				doDeleteAppointment(kalendarEvent, appointmentDeleteConfirmationCtrl.getCascade());
 			}
 			cmc.deactivate();
 			cleanUp();
 		} else if (milestoneEditCtrl == source) {
 			if (event == Event.DONE_EVENT) {
-				loadModel(ureq, false);
+				loadModel(false);
 			}
 			cmc.deactivate();
 			cleanUp();
@@ -777,7 +777,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 			if (event == Event.DONE_EVENT) {
 				Object userObject = milestoneDeleteConfirmationCtrl.getUserObject();
 				if (userObject instanceof ProjMilestoneRef milestone)
-				doDeleteMilestone(ureq, milestone);
+				doDeleteMilestone(milestone);
 			}
 			cmc.deactivate();
 			cleanUp();
@@ -789,7 +789,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 				}
 			}
 		} else if(cmc == source) {
-			loadModel(ureq, false);
+			loadModel(false);
 			cleanUp();
 		} else if(calloutCtr == source) {
 			cleanUp();
@@ -842,11 +842,11 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		} else if (source == calLink) {
 			calVisible = Boolean.TRUE;
 			updateUI();
-			loadModel(ureq, false);
+			loadModel(false);
 		} else if (source == tableLink) {
 			calVisible = Boolean.FALSE;
 			updateUI();
-			loadModel(ureq, false);
+			loadModel(false);
 		} else if (source == calendarEl) {
 			if (event instanceof CalendarGUIAddEvent caEvent) {
 				doCreateAppointment(ureq, DateUtils.copyTime(caEvent.getStartDate(), new Date()));
@@ -875,10 +875,10 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 					doOpenPreview(ureq, row);
 				}
 			} else if (event instanceof FlexiTableSearchEvent) {
-				loadModel(ureq, false);
+				loadModel(false);
 			} else if (event instanceof FlexiTableFilterTabEvent) {
 				doSelectFilterTab(((FlexiTableFilterTabEvent)event).getTab());
-				loadModel(ureq, true);
+				loadModel(true);
 			} else if (event instanceof FlexiTableEmptyNextPrimaryActionEvent) {
 				doCreateAppointment(ureq, new Date());
 			}
@@ -1099,7 +1099,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 			if (appointmentReadWriteKalendarId.equals(kalendarEvent.getCalendar().getCalendarID())) {
 				doMoveAppointment(ureq, kalendarEvent, days, minutes, allDay, changeStartDate);
 			} else if (milestoneKalendarId.equals(kalendarEvent.getCalendar().getCalendarID())) {
-				doMoveMilestone(ureq, kalendarEvent, days);
+				doMoveMilestone(kalendarEvent, days);
 			}
 		}
 	}
@@ -1119,13 +1119,13 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 			cmc.activate();
 		} else if (kalendarEvent != null) {
 			projectService.moveAppointment(getIdentity(), bcFactory, kalendarEvent.getExternalId(), days, minutes, changeStartDate);
-			loadModel(ureq, false);
+			loadModel(false);
 		} else {
-			loadModel(ureq, false);
+			loadModel(false);
 		}
 	}
 	
-	private void doMoveRecurringAppointment(UserRequest ureq, KalendarRecurEvent kalendarRecurEvent,
+	private void doMoveRecurringAppointment(KalendarRecurEvent kalendarRecurEvent,
 			org.olat.commons.calendar.ui.events.CalendarGUIUpdateEvent.Cascade cascade, Long days, Long minutes,
 			boolean moveStartDate) {
 		switch(cascade) {
@@ -1141,7 +1141,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 				break;
 			}
 		}
-		loadModel(ureq, false);
+		loadModel(false);
 	}
 	
 	private void doEditMilestone(UserRequest ureq, ProjMilestoneRef milestone) {
@@ -1169,9 +1169,9 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		projectService.updateMilestoneStatus(getIdentity(), bcFactory, milestone, ProjMilestoneStatus.achieved);
 	}
 	
-	private void doMoveMilestone(UserRequest ureq, KalendarEvent kalendarEvent, Long days) {
+	private void doMoveMilestone(KalendarEvent kalendarEvent, Long days) {
 		projectService.moveMilestone(getIdentity(), bcFactory, kalendarEvent.getExternalId(), days);
-		loadModel(ureq, false);
+		loadModel(false);
 	}
 	
 	private void doConfirmDeleteAppointment(UserRequest ureq, ProjAppointmentRef appointmentRef, KalendarEvent kalendarEvent) {
@@ -1196,7 +1196,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		cmc.activate();
 	}
 	
-	private void doDeleteAppointment(UserRequest ureq, KalendarEvent kalendarEvent, Cascade cascade) {
+	private void doDeleteAppointment(KalendarEvent kalendarEvent, Cascade cascade) {
 		switch(cascade) {
 			case all: 
 				projectService.deleteAppointmentSoftly(getIdentity(), bcFactory, kalendarEvent.getExternalId(), DateUtils.toDate(kalendarEvent.getOccurenceDate()));
@@ -1210,7 +1210,7 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 				break;
 			}
 		}
-		loadModel(ureq, false);
+		loadModel(false);
 	}
 	
 	private void doConfirmDeleteMilestone(UserRequest ureq, ProjMilestoneRef milestoneRef) {
@@ -1234,9 +1234,9 @@ public class ProjCalendarAllController extends FormBasicController implements Ac
 		cmc.activate();
 	}
 	
-	private void doDeleteMilestone(UserRequest ureq, ProjMilestoneRef milestone) {
+	private void doDeleteMilestone(ProjMilestoneRef milestone) {
 		projectService.deleteMilestoneSoftly(getIdentity(), milestone);
-		loadModel(ureq, false);
+		loadModel(false);
 	}
 	
 	private void doOpenTools(UserRequest ureq, ProjCalendarRow row, FormLink link) {

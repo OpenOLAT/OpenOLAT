@@ -60,6 +60,7 @@ import org.olat.core.commons.services.notifications.NotificationsManager;
 import org.olat.core.commons.services.notifications.PublisherData;
 import org.olat.core.commons.services.notifications.Subscriber;
 import org.olat.core.commons.services.notifications.SubscriptionContext;
+import org.olat.core.commons.services.relevance.PersonalRelevanceService;
 import org.olat.core.commons.services.tag.Tag;
 import org.olat.core.commons.services.tag.TagInfo;
 import org.olat.core.commons.services.tag.TagService;
@@ -144,6 +145,8 @@ import org.olat.modules.project.model.ProjFileInfoImpl;
 import org.olat.modules.project.model.ProjMemberInfoImpl;
 import org.olat.modules.project.model.ProjMilestoneInfoImpl;
 import org.olat.modules.project.model.ProjNoteInfoImpl;
+import org.olat.modules.project.model.ProjProjectInfos;
+import org.olat.modules.project.model.ProjProjectQueryParams;
 import org.olat.modules.project.model.ProjReferenceValues;
 import org.olat.modules.project.model.ProjToDoInfoImpl;
 import org.olat.modules.project.ui.ProjectBCFactory;
@@ -175,11 +178,15 @@ public class ProjectServiceImpl implements ProjectService, GenericEventListener 
 	@Autowired
 	private ProjProjectDAO projectDao;
 	@Autowired
+	private ProjProjectQueries projectQueries;
+	@Autowired
 	private ProjProjectToOrganisationDAO projectToOrganisationDao;
 	@Autowired
 	private ProjTemplateToOrganisationDAO templateToOrganisationDao;
 	@Autowired
 	private ProjProjectUserInfoDAO projectUserInfoDao;
+	@Autowired
+	private PersonalRelevanceService personalRelevanceService;
 	@Autowired
 	private ProjectStorage projectStorage;
 	@Autowired
@@ -399,6 +406,16 @@ public class ProjectServiceImpl implements ProjectService, GenericEventListener 
 	@Override
 	public List<ProjProject> getProjects(ProjProjectSearchParams searchParams) {
 		return projectDao.loadProjects(searchParams);
+	}
+	
+	@Override
+	public int countProjects(ProjProjectQueryParams params) {
+		return projectQueries.countProjects(params);
+	}
+	
+	@Override
+	public List<ProjProjectInfos> searchProjects(ProjProjectQueryParams params, int firstResult, int maxResults) {
+		return projectQueries.searchProjects(params, firstResult, maxResults);
 	}
 	
 	@Override
@@ -736,8 +753,9 @@ public class ProjectServiceImpl implements ProjectService, GenericEventListener 
 	}
 
 	@Override
-	public ProjProjectUserInfo updateProjectUserInfo(ProjProjectUserInfo projectUserInfo) {
-		return projectUserInfoDao.save(projectUserInfo);
+	public void updateProjectVisit(ProjProjectRef project, IdentityRef identity) {
+		Date now = new Date();
+		projectUserInfoDao.updateVisit(project, identity, now, personalRelevanceService.calculateActivity(1, now));
 	}
 
 

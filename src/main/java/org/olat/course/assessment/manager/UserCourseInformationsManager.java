@@ -19,9 +19,6 @@
  */
 package org.olat.course.assessment.manager;
 
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -40,50 +37,6 @@ import org.olat.resource.OLATResource;
  * @author srosse, stephane.rosse@frentix.com, http://www.frentix.com
  */
 public interface UserCourseInformationsManager {
-	
-	static final Instant ACTIVITY_EPOCH = LocalDateTime.of(2026, 1, 1, 0, 0, 0).toInstant(ZoneOffset.UTC);
-	
-	long getNewnessWeight();
-	
-	long getNewnessHalflifeInSeconds();
-
-	/**
-	 * The newness weight scaled to the same base as the stored activity
-	 * (relative to ACTIVITY_EPOCH): N * 2 ^ ((now - EPOCH) / H)
-	 *
-	 * @param now The current date
-	 * @return The scaled newness weight
-	 */
-	double getNewnessScale(Date now);
-
-	double calculateActivity(int visit, Date now);
-	
-	/**
-	 * Convert the stored activity (relative to ACTIVITY_EPOCH) to the
-	 * effective activity at the specified date: activity / 2 ^ ((now - EPOCH) / H)
-	 * 
-	 * @param activity The stored activity
-	 * @param now The current date
-	 * @return The effective activity, a launch today is worth 1.0
-	 */
-	double getEffectiveActivity(double activity, Date now);
-	
-	/**
-	 * Calculate the relevance of a course for a user. It's the effective activity
-	 * plus a newness bonus which fades with the time since the membership and
-	 * disappears after the user launched the course more than 2 times:<br>
-	 * relevance = activity_eff + N * v(visit) * 2 ^ (-(now - memberSince) / Hn)
-	 * <br>
-	 * The value is on the effective base (not relative to ACTIVITY_EPOCH),
-	 * the order is the same as the order of the relevance sort in the database.
-	 * 
-	 * @param activity The stored activity (relative to ACTIVITY_EPOCH)
-	 * @param visit The number of launches of the user
-	 * @param memberSince The earliest membership date of the user (can be null, no newness bonus)
-	 * @param now The current date
-	 * @return The relevance
-	 */
-	double calculateRelevance(double activity, int visit, Date memberSince, Date now);
 	
 	public List<UserCourseInformations> getUserCourseInformations(IdentityRef identity);
 	

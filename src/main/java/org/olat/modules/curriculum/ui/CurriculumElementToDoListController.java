@@ -113,7 +113,7 @@ public class CurriculumElementToDoListController extends ToDoTaskListController 
 		doSelectFilterTab(null);
 		setAndLoadPersistedPreferences(ureq, "curriculum-element-todos");
 
-		reload(ureq);
+		reload();
 	}
 
 	@Override
@@ -216,24 +216,24 @@ public class CurriculumElementToDoListController extends ToDoTaskListController 
 		if (source == createLink) {
 			super.doCreateToDoTask(ureq);
 		} else if (source == allLevelsButton) {
-			doToggleLevels(ureq, false);
+			doToggleLevels(false);
 		} else if (source == thisLevelButton) {
-			doToggleLevels(ureq, true);
+			doToggleLevels(true);
 		}
 		super.formInnerEvent(ureq, source, event);
 	}
 
-	private void doToggleLevels(UserRequest ureq, boolean thisLevel) {
+	private void doToggleLevels(boolean thisLevel) {
 		allLevelsButton.setPrimary(!thisLevel);
 		thisLevelButton.setPrimary(thisLevel);
-		reload(ureq);
+		reload();
 	}
 
 	@Override
 	protected void event(UserRequest ureq, Controller source, Event event) {
 		if (source == toDoCreateCtrl) {
 			if (event == Event.DONE_EVENT) {
-				reload(ureq);
+				reload();
 			}
 			cmc.deactivate();
 			cleanUpCreate();

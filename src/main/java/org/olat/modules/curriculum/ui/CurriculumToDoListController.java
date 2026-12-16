@@ -67,7 +67,7 @@ public class CurriculumToDoListController extends ToDoTaskListController {
 		doSelectFilterTab(null);
 		setAndLoadPersistedPreferences(ureq, "curriculum-todos");
 
-		reload(ureq);
+		reload();
 	}
 
 	@Override

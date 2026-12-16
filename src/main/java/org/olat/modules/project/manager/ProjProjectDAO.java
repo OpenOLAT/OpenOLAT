@@ -116,7 +116,7 @@ public class ProjProjectDAO {
 		return query.getResultList();
 	}
 
-	private void appendIdentitySubSelect(QueryBuilder sb, IdentityRef identity, List<OrganisationRef> projectOrganisations, List<OrganisationRef> templateOrganisations) {
+	static void appendIdentitySubSelect(QueryBuilder sb, IdentityRef identity, List<OrganisationRef> projectOrganisations, List<OrganisationRef> templateOrganisations) {
 		if (identity == null && (projectOrganisations == null || projectOrganisations.isEmpty()) && (templateOrganisations == null || templateOrganisations.isEmpty())) {
 			return;
 		}
@@ -159,7 +159,7 @@ public class ProjProjectDAO {
 		sb.append(")");
 	}
 
-	private void appendQuery(QueryBuilder sb, ProjProjectSearchParams params) {
+	static void appendQuery(QueryBuilder sb, ProjProjectSearchParams params) {
 		if (params.getProjectKeys() != null && !params.getProjectKeys().isEmpty()) {
 			sb.and().append("project.key in :projectKeys");
 		}
@@ -185,7 +185,7 @@ public class ProjProjectDAO {
 		}
 	}
 
-	private void addParameters(TypedQuery<?> query, ProjProjectSearchParams params) {
+	static void addParameters(TypedQuery<?> query, ProjProjectSearchParams params) {
 		if (params.getIdentity() != null) {
 			query.setParameter("identityKey", params.getIdentity().getKey());
 		}

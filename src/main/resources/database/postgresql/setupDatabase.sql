@@ -4846,6 +4846,8 @@ create table o_proj_project_user_info (
    creationdate timestamp not null,
    lastmodified timestamp not null,
    p_last_visit_date timestamp,
+   p_activity float8 default 0,
+   p_visit int4 default 0,
    fk_project int8 not null,
    fk_identity int8 not null,
    primary key (id)
@@ -7787,6 +7789,7 @@ alter table o_proj_project_user_info add constraint rel_pui_project_idx foreign 
 create index idx_rel_pui_project_idx on o_proj_project_user_info (fk_project);
 alter table o_proj_project_user_info add constraint rel_pui_idenity_idx foreign key (fk_identity) references o_bs_identity(id);
 create index idx_rel_pui_identity_idx on o_proj_project_user_info (fk_identity);
+create unique index idx_pui_project_ident_idx on o_proj_project_user_info (fk_project, fk_identity);
 
 alter table o_proj_artefact add constraint artefact_modby_idx foreign key (fk_content_modified_by) references o_bs_identity(id);
 create index idx_artefact_modby_idx on o_proj_artefact (fk_content_modified_by);
@@ -7842,6 +7845,7 @@ alter table o_proj_activity add constraint activity_doer_idx foreign key (fk_doe
 create index idx_activity_doer_idx on o_proj_activity (fk_doer);
 alter table o_proj_activity add constraint activity_project_idx foreign key (fk_project) references o_proj_project(id);
 create index idx_activity_project_idx on o_proj_activity (fk_project);
+create index idx_activity_proj_date_idx on o_proj_activity (fk_project, creationdate);
 create index idx_activity_artefact_idx on o_proj_activity (fk_artefact);
 create index idx_activity_artefact_reference_idx on o_proj_activity (fk_artefact_reference);
 alter table o_proj_activity add constraint activity_member_idx foreign key (fk_member) references o_bs_identity(id);

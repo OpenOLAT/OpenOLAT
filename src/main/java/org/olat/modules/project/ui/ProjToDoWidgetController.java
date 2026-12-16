@@ -67,7 +67,7 @@ public class ProjToDoWidgetController extends ProjToDoListController {
 		initForm(ureq);
 		doSelectFilterTab(null);
 		setAndLoadPersistedPreferences(ureq, "proj-todo-widget." + project.getKey());
-		reload(ureq);
+		reload();
 	}
 
 	@Override
@@ -143,8 +143,8 @@ public class ProjToDoWidgetController extends ProjToDoListController {
 	}
 
 	@Override
-	public void reload(UserRequest ureq) {
-		super.reload(ureq);
+	public void reload() {
+		super.reload();
 		
 		ProjToDoSearchParams searchParams = new ProjToDoSearchParams();
 		searchParams.setProject(project);

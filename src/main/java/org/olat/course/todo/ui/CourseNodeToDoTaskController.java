@@ -90,7 +90,7 @@ public class CourseNodeToDoTaskController extends ToDoTaskListController {
 		doSelectFilterTab(null);
 		setAndLoadPersistedPreferences(ureq, "course-node-todos");
 		
-		reload(ureq);
+		reload();
 	}
 
 	@Override

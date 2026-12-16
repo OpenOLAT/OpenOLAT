@@ -149,7 +149,7 @@ public class ProjProjectDashboardController extends BasicController implements A
 
 	public ProjProjectDashboardController(UserRequest ureq, WindowControl wControl, BreadcrumbedStackedPanel stackPanel,
 			ProjectBCFactory bcFactory, ProjProject project, ProjProjectSecurityCallback secCallback,
-			boolean createForEnabled) {
+			boolean createForEnabled, boolean countVisit) {
 		super(ureq, wControl);
 		this.stackPanel = stackPanel;
 		stackPanel.addListener(this);
@@ -163,8 +163,9 @@ public class ProjProjectDashboardController extends BasicController implements A
 		
 		ProjProjectUserInfo projectUserInfo = projectService.getOrCreateProjectUserInfo(project, getIdentity());
 		lastVisitDate = projectUserInfo.getLastVisitDate();
-		projectUserInfo.setLastVisitDate(new Date());
-		projectUserInfo = projectService.updateProjectUserInfo(projectUserInfo);
+		if (countVisit) {
+			projectService.updateProjectVisit(project, getIdentity());
+		}
 		
 		mainVC = createVelocityContainer("project_dashboard");
 		putProjectToVC();
@@ -210,7 +211,7 @@ public class ProjProjectDashboardController extends BasicController implements A
 		
 		List<Identity> members = projectService.getMembers(project, ProjectRole.PROJECT_ROLES);
 		List<PortraitUser> portraitUsers = userPortraitService.createPortraitUsers(getLocale(), members);
-		usersPortraitCmp = UserPortraitFactory.createUsersPortraits(ureq, "users", mainVC);
+		usersPortraitCmp = UserPortraitFactory.createUsersPortraits(getLocale(), "users", mainVC);
 		usersPortraitCmp.setAriaLabel(translate("member.list.aria"));
 		usersPortraitCmp.setUsers(portraitUsers);
 		
@@ -291,13 +292,13 @@ public class ProjProjectDashboardController extends BasicController implements A
 			fileWidgetCtrl.reload(ureq);
 		}
 		if (toDoWidgetCtrl != null && exceptCtrl != toDoWidgetCtrl) {
-			toDoWidgetCtrl.reload(ureq);
+			toDoWidgetCtrl.reload();
 		}
 		if (decisionWidgetCtrl != null && exceptCtrl != decisionWidgetCtrl) {
-			decisionWidgetCtrl.reload(ureq);
+			decisionWidgetCtrl.reload();
 		}
 		if (noteWidgetCtrl != null && exceptCtrl != noteWidgetCtrl) {
-			noteWidgetCtrl.reload(ureq);
+			noteWidgetCtrl.reload();
 		}
 		if (calendarWidgetCtrl != null && exceptCtrl != calendarWidgetCtrl) {
 			calendarWidgetCtrl.reload();

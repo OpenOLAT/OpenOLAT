@@ -168,55 +168,55 @@ public class GuiDemoUserController extends BasicController {
 		
 		
 		// User portraits
-		UsersPortraitsComponent assigneesCmp1 = UserPortraitFactory.createUsersPortraits(ureq, "user-portraits-1", mainVC);
+		UsersPortraitsComponent assigneesCmp1 = UserPortraitFactory.createUsersPortraits(getLocale(), "user-portraits-1", mainVC);
 		assigneesCmp1.setAriaLabel(translate("user.portraits"));
 		assigneesCmp1.setLPortraitLayout(PortraitLayout.verticalPortraitsDisplayName);
 		assigneesCmp1.setSize(PortraitSize.xsmall);
 		assigneesCmp1.setUsers(userPortraitService.createPortraitUsers(getLocale(), identities));
 	
-		UsersPortraitsComponent assigneesCmp2 = UserPortraitFactory.createUsersPortraits(ureq, "user-portraits-2", mainVC);
+		UsersPortraitsComponent assigneesCmp2 = UserPortraitFactory.createUsersPortraits(getLocale(), "user-portraits-2", mainVC);
 		assigneesCmp2.setAriaLabel(translate("user.portraits"));
 		assigneesCmp2.setLPortraitLayout(PortraitLayout.verticalPortraitsDisplayName);
 		assigneesCmp2.setSize(PortraitSize.small);
 		assigneesCmp2.setUsers(userPortraitService.createPortraitUsers(getLocale(), identities));
 		
-		UsersPortraitsComponent assigneesCmp3 = UserPortraitFactory.createUsersPortraits(ureq, "user-portraits-3", mainVC);
+		UsersPortraitsComponent assigneesCmp3 = UserPortraitFactory.createUsersPortraits(getLocale(), "user-portraits-3", mainVC);
 		assigneesCmp3.setAriaLabel(translate("user.portraits"));
 		assigneesCmp3.setLPortraitLayout(PortraitLayout.verticalPortraitsDisplayName);
 		assigneesCmp3.setSize(PortraitSize.medium);
 		assigneesCmp3.setUsers(userPortraitService.createPortraitUsers(getLocale(), identities));
 	
-		UsersPortraitsComponent assigneesCmp4 = UserPortraitFactory.createUsersPortraits(ureq, "user-portraits-4", mainVC);
+		UsersPortraitsComponent assigneesCmp4 = UserPortraitFactory.createUsersPortraits(getLocale(), "user-portraits-4", mainVC);
 		assigneesCmp4.setAriaLabel(translate("user.portraits"));
 		assigneesCmp4.setLPortraitLayout(PortraitLayout.verticalPortraitsDisplayName);
 		assigneesCmp4.setSize(PortraitSize.large);
 		assigneesCmp4.setUsers(userPortraitService.createPortraitUsers(getLocale(), identities));
 	
-		UsersPortraitsComponent assigneesCmp5 = UserPortraitFactory.createUsersPortraits(ureq, "user-portraits-5", mainVC);
+		UsersPortraitsComponent assigneesCmp5 = UserPortraitFactory.createUsersPortraits(getLocale(), "user-portraits-5", mainVC);
 		assigneesCmp5.setAriaLabel(translate("user.portraits"));
 		assigneesCmp5.setLPortraitLayout(PortraitLayout.overlappingPortraits);
 		assigneesCmp5.setSize(PortraitSize.xsmall);
 		assigneesCmp5.setUsers(userPortraitService.createPortraitUsers(getLocale(), identities));
 	
-		UsersPortraitsComponent assigneesCmp6 = UserPortraitFactory.createUsersPortraits(ureq, "user-portraits-6", mainVC);
+		UsersPortraitsComponent assigneesCmp6 = UserPortraitFactory.createUsersPortraits(getLocale(), "user-portraits-6", mainVC);
 		assigneesCmp6.setAriaLabel(translate("user.portraits"));
 		assigneesCmp6.setLPortraitLayout(PortraitLayout.overlappingPortraits);
 		assigneesCmp6.setSize(PortraitSize.small);
 		assigneesCmp6.setUsers(userPortraitService.createPortraitUsers(getLocale(), identities));
 	
-		UsersPortraitsComponent assigneesCmp7 = UserPortraitFactory.createUsersPortraits(ureq, "user-portraits-7", mainVC);
+		UsersPortraitsComponent assigneesCmp7 = UserPortraitFactory.createUsersPortraits(getLocale(), "user-portraits-7", mainVC);
 		assigneesCmp7.setAriaLabel(translate("user.portraits"));
 		assigneesCmp7.setLPortraitLayout(PortraitLayout.overlappingPortraits);
 		assigneesCmp7.setSize(PortraitSize.medium);
 		assigneesCmp7.setUsers(userPortraitService.createPortraitUsers(getLocale(), identities));
 	
-		UsersPortraitsComponent assigneesCmp8 = UserPortraitFactory.createUsersPortraits(ureq, "user-portraits-8", mainVC);
+		UsersPortraitsComponent assigneesCmp8 = UserPortraitFactory.createUsersPortraits(getLocale(), "user-portraits-8", mainVC);
 		assigneesCmp8.setAriaLabel(translate("user.portraits"));
 		assigneesCmp8.setLPortraitLayout(PortraitLayout.overlappingPortraits);
 		assigneesCmp8.setSize(PortraitSize.large);
 		assigneesCmp8.setUsers(userPortraitService.createPortraitUsers(getLocale(), identities));
 	
-		UsersPortraitsComponent assigneesCmp9 = UserPortraitFactory.createUsersPortraits(ureq, "user-portraits-9", mainVC);
+		UsersPortraitsComponent assigneesCmp9 = UserPortraitFactory.createUsersPortraits(getLocale(), "user-portraits-9", mainVC);
 		assigneesCmp9.setAriaLabel(translate("user.portraits"));
 		assigneesCmp9.setLPortraitLayout(PortraitLayout.overlappingPortraits);
 		assigneesCmp9.setSize(PortraitSize.medium);
@@ -234,7 +234,7 @@ public class GuiDemoUserController extends BasicController {
 		specialPortraitUsers = new ArrayList<>(specialPortraitUsers);
 		specialPortraitUsers.add(userPortraitService.createGuestPortraitUser(getLocale()));
 		
-		UsersPortraitsComponent specialUserCmp = UserPortraitFactory.createUsersPortraits(ureq, "user-portraits-special", mainVC);
+		UsersPortraitsComponent specialUserCmp = UserPortraitFactory.createUsersPortraits(getLocale(), "user-portraits-special", mainVC);
 		specialUserCmp.setAriaLabel(translate("user.portraits"));
 		specialUserCmp.setLPortraitLayout(PortraitLayout.verticalPortraitsDisplayName);
 		specialUserCmp.setSize(PortraitSize.medium);

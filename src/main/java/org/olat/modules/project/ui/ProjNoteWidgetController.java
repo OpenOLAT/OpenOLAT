@@ -57,7 +57,7 @@ public class ProjNoteWidgetController extends ProjNoteListController {
 			Date lastVisitDate) {
 		super(ureq, wControl, stackPanel, "note_widget", bcFactory, project, secCallback, lastVisitDate);
 		initForm(ureq);
-		loadModel(ureq, true);
+		loadModel(true);
 	}
 
 	@Override

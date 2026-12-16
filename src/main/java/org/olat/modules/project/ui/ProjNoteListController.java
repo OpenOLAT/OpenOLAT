@@ -305,7 +305,7 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 		
 		tableEl.setSelectedFilterTab(ureq, tab);
 		doSelectFilterTab(tab);
-		loadModel(ureq, true);
+		loadModel(true);
 	}
 	
 	private void doSelectFilterTab(FlexiFiltersTab tab) {
@@ -328,11 +328,11 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 		}
 	}
 
-	public void reload(UserRequest ureq) {
-		loadModel(ureq, false);
+	public void reload() {
+		loadModel(false);
 	}
 	
-	protected void loadModel(UserRequest ureq, boolean sort) {
+	protected void loadModel(boolean sort) {
 		ProjNoteSearchParams searchParams = createSearchParams();
 		applyFilters(searchParams);
 		List<ProjNoteInfo> noteInfos = projectService.getNoteInfos(searchParams, ProjArtefactInfoParams.of(true, false, true));
@@ -360,7 +360,7 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 			
 			row.setMemberKeys(info.getMembers().stream().map(Identity::getKey).collect(Collectors.toSet()));
 			
-			forgeUsersPortraits(ureq, row, info.getMembers());
+			forgeUsersPortraits(row, info.getMembers());
 			forgeSelectLink(row);
 			forgeToolsLink(row);
 			
@@ -377,8 +377,8 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 		onModelLoaded();
 	}
 
-	private void forgeUsersPortraits(UserRequest ureq, ProjNoteRow row, Set<Identity> members) {
-		row.setUserPortraits(UserPortraitFactory.createUsersPortraits(ureq, flc.getFormItemComponent(), getTranslator(), row.getKey(),
+	private void forgeUsersPortraits(ProjNoteRow row, Set<Identity> members) {
+		row.setUserPortraits(UserPortraitFactory.createUsersPortraits(flc.getFormItemComponent(), getTranslator(), row.getKey(),
 				userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members)), "member.list.aria", 5));
 	}
 	
@@ -512,7 +512,7 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 	protected void event(UserRequest ureq, Controller source, Event event) {
 		if (noteCreateCtrl == source) {
 			if (event == Event.DONE_EVENT) {
-				loadModel(ureq, false);
+				loadModel(false);
 				fireEvent(ureq, Event.CHANGED_EVENT);
 			} else if (event == Event.CANCELLED_EVENT && noteCreateCtrl.isFirstEdit()) {
 				projectService.deleteNotePermanent(noteCreateCtrl.getNote());
@@ -521,20 +521,20 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 			cleanUp();
 		} else if (noteCtrl == source) {
 			if (event == Event.DONE_EVENT) {
-				loadModel(ureq, false);
+				loadModel(false);
 				stackPanel.popController(noteCtrl);
 			} else if (event instanceof OpenArtefactEvent) {
 				fireEvent(ureq, event);
 			}
 		} else if (deleteConfirmationCtrl == source) {
 			if (event == Event.DONE_EVENT) {
-				doDelete(ureq, (ProjNoteRef)deleteConfirmationCtrl.getUserObject());
+				doDelete((ProjNoteRef)deleteConfirmationCtrl.getUserObject());
 			}
 			cmc.deactivate();
 			cleanUp();
 		} else if (bulkDeleteConfirmationCtrl == source) {
 			if (event == Event.DONE_EVENT) {
-				doBulkDelete(ureq);
+				doBulkDelete();
 			}
 			cmc.deactivate();
 			cleanUp();
@@ -542,7 +542,7 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 			if (noteCreateCtrl != null && noteCreateCtrl.isFirstEdit()) {
 				projectService.deleteNotePermanent(noteCreateCtrl.getNote());
 			}
-			loadModel(ureq, false);
+			loadModel(false);
 			cleanUp();
 		} else if (toolsCalloutCtrl == source) {
 			cleanUp();
@@ -585,7 +585,7 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 		} else if (source == stackPanel) {
 			if (event instanceof PopEvent) {
 				if (stackPanel.getLastController() == this) {
-					reload(ureq);
+					reload();
 				}
 			}
 		}
@@ -605,10 +605,10 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 					doSelectNote(ureq, row, false);
 				}
 			} else if (event instanceof FlexiTableSearchEvent) {
-				loadModel(ureq, false);
+				loadModel(false);
 			} else if (event instanceof FlexiTableFilterTabEvent) {
 				doSelectFilterTab(((FlexiTableFilterTabEvent)event).getTab());
-				loadModel(ureq, true);
+				loadModel(true);
 			} else if (event instanceof FlexiTableEmptyNextPrimaryActionEvent) {
 				doCreateNote(ureq);
 			}
@@ -660,7 +660,7 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 		searchParams.setNotes(List.of(noteRef));
 		List<ProjNoteInfo> noteInfos = projectService.getNoteInfos(searchParams, ProjArtefactInfoParams.ALL);
 		if (noteInfos.isEmpty()) {
-			loadModel(ureq, false);
+			loadModel(false);
 			return;
 		}
 		
@@ -680,7 +680,7 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 	private void doDownload(UserRequest ureq, ProjNoteRef noteRef) {
 		ProjNote note = projectService.getNote(() -> noteRef.getKey());
 		if (note == null) {
-			loadModel(ureq, false);
+			loadModel(false);
 			return;
 		}
 		
@@ -735,9 +735,9 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 		cmc.activate();
 	}
 	
-	private void doDelete(UserRequest ureq, ProjNoteRef note) {
+	private void doDelete(ProjNoteRef note) {
 		projectService.deleteNoteSoftly(getIdentity(), note);
-		loadModel(ureq, false);
+		loadModel(false);
 	}
 	
 	private void doConfirmBulkDelete(UserRequest ureq) {
@@ -760,7 +760,7 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 		cmc.activate();
 	}
 	
-	private void doBulkDelete(UserRequest ureq) {
+	private void doBulkDelete() {
 		Set<Integer> selectedIndex = tableEl.getMultiSelectedIndex();
 		if (selectedIndex == null || selectedIndex.isEmpty()) {
 			return;
@@ -780,7 +780,7 @@ abstract class ProjNoteListController extends FormBasicController implements Act
 				.filter(note -> secCallback.canDeleteNote(note, getIdentity()))
 				.forEach(note -> projectService.deleteNoteSoftly(getIdentity(), note));
 		
-		loadModel(ureq, false);
+		loadModel(false);
 	}
 	
 	private void doOpenTools(UserRequest ureq, ProjNoteRow row, FormLink link) {

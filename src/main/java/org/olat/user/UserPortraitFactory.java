@@ -22,7 +22,6 @@ package org.olat.user;
 import java.util.List;
 import java.util.Locale;
 
-import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.form.flexible.elements.FlexiTableElement;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.DefaultFlexiColumnModel;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiColumnDef;
@@ -74,20 +73,20 @@ public class UserPortraitFactory {
 		return userPortraitComponent;
 	}
 	
-	public static UsersPortraitsComponent createUsersPortraits(UserRequest ureq, String name, VelocityContainer vc) {
-		UsersPortraitsComponent usersPortraitsComponent = new UsersPortraitsComponent(ureq, name);
+	public static UsersPortraitsComponent createUsersPortraits(Locale locale, String name, VelocityContainer vc) {
+		UsersPortraitsComponent usersPortraitsComponent = new UsersPortraitsComponent(locale, name);
 		if (vc != null) {
 			vc.put(usersPortraitsComponent.getComponentName(), usersPortraitsComponent);
 		}
 		return usersPortraitsComponent;
 	}
 	
-	public static UsersPortraitsComponent createUsersPortraits(UserRequest ureq, VelocityContainer vc, Translator translator, Object rowKey,
+	public static UsersPortraitsComponent createUsersPortraits(VelocityContainer vc, Translator translator, Object rowKey,
 			List<PortraitUser> portraitUsers, String ariaI18nKey, int maxUsersVisible) {
 		String name = "o_portraits_" + rowKey;
 		UsersPortraitsComponent usersPortraitsComponent = vc.getComponent(name) instanceof UsersPortraitsComponent existing
 				? existing
-				: createUsersPortraits(ureq, name, vc);
+				: createUsersPortraits(translator.getLocale(), name, vc);
 		if (StringHelper.containsNonWhitespace(ariaI18nKey)) {
 			usersPortraitsComponent.setAriaLabel(translator.translate(ariaI18nKey));
 		}

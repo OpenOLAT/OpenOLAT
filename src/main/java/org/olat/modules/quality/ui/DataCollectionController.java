@@ -323,7 +323,7 @@ public class DataCollectionController extends BasicController implements TooledC
 			cmc.deactivate();
 			cleanUp();
 			if (toDosCtrl != null) {
-				toDosCtrl.reload(ureq);
+				toDosCtrl.reload();
 			}
 		} else if (source == cmc) {
 			cleanUp();
@@ -561,7 +561,7 @@ public class DataCollectionController extends BasicController implements TooledC
 			remindersCtrl.onChanged(dataCollection, secCallback);
 		}
 		if (toDosCtrl != null) {
-			toDosCtrl.reload(ureq);
+			toDosCtrl.reload();
 		}
 		if (reportAccessCtrl != null) {
 			reportAccessCtrl.onChanged(secCallback, ureq);

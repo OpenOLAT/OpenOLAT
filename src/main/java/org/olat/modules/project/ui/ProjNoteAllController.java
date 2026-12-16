@@ -60,7 +60,7 @@ public class ProjNoteAllController extends ProjNoteListController {
 		this.avatarUrl = projectImageMapper.getImageUrl(projectMapperUrl, project, ProjProjectImageType.avatar);
 		
 		initForm(ureq);
-		loadModel(ureq, true);
+		loadModel(true);
 	}
 	
 	@Override

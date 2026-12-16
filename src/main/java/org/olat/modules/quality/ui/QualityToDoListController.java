@@ -94,7 +94,7 @@ public class QualityToDoListController extends ToDoTaskListController {
 		doSelectFilterTab(null);
 		setAndLoadPersistedPreferences(ureq, "quality-todos-all");
 		
-		reload(ureq);
+		reload();
 	}
 
 	@Override

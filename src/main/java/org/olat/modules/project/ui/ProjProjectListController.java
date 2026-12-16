@@ -22,7 +22,9 @@ package org.olat.modules.project.ui;
 import org.olat.core.gui.components.emptystate.EmptyStateConfig;
 import static org.olat.modules.project.ProjectSecurityCallbackFactory.createDefaultCallback;
 
+import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -31,9 +33,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.time.DateUtils;
-import org.olat.basesecurity.BaseSecurity;
 import org.olat.basesecurity.OrganisationRoles;
-import org.olat.basesecurity.SearchIdentityParams;
 import org.olat.core.commons.persistence.SortKey;
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.Component;
@@ -46,6 +46,8 @@ import org.olat.core.gui.components.form.flexible.elements.FlexiTableElement;
 import org.olat.core.gui.components.form.flexible.elements.FlexiTableExtendedFilter;
 import org.olat.core.gui.components.form.flexible.elements.FlexiTableFilter;
 import org.olat.core.gui.components.form.flexible.elements.FlexiTableFilterValue;
+import org.olat.core.gui.components.form.flexible.elements.FlexiTableSort;
+import org.olat.core.gui.components.form.flexible.elements.FlexiTableSortOptions;
 import org.olat.core.gui.components.form.flexible.elements.FormLink;
 import org.olat.core.gui.components.form.flexible.impl.FormBasicController;
 import org.olat.core.gui.components.form.flexible.impl.FormEvent;
@@ -87,6 +89,7 @@ import org.olat.core.gui.control.generic.modal.DialogBoxController;
 import org.olat.core.gui.control.generic.modal.DialogBoxUIFactory;
 import org.olat.core.id.Identity;
 import org.olat.core.id.OrganisationRef;
+import org.olat.core.id.Roles;
 import org.olat.core.id.context.ContextEntry;
 import org.olat.core.id.context.StateEntry;
 import org.olat.core.util.Formatter;
@@ -97,13 +100,15 @@ import org.olat.modules.project.ProjActivitySearchParams;
 import org.olat.modules.project.ProjProject;
 import org.olat.modules.project.ProjProjectImageType;
 import org.olat.modules.project.ProjProjectRef;
-import org.olat.modules.project.ProjProjectSearchParams;
 import org.olat.modules.project.ProjProjectSecurityCallback;
 import org.olat.modules.project.ProjectCopyService;
 import org.olat.modules.project.ProjectModule;
 import org.olat.modules.project.ProjectRole;
 import org.olat.modules.project.ProjectService;
 import org.olat.modules.project.ProjectStatus;
+import org.olat.modules.project.model.ProjProjectInfos;
+import org.olat.modules.project.model.ProjProjectQueryParams;
+import org.olat.modules.project.model.ProjProjectQueryParams.OrderBy;
 import org.olat.modules.project.ui.ProjProjectDataModel.ProjectCols;
 import org.olat.modules.project.ui.component.ProjAvatarComponent;
 import org.olat.modules.project.ui.component.ProjAvatarComponent.Size;
@@ -119,7 +124,7 @@ import org.springframework.beans.factory.annotation.Autowired;
  * @author uhensler, urs.hensler@frentix.com, http://www.frentix.com
  *
  */
-public abstract class ProjProjectListController extends FormBasicController implements Activateable2, FlexiTableComponentDelegate {
+public abstract class ProjProjectListController extends FormBasicController implements Activateable2, FlexiTableComponentDelegate, ProjProjectDataSourceUIFactory {
 	
 	private static final String TAB_ID_ALL = "All";
 	private static final String TAB_ID_ACTIVE = "Active";
@@ -176,6 +181,7 @@ public abstract class ProjProjectListController extends FormBasicController impl
 	private ToolsController toolsCtrl;
 	private CloseableCalloutWindowController toolsCalloutCtrl;
 	
+	private final Roles roles;
 	private final boolean canCreateProject;
 	private final boolean canCreateTemplate;
 	private final Formatter formatter;
@@ -192,13 +198,12 @@ public abstract class ProjProjectListController extends FormBasicController impl
 	private UserManager userManager;
 	@Autowired
 	private UserPortraitService userPortraitService;
-	@Autowired
-	private BaseSecurity securityManager;
 
 	public ProjProjectListController(UserRequest ureq, WindowControl wControl, BreadcrumbedStackedPanel stackPanel) {
 		super(ureq, wControl, "project_list");
 		this.stackPanel = stackPanel;
 		stackPanel.addListener(this);
+		this.roles = ureq.getUserSession().getRoles();
 		this.canCreateProject = isCreateProjectEnabled() && canCreateProject(ureq);
 		this.canCreateTemplate = isCreateTemplateEnabled() && canCreateProject(ureq);
 		this.formatter = Formatter.getInstance(getLocale());
@@ -245,7 +250,9 @@ public abstract class ProjProjectListController extends FormBasicController impl
 	
 	protected abstract boolean isFilterTemplateAccessEnabled();
 	
-	protected abstract ProjProjectSearchParams createSearchParams();
+	protected abstract boolean isRelevanceEnabled();
+	
+	protected abstract ProjProjectQueryParams createSearchParams();
 	
 	protected abstract Boolean getSearchTemplates();
 
@@ -302,9 +309,10 @@ public abstract class ProjProjectListController extends FormBasicController impl
 			columnsModel.addFlexiColumnModel(new ActionsColumnModel(ProjectCols.tools));
 		}
 		
-		dataModel = new ProjProjectDataModel(columnsModel, getLocale());
+		dataModel = new ProjProjectDataModel(new ProjProjectDataSource(this), columnsModel);
 		tableEl = uifactory.addTableElement(getWindowControl(), "table", dataModel, 20, false, getTranslator(), formLayout);
-		tableEl.setAndLoadPersistedPreferences(ureq, "project-list");
+		initSorters();
+		tableEl.setAndLoadPersistedPreferences(ureq, "project-list-v2");
 
 		tableEl.setCssDelegate(ProjProjectListCssDelegate.DELEGATE);
 		if (isCustomRendererEnabled()) {
@@ -327,8 +335,26 @@ public abstract class ProjProjectListController extends FormBasicController impl
 		initFilterTabs(ureq);
 	}
 	
+	private void initSorters() {
+		List<FlexiTableSort> sorters = new ArrayList<>(3);
+		if (isRelevanceEnabled()) {
+			sorters.add(new FlexiTableSort(translate("orderby.activity"), OrderBy.activity.name()));
+			sorters.add(new FlexiTableSort(translate("orderby.newest"), OrderBy.newest.name()));
+			sorters.add(new FlexiTableSort(translate("sort.relevance"), OrderBy.relevance.name()));
+		}
+		
+		FlexiTableSortOptions options = new FlexiTableSortOptions(sorters);
+		options.setFromColumnModel(true);
+		if (isRelevanceEnabled()) {
+			options.setDefaultOrderBy(new SortKey(OrderBy.relevance.name(), true));
+		} else {
+			options.setDefaultOrderBy(new SortKey(OrderBy.lastActivityDate.name(), false));
+		}
+		tableEl.setSortSettings(options);
+	}
+	
 	private void initCreateFromTemplateLinks(UserRequest ureq, FormItemContainer formLayout) {
-		ProjProjectSearchParams templateSearchParams = createSearchParams();
+		ProjProjectQueryParams templateSearchParams = createSearchParams();
 		templateSearchParams.setTemplate(Boolean.TRUE);
 		templateSearchParams.setTemplateOrganisations(ureq.getUserSession().getRoles().getOrganisations());
 		templateSearchParams.setStatus(List.of(ProjectStatus.active, ProjectStatus.done));
@@ -479,7 +505,7 @@ public abstract class ProjProjectListController extends FormBasicController impl
 		
 		tableEl.setSelectedFilterTab(ureq, tab);
 		doSelectFilterTab(tab);
-		loadModel(ureq);
+		loadModel();
 	}
 	
 	private void doSelectFilterTab(FlexiFiltersTab tab) {
@@ -531,11 +557,36 @@ public abstract class ProjProjectListController extends FormBasicController impl
 		return cmps;
 	}
 	
-	protected void loadModel(UserRequest ureq) {
-		ProjProjectSearchParams searchParams = createSearchParams();
-		applyTemplateFilter(ureq, searchParams);
-		applyFilters(searchParams);
-		List<ProjProject> projects = projectService.getProjects(searchParams);
+	protected void loadModel() {
+		tableEl.reset(true, true, true);
+	}
+	
+	@Override
+	public ProjProjectQueryParams createQueryParams() {
+		ProjProjectQueryParams params = createSearchParams();
+		applyTemplateFilter(params);
+		applyFilters(params);
+		if (isRelevanceEnabled()) {
+			params.setRelevanceIdentity(getIdentity());
+		}
+		params.setNow(new Date());
+		params.setStatusOrder(getStatusOrder());
+		return params;
+	}
+	
+	private List<ProjectStatus> getStatusOrder() {
+		Collator collator = Collator.getInstance(getLocale());
+		return List.of(ProjectStatus.values()).stream()
+				.sorted(Comparator.comparing(status -> ProjectUIFactory.translateStatus(getTranslator(), status), collator))
+				.toList();
+	}
+	
+	@Override
+	public List<ProjProjectRow> forgeRows(List<ProjProjectInfos> infos) {
+		List<ProjProject> projects = infos.stream().map(ProjProjectInfos::project).toList();
+		if (projects.isEmpty()) {
+			return new ArrayList<>(0);
+		}
 		
 		Map<Long, Set<Long>> projectKeyToOrganisationKey = getSearchTemplates() != null
 				? projectService.getProjectKeyToOrganisationKey(projects)
@@ -548,8 +599,9 @@ public abstract class ProjProjectListController extends FormBasicController impl
 		activitySearchParams.setProjects(projects);
 		Map<Long, ProjActivity> projectKeyToLastActivity = projectService.getProjectKeyToLastActivity(activitySearchParams);
 		
-		List<ProjProjectRow> rows = new ArrayList<>(projects.size());
-		for (ProjProject project : projects) {
+		List<ProjProjectRow> rows = new ArrayList<>(infos.size());
+		for (ProjProjectInfos info : infos) {
+			ProjProject project = info.project();
 			ProjProjectRow row = new ProjProjectRow(project);
 			
 			row.setTranslatedStatus(ProjectUIFactory.translateStatus(getTranslator(), project.getStatus()));
@@ -592,32 +644,33 @@ public abstract class ProjProjectListController extends FormBasicController impl
 			List<Identity> members = projectKeyToMembers.getOrDefault(project.getBaseGroup().getKey(), List.of());
 			row.setMemberKeys(members.stream().map(Identity::getKey).collect(Collectors.toSet()));
 			forgeProjAvatar(row, project);
-			forgeUsersPortraits(ureq, row, members);
-			forgeSelectLink(ureq, row, projectKeyToOrganisationKey.getOrDefault(project.getKey(), Set.of()));
-			forgeCreateFormTemplateLink(ureq, row);
+			forgeUsersPortraits(row, members);
+			forgeSelectLink(row, projectKeyToOrganisationKey.getOrDefault(project.getKey(), Set.of()));
+			forgeCreateFormTemplateLink(row);
 			forgeToolsLink(row);
 			
 			rows.add(row);
 		}
-		
-		applyFilters(rows);
-		dataModel.setObjects(rows);
-		tableEl.sort(new SortKey(ProjectCols.lastAcitivityDate.name(), false));
-		tableEl.reset(true, true, true);
+		return rows;
 	}
-
-	private void applyTemplateFilter(UserRequest ureq, ProjProjectSearchParams searchParams) {
+	
+	private void applyTemplateFilter(ProjProjectQueryParams searchParams) {
 		if (getSearchTemplates() != null) {
 			if (getSearchTemplates()) {
 				searchParams.setTemplate(Boolean.TRUE);
-				searchParams.setTemplateOrganisations(ureq.getUserSession().getRoles().getOrganisations());
+				searchParams.setTemplateOrganisations(roles.getOrganisations());
 			} else {
 				searchParams.setTemplate(Boolean.FALSE);
 			}
 		}
 	}
 
-	private void applyFilters(ProjProjectSearchParams searchParams) {
+	private void applyFilters(ProjProjectQueryParams searchParams) {
+		if (tableEl.getSelectedFilterTab() != null 
+				&& (tableEl.getSelectedFilterTab() == tabNoActivity || tableEl.getSelectedFilterTab() == tabToDelete)) {
+			searchParams.setNoActivitySince(DateUtils.addDays(new Date(), -28));
+		}
+		
 		List<FlexiTableFilter> filters = tableEl.getFilters();
 		if (filters == null || filters.isEmpty()) return;
 		
@@ -634,49 +687,19 @@ public abstract class ProjProjectListController extends FormBasicController impl
 				List<String> values = ((FlexiTableMultiSelectionFilter)filter).getValues();
 				if (values != null && !values.isEmpty() && values.contains(FILTER_ORPHANS_KEY)) {
 					searchParams.setArtefactAvailable(Boolean.FALSE);
-				} else {
-					searchParams.setArtefactAvailable(null);
-				}
-			}
-		}
-	}
-	
-	private void applyFilters(List<ProjProjectRow> rows) {
-		if (tableEl.getSelectedFilterTab() != null 
-				&& (tableEl.getSelectedFilterTab() == tabNoActivity || tableEl.getSelectedFilterTab() == tabToDelete)) {
-			Date lastActivityDate = DateUtils.addDays(new Date(), -28);
-			rows.removeIf(row -> lastActivityDate.before(row.getLastActivityDate()));
-		}
-		
-		List<FlexiTableFilter> filters = tableEl.getFilters();
-		if (filters == null || filters.isEmpty()) return;
-		
-		for (FlexiTableFilter filter : filters) {
-			if (FILTER_ORPHANS.equals(filter.getFilter())) {
-				List<String> values = ((FlexiTableMultiSelectionFilter)filter).getValues();
-				if (values != null && !values.isEmpty() && values.contains(FILTER_ORPHANS_KEY)) {
-					rows.removeIf(row -> row.getMemberKeys().size() > 1);
+					searchParams.setOrphan(Boolean.TRUE);
 				}
 			}
 			if (FILTER_MEMBER.equals(filter.getFilter())) {
-				String value = filter.getValue();
-				if (StringHelper.containsNonWhitespace(value)) {
-					SearchIdentityParams params = new SearchIdentityParams();
-					params.setStatus(Identity.STATUS_VISIBLE_LIMIT);
-					params.setSearchString(value);
-					Set<Long> memberKeys = securityManager.getIdentitiesByPowerSearch(params, 0, -1).stream()
-							.map(Identity::getKey)
-							.collect(Collectors.toSet());
-					rows.removeIf(row -> !row.getMemberKeys().stream().anyMatch(key -> memberKeys.contains(key)));
-				}
+				searchParams.setMemberSearchString(filter.getValue());
 			}
 			if (FILTER_TEMPLATE_ACCESS.equals(filter.getFilter())) {
 				List<String> values = ((FlexiTableMultiSelectionFilter)filter).getValues();
 				if (values != null && values.size() == 1) {
 					if (FILTER_TEMPLATE_ACCESS_PRIVATE.equals(values.get(0))) {
-						rows.removeIf(row -> !row.getOwnerKeys().contains(getIdentity().getKey()));
+						searchParams.setOwnedBy(getIdentity());
 					} else if (FILTER_TEMPLATE_ACCESS_PUBLIC.equals(values.get(0))) {
-						rows.removeIf(row -> row.getOwnerKeys().contains(getIdentity().getKey()));
+						searchParams.setNotOwnedBy(getIdentity());
 					}
 				}
 			}
@@ -689,17 +712,17 @@ public abstract class ProjProjectListController extends FormBasicController impl
 		row.setProjAvatar(projAvatar);
 	}
 	
-	private void forgeUsersPortraits(UserRequest ureq, ProjProjectRow row, List<Identity> members) {
+	private void forgeUsersPortraits(ProjProjectRow row, List<Identity> members) {
 		if (members == null || members.isEmpty()) {
 			return;
 		}
 		
-		row.setUserPortraits(UserPortraitFactory.createUsersPortraits(ureq, flc.getFormItemComponent(), getTranslator(), row.getKey(),
+		row.setUserPortraits(UserPortraitFactory.createUsersPortraits(flc.getFormItemComponent(), getTranslator(), row.getKey(),
 				userPortraitService.createPortraitUsers(getLocale(), members), "member.list.aria", 5));
 	}
 
-	private void forgeSelectLink(UserRequest ureq, ProjProjectRow row, Set<Long> organisationKeys) {
-		if (!row.isTemplate() || isOwnerOrManager(ureq, row, organisationKeys)) {
+	private void forgeSelectLink(ProjProjectRow row, Set<Long> organisationKeys) {
+		if (!row.isTemplate() || isOwnerOrManager(row, organisationKeys)) {
 			FormLink link = uifactory.addFormLink("select_" + row.getKey(), CMD_SELECT, "project.open", null, flc, Link.LINK);
 			link.setIconRightCSS("o_icon o_icon_start");
 			link.setUrl(row.getUrl());
@@ -708,16 +731,16 @@ public abstract class ProjProjectListController extends FormBasicController impl
 		}
 	}
 	
-	private boolean isOwnerOrManager(UserRequest ureq, ProjProjectRow row, Set<Long> organisationKeys) {
+	private boolean isOwnerOrManager(ProjProjectRow row, Set<Long> organisationKeys) {
 		return row.getOwnerKeys().contains(getIdentity().getKey())
-				|| ureq.getUserSession().getRoles()
+				|| roles
 					.getOrganisationsWithRoles(OrganisationRoles.administrator, OrganisationRoles.projectmanager)
 					.stream().map(OrganisationRef::getKey)
 					.anyMatch(key -> organisationKeys.contains(key));
 	}
 
-	private void forgeCreateFormTemplateLink(UserRequest ureq, ProjProjectRow row) {
-		if (row.isTemplate() && ProjectStatus.deleted != row.getStatus() && canCreateProject(ureq)) {
+	private void forgeCreateFormTemplateLink(ProjProjectRow row) {
+		if (row.isTemplate() && ProjectStatus.deleted != row.getStatus() && projectModule.canCreateProject(roles)) {
 			FormLink link = uifactory.addFormLink("ctemp_" + row.getKey(), CMD_CREATE_FROM_TEMPLATE, "project.create.from.template", null, flc, Link.LINK);
 			link.setIconRightCSS("o_icon o_icon_start");
 			link.setUserObject(row);
@@ -744,24 +767,16 @@ public abstract class ProjProjectListController extends FormBasicController impl
 			} else {
 				selectFilterTab(ureq, tabAll);
 				if (ProjectBCFactory.TYPE_PROJECT.equals(type)) {
-					selectFilterTab(ureq, tabAll);
 					Long key = entry.getOLATResourceable().getResourceableId();
-					ProjProjectRow row = dataModel.getObjectByKey(key);
-					if (row != null) {
-						int index = dataModel.getObjects().indexOf(row);
-						if (index >= 1 && tableEl.getPageSize() > 1) {
-							int page = index / tableEl.getPageSize();
-							tableEl.setPage(page);
-						}
+					Activateable2 activateable2 = doOpenProject(ureq, key, true, true);
+					if (activateable2 != null) {
 						List<ContextEntry> subEntries = entries.subList(1, entries.size());
-						Activateable2 activateable2 = doOpenProject(ureq, row.getKey(), true, true);
 						activateable2.activate(ureq, subEntries, entries.get(0).getTransientState());
 					}
 				}
 			}
-		} else if (dataModel.getRowCount() == 1) {
-			ProjProjectRow row = dataModel.getObject(0);
-			doOpenProject(ureq, row.getKey(), true, true);
+		} else if (dataModel.getRowCount() == 1 && dataModel.getObject(0) != null) {
+			doOpenProject(ureq, dataModel.getObject(0).getKey(), true, true);
 		}
 	}
 	
@@ -788,10 +803,10 @@ public abstract class ProjProjectListController extends FormBasicController impl
 					doCreateFromTemplate(ureq, row.getKey());
 				}
 			} else if (event instanceof FlexiTableSearchEvent) {
-				loadModel(ureq);
+				loadModel();
 			} else if (event instanceof FlexiTableFilterTabEvent) {
 				doSelectFilterTab(((FlexiTableFilterTabEvent)event).getTab());
-				loadModel(ureq);
+				loadModel();
 			} else if (event instanceof FlexiTableEmptyNextPrimaryActionEvent) {
 				if (canCreateProject) {
 					doCreateProject(ureq);
@@ -820,7 +835,7 @@ public abstract class ProjProjectListController extends FormBasicController impl
 		if (source == stackPanel) {
 			if (event instanceof PopEvent) {
 				if (stackPanel.getLastController() == stackPanel.getRootController()) {
-					loadModel(ureq);
+					loadModel();
 				}
 			}
 		}
@@ -832,33 +847,33 @@ public abstract class ProjProjectListController extends FormBasicController impl
 		if (projectCtrl == source) {
 			if (event instanceof OpenProjectEvent) {
 				ProjProjectRef project = ((OpenProjectEvent)event).getProject();
-				loadModel(ureq);
+				loadModel();
 				doOpenProject(ureq, project.getKey(), true, false);
 			} else if (event == Event.DONE_EVENT) {
 				stackPanel.popUpToRootController(ureq);
-				loadModel(ureq);
+				loadModel();
 			}
 		} else if (editCtrl == source) {
 			if (event == Event.DONE_EVENT) {
-				loadModel(ureq);
+				loadModel();
 			}
 			cmc.deactivate();
 			cleanUp();
 		} else if (doneConfirmationCtrl == source) {
 			if (event == Event.DONE_EVENT && doneConfirmationCtrl.getUserObject() instanceof ProjProject project) {
-				doSetStatusDone(ureq, project);
+				doSetStatusDone(project);
 			}
 			cmc.deactivate();
 			cleanUp();
 		} else if (deleteConfirmationCtrl == source) {
 			if (event == Event.DONE_EVENT && deleteConfirmationCtrl.getUserObject() instanceof ProjProject project) {
-				doSetStatusDeleted(ureq, project);
+				doSetStatusDeleted(project);
 			}
 			cmc.deactivate();
 			cleanUp();
 		} else if (source == reopenConfirmationCtrl) {
 			if (DialogBoxUIFactory.isOkEvent(event) && reopenConfirmationCtrl.getUserObject() instanceof ProjProject project) {
-				doReopen(ureq, project);
+				doReopen(project);
 			}
 		} else if (doneConfirmationBulkCtrl == source) {
 			if (event == Event.DONE_EVENT) {
@@ -969,12 +984,12 @@ public abstract class ProjProjectListController extends FormBasicController impl
 		removeAsListenerAndDispose(projectCtrl);
 		stackPanel.popUpToRootController(ureq);
 		
-		ProjProjectSearchParams searchParams = null;
+		ProjProjectQueryParams searchParams = null;
 		if (searchParamsRestrictions) {
 			searchParams = createSearchParams();
-			applyTemplateFilter(ureq, searchParams);
+			applyTemplateFilter(searchParams);
 		} else {
-			searchParams = new ProjProjectSearchParams();
+			searchParams = new ProjProjectQueryParams();
 		}
 		searchParams.setProjectKeys(List.of(() -> projectKey));
 		List<ProjProject> projects = projectService.getProjects(searchParams);
@@ -986,7 +1001,7 @@ public abstract class ProjProjectListController extends FormBasicController impl
 					.getOrganisationsWithRoles(OrganisationRoles.administrator, OrganisationRoles.projectmanager));
 			ProjProjectSecurityCallback secCallback = createDefaultCallback(project, roles, manager, canCreateProject(ureq));
 			projectCtrl = new ProjProjectDashboardController(ureq, swControl, stackPanel,
-					ProjectBCFactory.createFactory(project), project, secCallback, isCreateForEnabled());
+					ProjectBCFactory.createFactory(project), project, secCallback, isCreateForEnabled(), readActivity);
 			listenTo(projectCtrl);
 			String title = Formatter.truncate(project.getTitle(), 50);
 			stackPanel.pushController(title, projectCtrl);
@@ -1007,7 +1022,7 @@ public abstract class ProjProjectListController extends FormBasicController impl
 			return;
 		}
 		
-		loadModel(ureq);
+		loadModel();
 		doOpenProject(ureq, projectCopy.getKey(), false, true);
 	}
 	
@@ -1108,19 +1123,19 @@ public abstract class ProjProjectListController extends FormBasicController impl
 		}
 	}
 	
-	private void doSetStatusDone(UserRequest ureq, ProjProject project) {
+	private void doSetStatusDone(ProjProject project) {
 		project = projectService.setStatusDone(getIdentity(), project);
-		loadModel(ureq);
+		loadModel();
 	}
 	
-	private void doReopen(UserRequest ureq, ProjProject project) {
+	private void doReopen(ProjProject project) {
 		project = projectService.reopen(getIdentity(), project);
-		loadModel(ureq);
+		loadModel();
 	}
 
-	private void doSetStatusDeleted(UserRequest ureq, ProjProject project) {
+	private void doSetStatusDeleted(ProjProject project) {
 		project = projectService.setStatusDeleted(getIdentity(), ProjectBCFactory.createFactory(project), project);
-		loadModel(ureq);
+		loadModel();
 	}
 	
 	private void doOpenTools(UserRequest ureq, ProjProjectRow row, FormLink link) {
@@ -1208,7 +1223,7 @@ public abstract class ProjProjectListController extends FormBasicController impl
 				.filter(Objects::nonNull)
 				.toList();
 		
-		ProjProjectSearchParams searchParams = new ProjProjectSearchParams();
+		ProjProjectQueryParams searchParams = new ProjProjectQueryParams();
 		searchParams.setProjectKeys(selectedProjects);
 		List<ProjProject> projects = projectService.getProjects(searchParams);
 		
@@ -1220,7 +1235,7 @@ public abstract class ProjProjectListController extends FormBasicController impl
 			}
 		}
 		
-		loadModel(ureq);
+		loadModel();
 	}
 	
 	private void doBulkReopen(UserRequest ureq) {
@@ -1234,7 +1249,7 @@ public abstract class ProjProjectListController extends FormBasicController impl
 				.filter(Objects::nonNull)
 				.toList();
 		
-		ProjProjectSearchParams searchParams = new ProjProjectSearchParams();
+		ProjProjectQueryParams searchParams = new ProjProjectQueryParams();
 		searchParams.setProjectKeys(selectedProjects);
 		List<ProjProject> projects = projectService.getProjects(searchParams);
 		
@@ -1247,7 +1262,7 @@ public abstract class ProjProjectListController extends FormBasicController impl
 			}
 		}
 		
-		loadModel(ureq);
+		loadModel();
 	}
 	
 	private void doBulkSetStatusDeleted(UserRequest ureq) {
@@ -1261,7 +1276,7 @@ public abstract class ProjProjectListController extends FormBasicController impl
 				.filter(Objects::nonNull)
 				.toList();
 		
-		ProjProjectSearchParams searchParams = new ProjProjectSearchParams();
+		ProjProjectQueryParams searchParams = new ProjProjectQueryParams();
 		searchParams.setProjectKeys(selectedProjects);
 		List<ProjProject> projects = projectService.getProjects(searchParams);
 		
@@ -1273,7 +1288,7 @@ public abstract class ProjProjectListController extends FormBasicController impl
 			}
 		}
 		
-		loadModel(ureq);
+		loadModel();
 	}
 	
 	private static final class ProjProjectListCssDelegate extends DefaultFlexiTableCssDelegate {

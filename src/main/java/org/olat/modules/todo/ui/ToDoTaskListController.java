@@ -549,7 +549,7 @@ public abstract class ToDoTaskListController extends FormBasicController
 		
 		tableEl.setSelectedFilterTab(ureq, tab);
 		doSelectFilterTab(tab);
-		loadModel(ureq, true);
+		loadModel(true);
 	}
 	
 	protected void doSelectFilterTab(FlexiFiltersTab tab) {
@@ -582,23 +582,23 @@ public abstract class ToDoTaskListController extends FormBasicController
 		}
 	}
 	
-	public void reload(UserRequest ureq) {
-		loadModel(ureq, true);
+	public void reload() {
+		loadModel(true);
 	}
 	
-	protected void loadModel(UserRequest ureq, boolean sort) {
+	protected void loadModel(boolean sort) {
 		ToDoTaskSearchParams searchParams = createSearchParams();
 		searchParams.setTypes(getTypes());
 		applyFilters(searchParams);
 		
-		List<ToDoTaskRow> rows = loadRows(ureq, searchParams);
+		List<ToDoTaskRow> rows = loadRows(searchParams);
 		applyFilters(rows);
 		dataModel.setRows(rows);
 		
 		// Load the group rows not filtered.
 		ToDoTaskSearchParams groupSearchParams = createGroupSearchParams();
 		if (groupSearchParams != null) {
-			List<ToDoTaskRow> groupCandiatades = loadRows(ureq, groupSearchParams);
+			List<ToDoTaskRow> groupCandiatades = loadRows(groupSearchParams);
 			dataModel.setGroupCandiatades(groupCandiatades);
 		}
 		
@@ -610,7 +610,7 @@ public abstract class ToDoTaskListController extends FormBasicController
 		tableEl.reset(true, true, true);
 	}
 
-	private List<ToDoTaskRow> loadRows(UserRequest ureq, ToDoTaskSearchParams searchParams) {
+	private List<ToDoTaskRow> loadRows(ToDoTaskSearchParams searchParams) {
 		List<ToDoTask> toDoTasks = toDoService.getToDoTasks(searchParams);
 		Map<ToDoTask, List<ToDoTaskTag>> toDoTaskToTags = toDoService.getToDoTaskTags(searchParams).stream()
 				.collect(Collectors.groupingBy(ToDoTaskTag::getToDoTask));
@@ -657,12 +657,12 @@ public abstract class ToDoTaskListController extends FormBasicController
 			Set<Identity> assignees = toDoTaskMembers.getMembers(ToDoRole.assignee);
 			row.setAssignees(assignees);
 			if (!assignees.isEmpty()) {
-				row.setAssigneesPortraits(createUsersPortraits(ureq, "assigned_" + row.getKey(), assignees, "task.assigned"));
+				row.setAssigneesPortraits(createUsersPortraits("assigned_" + row.getKey(), assignees, "task.assigned"));
 			}
 			Set<Identity> delegatees = toDoTaskMembers.getMembers(ToDoRole.delegatee);
 			row.setDelegatees(delegatees);
 			if (!delegatees.isEmpty()) {
-				row.setDelegateesPortraits(createUsersPortraits(ureq, "delegated_" + row.getKey(), delegatees, "task.delegated"));
+				row.setDelegateesPortraits(createUsersPortraits("delegated_" + row.getKey(), delegatees, "task.delegated"));
 			}
 			
 			if (isOriginDeletedStatusDeleted() && toDoTask.isOriginDeleted()) {
@@ -998,8 +998,8 @@ public abstract class ToDoTaskListController extends FormBasicController
 		row.setOverdue(due.overdue());
 	}
 
-	private UsersPortraitsComponent createUsersPortraits(UserRequest ureq, String rowKey, Set<Identity> members, String ariaI18nKey) {
-		return UserPortraitFactory.createUsersPortraits(ureq, flc.getFormItemComponent(), getTranslator(), rowKey,
+	private UsersPortraitsComponent createUsersPortraits(String rowKey, Set<Identity> members, String ariaI18nKey) {
+		return UserPortraitFactory.createUsersPortraits(flc.getFormItemComponent(), getTranslator(), rowKey,
 				userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members)), ariaI18nKey, 10);
 	}
 
@@ -1156,18 +1156,18 @@ public abstract class ToDoTaskListController extends FormBasicController
 				getWindowControl().pop();
 			} else if (event == Event.CHANGED_EVENT) {
 				getWindowControl().pop();
-				reload(ureq);
+				reload();
 			}
 		} else if (source == toDoTaskEditCtrl) {
 			if (event == Event.DONE_EVENT) {
-				loadModel(ureq, false);
+				loadModel(false);
 				fireEvent(ureq, Event.CHANGED_EVENT);
 			}
 			cmc.deactivate();
 			cleanUp();
 		} else if (deleteConfirmationCtrl == source) {
 			if (event == Event.DONE_EVENT) {
-				doDelete(ureq);
+				doDelete();
 			}
 			cmc.deactivate();
 			cleanUp();
@@ -1178,7 +1178,7 @@ public abstract class ToDoTaskListController extends FormBasicController
 			cmc.deactivate();
 			cleanUp();
 		} else if (cmc == source) {
-			loadModel(ureq, false);
+			loadModel(false);
 			cleanUp();
 		} else if (toolsCalloutCtrl == source) {
 			cleanUp();
@@ -1218,10 +1218,10 @@ public abstract class ToDoTaskListController extends FormBasicController
 					doEditToDoTask(ureq, row);
 				}
 			} else if (event instanceof FlexiTableSearchEvent) {
-				loadModel(ureq, false);
+				loadModel(false);
 			} else if (event instanceof FlexiTableFilterTabEvent) {
 				doSelectFilterTab(((FlexiTableFilterTabEvent)event).getTab());
-				loadModel(ureq, true);
+				loadModel(true);
 			} else if (event instanceof FlexiTableEmptyNextPrimaryActionEvent) {
 				doPrimaryTableAction(ureq);
 			}
@@ -1442,10 +1442,10 @@ public abstract class ToDoTaskListController extends FormBasicController
 		cmc.activate();
 	}
 	
-	private void doDelete(UserRequest ureq) {
+	private void doDelete() {
 		ToDoProvider provider = toDoService.getProvider(toDoTaskToDelete.getType());
 		provider.deleteToDoTaskSoftly(getIdentity(), toDoTaskToDelete);
-		loadModel(ureq, false);
+		loadModel(false);
 	}
 	
 	private void doConfirmBulkDelete(UserRequest ureq) {
@@ -1507,14 +1507,14 @@ public abstract class ToDoTaskListController extends FormBasicController
 			}
 		}
 		
-		loadModel(ureq, false);
+		loadModel(false);
 		fireEvent(ureq, Event.CHANGED_EVENT);
 	}
 	
-	private void doRestore(UserRequest ureq, ToDoTaskRow row) {
+	private void doRestore(ToDoTaskRow row) {
 		ToDoProvider provider = toDoService.getProvider(row.getType());
 		provider.upateStatus(getIdentity(), row, row.getOriginId(), row.getOriginSubPath(), ToDoStatus.open);
-		loadModel(ureq, false);
+		loadModel(false);
 	}
 	
 	private void doOpenOrigin(UserRequest ureq, ToDoTaskRow row) {
@@ -1619,7 +1619,7 @@ public abstract class ToDoTaskListController extends FormBasicController
 				} else if(CMD_COPY.equals(cmd)) {
 					doCopyToDoTask(ureq, row);
 				} else if(CMD_RESTORE.equals(cmd)) {
-					doRestore(ureq, row);
+					doRestore(row);
 				} else if(CMD_DELETE.equals(cmd)) {
 					doConfirmDelete(ureq, row);
 				}

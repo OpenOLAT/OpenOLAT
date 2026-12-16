@@ -305,7 +305,7 @@ abstract class ProjDecisionListController extends FormBasicController implements
 		
 		tableEl.setSelectedFilterTab(ureq, tab);
 		doSelectFilterTab(tab);
-		loadModel(ureq, true);
+		loadModel(true);
 	}
 	
 	private void doSelectFilterTab(FlexiFiltersTab tab) {
@@ -328,11 +328,11 @@ abstract class ProjDecisionListController extends FormBasicController implements
 		}
 	}
 
-	public void reload(UserRequest ureq) {
-		loadModel(ureq, false);
+	public void reload() {
+		loadModel(false);
 	}
 	
-	protected void loadModel(UserRequest ureq, boolean sort) {
+	protected void loadModel(boolean sort) {
 		ProjDecisionSearchParams searchParams = createSearchParams();
 		applyFilters(searchParams);
 		List<ProjDecisionInfo> decisionInfos = projectService.getDecisionInfos(searchParams, ProjArtefactInfoParams.of(true, false, true));
@@ -357,7 +357,7 @@ abstract class ProjDecisionListController extends FormBasicController implements
 			
 			row.setMemberKeys(info.getMembers().stream().map(Identity::getKey).collect(Collectors.toSet()));
 			
-			forgeUsersPortraits(ureq, row, info.getMembers());
+			forgeUsersPortraits(row, info.getMembers());
 			forgeSelectLink(row);
 			forgeToolsLink(row);
 			
@@ -374,8 +374,8 @@ abstract class ProjDecisionListController extends FormBasicController implements
 		onModelLoaded();
 	}
 
-	private void forgeUsersPortraits(UserRequest ureq, ProjDecisionRow row, Set<Identity> members) {
-		row.setUserPortraits(UserPortraitFactory.createUsersPortraits(ureq, flc.getFormItemComponent(), getTranslator(), row.getKey(),
+	private void forgeUsersPortraits(ProjDecisionRow row, Set<Identity> members) {
+		row.setUserPortraits(UserPortraitFactory.createUsersPortraits(flc.getFormItemComponent(), getTranslator(), row.getKey(),
 				userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members)), "member.list.aria", 5));
 	}
 	
@@ -511,25 +511,25 @@ abstract class ProjDecisionListController extends FormBasicController implements
 	protected void event(UserRequest ureq, Controller source, Event event) {
 		if (decisionEditCtrl == source) {
 			if (event == Event.DONE_EVENT) {
-				loadModel(ureq, false);
+				loadModel(false);
 				fireEvent(ureq, Event.CHANGED_EVENT);
 			}
 			cmc.deactivate();
 			cleanUp();
 		} else if (deleteConfirmationCtrl == source) {
 			if (event == Event.DONE_EVENT) {
-				doDelete(ureq, (ProjDecisionRef)deleteConfirmationCtrl.getUserObject());
+				doDelete((ProjDecisionRef)deleteConfirmationCtrl.getUserObject());
 			}
 			cmc.deactivate();
 			cleanUp();
 		} else if (bulkDeleteConfirmationCtrl == source) {
 			if (event == Event.DONE_EVENT) {
-				doBulkDelete(ureq);
+				doBulkDelete();
 			}
 			cmc.deactivate();
 			cleanUp();
 		} else if(cmc == source) {
-			loadModel(ureq, false);
+			loadModel(false);
 			cleanUp();
 		} else if (toolsCalloutCtrl == source) {
 			cleanUp();
@@ -584,10 +584,10 @@ abstract class ProjDecisionListController extends FormBasicController implements
 					doOpenDecision(ureq, row);
 				}
 			} else if (event instanceof FlexiTableSearchEvent) {
-				loadModel(ureq, false);
+				loadModel(false);
 			} else if (event instanceof FlexiTableFilterTabEvent) {
 				doSelectFilterTab(((FlexiTableFilterTabEvent)event).getTab());
-				loadModel(ureq, true);
+				loadModel(true);
 			} else if (event instanceof FlexiTableEmptyNextPrimaryActionEvent) {
 				doCreateDecision(ureq);
 			}
@@ -630,7 +630,7 @@ abstract class ProjDecisionListController extends FormBasicController implements
 		searchParams.setDecisions(List.of(decisionRef));
 		List<ProjDecisionInfo> decisionInfos = projectService.getDecisionInfos(searchParams, ProjArtefactInfoParams.MEMBERS);
 		if (decisionInfos == null || decisionInfos.isEmpty()) {
-			loadModel(ureq, false);
+			loadModel(false);
 			return;
 		}
 		
@@ -667,9 +667,9 @@ abstract class ProjDecisionListController extends FormBasicController implements
 		cmc.activate();
 	}
 	
-	private void doDelete(UserRequest ureq, ProjDecisionRef decision) {
+	private void doDelete(ProjDecisionRef decision) {
 		projectService.deleteDecisionSoftly(getIdentity(), decision);
-		loadModel(ureq, false);
+		loadModel(false);
 	}
 	private void doConfirmBulkDelete(UserRequest ureq) {
 		if (guardModalController(bulkDeleteConfirmationCtrl)) return;
@@ -691,7 +691,7 @@ abstract class ProjDecisionListController extends FormBasicController implements
 		cmc.activate();
 	}
 	
-	private void doBulkDelete(UserRequest ureq) {
+	private void doBulkDelete() {
 		Set<Integer> selectedIndex = tableEl.getMultiSelectedIndex();
 		if (selectedIndex == null || selectedIndex.isEmpty()) {
 			return;
@@ -711,7 +711,7 @@ abstract class ProjDecisionListController extends FormBasicController implements
 				.filter(decision -> secCallback.canDeleteDecision(decision, getIdentity()))
 				.forEach(decision -> projectService.deleteDecisionSoftly(getIdentity(), decision));
 		
-		loadModel(ureq, false);
+		loadModel(false);
 	}
 	
 	private void doOpenTools(UserRequest ureq, ProjDecisionRow row, FormLink link) {

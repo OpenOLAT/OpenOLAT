@@ -79,7 +79,7 @@ public class CourseNodeReminderController extends BasicController {
 	public void reload(UserRequest ureq) {
 		remindersCtrl.reload(ureq);
 		if (toDoCtrl != null) {
-			toDoCtrl.reload(ureq);
+			toDoCtrl.reload();
 		}
 	}
 

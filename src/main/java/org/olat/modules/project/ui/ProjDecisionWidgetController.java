@@ -55,7 +55,7 @@ public class ProjDecisionWidgetController extends ProjDecisionListController {
 			ProjProject project, ProjProjectSecurityCallback secCallback, Date lastVisitDate) {
 		super(ureq, wControl, "decision_widget", bcFactory, project, secCallback, lastVisitDate);
 		initForm(ureq);
-		loadModel(ureq, true);
+		loadModel(true);
 	}
 
 	@Override

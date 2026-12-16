@@ -104,7 +104,7 @@ public class CopyElementDetailsToDosController extends FormBasicController {
 		this.copyEnabled = context.getToDosCopySetting() != CopyToDos.dont;
 
 		initForm(ureq);
-		loadModel(ureq);
+		loadModel();
 	}
 
 	@Override
@@ -139,7 +139,7 @@ public class CopyElementDetailsToDosController extends FormBasicController {
 		}
 	}
 
-	private void loadModel(UserRequest ureq) {
+	private void loadModel() {
 		if (curriculumElement.getCurriculum() == null) {
 			tableModel.setObjects(List.of());
 			tableEl.reset(true, true, true);
@@ -201,11 +201,11 @@ public class CopyElementDetailsToDosController extends FormBasicController {
 				if (members != null) {
 					Set<Identity> assignees = members.getMembers(ToDoRole.assignee);
 					if (!assignees.isEmpty()) {
-						row.setAssigneesPortraits(createUsersPortraits(ureq, "assigned_" + task.getKey(), assignees, "task.assigned"));
+						row.setAssigneesPortraits(createUsersPortraits("assigned_" + task.getKey(), assignees, "task.assigned"));
 					}
 					Set<Identity> delegatees = members.getMembers(ToDoRole.delegatee);
 					if (!delegatees.isEmpty()) {
-						row.setDelegateesPortraits(createUsersPortraits(ureq, "delegated_" + task.getKey(), delegatees, "task.delegated"));
+						row.setDelegateesPortraits(createUsersPortraits("delegated_" + task.getKey(), delegatees, "task.delegated"));
 					}
 				}
 			}
@@ -235,8 +235,8 @@ public class CopyElementDetailsToDosController extends FormBasicController {
 		}
 	}
 
-	private UsersPortraitsComponent createUsersPortraits(UserRequest ureq, String rowKey, Set<Identity> members, String ariaI18nKey) {
-		return UserPortraitFactory.createUsersPortraits(ureq, flc.getFormItemComponent(), getTranslator(), rowKey,
+	private UsersPortraitsComponent createUsersPortraits(String rowKey, Set<Identity> members, String ariaI18nKey) {
+		return UserPortraitFactory.createUsersPortraits(flc.getFormItemComponent(), getTranslator(), rowKey,
 				userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members)), ariaI18nKey, 10);
 	}
 

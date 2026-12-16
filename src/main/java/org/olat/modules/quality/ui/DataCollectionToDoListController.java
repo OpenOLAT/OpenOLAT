@@ -72,7 +72,7 @@ public class DataCollectionToDoListController extends ToDoTaskListController {
 		doSelectFilterTab(null);
 		setAndLoadPersistedPreferences(ureq, "quality-todos-data-collection");
 		
-		reload(ureq);
+		reload();
 	}
 
 	@Override

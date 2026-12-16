@@ -67,6 +67,10 @@ public class ProjProjectUserInfoImpl implements ProjProjectUserInfo, Persistable
 
 	@Column(name="p_last_visit_date", nullable=true, insertable=true, updatable=true)
 	private Date lastVisitDate;
+	@Column(name="p_activity", nullable=true, insertable=true, updatable=true)
+	private double activity;
+	@Column(name="p_visit", nullable=true, insertable=true, updatable=true)
+	private int visit;
 	
 	@ManyToOne(targetEntity=ProjProjectImpl.class,fetch=FetchType.LAZY,optional=true)
 	@JoinColumn(name="fk_project", nullable=false, insertable=true, updatable=true)
@@ -113,6 +117,24 @@ public class ProjProjectUserInfoImpl implements ProjProjectUserInfo, Persistable
 		this.lastVisitDate = lastVisitDate;
 	}
 
+	@Override
+	public double getActivity() {
+		return activity;
+	}
+	
+	public void setActivity(double activity) {
+		this.activity = activity;
+	}
+	
+	@Override
+	public int getVisit() {
+		return visit;
+	}
+	
+	public void setVisit(int visit) {
+		this.visit = visit;
+	}
+	
 	@Override
 	public ProjProject getProject() {
 		return project;

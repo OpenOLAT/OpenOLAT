@@ -66,6 +66,25 @@ public class ProjProjectUserInfoDAO {
 		return projectUserInfo;
 	}
 
+	public int updateVisit(ProjProjectRef project, IdentityRef identity, Date now, double increment) {
+		QueryBuilder sb = new QueryBuilder();
+		sb.append("update projprojectuserinfo userinfo");
+		sb.append("   set userinfo.activity = coalesce(userinfo.activity, 0) + :increment");
+		sb.append("     , userinfo.visit = coalesce(userinfo.visit, 0) + 1");
+		sb.append("     , userinfo.lastVisitDate = :now");
+		sb.append("     , userinfo.lastModified = :now");
+		sb.append(" where userinfo.project.key = :projectKey");
+		sb.append("   and userinfo.identity.key = :identityKey");
+		
+		return dbInstance.getCurrentEntityManager()
+				.createQuery(sb.toString())
+				.setParameter("increment", Double.valueOf(increment))
+				.setParameter("now", now)
+				.setParameter("projectKey", project.getKey())
+				.setParameter("identityKey", identity.getKey())
+				.executeUpdate();
+	}
+	
 	public void delete(ProjProjectUserInfo projectUserInfo) {
 		QueryBuilder sb = new QueryBuilder();
 		sb.append("delete from projprojectuserinfo userinfo");

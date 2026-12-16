@@ -21,10 +21,14 @@ package org.olat.upgrade;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
 import java.util.Properties;
 
 import org.apache.logging.log4j.Logger;
+import org.olat.core.commons.persistence.DB;
+import org.olat.core.commons.services.relevance.PersonalRelevanceService;
 import org.olat.core.logging.Tracing;
+import org.olat.modules.project.model.ProjProjectUserInfoImpl;
 import org.olat.restapi.RestModule;
 import org.olat.restapi.RestModule.ApiAccess;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,10 +46,17 @@ public class OLATUpgrade_21_3_0 extends OLATUpgrade {
 
 	private static final String VERSION = "OLAT_21.3.0";
 	
+	private static final int BATCH_SIZE = 5000;
+	
 	private static final String MIGRATE_ACCESS_REST = "MIGRATE_ACCESS_REST";
+	private static final String INITIALIZE_PROJECT_USER_ACTIVITY = "INITIALIZE PROJECT USER ACTIVITY";
 
 	@Autowired
+	private DB dbInstance;
+	@Autowired
 	private RestModule restModule;
+	@Autowired
+	private PersonalRelevanceService personalRelevanceService;
 	
 	@Override
 	public String getVersion() {
@@ -63,6 +74,7 @@ public class OLATUpgrade_21_3_0 extends OLATUpgrade {
 
 		boolean allOk = true;
 		allOk &= migrateAccessToREST(upgradeManager, uhd);
+		allOk &= initializeProjectUserActivity(upgradeManager, uhd);
 
 		uhd.setInstallationComplete(allOk);
 		upgradeManager.setUpgradesHistory(uhd, VERSION);
@@ -92,6 +104,55 @@ public class OLATUpgrade_21_3_0 extends OLATUpgrade {
 			upgradeManager.setUpgradesHistory(uhd, VERSION);
 		}
 		return allOk;
+	}
+	
+	private boolean initializeProjectUserActivity(UpgradeManager upgradeManager, UpgradeHistoryData uhd) {
+		boolean allOk = true;
+		if (!uhd.getBooleanDataValue(INITIALIZE_PROJECT_USER_ACTIVITY)) {
+			try {
+				log.info("Start initializing project user activity");
+				
+				int count = 0;
+				Long lastKey = Long.valueOf(0l);
+				List<ProjProjectUserInfoImpl> projectUserInfos = getProjectUserInfos(lastKey, BATCH_SIZE);
+				while (!projectUserInfos.isEmpty()) {
+					for (ProjProjectUserInfoImpl projectUserInfo : projectUserInfos) {
+						lastKey = projectUserInfo.getKey();
+						projectUserInfo.setVisit(1);
+						projectUserInfo.setActivity(personalRelevanceService.calculateActivity(1, projectUserInfo.getLastVisitDate()));
+						dbInstance.getCurrentEntityManager().merge(projectUserInfo);
+						if (count++ % 25 == 0) {
+							dbInstance.commitAndCloseSession();
+						}
+					}
+					dbInstance.commitAndCloseSession();
+					projectUserInfos = getProjectUserInfos(lastKey, BATCH_SIZE);
+				}
+				
+				log.info("End initializing project user activity: {}", count);
+			} catch (Exception e) {
+				log.error("", e);
+				dbInstance.rollbackAndCloseSession();
+				allOk = false;
+			}
+			uhd.setBooleanDataValue(INITIALIZE_PROJECT_USER_ACTIVITY, allOk);
+			upgradeManager.setUpgradesHistory(uhd, VERSION);
+		}
+		return allOk;
+	}
+	
+	private List<ProjProjectUserInfoImpl> getProjectUserInfos(Long lastKey, int maxResults) {
+		String sb = """
+			select projectUserInfo from projprojectuserinfo as projectUserInfo
+			where projectUserInfo.key>:lastKey and projectUserInfo.lastVisitDate is not null
+			order by projectUserInfo.key""";
+		
+		return dbInstance.getCurrentEntityManager()
+				.createQuery(sb, ProjProjectUserInfoImpl.class)
+				.setParameter("lastKey", lastKey)
+				.setFirstResult(0)
+				.setMaxResults(maxResults)
+				.getResultList();
 	}
 	
 	/**

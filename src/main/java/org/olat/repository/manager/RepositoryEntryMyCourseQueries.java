@@ -20,7 +20,6 @@
 package org.olat.repository.manager;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -40,12 +39,12 @@ import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.persistence.PersistenceHelper;
 import org.olat.core.commons.persistence.QueryBuilder;
 import org.olat.core.commons.services.mark.impl.MarkImpl;
+import org.olat.core.commons.services.relevance.PersonalRelevanceService;
 import org.olat.core.id.Identity;
 import org.olat.core.id.OrganisationRef;
 import org.olat.core.id.Roles;
 import org.olat.core.logging.Tracing;
 import org.olat.core.util.StringHelper;
-import org.olat.course.assessment.manager.UserCourseInformationsManager;
 import org.olat.fileresource.types.VideoFileResource;
 import org.olat.modules.assessment.AssessmentEntryScoring;
 import org.olat.modules.assessment.AssessmentService;
@@ -98,7 +97,7 @@ public class RepositoryEntryMyCourseQueries {
 	@Autowired
 	private AssessmentService assessmentService;
 	@Autowired
-	private UserCourseInformationsManager userCourseInformationsManager;
+	private PersonalRelevanceService personalRelevanceService;
 	@Autowired
 	private RepositoryEntryToTaxonomyLevelDAO repositoryEntryToTaxonomyLevelDao;
 	
@@ -461,16 +460,8 @@ public class RepositoryEntryMyCourseQueries {
 		if(additionalParameters.isIdentity()) {
 			dbQuery.setParameter("identityKey", identity.getKey());
 		}
-		if(additionalParameters.isNeedHalflife()) {
-			long halflife = userCourseInformationsManager.getNewnessHalflifeInSeconds();
-			dbQuery.setParameter("hnSeconds", Double.valueOf(halflife));
-		}
-		if(additionalParameters.isNeedScale()) {
-			double scale = userCourseInformationsManager.getNewnessScale(now);
-			dbQuery.setParameter("scale", Double.valueOf(scale));
-		}
-		if(additionalParameters.isNeedNow()) {
-			dbQuery.setParameter("now", LocalDateTime.now());
+		if(additionalParameters.isRelevance()) {
+			personalRelevanceService.setRelevanceParameters(dbQuery, now);
 		}
 		
 		return dbQuery;
@@ -759,31 +750,31 @@ public class RepositoryEntryMyCourseQueries {
 					break;
 				case newest:
 					needParameters.needIdentity();
-					sb.append(" ,(select min(membership.creationDate) from repoentrytogroup rel ")
-					  .append("   inner join rel.group g")
-					  .append("   inner join g.members membership")
-					  .append("   where rel.entry.key=v.key and membership.identity.key=:identityKey and membership.role").in(GroupRoles.owner, GroupRoles.coach, GroupRoles.participant)
-					  .append(" ) as memberSince");
+					sb.append(" ,").append(memberSinceSubselect()).append(" as memberSince");
 					break;
 				case relevance:
 					needParameters.needIdentity();
-					needParameters.needHalflife();
-					needParameters.needScale();
-					needParameters.needNow();
-					sb.append(" ,(coalesce((select infos3.activity from usercourseinfos as infos3")
-					  .append("     where infos3.resource.key=res.key and infos3.identity.key=:identityKey), 0)")
-					  .append("   + coalesce(:scale * (case when coalesce((select infos4.visit from usercourseinfos as infos4")
-					  .append("        where infos4.resource.key=res.key and infos4.identity.key=:identityKey), 0) <= 2 then 1.0 else 0.0 end)")
-					  .append("     * power(2.0, -((:now - (select min(membership.creationDate) from repoentrytogroup rel")
-					  .append("        inner join rel.group g")
-					  .append("        inner join g.members membership")
-					  .append("        where rel.entry.key=v.key and membership.identity.key=:identityKey and membership.role").in(GroupRoles.owner, GroupRoles.coach, GroupRoles.participant)
-					  .append("       )) by second) / :hnSeconds), 0)")
-					  .append(" ) as relevance");
+					needParameters.needRelevance();
+					sb.append(" ,");
+					personalRelevanceService.appendRelevance(sb,
+							"(select infos3.activity from usercourseinfos as infos3 where infos3.resource.key=res.key and infos3.identity.key=:identityKey)",
+							"(select infos4.visit from usercourseinfos as infos4 where infos4.resource.key=res.key and infos4.identity.key=:identityKey)",
+							memberSinceSubselect());
+					sb.append(" as relevance");
 					break;
 				default: //do nothing
 			}
 		}
+	}
+	
+	static String memberSinceSubselect() {
+		return new QueryBuilder()
+				.append("(select min(membership.creationDate) from repoentrytogroup rel")
+				.append(" inner join rel.group g")
+				.append(" inner join g.members membership")
+				.append(" where rel.entry.key=v.key and membership.identity.key=:identityKey and membership.role").in(GroupRoles.owner, GroupRoles.coach, GroupRoles.participant)
+				.append(")")
+				.toString();
 	}
 	
 	private void appendOrderBy(SearchMyRepositoryEntryViewParams params, QueryBuilder sb) {
@@ -959,9 +950,7 @@ public class RepositoryEntryMyCourseQueries {
 		private boolean offerValidAt;
 		private boolean offerOrganisations;
 		
-		private boolean now;
-		private boolean scale;
-		private boolean halflife;
+		private boolean relevance;
 		
 		private boolean veto;
 		
@@ -993,28 +982,12 @@ public class RepositoryEntryMyCourseQueries {
 			return offerOrganisations;
 		}
 		
-		public void needScale() {
-			scale = true;
+		public void needRelevance() {
+			relevance = true;
 		}
 		
-		public boolean isNeedScale() {
-			return scale;
-		}
-		
-		public void needHalflife() {
-			halflife = true;
-		}
-		
-		public boolean isNeedHalflife() {
-			return halflife;
-		}
-		
-		public void needNow() {
-			now = true;
-		}
-		
-		public boolean isNeedNow() {
-			return now;
+		public boolean isRelevance() {
+			return relevance;
 		}
 		
 		public void veto() {

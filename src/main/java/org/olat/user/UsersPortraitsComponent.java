@@ -47,9 +47,9 @@ public class UsersPortraitsComponent extends AbstractComponent {
 	private long numUsers;
 	private List<UserPortraitComponent> userComps;
 
-	UsersPortraitsComponent(UserRequest ureq, String name) {
+	UsersPortraitsComponent(Locale locale, String name) {
 		super(name);
-		locale = ureq.getLocale();
+		this.locale = locale;
 	}
 	
 	@Override

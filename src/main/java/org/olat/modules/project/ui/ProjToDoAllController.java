@@ -65,7 +65,7 @@ public class ProjToDoAllController extends ProjToDoListController {
 		doSelectFilterTab(null);
 		setAndLoadPersistedPreferences(ureq, "project-todos-all");
 		
-		reload(ureq);
+		reload();
 	}
 
 	@Override

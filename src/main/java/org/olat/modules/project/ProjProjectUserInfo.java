@@ -43,6 +43,10 @@ public interface ProjProjectUserInfo {
 	
 	public void setLastVisitDate(Date lastVisitDate);
 	
+	public double getActivity();
+	
+	public int getVisit();
+	
 	public ProjProject getProject();
 	
 	public Identity getIdentity();

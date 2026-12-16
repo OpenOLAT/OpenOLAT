@@ -19,18 +19,15 @@
  */
 package org.olat.modules.project.ui;
 
-import java.util.List;
-import java.util.Locale;
-
-import org.olat.core.commons.persistence.SortKey;
 import org.olat.core.gui.components.Component;
-import org.olat.core.gui.components.form.flexible.impl.elements.table.DefaultFlexiTableDataModel;
+import org.olat.core.gui.components.form.flexible.impl.elements.table.DefaultFlexiTableDataSourceModel;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiBusinessPathModel;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiSortableColumnDef;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableColumnModel;
+import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableDataSourceDelegate;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.KeyedFlexiTableDataModel;
-import org.olat.core.gui.components.form.flexible.impl.elements.table.SortableFlexiTableDataModel;
 import org.olat.modules.project.ProjectStatus;
+import org.olat.modules.project.model.ProjProjectQueryParams.OrderBy;
 
 /**
  * 
@@ -38,15 +35,12 @@ import org.olat.modules.project.ProjectStatus;
  * @author uhensler, urs.hensler@frentix.com, http://www.frentix.com
  *
  */
-public class ProjProjectDataModel extends DefaultFlexiTableDataModel<ProjProjectRow> implements SortableFlexiTableDataModel<ProjProjectRow>, FlexiBusinessPathModel, KeyedFlexiTableDataModel<ProjProjectRow> {
+public class ProjProjectDataModel extends DefaultFlexiTableDataSourceModel<ProjProjectRow> implements FlexiBusinessPathModel, KeyedFlexiTableDataModel<ProjProjectRow> {
 	
 	private static final ProjectCols[] COLS = ProjectCols.values();
-
-	private final Locale locale;
 	
-	public ProjProjectDataModel(FlexiTableColumnModel columnsModel, Locale locale) {
-		super(columnsModel);
-		this.locale = locale;
+	public ProjProjectDataModel(FlexiTableDataSourceDelegate<ProjProjectRow> sourceDelegate, FlexiTableColumnModel columnsModel) {
+		super(sourceDelegate, columnsModel);
 	}
 	
 	@Override
@@ -54,20 +48,9 @@ public class ProjProjectDataModel extends DefaultFlexiTableDataModel<ProjProject
 		return projectRow.getKey();
 	}
 	
-	public ProjProjectRow getObjectByKey(Long key) {
-		List<ProjProjectRow> rows = getObjects();
-		for (ProjProjectRow row: rows) {
-			if (row != null && row.getKey().equals(key)) {
-				return row;
-			}
-		}
-		return null;
-	}
-
 	@Override
-	public void sort(SortKey orderBy) {
-		List<ProjProjectRow> rows = new ProjProjectRowSortDelegate(orderBy, this, locale).sort();
-		super.setObjects(rows);
+	public DefaultFlexiTableDataSourceModel<ProjProjectRow> createCopyWithEmptyList() {
+		return new ProjProjectDataModel(getSourceDelegate(), getTableColumnModel());
 	}
 	
 	@Override
@@ -84,10 +67,9 @@ public class ProjProjectDataModel extends DefaultFlexiTableDataModel<ProjProject
 	@Override
 	public Object getValueAt(int row, int col) {
 		ProjProjectRow project = getObject(row);
-		return getValueAt(project, col);
+		return project == null? null: getValueAt(project, col);
 	}
 
-	@Override
 	public Object getValueAt(ProjProjectRow row, int col) {
 		switch(COLS[col]) {
 		case id: return row.getKey();
@@ -133,12 +115,12 @@ public class ProjProjectDataModel extends DefaultFlexiTableDataModel<ProjProject
 		
 		@Override
 		public boolean sortable() {
-			return this != tools;
+			return this != tools && this != owners && this != teaser && this != deletedBy;
 		}
 
 		@Override
 		public String sortKey() {
-			 return name();
+			return this == lastAcitivityDate? OrderBy.lastActivityDate.name(): name();
 		}
 	}
 }

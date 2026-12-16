@@ -71,7 +71,7 @@ public class ToDoUserToolListController extends ToDoTaskListController {
 		doSelectFilterTab(null);
 		setAndLoadPersistedPreferences(ureq, "todo-user-tool");
 		
-		reload(ureq);
+		reload();
 	}
 
 	@Override

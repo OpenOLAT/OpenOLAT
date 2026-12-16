@@ -88,6 +88,11 @@ public class ProjProjectTemplatesController extends ProjProjectMyController {
 	}
 	
 	@Override
+	protected boolean isRelevanceEnabled() {
+		return false;
+	}
+	
+	@Override
 	protected Boolean getSearchTemplates() {
 		return Boolean.TRUE;
 	}

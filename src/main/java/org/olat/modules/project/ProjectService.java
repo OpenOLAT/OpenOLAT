@@ -41,6 +41,8 @@ import org.olat.core.util.DateRange;
 import org.olat.core.util.vfs.VFSContainer;
 import org.olat.core.util.vfs.VFSLeaf;
 import org.olat.modules.project.manager.ProjectMailing.ProjProjectMailTemplate;
+import org.olat.modules.project.model.ProjProjectInfos;
+import org.olat.modules.project.model.ProjProjectQueryParams;
 import org.olat.modules.project.ui.ProjectBCFactory;
 import org.olat.modules.todo.ToDoPriority;
 import org.olat.modules.todo.ToDoStatus;
@@ -67,6 +69,10 @@ public interface ProjectService {
 	public ProjProject getProject(ProjProjectRef project);
 	
 	public List<ProjProject> getProjects(ProjProjectSearchParams searchParams);
+	
+	public int countProjects(ProjProjectQueryParams params);
+	
+	public List<ProjProjectInfos> searchProjects(ProjProjectQueryParams params, int firstResult, int maxResults);
 
 	public void updateProjectOrganisations(Identity doer, ProjProject project, Collection<Organisation> organisations);
 
@@ -117,7 +123,7 @@ public interface ProjectService {
 
 	public ProjProjectUserInfo getOrCreateProjectUserInfo(ProjProject project, Identity identity);
 	
-	public ProjProjectUserInfo updateProjectUserInfo(ProjProjectUserInfo projectUserInfo);
+	public void updateProjectVisit(ProjProjectRef project, IdentityRef identity);
 
 	public VFSContainer getProjectContainer(ProjProjectRef project);
 	

@@ -32,13 +32,13 @@ import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.services.color.ColorService;
 import org.olat.core.commons.services.color.ColorValidator;
 import org.olat.core.commons.services.color.Swatch;
+import org.olat.core.commons.services.relevance.PersonalRelevanceService;
 import org.olat.core.commons.services.taskexecutor.Task;
 import org.olat.core.commons.services.taskexecutor.TaskStatus;
 import org.olat.core.commons.services.taskexecutor.manager.PersistentTaskDAO;
 import org.olat.core.commons.services.taskexecutor.model.PersistentTask;
 import org.olat.core.logging.Tracing;
 import org.olat.core.util.StringHelper;
-import org.olat.course.assessment.manager.UserCourseInformationsManager;
 import org.olat.course.assessment.model.UserCourseInfosImpl;
 import org.olat.course.style.ColorCategory;
 import org.olat.modules.coach.ui.manager.ReportTemplatesController;
@@ -164,7 +164,7 @@ public class OLATUpgrade_21_2_0 extends OLATUpgrade {
 	@Autowired
 	private PersistentTaskDAO persistentTaskDao;
 	@Autowired
-	private UserCourseInformationsManager userCourseInformationsManager;
+	private PersonalRelevanceService personalRelevanceService;
 
 	@Override
 	public String getVersion() {
@@ -213,7 +213,7 @@ public class OLATUpgrade_21_2_0 extends OLATUpgrade {
 						Date date = userCourseInfos.getRecentLaunch() == null
 								? userCourseInfos.getCreationDate()
 								: userCourseInfos.getRecentLaunch();
-						double activity = userCourseInformationsManager.calculateActivity(visit, date);
+						double activity = personalRelevanceService.calculateActivity(visit, date);
 						if(activity != userCourseInfos.getActivity()) {
 							userCourseInfos.setActivity(activity);
 							dbInstance.getCurrentEntityManager().merge(userCourseInfos);

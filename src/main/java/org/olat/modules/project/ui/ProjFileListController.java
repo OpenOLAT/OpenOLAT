@@ -431,7 +431,7 @@ abstract class ProjFileListController extends FormBasicController  implements Ac
 			row.setMemberKeys(info.getMembers().stream().map(Identity::getKey).collect(Collectors.toSet()));
 			
 			forgeSelectLink(row, info.getFile(), vfsMetadata, ureq.getUserSession().getRoles());
-			forgeUsersPortraits(ureq, row, info.getMembers());
+			forgeUsersPortraits(row, info.getMembers());
 			forgeToolsLink(row);
 			
 			rows.add(row);
@@ -592,8 +592,8 @@ abstract class ProjFileListController extends FormBasicController  implements Ac
 		row.setSelectClassicLink(classicLink);
 	}
 
-	private void forgeUsersPortraits(UserRequest ureq, ProjFileRow row, Set<Identity> members) {
-		row.setUserPortraits(UserPortraitFactory.createUsersPortraits(ureq, flc.getFormItemComponent(), getTranslator(), row.getKey(),
+	private void forgeUsersPortraits(ProjFileRow row, Set<Identity> members) {
+		row.setUserPortraits(UserPortraitFactory.createUsersPortraits(flc.getFormItemComponent(), getTranslator(), row.getKey(),
 				userPortraitService.createPortraitUsers(getLocale(), new ArrayList<>(members)), "member.list.aria", 5));
 	}
 	
