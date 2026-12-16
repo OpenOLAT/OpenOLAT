@@ -216,6 +216,13 @@ public class VelocityRenderDecorator implements Closeable {
 		return "";
 	}
 	
+	public String javaScriptCommand(String command, boolean dirtyCheck, boolean pushState, String key1, String value1) {
+		renderer.getUrlBuilder().buildXHREvent(target, null, dirtyCheck, pushState,
+				new NameValuePair(VelocityContainer.COMMAND_ID, command),
+				new NameValuePair(key1, value1));
+		return "";
+	}
+	
 	public String javaScriptCommand(String command, boolean dirtyCheck, boolean pushState, String key1, String value1, String key2, String value2) {
 		renderer.getUrlBuilder().buildXHREvent(target, null, dirtyCheck, pushState,
 				new NameValuePair(VelocityContainer.COMMAND_ID, command),

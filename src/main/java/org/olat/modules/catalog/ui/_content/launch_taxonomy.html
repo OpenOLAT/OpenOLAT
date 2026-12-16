@@ -7,7 +7,7 @@
 	#end
 	<div class="o_taxonomy_launchers #if($square)o_launchers_square#end">
 		#foreach($row in $items)
-			<div class="o_taxonomy_launcher o_card" onClick="$r.javaScriptCommand("select", false, true, "key","$row.key", "", "");" role="link">
+			<div class="o_taxonomy_launcher o_card" onClick="$r.javaScriptCommand("select", false, true, "key","$row.key");" role="link">
 				<div class="o_visual">
 				#if($r.isNotEmpty($row.thumbnailRelPath))
 					<img class="o_visual_available" src="$row.thumbnailRelPath" />

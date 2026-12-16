@@ -230,7 +230,9 @@ public class FormJSHelper {
 	
 			if(pairs != null && pairs.length > 0) {
 				for(NameValuePair pair:pairs) {
-					sb.append(",'").append(pair.getName()).append("','").append(pair.getValue()).append("'");
+					if(pair.hasName()) {
+						sb.append(",'").append(pair.getName()).append("','").append(pair.getValue()).append("'");
+					}
 				}
 			}
 	
@@ -264,7 +266,9 @@ public class FormJSHelper {
 	
 			if(pairs != null && pairs.length > 0) {
 				for(NameValuePair pair:pairs) {
-					sb.append(",'").append(pair.getName()).append("','").append(pair.getValue()).append("'");
+					if(pair.hasName()) {
+						sb.append(",'").append(pair.getName()).append("','").append(pair.getValue()).append("'");
+					}
 				}
 			}
 	
@@ -292,7 +296,9 @@ public class FormJSHelper {
 			   .append(form.getFormName()).append("'");
 			if(pairs != null && pairs.length > 0) {
 				for(NameValuePair pair:pairs) {
-					sb.append(",'").append(pair.getName()).append("','").append(pair.getValue()).append("'");
+					if(pair.hasName()) {
+						sb.append(",'").append(pair.getName()).append("','").append(pair.getValue()).append("'");
+					}
 				}
 			}
 			sb.append(")");

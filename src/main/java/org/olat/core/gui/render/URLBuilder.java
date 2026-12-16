@@ -112,10 +112,12 @@ public class URLBuilder {
 			
 			if (keys != null) {
 				for (int i = 0; i < keys.length; i++) {
-					result.append(UserRequest.PARAM_DELIM)
-					      .append(keys[i])
-					      .append(UserRequest.PARAM_DELIM)
-					      .append(values[i]);
+					if(StringHelper.containsNonWhitespace(keys[i])) {
+						result.append(UserRequest.PARAM_DELIM)
+						      .append(keys[i])
+						      .append(UserRequest.PARAM_DELIM)
+						      .append(values[i]);
+					}
 				}
 			}
 			
@@ -272,8 +274,10 @@ public class URLBuilder {
 	private final void commandParameters(StringOutput sb, NameValuePair... commands) {
 		if(commands != null && commands.length > 0 && commands[0] != null) {
 			for(NameValuePair command:commands) {
-				sb.append(",'")
-			      .append(command.getName()).append("','").append(command.getValue()).append("'");
+				if(command != null && command.hasName()) {
+					sb.append(",'")
+				      .append(command.getName()).append("','").append(command.getValue()).append("'");
+				}
 			}
 		}
 	}

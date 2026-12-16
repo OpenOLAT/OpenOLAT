@@ -19,6 +19,8 @@
  */
 package org.olat.core.gui.components.form.flexible.impl;
 
+import org.olat.core.util.StringHelper;
+
 /**
  * 
  * Initial date: 12.02.2013<br>
@@ -41,6 +43,16 @@ public class NameValuePair {
 	
 	public NameValuePair(String name, long value) {
 		this(name, Long.toString(value));
+	}
+	
+	/**
+	 * The latest version of Tomcat (11.0.30) drops request where the parameter
+	 * name is empty.
+	 * 
+	 * @return true if name is empty
+	 */
+	public boolean hasName() {
+		return StringHelper.containsNonWhitespace(name);
 	}
 
 	public String getName() {
