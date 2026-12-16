@@ -88,7 +88,7 @@ import org.olat.modules.co.ContactFormController;
 import org.olat.modules.coach.CoachingService;
 import org.olat.modules.coach.model.ParticipantStatisticsEntry;
 import org.olat.modules.coach.model.SearchParticipantsStatisticsParams;
-import org.olat.modules.coach.ui.ParticipantsTableDataModel.OnlineStatusFactory;
+import org.olat.modules.coach.ui.ParticipantsTableDataModel.ParticipantsListUIFactory;
 import org.olat.modules.coach.ui.ParticipantsTableDataModel.ParticipantCols;
 import org.olat.modules.coach.ui.component.CertificatesCellRenderer;
 import org.olat.modules.coach.ui.component.CompletionCellRenderer;
@@ -96,7 +96,11 @@ import org.olat.modules.coach.ui.component.LastVisitCellRenderer;
 import org.olat.modules.coach.ui.component.OrganisationWithParentsNameComparator;
 import org.olat.modules.coach.ui.component.SearchStateEntry;
 import org.olat.modules.coach.ui.component.SuccessStatusCellRenderer;
+import org.olat.user.PortraitUser;
 import org.olat.user.UserManager;
+import org.olat.user.UserPortraitComponent;
+import org.olat.user.UserPortraitFactory;
+import org.olat.user.UserPortraitService;
 import org.olat.user.propertyhandlers.UserPropertyHandler;
 import org.olat.user.ui.admin.IdentityChatCellRenderer;
 import org.olat.user.ui.admin.IdentityOrganisationsCellRenderer;
@@ -110,7 +114,7 @@ import org.springframework.beans.factory.annotation.Autowired;
  *
  */
 public abstract class AbstractParticipantsListController extends FormBasicController
-implements Activateable2, OnlineStatusFactory {
+implements Activateable2, ParticipantsListUIFactory {
 
 	protected static final String FILTER_ORGANISATIONS = "organisations";
 	protected static final String FILTER_TO_BE_CONFIRMED = "tbc";
@@ -147,6 +151,7 @@ implements Activateable2, OnlineStatusFactory {
     protected List<UserPropertyHandler> userPropertyHandlers;
 
 	private FlexiFiltersTab allTab;
+	private DefaultFlexiColumnModel portraitCol;
 	private FormLink batchContactButton;
     protected FlexiTableElement tableEl;
     protected TooledStackedPanel stackPanel;
@@ -182,6 +187,8 @@ implements Activateable2, OnlineStatusFactory {
 	private UserSessionManager sessionManager;
 	@Autowired
 	private OrganisationModule organisationModule;
+	@Autowired
+	private UserPortraitService userPortraitService;
 	
 
     public AbstractParticipantsListController(UserRequest ureq, WindowControl wControl, TooledStackedPanel stackPanel,
@@ -205,8 +212,10 @@ implements Activateable2, OnlineStatusFactory {
     		boolean withProgressAndStatus, boolean withWithoutCourses) {
         //add the table
         FlexiTableColumnModel columnsModel = FlexiTableDataModelFactory.createFlexiTableColumnModel();
+		portraitCol = UserPortraitFactory.createPortraitColumn(getTranslator(), ParticipantCols.portrait);
+		columnsModel.addFlexiColumnModel(portraitCol);
         if(chatEnabled) {
-			DefaultFlexiColumnModel chatCol = new DefaultFlexiColumnModel(ParticipantCols.status);
+			DefaultFlexiColumnModel chatCol = new DefaultFlexiColumnModel(false, ParticipantCols.status);
 			chatCol.setCellRenderer(new IdentityChatCellRenderer(true, getLocale()));
 			chatCol.setExportable(false);
 			columnsModel.addFlexiColumnModel(chatCol);
@@ -277,7 +286,7 @@ implements Activateable2, OnlineStatusFactory {
         
         initFilters(withReservations, withWithoutCourses);
         initFiltersPresets(ureq, withReservations, withWithoutCourses);
-        tableEl.setAndLoadPersistedPreferences(ureq, "coaching-" + tableId + "-v1.3");
+        tableEl.setAndLoadPersistedPreferences(ureq, "coaching-" + tableId + "-v1.4");
     }
     
     protected void initFilters(boolean withReservations, boolean withWithoutCourses) {
@@ -433,9 +442,21 @@ implements Activateable2, OnlineStatusFactory {
     
     protected abstract SearchParticipantsStatisticsParams getSearchParams();
  
-    @Override
-    public void loadOnlineStatus(List<ParticipantStatisticsEntry> statisticsList) {
-    	if(!chatEnabled || statisticsList.isEmpty()) return;
+	@Override
+	public void forgeRows(List<ParticipantStatisticsEntry> rows) {
+		if(rows.isEmpty()) {
+			return;
+		}
+		
+		if(chatEnabled) {
+			loadOnlineStatus(rows);
+		}
+		if(tableEl.isColumnModelVisible(portraitCol)) {
+			forgePortraits(rows);
+		}
+	}
+	
+    private void loadOnlineStatus(List<ParticipantStatisticsEntry> statisticsList) {
     	
 		Map<Long,ParticipantStatisticsEntry> keyToMemberMap = statisticsList.stream()
 				.collect(Collectors.toMap(ParticipantStatisticsEntry::getIdentityKey, e -> e, (u, _) -> u));
@@ -464,6 +485,18 @@ implements Activateable2, OnlineStatusFactory {
 			}
 		}
     }
+	
+	private void forgePortraits(List<ParticipantStatisticsEntry> statisticsList) {
+		Map<Long,ParticipantStatisticsEntry> keyToEntryMap = statisticsList.stream()
+				.collect(Collectors.toMap(ParticipantStatisticsEntry::getIdentityKey, e -> e, (u, _) -> u));
+		List<Identity> identities = securityManager.loadIdentityByKeys(keyToEntryMap.keySet());
+		for(Identity identity:identities) {
+			PortraitUser portraitUser = userPortraitService.createPortraitUser(getLocale(), identity);
+			UserPortraitComponent portraitComp = UserPortraitFactory.createUserPortrait(tableEl, getTranslator(), identity.getKey(), portraitUser);
+			portraitComp.setDisplayPresence(true);
+			keyToEntryMap.get(identity.getKey()).setPortraitComp(portraitComp);
+		}
+	}
     
     protected void loadOrganisationsFilterFromModel() {
     	Set<OrganisationWithParents> organisationsSet = new HashSet<>();

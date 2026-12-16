@@ -75,7 +75,7 @@ public class ParticipantsTableDataModel extends DefaultFlexiTableDataModel<Parti
 	
 	private final Locale locale;
 	private final Identity identity;
-	private final OnlineStatusFactory onlineStatus;
+	private final ParticipantsListUIFactory uifactory;
 	private final SearchParticipantsStatisticsParams params;
 	private final List<UserPropertyHandler> userPropertyHandlers;
 	
@@ -93,13 +93,13 @@ public class ParticipantsTableDataModel extends DefaultFlexiTableDataModel<Parti
 	private IdentityPowerSearchQueries identityPowerSearchQueries;
 	
 	public ParticipantsTableDataModel(List<UserPropertyHandler> userPropertyHandlers,
-			FlexiTableColumnModel columnModel, Identity identity, SearchParticipantsStatisticsParams params, OnlineStatusFactory onlineStatus, Locale locale) {
+			FlexiTableColumnModel columnModel, Identity identity, SearchParticipantsStatisticsParams params, ParticipantsListUIFactory uifactory, Locale locale) {
 		super(columnModel);
 		CoreSpringFactory.autowireObject(this);
 		this.params = params;
 		this.locale = locale;
 		this.identity = identity;
-		this.onlineStatus = onlineStatus;
+		this.uifactory = uifactory;
 		this.userPropertyHandlers = userPropertyHandlers;
 	}
 	
@@ -423,6 +423,7 @@ public class ParticipantsTableDataModel extends DefaultFlexiTableDataModel<Parti
 	public Object getValueAt(ParticipantStatisticsEntry statisticsEntry, int col) {
 		if(col >= 0 && col < COLS.length) {
 			return switch(COLS[col]) {
+				case portrait -> statisticsEntry.getPortraitComp();
 				case status -> statisticsEntry.getOnlineStatus();
 				case courses -> statisticsEntry.getEntries().numOfEntries();
 				case coursesNotAttended -> statisticsEntry.getEntries().numOfNotVisited();
@@ -510,7 +511,7 @@ public class ParticipantsTableDataModel extends DefaultFlexiTableDataModel<Parti
 			rows.add(backupRow);
 		}
 		loadParticipantsStatistics(rows, true, true, true);
-		onlineStatus.loadOnlineStatus(rows);
+		uifactory.forgeRows(rows);
 	}
 	
 	private void loadParticipantsStatistics(List<ParticipantStatisticsEntry> statsEntries,
@@ -545,6 +546,7 @@ public class ParticipantsTableDataModel extends DefaultFlexiTableDataModel<Parti
 	}
 	
 	public enum ParticipantCols implements FlexiSortableColumnDef {
+		portrait("user.portrait"),
 		status("table.header.identity.status"),
 		courses("table.header.courses"),
 		coursesNotAttended("table.header.courses.not.attended"),
@@ -570,7 +572,7 @@ public class ParticipantsTableDataModel extends DefaultFlexiTableDataModel<Parti
 
 		@Override
 		public boolean sortable() {
-			return true;
+			return this != portrait;
 		}
 
 		@Override
@@ -586,8 +588,8 @@ public class ParticipantsTableDataModel extends DefaultFlexiTableDataModel<Parti
 		}
 	}
 	
-	public interface OnlineStatusFactory {
+	public interface ParticipantsListUIFactory {
 	
-		void loadOnlineStatus(List<ParticipantStatisticsEntry> statisticsList);
+		void forgeRows(List<ParticipantStatisticsEntry> rows);
 	}
 }
