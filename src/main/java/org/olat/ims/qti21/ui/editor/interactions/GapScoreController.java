@@ -147,7 +147,7 @@ public class GapScoreController extends AssessmentItemRefEditorController implem
 		assessmentModeEl.setEnabled(!restrictedEdit && !readOnly);
 		if(itemBuilder.getScoreEvaluationMode() == ScoreEvaluation.perAnswer) {
 			if(itemBuilder.alternativesWithSpecificScore()) {
-				assessmentModeEl.select("perAnswerAndAlternatives", true);
+				assessmentModeEl.select(PER_ANSWER_AND_ALTERNATIVES, true);
 			} else {
 				assessmentModeEl.select(ScoreEvaluation.perAnswer.name(), true);
 			}
@@ -523,8 +523,11 @@ public class GapScoreController extends AssessmentItemRefEditorController implem
 	}
 	
 	private void updateScoresUI() {
-		boolean perAnswer = assessmentModeEl.isSelected(1);
-		boolean perAnswerAndVariants = assessmentModeEl.isSelected(2);
+		String selectedAssessmentMode = assessmentModeEl.isOneSelected()
+				? assessmentModeEl.getSelectedKey()
+				: null;
+		boolean perAnswer = ScoreEvaluation.perAnswer.name().equals(selectedAssessmentMode);
+		boolean perAnswerAndVariants = PER_ANSWER_AND_ALTERNATIVES.equals(selectedAssessmentMode);
 		scoreCont.setVisible(perAnswer || perAnswerAndVariants);
 		scoreCont.contextPut("withAlternatives", Boolean.valueOf(perAnswerAndVariants));
 		if(perAnswer || perAnswerAndVariants) {
