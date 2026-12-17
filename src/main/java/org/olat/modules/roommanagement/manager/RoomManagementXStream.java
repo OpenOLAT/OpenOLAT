@@ -19,6 +19,7 @@
  */
 package org.olat.modules.roommanagement.manager;
 
+import org.olat.core.util.StringHelper;
 import org.olat.core.util.xml.XStreamHelper;
 import org.olat.modules.roommanagement.Building;
 import org.olat.modules.roommanagement.Room;
@@ -59,5 +60,13 @@ public class RoomManagementXStream {
 	public static String toXml(Object obj) {
 		if (obj == null) return null;
 		return xstream.toXML(obj);
+	}
+
+	@SuppressWarnings("unchecked")
+	public static <T> T fromXml(String xml, @SuppressWarnings("unused") Class<T> type) {
+		if (StringHelper.containsNonWhitespace(xml)) {
+			return (T) xstream.fromXML(xml);
+		}
+		return null;
 	}
 }

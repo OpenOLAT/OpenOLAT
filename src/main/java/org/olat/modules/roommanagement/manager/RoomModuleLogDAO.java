@@ -143,4 +143,10 @@ public class RoomModuleLogDAO {
 				.setParameter("roomKey", room.getKey())
 				.getResultList();
 	}
+
+	public List<Identity> loadDoers() {
+		return dbInstance.getCurrentEntityManager()
+				.createQuery("select distinct doer from rmmodulelog log inner join log.doer doer inner join fetch doer.user doerUser", Identity.class)
+				.getResultList();
+	}
 }

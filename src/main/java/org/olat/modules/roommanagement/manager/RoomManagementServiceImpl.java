@@ -453,4 +453,9 @@ public class RoomManagementServiceImpl implements RoomManagementService {
 	public List<RoomModuleLog> searchLogs(RoomModuleLogSearchParameters params) {
 		return roomModuleLogDao.loadLogs(params);
 	}
+
+	@Override
+	public List<Identity> searchLogDoers() {
+		return roomModuleLogDao.loadDoers();
+	}
 }

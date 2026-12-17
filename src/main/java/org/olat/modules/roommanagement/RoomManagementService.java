@@ -107,4 +107,6 @@ public interface RoomManagementService {
 	// --- Audit ---
 
 	List<RoomModuleLog> searchLogs(RoomModuleLogSearchParameters params);
+
+	List<Identity> searchLogDoers();
 }

@@ -379,4 +379,60 @@ public class RoomUIHelper {
 		}
 		return processedText;
 	}
+
+	/**
+	 * The activity log "Object" column value for a building: its reference,
+	 * or reference and description combined when they differ.
+	 */
+	static String getBuildingObject(Building building) {
+		if (building == null) return null;
+		return combineReferenceAndDescription(building.getExternalRef(), building.getDescription());
+	}
+
+	/**
+	 * The activity log "Object" column value for a room: its reference,
+	 * or reference and description combined when they differ.
+	 */
+	static String getRoomObject(Room room) {
+		if (room == null) return null;
+		return combineReferenceAndDescription(room.getExternalRef(), room.getDescription());
+	}
+
+	/**
+	 * The activity log "Object" column value for a room scheduling event: the
+	 * linked lecture block's title and external reference combined when they differ.
+	 */
+	static String getBookingObject(LectureBlock lectureBlock) {
+		if (lectureBlock == null) return null;
+		return combineReferenceAndDescription(lectureBlock.getTitle(), lectureBlock.getExternalRef());
+	}
+
+	private static String combineReferenceAndDescription(String reference, String description) {
+		if (StringHelper.containsNonWhitespace(description) && !description.equals(reference)) {
+			return StringHelper.containsNonWhitespace(reference) ? reference + " · " + description : description;
+		}
+		return reference;
+	}
+
+	static String getLogContextIconCss(RoomActivityLogContext context) {
+		if (context != null) {
+			return switch (context) {
+			case building -> "o_icon_location";
+			case room -> "o_icon_room_management";
+			case booking -> "o_icon_calendar";
+			};
+		}
+		return null;
+	}
+
+	static String getTranslatedLogContext(Translator translator, RoomActivityLogContext context) {
+		if (context != null) {
+			return switch (context) {
+			case building -> translator.translate("activity.log.context.building");
+			case room -> translator.translate("activity.log.context.room");
+			case booking -> translator.translate("activity.log.context.booking");
+			};
+		}
+		return null;
+	}
 }

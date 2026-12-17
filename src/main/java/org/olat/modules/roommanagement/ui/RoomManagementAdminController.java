@@ -52,6 +52,7 @@ public class RoomManagementAdminController extends BasicController implements Ac
 	private static final String ORES_TYPE_ROOM_SCHEDULING = "RoomScheduling";
 	private static final String ORES_TYPE_ROOMS = "Rooms";
 	private static final String ORES_TYPE_BUILDINGS = "Buildings";
+	private static final String ORES_TYPE_ACTIVITY_LOG = "ActivityLog";
 
 	private final VelocityContainer mainVC;
 	private final SegmentViewComponent segmentView;
@@ -59,12 +60,14 @@ public class RoomManagementAdminController extends BasicController implements Ac
 	private final Link roomSchedulingLink;
 	private final Link roomsLink;
 	private final Link buildingsLink;
+	private final Link activityLogLink;
 
 	private RoomsAdminSettingsController settingsCtrl;
 	private RoomSchedulingController roomSchedulingCtrl;
 	private TooledStackedPanel roomsPanel;
 	private RoomListController roomListCtrl;
 	private BuildingListController buildingListCtrl;
+	private RoomActivityLogController activityLogCtrl;
 
 	@Autowired
 	private RoomManagementModule roomManagementModule;
@@ -91,6 +94,9 @@ public class RoomManagementAdminController extends BasicController implements Ac
 		buildingsLink = LinkFactory.createLink("admin.buildings", mainVC, this);
 		segmentView.addSegment(buildingsLink, false);
 
+		activityLogLink = LinkFactory.createLink("admin.activity.log", mainVC, this);
+		segmentView.addSegment(activityLogLink, false);
+
 		doOpenSettings(ureq);
 	}
 
@@ -115,6 +121,9 @@ public class RoomManagementAdminController extends BasicController implements Ac
 		} else if (ORES_TYPE_BUILDINGS.equalsIgnoreCase(type) && buildingsLink.isVisible()) {
 			doOpenBuildings(ureq);
 			segmentView.select(buildingsLink);
+		} else if (ORES_TYPE_ACTIVITY_LOG.equalsIgnoreCase(type) && activityLogLink.isVisible()) {
+			doOpenActivityLog(ureq);
+			segmentView.select(activityLogLink);
 		}
 	}
 
@@ -150,6 +159,8 @@ public class RoomManagementAdminController extends BasicController implements Ac
 				doOpenRooms(ureq);
 			} else if (clickedLink == buildingsLink) {
 				doOpenBuildings(ureq);
+			} else if (clickedLink == activityLogLink) {
+				doOpenActivityLog(ureq);
 			}
 		}
 	}
@@ -200,5 +211,17 @@ public class RoomManagementAdminController extends BasicController implements Ac
 			addToHistory(ureq, buildingListCtrl);
 		}
 		mainVC.put("segmentCmp", buildingListCtrl.getInitialComponent());
+	}
+
+	private void doOpenActivityLog(UserRequest ureq) {
+		if (activityLogCtrl == null) {
+			WindowControl swControl = addToHistory(ureq, OresHelper.createOLATResourceableType(ORES_TYPE_ACTIVITY_LOG), null);
+			activityLogCtrl = new RoomActivityLogController(ureq, swControl);
+			listenTo(activityLogCtrl);
+		} else {
+			addToHistory(ureq, activityLogCtrl);
+			activityLogCtrl.reload();
+		}
+		mainVC.put("segmentCmp", activityLogCtrl.getInitialComponent());
 	}
 }
