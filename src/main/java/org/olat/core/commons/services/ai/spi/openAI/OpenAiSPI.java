@@ -127,6 +127,17 @@ public class OpenAiSPI extends AbstractSpringModule implements AiEmbeddingSPI, A
 
 	@Override
 	public ChatModel buildChatModel(String modelName, int maxTokens, Duration timeout) {
+		return chatModelBuilder(modelName, maxTokens, timeout).build();
+	}
+
+	@Override
+	public ChatModel buildChatModel(String modelName, int maxTokens, Duration timeout, int maxRetries) {
+		// no retry of the library and none of the Apache HttpClient with 0
+		return chatModelBuilder(modelName, maxTokens, timeout).maxRetries(Integer.valueOf(maxRetries))
+				.httpClientBuilder(new LangChain4jHttpClientBuilder().automaticRetries(maxRetries > 0)).build();
+	}
+
+	private OpenAiChatModel.OpenAiChatModelBuilder chatModelBuilder(String modelName, int maxTokens, Duration timeout) {
 		var builder = OpenAiChatModel.builder()
 				.httpClientBuilder(new LangChain4jHttpClientBuilder())
 				.apiKey(apiKey)
@@ -136,7 +147,7 @@ public class OpenAiSPI extends AbstractSpringModule implements AiEmbeddingSPI, A
 		if (timeout != null) {
 			builder.timeout(timeout);
 		}
-		return builder.build();
+		return builder;
 	}
 
 	@Override

@@ -155,6 +155,7 @@ public class AiUserPreferenceService {
 		return switch (feature) {
 			case EssayGrading -> aiEssayGradingService.isEnabled();
 			case ImageDescriptionGenerator -> aiImageDescriptionService.isEnabled();
+			case CommTrainer -> aiModule.isCommTrainerEnabled() && aiModule.isCommTrainerConfigured();
 			default -> false;
 		};
 	}

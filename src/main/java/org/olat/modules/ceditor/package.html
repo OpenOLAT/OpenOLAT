@@ -2780,7 +2780,7 @@ creationHandlers.add(calloutHandler);</code></pre>
 <h3 id="consent-before-the-ai-correction-quizruncontroller">Consent before the AI correction (QuizRunController)<span class="version-badge">New in 21.1.0</span></h3>
 <p>The AI correction of essay answers asks the learner for consent (OO-9784, AI Act).</p>
 <ul>
-<li>When the quiz starts, <code>doAskAiCorrectionConsent(...)</code> opens <code>AiCorrectionConsentController</code> (package <code>org.olat.core.commons.services.ai.ui</code>) in a <code>CloseableModalController</code>. The dialog opens only when <code>AiFeature.EssayGrading</code> is available, the person has no stored preference, and at least one essay question has an <code>ai-grading.json</code>.</li>
+<li>When the quiz starts, <code>doAskAiCorrectionConsent(...)</code> opens <code>AiConsentController</code> (package <code>org.olat.core.commons.services.ai.ui</code>) in a <code>CloseableModalController</code>. The dialog opens only when <code>AiFeature.EssayGrading</code> is available, the person has no stored preference, and at least one essay question has an <code>ai-grading.json</code>.</li>
 <li>The dialog has three buttons: <strong>Allow once</strong> (<code>ALLOW_ONCE_EVENT</code>), <strong>Always allow</strong> (<code>ALLOW_ALWAYS_EVENT</code>) and <strong>Not now</strong> (<code>DENY_EVENT</code>). <strong>Always allow</strong> stores <code>AiUserPreference.ON</code> for <code>AiFeature.EssayGrading</code> through <code>AiUserPreferenceService.set(...)</code>. Closing the dialog counts as <strong>Not now</strong>.</li>
 <li>The decision is kept in <code>aiCorrectionAllowedForRun</code> for this run only. A retry or a changed quiz part asks again.</li>
 <li>The decision fails closed: it is <code>FALSE</code> while the dialog is open and when a <code>SyntheticUserRequest</code> rebuilds the run.</li>
@@ -2856,7 +2856,7 @@ creationHandlers.add(calloutHandler);</code></pre>
 <td><span class="version-badge" style="margin-left:0">New in 21.1.0</span> Options of the import dialog</td>
 </tr>
 <tr>
-<td><code>AiCorrectionConsentController</code></td>
+<td><code>AiConsentController</code></td>
 <td><code>core.commons.services.ai.ui</code></td>
 <td><span class="version-badge" style="margin-left:0">New in 21.1.0</span> Consent dialog before the AI correction</td>
 </tr>

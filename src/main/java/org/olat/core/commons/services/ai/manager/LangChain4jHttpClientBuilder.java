@@ -46,6 +46,17 @@ public class LangChain4jHttpClientBuilder implements HttpClientBuilder {
 
 	private Duration connectTimeout;
 	private Duration readTimeout;
+	private boolean automaticRetries = true;
+
+	/**
+	 * @param retries false to switch off the retry of the Apache HttpClient
+	 *        (one repeat on HTTP 429 and 503). Default true.
+	 * @return This builder
+	 */
+	public LangChain4jHttpClientBuilder automaticRetries(boolean retries) {
+		this.automaticRetries = retries;
+		return this;
+	}
 
 	@Override
 	public Duration connectTimeout() {
@@ -71,6 +82,6 @@ public class LangChain4jHttpClientBuilder implements HttpClientBuilder {
 
 	@Override
 	public HttpClient build() {
-		return new LangChain4jHttpClient(CoreSpringFactory.getImpl(HttpClientService.class), readTimeout);
+		return new LangChain4jHttpClient(CoreSpringFactory.getImpl(HttpClientService.class), readTimeout, automaticRetries);
 	}
 }

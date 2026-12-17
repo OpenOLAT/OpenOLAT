@@ -48,6 +48,7 @@ public class SecretPropertyKeysGuardTest extends OlatTestCase {
 	private static final List<String> NOT_SECRET = List.of(
 		    "admin.login.passkey",
 			"admin.login.oauth.token.endpoint",
+			"ai.comm.trainer.max.output.tokens",
 			"ai.essay.generation.max.output.tokens",
 			"ai.essay.grading.max.output.tokens",
 			"ai.img.desc.max.output.tokens",

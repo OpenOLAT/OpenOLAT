@@ -36,7 +36,10 @@ public enum AiFeature {
 	ImageDescriptionGenerator("image-description-generator", true),
 	EssayGeneration("essay-generation", false),
 	EssayGrading("essay-grading", true),
-	TaxonomyMatching("taxonomy-matching", false)
+	TaxonomyMatching("taxonomy-matching", false),
+	CommTrainer("comm-trainer", true),
+	SpeechToText("speech-to-text", false),
+	TextToSpeech("text-to-speech", false)
 	;
 	
 	public static List<AiFeature> VALUES = List.of(values());

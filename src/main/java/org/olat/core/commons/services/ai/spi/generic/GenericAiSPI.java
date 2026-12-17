@@ -165,6 +165,9 @@ public class GenericAiSPI extends AbstractSpringModule {
 		GenericAiSpiInstance instance = new GenericAiSpiInstance(id, this);
 		instance.load("", "", "", "", true);
 		instances.add(instance);
+		// persist the state: the reload after a change of the properties reads
+		// a missing "enabled" as false
+		setStringProperty("generic." + id + ".enabled", "true", false);
 		saveInstanceIds();
 		return instance;
 	}

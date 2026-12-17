@@ -1,0 +1,78 @@
+## The test of the administration for the Communication Trainer, speech to
+## text and text to speech (AiLiveTestController). All texts of the model
+## and the ids of the provider are escaped. While the test runs, the AI
+## pulse animation shows and a hidden link polls the result.
+<div id="$r.getCId()" class="o_ai_live_test o_sel_ai_live_test">
+	<p class="o_muted">
+		$r.translate("ai.live.test.provider", $r.escapeHtml($provider), $r.escapeHtml($model))
+		#if($kind == "TEXT_TO_SPEECH")<br>$r.translate("ai.live.test.voice", $r.escapeHtml($voice))#end
+	</p>
+
+	#if($kind == "COMM_TRAINER")
+	<h4>$r.translate("ai.live.test.instruction")</h4>
+	<div class="o_block o_note">$r.escapeHtml($instruction)</div>
+	<h4>$r.translate("ai.live.test.conversation")</h4>
+	<dl class="o_block">
+		#foreach($turn in $turns)
+		<dt>$r.translate("ai.live.test.learner")</dt>
+		<dd class="o_block_small">$r.escapeHtml($turn.learner())</dd>
+		<dt>$r.translate("ai.live.test.reply") <span class="o_small o_muted">($r.translate("ai.live.test.millis", "$turn.millis()"))</span></dt>
+		<dd class="o_block">#if($turn.reply() == "")<em>$r.translate("ai.live.test.reply.empty")</em>#else$r.escapeHtml($turn.reply())#end</dd>
+		#end
+	</dl>
+	#end
+
+	#if($kind == "SPEECH_TO_TEXT")
+	<h4>$r.translate("ai.live.test.sample")</h4>
+	#if($sampleUrl)
+	<div class="o_block_small"><audio controls preload="none" src="$sampleUrl"></audio></div>
+	#end
+	<div class="o_block o_note">$r.escapeHtml($expectedText)</div>
+	#if($transcript)
+	<h4>$r.translate("ai.live.test.transcript")</h4>
+	<div class="o_block o_success">$r.escapeHtml($transcript)</div>
+	#end
+	#end
+
+	#if($kind == "TEXT_TO_SPEECH")
+	<h4>$r.translate("ai.live.test.sentence")</h4>
+	<div class="o_block o_note">$r.escapeHtml($sentence)</div>
+	#if($audioUrl)
+	<h4>$r.translate("ai.live.test.audio")</h4>
+	<div class="o_block_small"><audio controls preload="auto" src="$audioUrl"></audio></div>
+	<p class="o_small o_muted">$r.translate("ai.live.test.audio.info", $r.escapeHtml($audioType), $r.escapeHtml($audioSize))</p>
+	#end
+	#end
+
+	#if($r.isTrue($running))
+	<div class="o_block" role="status" aria-live="polite" style="display:flex; align-items:center; gap:0.75rem;">
+		#set( $aiPulseExtraClass = "o_ai_pulse_active o_ai_pulse_sm" )
+		#parse("/org/olat/core/commons/services/ai/ui/_content/ai_pulse_icon.html")
+		#set( $aiPulseExtraClass = "" )
+		<div>$r.translate("ai.live.test.running")</div>
+	</div>
+	#else
+		#if($error)
+		<div class="o_error" role="alert">$r.escapeHtml($error)</div>
+		#end
+		<p class="o_small">
+			#if($callTime)$r.translate("ai.live.test.call.time", $callTime)<br>#end
+			$r.translate("ai.live.test.total.time", $totalTime)
+		</p>
+	#end
+
+	<div style="display:none;">$r.render("ai_test_poll")</div>
+	#if($r.isTrue($running))
+	<script>
+	(function() {
+		var delay = parseInt('$pollDelayMs', 10) || 1500;
+		setTimeout(function() {
+			var host = document.getElementById('$r.getCId()');
+			if (!host) return;
+			var poll = host.querySelector('.o_sel_ai_test_poll');
+			if (poll) { poll.click(); }
+		}, delay);
+	})();
+	</script>
+	#end
+</div>

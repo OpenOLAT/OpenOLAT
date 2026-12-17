@@ -6,7 +6,7 @@ Pluggable multi-provider AI framework for OpenOlat. Uses a two-level abstraction
 
 Key features:
 
-- Multi-provider support (OpenAI, Anthropic Claude, generic OpenAI-compatible servers — vLLM, Ollama, LiteLLM, etc.)
+- Multi-provider support (OpenAI, Anthropic Claude, generic OpenAI-compatible servers: vLLM, Ollama, LiteLLM, etc.)
 - Embedding models for taxonomy matching through `AiEmbeddingSPI`: OpenAI, generic instances, and the in-process `LocalOnnxSPI` (uploaded ONNX model)
 - Per-feature provider + model configuration via `AiModule`
 - AI-powered MC question generation from text input
@@ -16,7 +16,7 @@ Key features:
 - Per-user, per-feature rate limiting enforced at the submit boundary
 - Per-feature output token cap, provider timeout and input size limit, configurable in the AI features form
 - Two dedicated task pools (`aiInteractive`, `aiBatch`) with configurable size; an overloaded interactive pool refuses new essay corrections
-- **New in 21.1.0:** User control of the automatic features: a system default per feature plus a personal choice in the user settings, enforced at three gates (see section 2.10)
+- **New in 21.1.0:** User control of the automatic features: a system default per feature plus a personal choice in the user settings, enforced at the gates of section 2.10
 - **New in 21.1.0:** Read-only AI administration for a person without the administrator or system administrator role (see section 12)
 - **New in 21.1.0:** Provider calls use the `CONFIGURED` HTTP protection profile, so the SSRF filter does not block an administrator-configured provider URL (see section 2.11)
 - **New in 21.2.0:** Prompt injection defence of the essay grading: an injection pre-filter, a random boundary around the student answer and a plausibility check of the result (see section 2.12)
@@ -27,6 +27,9 @@ Key features:
 - Singleton LangChain4j AiServices instances via `CachedChatModel`, rebuilt automatically when provider config changes
 - AI usage logging to `o_ai_usage_log` with token counts, timing and error (generic, no feature-specific columns)
 - Async persistent job execution via `TaskExecutorManager` + `o_ex_task` (cluster-aware crash recovery)
+- Speech to text ("Spracherkennung") and text to speech ("Sprachausgabe") for any module through `AiSpeechService`, on generic OpenAI-compatible instances (see section 14)
+- **New in 21.3.0:** Conversation engine for multi-turn AI conversations in `conversation/`, used by the [Communication Trainer](../../../../modules/commtrainer/package.md) (see [conversation/package.md](conversation/package.md))
+- **New in 21.3.0:** The AI feature `CommTrainer` of the [Communication Trainer](../../../../modules/commtrainer/package.md), user controlled and with its own consent gate (see section 2.10)
 
 ## Package Structure
 
@@ -39,8 +42,10 @@ Key features:
 | `model/` | Structured output POJOs, response wrappers, JPA entity, usage context value object |
 | `essay/` | Essay grading + generation domain: services, jobs, sinks, file stores, POJOs, filters, exceptions |
 | `content/` | `AiContentChunker`, `AiContentHardener` |
+| `conversation/` | **New in 21.3.0.** Conversation engine for multi-turn AI conversations: `MarkupFilter` in the root, `ConversationAiClient`, `CallSpec`, `ConversationModelConfig`, `ConversationAiException`, `AiReplyCleaner`, `HiddenTextFilter`, `QuoteVerifier` and `ModelTextLog` in `manager/`. See [conversation/package.md](conversation/package.md) |
+| `speech/` | Results and exception of `AiSpeechService`: `AiTranscription`, `AiSpeechAudio`, `AiSpeechException` |
 | `event/` | `AiQuestionItemsCreatedEvent`, `AiServiceFailedEvent`: event classes from the first MC generator version. No code outside the package uses them. |
-| `ui/` | Admin controllers for providers, features, task pools and usage log, plus the two learner-facing controllers `AiUserSettingsController` and `AiCorrectionConsentController` (**New in 21.1.0**) |
+| `ui/` | Admin controllers for providers, features, task pools and usage log, plus the two user-facing controllers `AiUserSettingsController` and `AiConsentController` (**New in 21.1.0**). **Changed in 21.3.0:** `AiConsentController` also asks for the consent before a conversation of the [Communication Trainer](../../../../modules/commtrainer/package.md) |
 
 ---
 
@@ -54,7 +59,7 @@ Key features:
 | `AiEmbeddingSPI` | Extends `AiSPI` for providers that can build a LangChain4j `EmbeddingModel`: `isEmbeddingEnabled()`, `buildEmbeddingModel(modelName)`, `getAvailableEmbeddingModels()`, `getEmbeddingDimension(modelName)`. Implemented by `OpenAiSPI`, `GenericAiSpiInstance` and `LocalOnnxSPI`. Used by taxonomy matching (`TaxonomyMatchingServiceImpl` in `org.olat.modules.taxonomy.matching.manager`). |
 | `AiApiKeySPI` | Mixin for API-key-based providers. Enables the reusable `GenericAiApiKeyAdminController`. |
 | `AiModule` | Central module. Merges Spring providers + generic instances. Stores per-feature provider/model config. Provides `resolveProvider()` for service implementations. Holds per-feature limits (output tokens, timeout, input size), the task pool sizes, the per-user rate limit thresholds (`getEssayGradingMaxCallsPerMinutePerUser`, `getEssayGenerationMaxCallsPerMinutePerUser`) and the system default of each user-controlled feature (`isUserDefaultOn(AiFeature)`, `setUserDefaultOn(AiFeature, boolean)`). **New in 21.1.0:** the user default methods and the constant `PROTECTION_PROFILE`. |
-| `AiFeature` | Enum of all AI features: `MCQuestionGenerator`, `ImageDescriptionGenerator`, `EssayGeneration`, `EssayGrading`, `TaxonomyMatching`. Used as type discriminator on usage-log rows. **New in 21.1.0:** each constant carries a `userControlled` flag; `isUserControlled()` returns true for `EssayGrading` and `ImageDescriptionGenerator`. `getI18nKey()` names the tool in the administration, `getI18nUserNameKey()` and `getI18nDescriptionKey()` name and explain the feature for the person. |
+| `AiFeature` | Enum of all AI features: `MCQuestionGenerator`, `ImageDescriptionGenerator`, `EssayGeneration`, `EssayGrading`, `TaxonomyMatching`, `CommTrainer`, `SpeechToText`, `TextToSpeech`. Used as type discriminator on usage-log rows. **New in 21.1.0:** each constant carries a `userControlled` flag; `isUserControlled()` returns true for `EssayGrading`, `ImageDescriptionGenerator` and `CommTrainer` (**New in 21.3.0**). `getI18nKey()` names the tool in the administration, `getI18nUserNameKey()` and `getI18nDescriptionKey()` name and explain the feature for the person. |
 | `AiUserPreference` | **New in 21.1.0.** Enum `DEFAULT / ON / OFF`. The choice of a person for one user-controlled feature. `DEFAULT` means "no choice", so the system default of `AiModule` decides. |
 | `AiUserPreferenceService` | **New in 21.1.0.** `@Service` that stores and resolves that choice. See section 2.10. |
 | `AiMCQuestionService` | Spring service interface for MC question generation. **Changed in 21.2.0:** the overload with Bloom levels takes a `Locale language` as last argument. The overload without it is a default method that passes `null`. |
@@ -63,10 +68,11 @@ Key features:
 | `AiEssayGenerationService` | Spring service interface for essay question generation. Returns `List<EssayItemDraft>`. |
 | `AiUsageLog` | JPA interface for the `o_ai_usage_log` table. Holds context type/id, resource type/id, token counts, timing, status and error. Generic ledger, no feature-specific columns. |
 | `AiUsageLogSearchParams` | Search parameter object for usage-log queries. |
-| `AiUsageLogStatus` | Enum: `SUCCESS`, `ERROR`. |
+| `AiUsageLogStatus` | Enum: `SUCCESS`, `FAILED`. |
 | `AiImageHelper` | `@Service` that scales images to max 1024px and base64-encodes them for vision API calls. |
+| `AiSpeechService` | Speech to text and text to speech, see section 14. Holds the fixed limits as constants. |
 
-### 1.2 `spi/` — provider implementations
+### 1.2 `spi/`: provider implementations
 
 | Class | Responsibility |
 |-------|---------------|
@@ -79,7 +85,7 @@ Key features:
 | `QwenOnnxEmbeddingModel` | LangChain4j `EmbeddingModel` for the uploaded Qwen ONNX model. |
 | `LocalOnnxModelAdminController` | Admin form for the upload of the local ONNX model. |
 
-### 1.3 `manager/` — service implementations
+### 1.3 `manager/`: service implementations
 
 | Class | Responsibility |
 |-------|---------------|
@@ -87,6 +93,7 @@ Key features:
 | `AiImageDescriptionServiceImpl` | Image description generation. Uses `ImageDescriptionAiService` (LangChain4j) via `CachedChatModel`. |
 | `AiEssayGradingServiceImpl` | Essay grading. Resolves provider via `AiModule`, wraps the `ChatModel` in `AiLoggingChatModel`, invokes the `EssayGradingAiService` LangChain4j proxy. **Changed in 21.2.0:** it creates a new boundary marker for every call (`newBoundary()`) and removes the marker from the student answer (see section 2.12). |
 | `AiEssayGenerationServiceImpl` | Essay question generation. Same pattern; uses `EssayGenerationAiService`. |
+| `AiSpeechServiceImpl` | `AiSpeechService` with its own HTTP calls of the OpenAI-compatible audio API, see section 14. |
 | `AiUsageLogDAO` | DAO for `o_ai_usage_log`. Writes and queries usage rows; `createGuardLog` records non-LLM refusals. Exposes `countByIdentityFeatureSince` for rate-limit checks. Grading provenance lives on `o_ai_essay_correction`, not the log. |
 | `AiLoggingChatModel` | Decorator that wraps any `ChatModel` and writes an `AiUsageLog` row on each call. |
 | `AiLoggingEmbeddingModel` | Same decorator for an `EmbeddingModel` (taxonomy matching). |
@@ -98,7 +105,7 @@ Key features:
 | `LangChain4jHttpClient` | LangChain4j `HttpClient` built by `LangChain4jHttpClientBuilder`. **Changed in 21.1.0:** it creates the Apache client with `HttpClientService.createHttpClient(AiModule.PROTECTION_PROFILE)`. **Changed in 21.2.0:** it uses Apache HttpClient 5 (`org.apache.hc.client5`). The per-call timeout is the response timeout of a per-request `RequestConfig` (OO-9341). |
 | `AiConfigFactProvider` | **New in 21.2.0.** `ConfigFactProvider` of the topic `ai` for the configuration report (OO-10141). Facts: `provider.<id>` (enabled) for each Spring provider, `provider.generic` (number of enabled generic instances), and `<feature>.enabled` plus `<feature>.model` for `mcquestion`, `imagedescription`, `taxonomymatching`, `essaygeneration` and `essaygrading`. See the package documentation of `org.olat.core.commons.services.metrics`. |
 
-### 1.4 `service/` — LangChain4j AiService interfaces
+### 1.4 `service/`: LangChain4j AiService interfaces
 
 | Class | Responsibility |
 |-------|---------------|
@@ -108,7 +115,7 @@ Key features:
 | `EssayGradingAiService` | LangChain4j `AiServices` interface for essay grading. Returns a structured `GradingSuggestion`. **Changed in 21.2.0:** the student answer stands between the lines `BEGIN {{boundary}}` and `END {{boundary}}`. The system message treats every text inside, also text that claims to come from the author, the teacher, the system or the grading kit, as content of the answer (OO-9938). |
 | `EssayGenerationAiService` | LangChain4j `AiServices` interface for essay question generation. Returns `List<EssayItemDraft>`. **Changed in 21.2.0:** the prompt asks for exactly `{{number}}` items and for one Bloom level per question from the list (OO-10071). |
 
-### 1.5 `model/` — structured output and response models
+### 1.5 `model/`: structured output and response models
 
 | Class | Responsibility |
 |-------|---------------|
@@ -121,7 +128,7 @@ Key features:
 | `AiUsageLogImpl` | JPA entity implementing `AiUsageLog`. Maps to `o_ai_usage_log`. |
 | `AiUsageLogStats` | Read-only projection for aggregated usage statistics. |
 
-### 1.6 `essay/` — essay grading and generation domain
+### 1.6 `essay/`: essay grading and generation domain
 
 | Class | Responsibility |
 |-------|---------------|
@@ -163,7 +170,7 @@ Key features:
 | `EssayGradingPreFilterException` | Exception for a pre-filter rejection. No code throws it: the pre-filters return a `RejectionReason`, and `grade(...)` returns `FormativeFeedback.rejected(...)`. |
 | `RejectionReason` | Value record returned by pre-filters. Carries an i18n message key and a developer-facing detail string. |
 
-### 1.7 `content/` — content preparation helpers
+### 1.7 `content/`: content preparation helpers
 
 | Class | Responsibility |
 |-------|---------------|
@@ -185,7 +192,7 @@ The `CachedChatModel` record holds a pre-built LangChain4j `AiServices` proxy ke
 Before any provider call, `EssayFormativeFeedbackService.grade(...)` runs four sequential filters. Order matters:
 
 1. `LengthPreFilter`: rejects answers below or above the word-count bounds. The upper bound is `ai.essay.grading.max.input.words` (default 400). Cheapest check, runs first.
-2. `GibberishPreFilter` — blocks low-information text (repeated characters, random noise). Catches keyboard-spam that slips through the length gate.
+2. `GibberishPreFilter`: blocks low-information text (repeated characters, random noise). Catches keyboard-spam that slips through the length gate.
 3. **New in 21.2.0:** `InjectionPreFilter`: rejects an answer with instructions addressed to the grader (see section 2.12).
 4. `LanguagePreFilter`: non-fatal; warns when the detected language does not match the item's expected language. The warning surfaces in `FormativeFeedback.warnings()`.
 
@@ -227,10 +234,10 @@ Every provider call writes a row to `o_ai_usage_log`. The `usageContextType` fie
 
 **New in 21.1.0**
 
-A feature that runs without being asked for is user controlled. `AiFeature.isUserControlled()` marks these features; today they are `EssayGrading` and `ImageDescriptionGenerator`. Three values decide whether such a feature runs for one person:
+A feature that runs without being asked for is user controlled. `AiFeature.isUserControlled()` marks these features: `EssayGrading`, `ImageDescriptionGenerator` and, **new in 21.3.0**, `CommTrainer`. Three values decide whether such a feature runs for one person:
 
 1. The administrator switches the feature on or off in the AI module. An off feature never runs, whatever the person chose.
-2. The administrator sets the system default per feature: `ai.feature.<type>.user.default` in `olat.properties`, editable in the AI features form. `AiModule.isUserDefaultOn(AiFeature)` reads it, `setUserDefaultOn(AiFeature, boolean)` writes it and fires the cluster-wide change event. Both features preset to `true`.
+2. The administrator sets the system default per feature: `ai.feature.<type>.user.default` in `olat.properties`, editable in the AI features form. `AiModule.isUserDefaultOn(AiFeature)` reads it, `setUserDefaultOn(AiFeature, boolean)` writes it and fires the cluster-wide change event. All three features preset to `true` (`ai.feature.essay-grading.user.default`, `ai.feature.image-description-generator.user.default`, `ai.feature.comm-trainer.user.default`).
 3. The person overrides the default in the user settings, segment "AI settings" (`AiUserSettingsController`). `AiUserPreferenceService` stores the choice in the GUI preferences, attributed class `AiUserPreferenceService`, key `ai.optout.<feature type>`, value `default`, `on` or `off`.
 
 `AiUserPreferenceService` public methods:
@@ -244,13 +251,14 @@ A feature that runs without being asked for is user controlled. `AiFeature.isUse
 | `isActive(Preferences, AiFeature)` | The effective answer: feature available, and `ON`, or `DEFAULT` plus a system default of on. Fails closed on a null `Preferences`. |
 | `isFeatureAvailable(AiFeature)` | True when the administrator switched the feature on and a provider is configured. False for a feature that is not user controlled. |
 
-**The three gates.** Each automatic trigger asks once, at the point where the AI call would start.
+**The gates.** Each automatic trigger asks once, at the point where the AI call would start. The Communication Trainer has a gate of its own (**New in 21.3.0**): the system default does not decide there, the person consents.
 
 | Gate | Where | Behaviour |
 |------|-------|-----------|
-| Quiz start dialog | `QuizRunController` with `AiCorrectionConsentController` | Before the first essay answer is corrected. A stored `ON` or `OFF` decides silently. On `DEFAULT` the modal asks: "Allow once" runs this quiz only, "Always allow" writes `ON`, "Not now" and Escape refuse for this run. A refusal skips the correction: no correction row, no overlay, no error card. `EssayAiCorrectionService.submit(...)` repeats the check as a defensive guard for every other caller and returns `null` on an unavailable feature or a stored `OFF`. A run rebuilt by a cluster event (`SyntheticUserRequest`) never opens the modal and fails closed for that run; the next start or retry asks again. |
+| Quiz start dialog | `QuizRunController` with `AiConsentController` | Before the first essay answer is corrected. A stored `ON` or `OFF` decides silently. On `DEFAULT` the modal asks: "Allow once" runs this quiz only, "Always allow" writes `ON`, "Not now" and Escape refuse for this run. A refusal skips the correction: no correction row, no overlay, no error card. `EssayAiCorrectionService.submit(...)` repeats the check as a defensive guard for every other caller and returns `null` on an unavailable feature or a stored `OFF`. A run rebuilt by a cluster event (`SyntheticUserRequest`) never opens the modal and fails closed for that run; the next start or retry asks again. |
 | Page editor import toggle | `MarkdownImportController` | The import dialog of a Markdown or Word file shows a toggle, preset with `isActive(...)`. The value travels as `MarkdownImportOptions` into `MarkdownPagePartVisitor`, which submits the AI metadata of the imported images only when it is on. The toggle is valid for this one import and is not stored. |
 | Upload background submit | `MediaUploadController`, `CollectImageMediaController` | The background metadata generation after an image upload runs only when `isActive(...)` is true. The explicit "Generate metadata with AI" buttons are not gated: the person asks for the result. |
+| Communication Trainer run view (**New in 21.3.0**) | `CommTrainerRunController` with `AiConsentController(ureq, wControl, AiFeature.CommTrainer, userDefaultOn)` | Before every action that starts a model call: start, turn, retry, end with evaluation, e-mail, voice upload and reply audio. The answer of the dialog in this view decides first, then the stored choice: `ON` allows, `OFF` refuses. Without a stored choice the modal asks. The system default `ai.feature.comm-trainer.user.default` only selects the primary button of the modal. "Always allow" writes `ON`. "Allow once" and "Not now" hold for this view until a new conversation. After "Not now" or with a stored `OFF` the view shows a consent box and starts no call. A `SyntheticUserRequest` never opens the modal and fails closed. See the [Communication Trainer](../../../../modules/commtrainer/package.md) documentation, chapter 4 |
 
 ### 2.11 HTTP Protection Profile
 
@@ -314,7 +322,7 @@ Further overloads exist: `generateMCQuestionsResponse(usageContext, input, numbe
 
 ## 4. Using the Image Description Generator
 
-The synchronous API is `AiImageDescriptionService.generateImageDescription(...)`. It is used directly only where the caller genuinely waits for the result: the admin feature test and the explicit "Generate metadata with AI" buttons in `CollectImageMediaController` and `MediaUploadController` (via `MediaAiMetadataService.generateNow(...)`), which overwrite the open form so the user can review before saving. All automatic enrichment flows (Markdown/Word import in the content editor, media center upload, collect-image save) go through the **asynchronous** `MediaAiMetadataService` in `org.olat.modules.cemedia.manager` instead — the user never waits on a provider round-trip:
+The synchronous API is `AiImageDescriptionService.generateImageDescription(...)`. It is used directly only where the caller genuinely waits for the result: the admin feature test and the explicit "Generate metadata with AI" buttons in `CollectImageMediaController` and `MediaUploadController` (via `MediaAiMetadataService.generateNow(...)`), which overwrite the open form so the user can review before saving. All automatic enrichment flows (Markdown/Word import in the content editor, media center upload, collect-image save) go through the **asynchronous** `MediaAiMetadataService` in `org.olat.modules.cemedia.manager` instead: the user never waits on a provider round-trip:
 
 ```java
 @Autowired
@@ -330,7 +338,7 @@ if (scheduled) {
 }
 ```
 
-`submit()` is a no-op returning `false` when the feature is disabled or the media is not a supported raster image. It schedules one `MediaAiMetadataGenerationTask` (`LongRunnable`, `Queue.aiBatch`, persisted in `o_ex_task`, cluster-aware crash recovery) per media. The task re-resolves the image from the media storage, calls the vision model plus the optional taxonomy matching, and applies the result defensively: title only when empty or filename-like, description/alt text only when empty, tags and taxonomy only when none are assigned — a user editing the media before the task runs is never overwritten. The last argument `overwrite` relaxes this rule: with `true` the AI values replace existing machine-generated title and alt text, for example Word auto alt texts. The Markdown/Word import passes `true`, the form flows pass `false`.
+`submit()` is a no-op returning `false` when the feature is disabled or the media is not a supported raster image. It schedules one `MediaAiMetadataGenerationTask` (`LongRunnable`, `Queue.aiBatch`, persisted in `o_ex_task`, cluster-aware crash recovery) per media. The task re-resolves the image from the media storage, calls the vision model plus the optional taxonomy matching, and applies the result defensively: title only when empty or filename-like, description/alt text only when empty, tags and taxonomy only when none are assigned: a user editing the media before the task runs is never overwritten. The last argument `overwrite` relaxes this rule: with `true` the AI values replace existing machine-generated title and alt text, for example Word auto alt texts. The Markdown/Word import passes `true`, the form flows pass `false`.
 
 Direct synchronous use for testing:
 
@@ -410,7 +418,7 @@ When the task completes, `EssayGenerationQuizPartSink` (for `QUIZ_PART`) or `Ess
 
 ## 7. Writing a Custom SPI
 
-Extend `AbstractSpringModule` and implement `AiSPI`. If your provider uses an API key, also implement `AiApiKeySPI` to get the reusable `GenericAiApiKeyAdminController` for free. If your provider can build embedding models, implement `AiEmbeddingSPI` instead of `AiSPI`. The Spring service layer handles all feature-specific prompt construction and response parsing — the SPI only needs to supply a `ChatModel` and the list of available model names.
+Extend `AbstractSpringModule` and implement `AiSPI`. If your provider uses an API key, also implement `AiApiKeySPI` to get the reusable `GenericAiApiKeyAdminController` for free. If your provider can build embedding models, implement `AiEmbeddingSPI` instead of `AiSPI`. The Spring service layer handles all feature-specific prompt construction and response parsing: the SPI only needs to supply a `ChatModel` and the list of available model names.
 
 **Changed in 21.1.0:** `createAdminController` receives a `readOnly` flag. The admin form must disable every input and hide every save, add and delete action when the flag is true. `GenericAiApiKeyAdminController` takes the flag as its fourth constructor argument.
 
@@ -489,10 +497,12 @@ Each `AbstractSpringModule` persists config to `{userdata}/system/configuration/
 
 | Module | Key properties |
 |--------|---------------|
-| `AiModule` | Per feature `ai.feature.<type>.enabled` (default `false`), `.spi`, `.model` for `mc-question-generator`, `image-description-generator`, `essay-generation`, `essay-grading`. Output token caps `ai.mc.generator.max.output.tokens` (16384), `ai.img.desc.max.output.tokens` (8192), `ai.essay.generation.max.output.tokens` (16384), `ai.essay.grading.max.output.tokens` (16384). Provider timeouts `ai.mc.generator.timeout.seconds` (180), `ai.img.desc.timeout.seconds` (180), `ai.essay.generation.timeout.seconds` (180), `ai.essay.grading.timeout.seconds` (600). Input limits `ai.mc.generator.max.input.chars` (60000), `ai.essay.generation.max.input.chars` (60000), `ai.essay.grading.max.input.words` (400). Task pools `ai.task.pool.interactive.size` (8), `ai.task.pool.batch.size` (2). **New in 21.1.0:** `ai.feature.essay-grading.user.default` and `ai.feature.image-description-generator.user.default` (both default `true`) |
+| `AiModule` | Per feature `ai.feature.<type>.enabled` (default `false`), `.spi`, `.model` for `mc-question-generator`, `image-description-generator`, `essay-generation`, `essay-grading`. Output token caps `ai.mc.generator.max.output.tokens` (16384), `ai.img.desc.max.output.tokens` (8192), `ai.essay.generation.max.output.tokens` (16384), `ai.essay.grading.max.output.tokens` (16384). Provider timeouts `ai.mc.generator.timeout.seconds` (180), `ai.img.desc.timeout.seconds` (180), `ai.essay.generation.timeout.seconds` (180), `ai.essay.grading.timeout.seconds` (600). Input limits `ai.mc.generator.max.input.chars` (60000), `ai.essay.generation.max.input.chars` (60000), `ai.essay.grading.max.input.words` (400). Task pools `ai.task.pool.interactive.size` (8), `ai.task.pool.batch.size` (2). **New in 21.1.0:** `ai.feature.essay-grading.user.default` and `ai.feature.image-description-generator.user.default` (both default `true`). **New in 21.3.0:** `ai.feature.comm-trainer.enabled` (`false`), `.spi`, `.spi.values` (`Anthropic, Generic_0`), `.model`, `.user.default` (`true`); `ai.comm.trainer.max.output.tokens` (16384), `ai.comm.trainer.timeout.seconds` (90) |
+| Conversation engine (`ConversationAiClient`) | **New in 21.3.0:** `ai.conversation.max.concurrent.calls` (16, at least 2): the most model calls per AI provider on this node that run at the same time |
 | `OpenAiSPI` | `openai.api.key`, `openai.enabled` |
 | `AnthropicAiSPI` | `anthropic.api.key`, `anthropic.enabled` |
 | `GenericAiSPI` | `generic.instances=1,2`, `generic.{id}.name`, `.base.url`, `.api.key`, `.models`, `.enabled` |
+| `AiModule` (speech) | `ai.feature.speech-to-text.enabled` (`false`), `.spi`, `.model`; `ai.feature.text-to-speech.enabled` (`false`), `.spi`, `.model`, `.voice` (the default voice). No timeouts or limits: they are fixed in `AiSpeechService`. |
 | `TaxonomyMatchingModule` (`org.olat.modules.taxonomy.matching`) | `taxonomy.matching.enabled`, `.spi`, `.model`, `.min.score`, `.local.model.dir` and further embedding settings of the `TaxonomyMatching` feature |
 
 Defaults in `olat.properties`: `ai.openai.enabled=false`, `ai.openai.api.key=`, `ai.anthropic.enabled=false`, `ai.anthropic.api.key=`, plus a preset generic instance `ai.generic.preset.enabled`, `.name`, `.base.url`, `.api.key`, `.models` (persisted under `generic.0.*`).
@@ -514,9 +524,9 @@ The `EssayAiGrading` content hash is a SHA-256 prefix over the grading-relevant 
 
 `AssessmentItemAiGradingMarker` (in `org.olat.ims.qti21.model.xml`) injects a `<ooExt:aiGrading>` element into the QTI assessment item XML. The marker carries the content hash, a stable `kitId`, the generation timestamp, and the schema version.
 
-- `inject(Document, Marker)` — called by the export pipeline after regenerating the marker.
-- `extract(Document)` — called by the import pipeline to retrieve the marker.
-- `remove(Document)` — strips the marker after it has been verified against the companion file.
+- `inject(Document, Marker)`: called by the export pipeline after regenerating the marker.
+- `extract(Document)`: called by the import pipeline to retrieve the marker.
+- `remove(Document)`: strips the marker after it has been verified against the companion file.
 
 The marker survives QTI export/import. On pool import the hash is re-verified before the marker is removed.
 
@@ -524,8 +534,8 @@ The marker survives QTI export/import. On pool import the hash is re-verified be
 
 Every provider call writes a row to `o_ai_usage_log` via `AiUsageLogDAO`. The row captures:
 
-- `usageContextType` — e.g. `essay-grading`, `qpool-generate-questions`, `ceditor-quizpart-generate-questions`
-- `resourceType` / `resourceId` — `RepositoryEntry` (course/page) or `PoolQPool` (pool)
+- `usageContextType`: e.g. `essay-grading`, `qpool-generate-questions`, `ceditor-quizpart-generate-questions`
+- `resourceType` / `resourceId`: `RepositoryEntry` (course/page) or `PoolQPool` (pool)
 - Token counts, duration, status, error
 - The log carries no feature-specific columns; grading-run provenance (content hash, prompt template version, tier) lives on `o_ai_essay_correction`, linked from the log via `usageContextType=ai-essay-correction` + `usageContextId=<correction key>`
 
@@ -534,7 +544,7 @@ Every provider call writes a row to `o_ai_usage_log` via `AiUsageLogDAO`. The ro
 `AiAdminController` is a segmented view with four segments:
 
 1. **Providers** (`AiProvidersAdminController`): "Add AI provider" dropdown: OpenAI/Anthropic greyed out when already configured, generic always available with multiple instances. Below it the per-provider forms: enable/disable toggle, config fields (API key, base URL, models), delete with confirmation dialog.
-2. **Features** (`AiFeaturesAdminController`): per-feature provider + model selection, output token cap, timeout and input limit. Models loaded live from provider API; free-text fallback when API unreachable. Test button for each feature.
+2. **Features** (`AiFeaturesAdminController`): per-feature provider + model selection, output token cap, timeout and input limit. Models loaded live from provider API; free-text fallback when API unreachable. **New in 21.3.0:** the first entry of every model dropdown is "Specify model": with it a text field under the dropdown takes a model name that the list does not hold (see section 14). Test button for each feature except Taxonomy Matching. A test uses the provider, model and voice that the form shows, saved or not.
 3. **Processing pools** (`AiTaskPoolAdminController`): size of the `aiInteractive` and `aiBatch` pools per node, with a live snapshot of running and waiting jobs.
 4. **Usage log** (`AiUsageLogAdminController`): tabular view of `o_ai_usage_log` rows.
 
@@ -552,7 +562,18 @@ Every provider call writes a row to `o_ai_usage_log` via `AiUsageLogDAO`. The ro
 | `AiFeaturesTestController` | Runs feature tests against a specific provider/model and shows results |
 | `AiEssayGradingTestController` | Live test of essay grading structured output via admin UI |
 | `AiEssayGenerationTestController` | Live test of essay generation structured output via admin UI |
+| `AiLiveTestController` | **New in 21.3.0.** Test of the Communication Trainer, speech to text and text to speech, see below |
 | `AiUsageLogAdminController` | Usage log table with filters (`AiUsageLogDataSource`, `AiUsageLogTableModel`, `AiFeatureCellRenderer`, `AiStatusCellRenderer`) |
+
+**New in 21.3.0:** `AiLiveTestController` runs the three tests on a virtual thread of `ConversationAiClient.execute(...)`. While a test runs, the modal shows the AI pulse animation (`ai_pulse_icon.html`) and a hidden link polls the result every 1.5 s (template `ai_live_test.html`). The tests write usage log rows without usage context, as the other tests of the administration.
+
+| Test | What it does |
+|---|---|
+| Communication Trainer | A conversation of 3 fixed learner turns with a fixed instruction (a person of an IT help desk), through `ConversationAiClient.call(CallSpec, ...)`: limiter, deadline and usage log of the feature. Each call gets the whole conversation so far. Output tokens: at most 1000 and at most the form value; deadline: at most 20 s and at most the form timeout. Shows each turn, each reply, the duration per call and the total |
+| Speech to text | Transcribes `ui/_resources/speech_test_sample_en.mp3` (a synthetic voice, 80 KB, English) with `AiSpeechService.transcribe(audio, type, language, spiId, model, ctx)`. Shows the recording, the spoken text, the transcript and the duration |
+| Text to speech | Speaks one fixed sentence (`ai.live.test.tts.sentence`, in the language of the user) with `AiSpeechService.synthesize(text, spiId, model, voice, ctx)`. Shows the duration, the content type and the size and offers the audio for playback |
+
+The audio reaches the browser through a mapper of the controller with byte ranges: the content security policy (`media-src 'self' blob:`) allows no `data:` URL. The texts of the model are escaped; an error shows fixed words, the exception class or the HTTP status, never a body of the provider.
 
 ### 12.1 User UI
 
@@ -561,7 +582,7 @@ Every provider call writes a row to `o_ai_usage_log` via `AiUsageLogDAO`. The ro
 | Controller | Purpose |
 |------------|---------|
 | `AiUserSettingsController` | Segment "AI settings" in the user settings (`UserSettingsController`). One row per user-controlled and available feature, with the choice `Default (on)` / `Default (off)`, `On`, `Off`. Hidden for a guest. |
-| `AiCorrectionConsentController` | Modal shown by `QuizRunController` before the first AI correction when the person has no stored choice. Three buttons: "Allow once", "Always allow", "Not now". |
+| `AiConsentController` | Modal shown by `QuizRunController` before the first AI correction when the person has no stored choice. Three buttons: "Allow once", "Always allow", "Not now". **Changed in 21.3.0:** `CommTrainerRunController` of the [Communication Trainer](../../../../modules/commtrainer/package.md) shows the same modal before an AI call, with the constructor `(UserRequest, WindowControl, AiFeature, boolean)` and the texts `ai.consent.comm-trainer.*` |
 
 ## 13. i18n Keys
 
@@ -588,4 +609,63 @@ Every provider call writes a row to `o_ai_usage_log` via `AiUsageLogDAO`. The ro
 | `ai.feature.user.default` / `.help` | **New in 21.1.0.** "Default for users" toggle in the features form |
 | `ai.feature.<type>.user` / `.desc` | **New in 21.1.0.** Learner-facing name and one-sentence description of a user-controlled feature |
 | `ai.optout.*` | **New in 21.1.0.** Segment "AI settings" in the user settings: title, description, choices, save message |
-| `ai.consent.*` | **New in 21.1.0.** Consent modal of the AI correction: title, text, system default note, three buttons, hint |
+| `ai.consent.*` | **New in 21.1.0.** Consent modal of the AI correction: title, text, system default note, three buttons, hint. **New in 21.3.0:** `ai.consent.comm-trainer.*` for the Communication Trainer |
+| `ai.feature.speech.model.list.help` / `ai.feature.text-to-speech.voice.list.help` | **New in 21.3.0.** Help of the model and voice dropdowns of the speech features |
+| `ai.feature.model.custom` / `.name`, `ai.feature.voice.custom` / `.name` | **New in 21.3.0.** Entry "Specify model" / "Specify voice" of a dropdown and the label of its text field |
+| `ai.live.test.*` | **New in 21.3.0.** Tests of the Communication Trainer, speech to text and text to speech (`AiLiveTestController`) |
+
+## 14. Speech to Text and Text to Speech
+
+**New in 21.3.0**
+
+`AiSpeechService` is one small service for any module that needs speech: today the voice mode of the [Communication Trainer](../../../../modules/commtrainer/package.md) (`CommTrainerVoice`), later an AI tutor, Sophia or another dialogue feature. Two AI features hold the configuration in the AI features form:
+
+| Feature (`AiFeature`) | Type | German name | Options |
+|---|---|---|---|
+| `SpeechToText` | `speech-to-text` | Spracherkennung | on/off, provider, model |
+| `TextToSpeech` | `text-to-speech` | Sprachausgabe | on/off, provider, model, default voice |
+
+Only enabled generic OpenAI-compatible instances can do speech (`AiModule.getEnabledSpeechProviders()`, `resolveSpeechProvider(spiId)`). There is no speech SPI and no client interface: the service reads base URL and API key from the `GenericAiSpiInstance`, and neither leaves the service.
+
+Model and voice in the features form:
+
+| Value | Provider lists values | Provider lists none |
+|---|---|---|
+| Model | Dropdown with the entry "Specify model" and `AiSPI.getAvailableModels()` (`GET {base}/models`, else the configured model list of the instance). The list is not filtered: the providers do not mark the modality, thus it holds the language models too | Free-text field |
+| Voice | Dropdown with the entry "Specify voice" and `AiSpeechService.getVoices(spiId)` | Free-text field |
+
+The first entry of a dropdown is "Specify model" or "Specify voice" (key `oo-specify-custom`): with it a mandatory text field under the dropdown holds a value that the list does not have, for example a model of an own installation. A stored model or voice that its provider does not list (or no longer lists) selects this entry and fills the text field (`AiFeaturesAdminController.customValue(...)`), thus a save does not lose it. The model dropdowns of all other features work the same way. `getVoices(spiId)` asks `GET {base}/audio/voices` once: not part of the OpenAI API, most providers answer 404 or 405 and the list is empty. The request has a deadline of 5 s, no retry, no redirect, a response limit of 256 KB and no usage log row. The parser accepts a JSON array or an object with the array under `voices` or `data`; an entry is a string or an object with `id`, `voice_id` or `name`. It keeps at most 200 voices of at most 100 characters each and drops an entry with a control character. The voice ids are untrusted text: the dropdown escapes them.
+
+```java
+@Autowired
+private AiSpeechService aiSpeechService;
+
+if (aiSpeechService.isTranscriptionAvailable()) {
+    AiTranscription t = aiSpeechService.transcribe(audio, "audio/webm;codecs=opus", "de", usageContext);
+    String text = t.isSilence() ? "" : t.text(); // untrusted: validate as typed input
+}
+if (aiSpeechService.isSynthesisAvailable()) {
+    AiSpeechAudio audio = aiSpeechService.synthesize(text, null /* default voice */, usageContext);
+    // audio.contentType() is detected from the bytes
+}
+```
+
+For the test of the administration, `transcribe(audio, contentType, language, spiId, model, ctx)` and `synthesize(text, spiId, model, voiceId, ctx)` take the provider, the model and the voice of the form instead of the stored configuration. The feature need not be switched on; checks, limits and usage log are the same.
+
+Calls: `POST {base}/audio/transcriptions` (multipart `file`, `model`, optional `language`, `response_format=verbose_json`) and `POST {base}/audio/speech` (JSON `model`, `voice`, `input`). LangChain4j 1.24.1 is not used: its transcription model sends no `response_format` and returns the text only, thus no `no_speech_prob` for `AiTranscription.isSilence()`, and it retries.
+
+Rules of the service, all fixed (constants of `AiSpeechService`):
+
+| Rule | Value |
+|---|---|
+| Accepted upload types | `audio/webm`, `audio/ogg`, `audio/mp4`, `audio/wav`, `audio/mpeg` |
+| Largest audio upload | 10 MB |
+| Longest synthesis text | 4000 characters |
+| Largest response | 256 KB JSON (transcription), 10 MB audio (synthesis) |
+| Deadline per call | 20 s, connection and response included, enforced by a timer |
+| Retries | none: no service retry, the HTTP client is built without automatic retries and without redirects |
+| Synthesis response | fails closed unless its first bytes are a known audio format (WAV, MP3, AAC, Ogg, FLAC, MP4, WebM); the header does not count |
+| Errors | `AiSpeechException` with fixed words, the exception class or the HTTP status (`getStatus()`), no cause; the body of a response outside 2xx is never read |
+| Usage log | one `o_ai_usage_log` row per provider call with feature `speech-to-text` or `text-to-speech`, provider, model, duration, status and, for a synthesis, the text length; no audio, no text; committed at once. A call refused before the request (feature not available, audio, text or voice not accepted) writes no row |
+
+A caller keeps its own, smaller limits first (the Communication Trainer: 2 MB per upload, a transcript of at most 65 s of audio by the duration of the provider, 3 transcriptions per turn and 40 per conversation, one synthesis per reply and 31 per conversation, all in the state of the conversation). Not in the service: the per-provider limiter of the conversation engine (the trainer takes a permit of `ConversationAiClient` with its own key `"speech:" + spiId` around each voice call, thus speech never makes a chat call busy), asynchronous calls (2027, architecture review M7), audio length in the usage log (needs a new column).

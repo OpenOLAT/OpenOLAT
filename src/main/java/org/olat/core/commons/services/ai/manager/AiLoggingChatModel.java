@@ -41,6 +41,7 @@ import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.request.ChatRequestParameters;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.chat.response.ChatResponseMetadata;
+import dev.langchain4j.model.openai.OpenAiChatRequestParameters;
 import dev.langchain4j.model.output.TokenUsage;
 import dev.langchain4j.observability.api.listener.AiServiceCompletedListener;
 import dev.langchain4j.service.AiServices;
@@ -61,6 +62,8 @@ public class AiLoggingChatModel implements ChatModel {
 	private final String spiId;
 	private final String aiFeature;
 	private final AiUsageContext context;
+	/** false: the debug lines name the number of messages and the length of the reply, never a text */
+	private final boolean debugTexts;
 	private final AtomicReference<Long> logKeyRef = new AtomicReference<>();
 
 	private final AiUsageLogDAO usageLogDao;
@@ -97,11 +100,23 @@ public class AiLoggingChatModel implements ChatModel {
 	}
 
 	public AiLoggingChatModel(ChatModel delegate, AiUsageLogDAO usageLogDao, String spiId, String aiFeature, AiUsageContext context) {
+		this(delegate, usageLogDao, spiId, aiFeature, context, true);
+	}
+
+	/**
+	 * @param debugTexts true to log the request messages and the reply at the
+	 *        level <code>debug</code>; false to log only the number of the
+	 *        messages and the length of the reply, for a feature whose
+	 *        prompts hold data that must never reach a log file
+	 */
+	public AiLoggingChatModel(ChatModel delegate, AiUsageLogDAO usageLogDao, String spiId, String aiFeature, AiUsageContext context,
+			boolean debugTexts) {
 		this.delegate = delegate;
 		this.spiId = spiId;
 		this.aiFeature = aiFeature;
 		this.context = context;
 		this.usageLogDao = usageLogDao;
+		this.debugTexts = debugTexts;
 	}
 
 	@Override
@@ -112,13 +127,22 @@ public class AiLoggingChatModel implements ChatModel {
 	@Override
 	public ChatResponse chat(ChatRequest request) {
 		if (log.isDebugEnabled()) {
-			log.debug("AI request [spi={}, feature={}]: {}", spiId, aiFeature, request.messages());
+			if (debugTexts) {
+				log.debug("AI request [spi={}, feature={}]: {}", spiId, aiFeature, request.messages());
+			} else {
+				log.debug("AI request [spi={}, feature={}]: {} messages", spiId, aiFeature, request.messages().size());
+			}
 		}
 		long startTime = System.currentTimeMillis();
 		try {
 			ChatResponse response = delegate.chat(request);
 			if (log.isDebugEnabled()) {
-				log.debug("AI response [spi={}, feature={}]: {}", spiId, aiFeature, response.aiMessage());
+				if (debugTexts) {
+					log.debug("AI response [spi={}, feature={}]: {}", spiId, aiFeature, response.aiMessage());
+				} else {
+					String text = response.aiMessage() == null ? null : response.aiMessage().text();
+					log.debug("AI response [spi={}, feature={}]: {} characters", spiId, aiFeature, text == null ? 0 : text.length());
+				}
 			}
 			AiUsageLogImpl usageLog = buildLog(request, response, null, startTime);
 			usageLogDao.create(usageLog);
@@ -164,8 +188,13 @@ public class AiLoggingChatModel implements ChatModel {
 		if (params.topP() != null) {
 			log.setRequestTopP(Double.valueOf(params.topP()));
 		}
-		if (params.maxOutputTokens() != null) {
-			log.setRequestMaxOutputTokens(Long.valueOf(params.maxOutputTokens()));
+		Integer maxOutputTokens = params.maxOutputTokens();
+		if (maxOutputTokens == null && params instanceof OpenAiChatRequestParameters openAiParams) {
+			// OpenAI-compatible providers send the cap as max_completion_tokens
+			maxOutputTokens = openAiParams.maxCompletionTokens();
+		}
+		if (maxOutputTokens != null) {
+			log.setRequestMaxOutputTokens(Long.valueOf(maxOutputTokens));
 		}
 
 		log.setRequestNumMessages(Long.valueOf(request.messages().size()));

@@ -125,6 +125,17 @@ public class AnthropicAiSPI extends AbstractSpringModule implements AiSPI, AiApi
 
 	@Override
 	public ChatModel buildChatModel(String modelName, int maxTokens, Duration timeout) {
+		return chatModelBuilder(modelName, maxTokens, timeout).build();
+	}
+
+	@Override
+	public ChatModel buildChatModel(String modelName, int maxTokens, Duration timeout, int maxRetries) {
+		// no retry of the library and none of the Apache HttpClient with 0
+		return chatModelBuilder(modelName, maxTokens, timeout).maxRetries(Integer.valueOf(maxRetries))
+				.httpClientBuilder(new LangChain4jHttpClientBuilder().automaticRetries(maxRetries > 0)).build();
+	}
+
+	private AnthropicChatModel.AnthropicChatModelBuilder chatModelBuilder(String modelName, int maxTokens, Duration timeout) {
 		var builder = AnthropicChatModel.builder()
 				.httpClientBuilder(new LangChain4jHttpClientBuilder())
 				.apiKey(apiKey)
@@ -134,7 +145,7 @@ public class AnthropicAiSPI extends AbstractSpringModule implements AiSPI, AiApi
 		if (timeout != null) {
 			builder.timeout(timeout);
 		}
-		return builder.build();
+		return builder;
 	}
 
 	@Override

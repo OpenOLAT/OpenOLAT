@@ -3940,7 +3940,7 @@ String clear = AesGcmCipher.decrypt(key, stored, ownerId);</code></pre>
 
 <ul>
 <li>Gate every automatic call with <code>AiUserPreferenceService.isActive(prefs, feature)</code> at the point where the call starts.</li>
-<li><code>AiCorrectionConsentController</code> asks the person before the first AI essay correction when no choice exists. <code>EssayAiCorrectionService.submit()</code> checks again and returns <code>null</code> when the person switched it off.</li>
+<li><code>AiConsentController</code> asks the person before the first AI essay correction when no choice exists. <code>EssayAiCorrectionService.submit()</code> checks again and returns <code>null</code> when the person switched it off.</li>
 <li>Explicit requests ("Generate with AI" buttons) are not gated.</li>
 <li><code>AiUserSettingsController</code> shows the choices in the user settings, segment "AI settings".</li>
 </ul>

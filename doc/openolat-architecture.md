@@ -2497,7 +2497,7 @@ person's choice (AiUserPreferenceService, GUI preferences)
 ```
 
 - Gate every automatic call with `AiUserPreferenceService.isActive(prefs, feature)` at the point where the call starts.
-- `AiCorrectionConsentController` asks the person before the first AI essay correction when no choice exists. `EssayAiCorrectionService.submit()` checks again and returns `null` when the person switched it off.
+- `AiConsentController` asks the person before the first AI essay correction when no choice exists. `EssayAiCorrectionService.submit()` checks again and returns `null` when the person switched it off.
 - Explicit requests ("Generate with AI" buttons) are not gated.
 - `AiUserSettingsController` shows the choices in the user settings, segment "AI settings".
 

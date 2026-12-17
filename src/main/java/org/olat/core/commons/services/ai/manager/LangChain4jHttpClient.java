@@ -74,20 +74,38 @@ public class LangChain4jHttpClient implements HttpClient {
 
 	private final HttpClientService httpClientService;
 	private final Duration readTimeout;
+	private final boolean automaticRetries;
 
 	public LangChain4jHttpClient(HttpClientService httpClientService) {
 		this(httpClientService, null);
 	}
 
 	public LangChain4jHttpClient(HttpClientService httpClientService, Duration readTimeout) {
+		this(httpClientService, readTimeout, true);
+	}
+
+	/**
+	 * @param automaticRetries false to switch off the retry of the Apache
+	 *        HttpClient, which repeats a request once on HTTP 429 and 503. A
+	 *        caller with its own retry and deadline passes false.
+	 */
+	public LangChain4jHttpClient(HttpClientService httpClientService, Duration readTimeout, boolean automaticRetries) {
 		this.httpClientService = httpClientService;
 		this.readTimeout = readTimeout;
+		this.automaticRetries = automaticRetries;
+	}
+
+	private CloseableHttpClient createHttpClient() {
+		if (automaticRetries) {
+			return httpClientService.createHttpClient(AiModule.PROTECTION_PROFILE);
+		}
+		return httpClientService.createHttpClientBuilder(AiModule.PROTECTION_PROFILE).disableAutomaticRetries().build();
 	}
 
 	@Override
 	public SuccessfulHttpResponse execute(HttpRequest request) throws HttpException {
 		HttpUriRequestBase apacheRequest = toApacheRequest(request);
-		try (CloseableHttpClient httpClient = httpClientService.createHttpClient(AiModule.PROTECTION_PROFILE)) {
+		try (CloseableHttpClient httpClient = createHttpClient()) {
 			return httpClient.execute(apacheRequest, response -> {
 				int statusCode = response.getCode();
 				String body = response.getEntity() != null
@@ -115,7 +133,7 @@ public class LangChain4jHttpClient implements HttpClient {
 	public void execute(HttpRequest request, ServerSentEventParser parser, ServerSentEventListener listener) {
 		HttpUriRequestBase apacheRequest = toApacheRequest(request);
 		CompletableFuture.runAsync(() -> {
-			try (CloseableHttpClient httpClient = httpClientService.createHttpClient(AiModule.PROTECTION_PROFILE);
+			try (CloseableHttpClient httpClient = createHttpClient();
 					ClassicHttpResponse response = httpClient.executeOpen(null, apacheRequest, null)) {
 
 				int statusCode = response.getCode();

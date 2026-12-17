@@ -55,7 +55,7 @@ public class AiUserSettingsController extends FormBasicController {
 
 	/** The rows in the order of the design, not in the order of the enum. */
 	public static final List<AiFeature> CONTROLLED_FEATURES =
-			List.of(AiFeature.EssayGrading, AiFeature.ImageDescriptionGenerator);
+			List.of(AiFeature.EssayGrading, AiFeature.ImageDescriptionGenerator, AiFeature.CommTrainer);
 
 	private final Map<AiFeature, SingleSelection> featureEls = new LinkedHashMap<>();
 
@@ -95,6 +95,9 @@ public class AiUserSettingsController extends FormBasicController {
 			if (feature == AiFeature.EssayGrading) {
 				// Without a stored choice the quiz asks at its start, the warning says so
 				featureEl.setWarningKey("ai.optout.essay.note");
+			} else if (feature == AiFeature.CommTrainer) {
+				// Without a stored choice the trainer asks before a conversation, the warning says so
+				featureEl.setWarningKey("ai.optout.commtrainer.note");
 			}
 		}
 

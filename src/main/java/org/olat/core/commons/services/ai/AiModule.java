@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 
 import org.olat.core.commons.services.ai.manager.AiTaskExecutorService;
 import org.olat.core.commons.services.ai.spi.generic.GenericAiSPI;
+import org.olat.core.commons.services.ai.spi.generic.GenericAiSpiInstance;
 import org.olat.core.configuration.AbstractSpringModule;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.coordinate.CoordinatorManager;
@@ -63,16 +64,28 @@ public class AiModule extends AbstractSpringModule {
 	private static final String AI_ESSAY_GRADING_ENABLED = "ai.feature.essay-grading.enabled";
 	private static final String AI_ESSAY_GRADING_SPI = "ai.feature.essay-grading.spi";
 	private static final String AI_ESSAY_GRADING_MODEL = "ai.feature.essay-grading.model";
+	private static final String AI_COMM_TRAINER_ENABLED = "ai.feature.comm-trainer.enabled";
+	private static final String AI_COMM_TRAINER_SPI = "ai.feature.comm-trainer.spi";
+	private static final String AI_COMM_TRAINER_MODEL = "ai.feature.comm-trainer.model";
+	private static final String AI_SPEECH_TO_TEXT_ENABLED = "ai.feature.speech-to-text.enabled";
+	private static final String AI_SPEECH_TO_TEXT_SPI = "ai.feature.speech-to-text.spi";
+	private static final String AI_SPEECH_TO_TEXT_MODEL = "ai.feature.speech-to-text.model";
+	private static final String AI_TEXT_TO_SPEECH_ENABLED = "ai.feature.text-to-speech.enabled";
+	private static final String AI_TEXT_TO_SPEECH_SPI = "ai.feature.text-to-speech.spi";
+	private static final String AI_TEXT_TO_SPEECH_MODEL = "ai.feature.text-to-speech.model";
+	private static final String AI_TEXT_TO_SPEECH_VOICE = "ai.feature.text-to-speech.voice";
 	private static final String AI_TASK_POOL_INTERACTIVE_SIZE = "ai.task.pool.interactive.size";
 	private static final String AI_TASK_POOL_BATCH_SIZE = "ai.task.pool.batch.size";
 	private static final String AI_MC_GENERATOR_MAX_OUTPUT_TOKENS = "ai.mc.generator.max.output.tokens";
 	private static final String AI_IMG_DESC_MAX_OUTPUT_TOKENS = "ai.img.desc.max.output.tokens";
 	private static final String AI_ESSAY_GENERATION_MAX_OUTPUT_TOKENS = "ai.essay.generation.max.output.tokens";
 	private static final String AI_ESSAY_GRADING_MAX_OUTPUT_TOKENS = "ai.essay.grading.max.output.tokens";
+	private static final String AI_COMM_TRAINER_MAX_OUTPUT_TOKENS = "ai.comm.trainer.max.output.tokens";
 	private static final String AI_MC_GENERATOR_TIMEOUT_SECONDS = "ai.mc.generator.timeout.seconds";
 	private static final String AI_IMG_DESC_TIMEOUT_SECONDS = "ai.img.desc.timeout.seconds";
 	private static final String AI_ESSAY_GENERATION_TIMEOUT_SECONDS = "ai.essay.generation.timeout.seconds";
 	private static final String AI_ESSAY_GRADING_TIMEOUT_SECONDS = "ai.essay.grading.timeout.seconds";
+	private static final String AI_COMM_TRAINER_TIMEOUT_SECONDS = "ai.comm.trainer.timeout.seconds";
 	private static final String AI_MC_GENERATOR_MAX_INPUT_CHARS = "ai.mc.generator.max.input.chars";
 	private static final String AI_ESSAY_GENERATION_MAX_INPUT_CHARS = "ai.essay.generation.max.input.chars";
 	private static final String AI_ESSAY_GRADING_MAX_INPUT_WORDS = "ai.essay.grading.max.input.words";
@@ -132,6 +145,28 @@ public class AiModule extends AbstractSpringModule {
 	private String essayGradingModel;
 	@Value("${ai.feature.essay-grading.user.default:true}")
 	private boolean essayGradingUserDefaultOn;
+	@Value("${ai.feature.comm-trainer.enabled:false}")
+	private boolean commTrainerEnabled;
+	@Value("${ai.feature.comm-trainer.user.default:true}")
+	private boolean commTrainerUserDefaultOn;
+	@Value("${ai.feature.comm-trainer.spi:}")
+	private String commTrainerSpiId;
+	@Value("${ai.feature.comm-trainer.model:}")
+	private String commTrainerModel;
+	@Value("${ai.feature.speech-to-text.enabled:false}")
+	private boolean speechToTextEnabled;
+	@Value("${ai.feature.speech-to-text.spi:}")
+	private String speechToTextSpiId;
+	@Value("${ai.feature.speech-to-text.model:}")
+	private String speechToTextModel;
+	@Value("${ai.feature.text-to-speech.enabled:false}")
+	private boolean textToSpeechEnabled;
+	@Value("${ai.feature.text-to-speech.spi:}")
+	private String textToSpeechSpiId;
+	@Value("${ai.feature.text-to-speech.model:}")
+	private String textToSpeechModel;
+	@Value("${ai.feature.text-to-speech.voice:}")
+	private String textToSpeechVoice;
 	@Value("${ai.task.pool.interactive.size:8}")
 	private int aiTaskPoolInteractiveSize;
 	@Value("${ai.task.pool.batch.size:2}")
@@ -144,6 +179,8 @@ public class AiModule extends AbstractSpringModule {
 	private int essayGenerationMaxOutputTokens;
 	@Value("${ai.essay.grading.max.output.tokens:16384}")
 	private int essayGradingMaxOutputTokens;
+	@Value("${ai.comm.trainer.max.output.tokens:16384}")
+	private int commTrainerMaxOutputTokens;
 	@Value("${ai.mc.generator.timeout.seconds:180}")
 	private int mcGeneratorTimeoutSeconds;
 	@Value("${ai.img.desc.timeout.seconds:180}")
@@ -152,6 +189,8 @@ public class AiModule extends AbstractSpringModule {
 	private int essayGenerationTimeoutSeconds;
 	@Value("${ai.essay.grading.timeout.seconds:600}")
 	private int essayGradingTimeoutSeconds;
+	@Value("${ai.comm.trainer.timeout.seconds:90}")
+	private int commTrainerTimeoutSeconds;
 	@Value("${ai.mc.generator.max.input.chars:60000}")
 	private int mcGeneratorMaxInputChars;
 	@Value("${ai.essay.generation.max.input.chars:60000}")
@@ -198,16 +237,28 @@ public class AiModule extends AbstractSpringModule {
 		essayGradingEnabled = "true".equalsIgnoreCase(getStringPropertyValue(AI_ESSAY_GRADING_ENABLED, Boolean.toString(essayGradingEnabled)));
 		essayGradingSpiId = getStringPropertyValue(AI_ESSAY_GRADING_SPI, essayGradingSpiId);
 		essayGradingModel = getStringPropertyValue(AI_ESSAY_GRADING_MODEL, essayGradingModel);
+		commTrainerEnabled = "true".equalsIgnoreCase(getStringPropertyValue(AI_COMM_TRAINER_ENABLED, Boolean.toString(commTrainerEnabled)));
+		commTrainerSpiId = getStringPropertyValue(AI_COMM_TRAINER_SPI, commTrainerSpiId);
+		commTrainerModel = getStringPropertyValue(AI_COMM_TRAINER_MODEL, commTrainerModel);
+		speechToTextEnabled = "true".equalsIgnoreCase(getStringPropertyValue(AI_SPEECH_TO_TEXT_ENABLED, Boolean.toString(speechToTextEnabled)));
+		speechToTextSpiId = getStringPropertyValue(AI_SPEECH_TO_TEXT_SPI, speechToTextSpiId);
+		speechToTextModel = getStringPropertyValue(AI_SPEECH_TO_TEXT_MODEL, speechToTextModel);
+		textToSpeechEnabled = "true".equalsIgnoreCase(getStringPropertyValue(AI_TEXT_TO_SPEECH_ENABLED, Boolean.toString(textToSpeechEnabled)));
+		textToSpeechSpiId = getStringPropertyValue(AI_TEXT_TO_SPEECH_SPI, textToSpeechSpiId);
+		textToSpeechModel = getStringPropertyValue(AI_TEXT_TO_SPEECH_MODEL, textToSpeechModel);
+		textToSpeechVoice = getStringPropertyValue(AI_TEXT_TO_SPEECH_VOICE, textToSpeechVoice);
 		aiTaskPoolInteractiveSize = getIntPropertyValue(AI_TASK_POOL_INTERACTIVE_SIZE, aiTaskPoolInteractiveSize);
 		aiTaskPoolBatchSize = getIntPropertyValue(AI_TASK_POOL_BATCH_SIZE, aiTaskPoolBatchSize);
 		mcGeneratorMaxOutputTokens = getIntPropertyValue(AI_MC_GENERATOR_MAX_OUTPUT_TOKENS, mcGeneratorMaxOutputTokens);
 		imgDescMaxOutputTokens = getIntPropertyValue(AI_IMG_DESC_MAX_OUTPUT_TOKENS, imgDescMaxOutputTokens);
 		essayGenerationMaxOutputTokens = getIntPropertyValue(AI_ESSAY_GENERATION_MAX_OUTPUT_TOKENS, essayGenerationMaxOutputTokens);
 		essayGradingMaxOutputTokens = getIntPropertyValue(AI_ESSAY_GRADING_MAX_OUTPUT_TOKENS, essayGradingMaxOutputTokens);
+		commTrainerMaxOutputTokens = getIntPropertyValue(AI_COMM_TRAINER_MAX_OUTPUT_TOKENS, commTrainerMaxOutputTokens);
 		mcGeneratorTimeoutSeconds = getIntPropertyValue(AI_MC_GENERATOR_TIMEOUT_SECONDS, mcGeneratorTimeoutSeconds);
 		imgDescTimeoutSeconds = getIntPropertyValue(AI_IMG_DESC_TIMEOUT_SECONDS, imgDescTimeoutSeconds);
 		essayGenerationTimeoutSeconds = getIntPropertyValue(AI_ESSAY_GENERATION_TIMEOUT_SECONDS, essayGenerationTimeoutSeconds);
 		essayGradingTimeoutSeconds = getIntPropertyValue(AI_ESSAY_GRADING_TIMEOUT_SECONDS, essayGradingTimeoutSeconds);
+		commTrainerTimeoutSeconds = getIntPropertyValue(AI_COMM_TRAINER_TIMEOUT_SECONDS, commTrainerTimeoutSeconds);
 		mcGeneratorMaxInputChars = getIntPropertyValue(AI_MC_GENERATOR_MAX_INPUT_CHARS, mcGeneratorMaxInputChars);
 		essayGenerationMaxInputChars = getIntPropertyValue(AI_ESSAY_GENERATION_MAX_INPUT_CHARS, essayGenerationMaxInputChars);
 		essayGradingMaxInputWords = getIntPropertyValue(AI_ESSAY_GRADING_MAX_INPUT_WORDS, essayGradingMaxInputWords);
@@ -708,6 +759,166 @@ public class AiModule extends AbstractSpringModule {
 		return DEFAULT_ESSAY_GENERATION_MAX_CALLS_PER_MINUTE_PER_USER;
 	}
 
+	// ---------------------------------------------------------------------
+	// Communication Trainer feature: one provider and model for the simulated person,
+	// the facilitator and the evaluation
+	// ---------------------------------------------------------------------
+
+	/**
+	 * @return true: the Communication Trainer feature is switched on by the admin,
+	 *         regardless of whether the provider/model config is complete
+	 */
+	public boolean isCommTrainerEnabled() {
+		return commTrainerEnabled;
+	}
+
+	public void setCommTrainerEnabled(boolean enabled) {
+		this.commTrainerEnabled = enabled;
+		setStringProperty(AI_COMM_TRAINER_ENABLED, Boolean.toString(enabled), true);
+	}
+
+	/**
+	 * @return true: the Communication Trainer provider and model are configured and available
+	 */
+	public boolean isCommTrainerConfigured() {
+		return resolveProvider(commTrainerSpiId) != null
+				&& StringHelper.containsNonWhitespace(commTrainerModel);
+	}
+
+	public String getCommTrainerSpiId() {
+		return commTrainerSpiId;
+	}
+
+	public String getCommTrainerModel() {
+		return commTrainerModel;
+	}
+
+	public void setCommTrainerConfig(String spiId, String model) {
+		this.commTrainerSpiId = spiId;
+		this.commTrainerModel = model;
+		setStringProperty(AI_COMM_TRAINER_SPI, StringHelper.containsNonWhitespace(spiId) ? spiId : "", true);
+		setStringProperty(AI_COMM_TRAINER_MODEL, StringHelper.containsNonWhitespace(model) ? model : "", true);
+	}
+
+	/**
+	 * @return maximum number of output tokens per Communication Trainer model call
+	 */
+	public int getCommTrainerMaxOutputTokens() {
+		return commTrainerMaxOutputTokens;
+	}
+
+	public void setCommTrainerMaxOutputTokens(int maxTokens) {
+		if (maxTokens < 1) {
+			return;
+		}
+		commTrainerMaxOutputTokens = maxTokens;
+		setIntProperty(AI_COMM_TRAINER_MAX_OUTPUT_TOKENS, maxTokens, true);
+	}
+
+	/**
+	 * @return HTTP timeout in seconds per Communication Trainer model call
+	 */
+	public int getCommTrainerTimeoutSeconds() {
+		return commTrainerTimeoutSeconds;
+	}
+
+	public void setCommTrainerTimeoutSeconds(int timeoutSeconds) {
+		if (timeoutSeconds < 1) {
+			return;
+		}
+		commTrainerTimeoutSeconds = timeoutSeconds;
+		setIntProperty(AI_COMM_TRAINER_TIMEOUT_SECONDS, timeoutSeconds, true);
+	}
+
+	// ---------------------------------------------------------------------
+	// Speech to text and text to speech (AiSpeechService): only generic
+	// OpenAI-compatible instances can do speech
+	// ---------------------------------------------------------------------
+
+	/**
+	 * @return The enabled providers that can do speech: the enabled generic
+	 *         OpenAI-compatible instances
+	 */
+	public List<AiSPI> getEnabledSpeechProviders() {
+		return getEnabledProviders().stream()
+				.filter(GenericAiSpiInstance.class::isInstance)
+				.collect(Collectors.toList());
+	}
+
+	/**
+	 * @param spiId The SPI id of the provider
+	 * @return The enabled generic instance with this id, <code>null</code> for
+	 *         another, a disabled or an unknown provider
+	 */
+	public GenericAiSpiInstance resolveSpeechProvider(String spiId) {
+		return resolveProvider(spiId) instanceof GenericAiSpiInstance instance ? instance : null;
+	}
+
+	/**
+	 * @return true: speech to text is switched on, regardless of whether the
+	 *         provider and model config is complete
+	 */
+	public boolean isSpeechToTextEnabled() {
+		return speechToTextEnabled;
+	}
+
+	public void setSpeechToTextEnabled(boolean enabled) {
+		this.speechToTextEnabled = enabled;
+		setStringProperty(AI_SPEECH_TO_TEXT_ENABLED, Boolean.toString(enabled), true);
+	}
+
+	public String getSpeechToTextSpiId() {
+		return speechToTextSpiId;
+	}
+
+	public String getSpeechToTextModel() {
+		return speechToTextModel;
+	}
+
+	public void setSpeechToTextConfig(String spiId, String model) {
+		this.speechToTextSpiId = spiId;
+		this.speechToTextModel = model;
+		setStringProperty(AI_SPEECH_TO_TEXT_SPI, StringHelper.containsNonWhitespace(spiId) ? spiId : "", true);
+		setStringProperty(AI_SPEECH_TO_TEXT_MODEL, StringHelper.containsNonWhitespace(model) ? model : "", true);
+	}
+
+	/**
+	 * @return true: text to speech is switched on, regardless of whether the
+	 *         provider, model and voice config is complete
+	 */
+	public boolean isTextToSpeechEnabled() {
+		return textToSpeechEnabled;
+	}
+
+	public void setTextToSpeechEnabled(boolean enabled) {
+		this.textToSpeechEnabled = enabled;
+		setStringProperty(AI_TEXT_TO_SPEECH_ENABLED, Boolean.toString(enabled), true);
+	}
+
+	public String getTextToSpeechSpiId() {
+		return textToSpeechSpiId;
+	}
+
+	public String getTextToSpeechModel() {
+		return textToSpeechModel;
+	}
+
+	/**
+	 * @return The voice of the model that a synthesis without a voice uses
+	 */
+	public String getTextToSpeechVoice() {
+		return textToSpeechVoice;
+	}
+
+	public void setTextToSpeechConfig(String spiId, String model, String voice) {
+		this.textToSpeechSpiId = spiId;
+		this.textToSpeechModel = model;
+		this.textToSpeechVoice = voice;
+		setStringProperty(AI_TEXT_TO_SPEECH_SPI, StringHelper.containsNonWhitespace(spiId) ? spiId : "", true);
+		setStringProperty(AI_TEXT_TO_SPEECH_MODEL, StringHelper.containsNonWhitespace(model) ? model : "", true);
+		setStringProperty(AI_TEXT_TO_SPEECH_VOICE, StringHelper.containsNonWhitespace(voice) ? voice : "", true);
+	}
+
 	/**
 	 * System default of a user-controlled feature ({@link AiFeature#isUserControlled()}).
 	 * A person can override it in the user settings. The value is read on demand,
@@ -738,6 +949,7 @@ public class AiModule extends AbstractSpringModule {
 		return switch (feature) {
 			case ImageDescriptionGenerator -> imgDescUserDefaultOn;
 			case EssayGrading -> essayGradingUserDefaultOn;
+			case CommTrainer -> commTrainerUserDefaultOn;
 			default -> false;
 		};
 	}

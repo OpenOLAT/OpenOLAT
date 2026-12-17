@@ -37,7 +37,7 @@ import org.olat.core.commons.services.ai.essay.EssayAiCorrectionService;
 import org.olat.core.commons.services.ai.essay.EssayAiGrading;
 import org.olat.core.commons.services.ai.essay.EssayAiGradingFileStore;
 import org.olat.core.commons.services.ai.essay.FormativeFeedback;
-import org.olat.core.commons.services.ai.ui.AiCorrectionConsentController;
+import org.olat.core.commons.services.ai.ui.AiConsentController;
 import org.olat.core.gui.UserRequest;
 import org.olat.core.gui.components.Component;
 import org.olat.core.gui.components.form.flexible.FormItem;
@@ -174,7 +174,7 @@ public class QuizRunController extends BasicController implements PageRunElement
 	 * asked. The three buttons of the dialog overwrite it with the answer of the
 	 * person.
 	 */
-	private AiCorrectionConsentController aiConsentCtrl;
+	private AiConsentController aiConsentCtrl;
 	private CloseableModalController cmc;
 	private Boolean aiCorrectionAllowedForRun;
 	/**
@@ -467,10 +467,10 @@ public class QuizRunController extends BasicController implements PageRunElement
 		} else if (aiConsentCtrl == source) {
 			cmc.deactivate();
 			cleanUp();
-			if (event == AiCorrectionConsentController.ALLOW_ALWAYS_EVENT) {
+			if (event == AiConsentController.ALLOW_ALWAYS_EVENT) {
 				aiUserPreferenceService.set(guiPrefs, AiFeature.EssayGrading, AiUserPreference.ON);
 				aiCorrectionAllowedForRun = Boolean.TRUE;
-			} else if (event == AiCorrectionConsentController.ALLOW_ONCE_EVENT) {
+			} else if (event == AiConsentController.ALLOW_ONCE_EVENT) {
 				aiCorrectionAllowedForRun = Boolean.TRUE;
 			} else {
 				aiCorrectionAllowedForRun = Boolean.FALSE;
@@ -799,7 +799,7 @@ public class QuizRunController extends BasicController implements PageRunElement
 			return;
 		}
 
-		aiConsentCtrl = new AiCorrectionConsentController(ureq, getWindowControl(),
+		aiConsentCtrl = new AiConsentController(ureq, getWindowControl(),
 				aiModule.isUserDefaultOn(AiFeature.EssayGrading));
 		listenTo(aiConsentCtrl);
 

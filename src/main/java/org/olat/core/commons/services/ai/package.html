@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Service Architecture — OpenOlat</title>
+<title>AI Service Architecture | OpenOlat</title>
 <style>
 :root {
   --bg: #f5f7fa;
@@ -145,12 +145,12 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
   <div class="nav-group">
     <div class="nav-group-label">Class Reference</div>
     <a href="#root-package">1.1 Root package</a>
-    <a href="#spi-provider-implementations">1.2 spi/ — provider implementations</a>
-    <a href="#manager-service-implementations">1.3 manager/ — service implementations</a>
-    <a href="#service-langchain4j-aiservice-interfaces">1.4 service/ — LangChain4j AiService interfaces</a>
-    <a href="#model-structured-output-and-response-models">1.5 model/ — structured output and response models</a>
-    <a href="#essay-essay-grading-and-generation-domain">1.6 essay/ — essay grading and generation domain</a>
-    <a href="#content-content-preparation-helpers">1.7 content/ — content preparation helpers</a>
+    <a href="#spi-provider-implementations">1.2 spi/: provider implementations</a>
+    <a href="#manager-service-implementations">1.3 manager/: service implementations</a>
+    <a href="#service-langchain4j-aiservice-interfaces">1.4 service/: LangChain4j AiService interfaces</a>
+    <a href="#model-structured-output-and-response-models">1.5 model/: structured output and response models</a>
+    <a href="#essay-essay-grading-and-generation-domain">1.6 essay/: essay grading and generation domain</a>
+    <a href="#content-content-preparation-helpers">1.7 content/: content preparation helpers</a>
   </div>
   <div class="nav-group">
     <div class="nav-group-label">Flows</div>
@@ -186,6 +186,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
     <a href="#ai-usage-logging">11. AI Usage Logging</a>
     <a href="#admin-ui">12. Admin UI</a>
     <a href="#i18n-keys">13. i18n Keys</a>
+    <a href="#speech-to-text-and-text-to-speech">14. Speech to Text and Text to Speech</a>
   </div>
 </nav>
 
@@ -195,7 +196,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <p>Pluggable multi-provider AI framework for OpenOlat. Uses a two-level abstraction: a Spring <strong>service layer</strong> that owns all feature-specific prompt construction and result handling, and an <strong>SPI layer</strong> that supplies only a configured <code>ChatModel</code> and a list of model names. Multiple providers (OpenAI, Anthropic, generic OpenAI-compatible endpoints) can be active simultaneously; each AI feature is independently mapped to a provider and model via the admin UI.</p>
 <p>Key features:</p>
 <ul>
-<li>Multi-provider support (OpenAI, Anthropic Claude, generic OpenAI-compatible servers — vLLM, Ollama, LiteLLM, etc.)</li>
+<li>Multi-provider support (OpenAI, Anthropic Claude, generic OpenAI-compatible servers: vLLM, Ollama, LiteLLM, etc.)</li>
 <li>Embedding models for taxonomy matching through <code>AiEmbeddingSPI</code>: OpenAI, generic instances, and the in-process <code>LocalOnnxSPI</code> (uploaded ONNX model)</li>
 <li>Per-feature provider + model configuration via <code>AiModule</code></li>
 <li>AI-powered MC question generation from text input</li>
@@ -205,7 +206,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <li>Per-user, per-feature rate limiting enforced at the submit boundary</li>
 <li>Per-feature output token cap, provider timeout and input size limit, configurable in the AI features form</li>
 <li>Two dedicated task pools (<code>aiInteractive</code>, <code>aiBatch</code>) with configurable size; an overloaded interactive pool refuses new essay corrections</li>
-<li><span class="version-badge" style="margin-left:0">New in 21.1.0</span> User control of the automatic features: a system default per feature plus a personal choice in the user settings, enforced at three gates (see section 2.10)</li>
+<li><span class="version-badge" style="margin-left:0">New in 21.1.0</span> User control of the automatic features: a system default per feature plus a personal choice in the user settings, enforced at the gates of section 2.10</li>
 <li><span class="version-badge" style="margin-left:0">New in 21.1.0</span> Read-only AI administration for a person without the administrator or system administrator role (see section 12)</li>
 <li><span class="version-badge" style="margin-left:0">New in 21.1.0</span> Provider calls use the <code>CONFIGURED</code> HTTP protection profile, so the SSRF filter does not block an administrator-configured provider URL (see section 2.11)</li>
 <li><span class="version-badge" style="margin-left:0">New in 21.2.0</span> Prompt injection defence of the essay grading: an injection pre-filter, a random boundary around the student answer and a plausibility check of the result (see section 2.12)</li>
@@ -216,6 +217,9 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <li>Singleton LangChain4j AiServices instances via <code>CachedChatModel</code>, rebuilt automatically when provider config changes</li>
 <li>AI usage logging to <code>o_ai_usage_log</code> with token counts, timing and error (generic, no feature-specific columns)</li>
 <li>Async persistent job execution via <code>TaskExecutorManager</code> + <code>o_ex_task</code> (cluster-aware crash recovery)</li>
+<li>Speech to text ("Spracherkennung") and text to speech ("Sprachausgabe") for any module through <code>AiSpeechService</code>, on generic OpenAI-compatible instances (see section 14)</li>
+<li><span class="version-badge" style="margin-left:0">New in 21.3.0</span> Conversation engine for multi-turn AI conversations in <code>conversation/</code>, used by the <a href="../../../../modules/commtrainer/package.html">Communication Trainer</a> (see <a href="conversation/package.md">conversation/package.md</a>)</li>
+<li><span class="version-badge" style="margin-left:0">New in 21.3.0</span> The AI feature <code>CommTrainer</code> of the <a href="../../../../modules/commtrainer/package.html">Communication Trainer</a>, user controlled and with its own consent gate (see section 2.10)</li>
 </ul>
 <h2 id="package-structure">Package Structure</h2>
 <table>
@@ -255,12 +259,20 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <td><code>AiContentChunker</code>, <code>AiContentHardener</code></td>
 </tr>
 <tr>
+<td><code>conversation/</code></td>
+<td><span class="version-badge" style="margin-left:0">New in 21.3.0</span> Conversation engine for multi-turn AI conversations: <code>MarkupFilter</code> in the root, <code>ConversationAiClient</code>, <code>CallSpec</code>, <code>ConversationModelConfig</code>, <code>ConversationAiException</code>, <code>AiReplyCleaner</code>, <code>HiddenTextFilter</code>, <code>QuoteVerifier</code> and <code>ModelTextLog</code> in <code>manager/</code>. See <a href="conversation/package.md">conversation/package.md</a></td>
+</tr>
+<tr>
+<td><code>speech/</code></td>
+<td>Results and exception of <code>AiSpeechService</code>: <code>AiTranscription</code>, <code>AiSpeechAudio</code>, <code>AiSpeechException</code></td>
+</tr>
+<tr>
 <td><code>event/</code></td>
 <td><code>AiQuestionItemsCreatedEvent</code>, <code>AiServiceFailedEvent</code>: event classes from the first MC generator version. No code outside the package uses them.</td>
 </tr>
 <tr>
 <td><code>ui/</code></td>
-<td>Admin controllers for providers, features, task pools and usage log, plus the two learner-facing controllers <code>AiUserSettingsController</code> and <code>AiCorrectionConsentController</code><span class="version-badge">New in 21.1.0</span></td>
+<td>Admin controllers for providers, features, task pools and usage log, plus the two user-facing controllers <code>AiUserSettingsController</code> and <code>AiConsentController</code><span class="version-badge">New in 21.1.0</span> <span class="version-badge changed">Changed in 21.3.0</span> <code>AiConsentController</code> also asks for the consent before a conversation of the <a href="../../../../modules/commtrainer/package.html">Communication Trainer</a></td>
 </tr>
 </tbody>
 </table>
@@ -465,7 +477,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 <tr>
 <td><code>AiFeature</code></td>
-<td>Enum of all AI features: <code>MCQuestionGenerator</code>, <code>ImageDescriptionGenerator</code>, <code>EssayGeneration</code>, <code>EssayGrading</code>, <code>TaxonomyMatching</code>. Used as type discriminator on usage-log rows. <span class="version-badge">New in 21.1.0</span> each constant carries a <code>userControlled</code> flag; <code>isUserControlled()</code> returns true for <code>EssayGrading</code> and <code>ImageDescriptionGenerator</code>. <code>getI18nKey()</code> names the tool in the administration, <code>getI18nUserNameKey()</code> and <code>getI18nDescriptionKey()</code> name and explain the feature for the person.</td>
+<td>Enum of all AI features: <code>MCQuestionGenerator</code>, <code>ImageDescriptionGenerator</code>, <code>EssayGeneration</code>, <code>EssayGrading</code>, <code>TaxonomyMatching</code>, <code>CommTrainer</code>, <code>SpeechToText</code>, <code>TextToSpeech</code>. Used as type discriminator on usage-log rows. <span class="version-badge">New in 21.1.0</span> each constant carries a <code>userControlled</code> flag; <code>isUserControlled()</code> returns true for <code>EssayGrading</code>, <code>ImageDescriptionGenerator</code> and <code>CommTrainer</code> <span class="version-badge">New in 21.3.0</span>. <code>getI18nKey()</code> names the tool in the administration, <code>getI18nUserNameKey()</code> and <code>getI18nDescriptionKey()</code> name and explain the feature for the person.</td>
 </tr>
 <tr>
 <td><code>AiUserPreference</code></td>
@@ -501,15 +513,19 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 <tr>
 <td><code>AiUsageLogStatus</code></td>
-<td>Enum: <code>SUCCESS</code>, <code>ERROR</code>.</td>
+<td>Enum: <code>SUCCESS</code>, <code>FAILED</code>.</td>
 </tr>
 <tr>
 <td><code>AiImageHelper</code></td>
 <td><code>@Service</code> that scales images to max 1024px and base64-encodes them for vision API calls.</td>
 </tr>
+<tr>
+<td><code>AiSpeechService</code></td>
+<td>Speech to text and text to speech, see section 14. Holds the fixed limits as constants.</td>
+</tr>
 </tbody>
 </table>
-<h3 id="spi-provider-implementations">1.2 <code>spi/</code> — provider implementations</h3>
+<h3 id="spi-provider-implementations">1.2 <code>spi/</code>: provider implementations</h3>
 <table>
 <thead>
 <tr>
@@ -552,7 +568,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 </tbody>
 </table>
-<h3 id="manager-service-implementations">1.3 <code>manager/</code> — service implementations</h3>
+<h3 id="manager-service-implementations">1.3 <code>manager/</code>: service implementations</h3>
 <table>
 <thead>
 <tr>
@@ -576,6 +592,10 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <tr>
 <td><code>AiEssayGenerationServiceImpl</code></td>
 <td>Essay question generation. Same pattern; uses <code>EssayGenerationAiService</code>.</td>
+</tr>
+<tr>
+<td><code>AiSpeechServiceImpl</code></td>
+<td><code>AiSpeechService</code> with its own HTTP calls of the OpenAI-compatible audio API, see section 14.</td>
 </tr>
 <tr>
 <td><code>AiUsageLogDAO</code></td>
@@ -619,7 +639,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 </tbody>
 </table>
-<h3 id="service-langchain4j-aiservice-interfaces">1.4 <code>service/</code> — LangChain4j AiService interfaces</h3>
+<h3 id="service-langchain4j-aiservice-interfaces">1.4 <code>service/</code>: LangChain4j AiService interfaces</h3>
 <table>
 <thead>
 <tr>
@@ -650,7 +670,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 </tbody>
 </table>
-<h3 id="model-structured-output-and-response-models">1.5 <code>model/</code> — structured output and response models</h3>
+<h3 id="model-structured-output-and-response-models">1.5 <code>model/</code>: structured output and response models</h3>
 <table>
 <thead>
 <tr>
@@ -693,7 +713,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 </tbody>
 </table>
-<h3 id="essay-essay-grading-and-generation-domain">1.6 <code>essay/</code> — essay grading and generation domain</h3>
+<h3 id="essay-essay-grading-and-generation-domain">1.6 <code>essay/</code>: essay grading and generation domain</h3>
 <table>
 <thead>
 <tr>
@@ -852,7 +872,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 </tbody>
 </table>
-<h3 id="content-content-preparation-helpers">1.7 <code>content/</code> — content preparation helpers</h3>
+<h3 id="content-content-preparation-helpers">1.7 <code>content/</code>: content preparation helpers</h3>
 <table>
 <thead>
 <tr>
@@ -1088,7 +1108,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
   <line x1="110" y1="185" x2="100" y2="185" stroke="#dc2626" stroke-width="1.2" marker-end="url(#garr2)" stroke-dasharray="3,2"/>
 
 </svg>
-<div class="diagram-caption">Figure 3: Generation pipeline — from author trigger through persistent task execution to sink and companion file write.</div>
+<div class="diagram-caption">Figure 3: Generation pipeline: from author trigger through persistent task execution to sink and companion file write.</div>
 </div>
 
 <hr />
@@ -1100,7 +1120,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <p>Before any provider call, <code>EssayFormativeFeedbackService.grade(...)</code> runs four sequential filters. Order matters:</p>
 <ol>
 <li><code>LengthPreFilter</code>: rejects answers below or above the word-count bounds. The upper bound is <code>ai.essay.grading.max.input.words</code> (default 400). Cheapest check, runs first.</li>
-<li><code>GibberishPreFilter</code> — blocks low-information text (repeated characters, random noise). Catches keyboard-spam that slips through the length gate.</li>
+<li><code>GibberishPreFilter</code>: blocks low-information text (repeated characters, random noise). Catches keyboard-spam that slips through the length gate.</li>
 <li><span class="version-badge" style="margin-left:0">New in 21.2.0</span> <code>InjectionPreFilter</code>: rejects an answer with instructions addressed to the grader (see section 2.12).</li>
 <li><code>LanguagePreFilter</code>: non-fatal; warns when the detected language does not match the item's expected language. The warning surfaces in <code>FormativeFeedback.warnings()</code>.</li>
 </ol>
@@ -1122,10 +1142,10 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <h3 id="usage-logging-with-destination-aware-context">2.9 Usage Logging with Destination-Aware Context</h3>
 <p>Every provider call writes a row to <code>o_ai_usage_log</code>. The <code>usageContextType</code> field encodes both the feature and the calling context (e.g. <code>ai-essay-correction</code>, <code>qpool-generate-questions</code>, <code>ceditor-quizpart-generate-questions</code>), and <code>usageContextId</code> points at the context entity that the call is about. For essay correction that entity is the <code>o_ai_essay_correction</code> row: <code>usageContextType = ai-essay-correction</code>, <code>usageContextId = &lt;correction key&gt;</code>, so all log rows of one correction (guard, grading, retry) share the same context id and the log stays a generic ledger with no feature-specific columns. The <code>resourceType</code> / <code>resourceId</code> pair identifies the resource: <code>RepositoryEntry</code> for course/page operations, <code>PoolQPool</code> for pool operations. The grading-run provenance (content hash, prompt template version, tier) lives on the <code>o_ai_essay_correction</code> row, not on the log; deleting a correction therefore drops its provenance while the cost ledger row survives (it keeps the now-stale context id, like any other soft reference).</p>
 <h3 id="user-control-of-an-automatic-feature">2.10 User Control of an Automatic Feature<span class="version-badge">New in 21.1.0</span></h3>
-<p>A feature that runs without being asked for is user controlled. <code>AiFeature.isUserControlled()</code> marks these features; today they are <code>EssayGrading</code> and <code>ImageDescriptionGenerator</code>. Three values decide whether such a feature runs for one person:</p>
+<p>A feature that runs without being asked for is user controlled. <code>AiFeature.isUserControlled()</code> marks these features: <code>EssayGrading</code>, <code>ImageDescriptionGenerator</code> and <code>CommTrainer</code> <span class="version-badge">New in 21.3.0</span>. Three values decide whether such a feature runs for one person:</p>
 <ol>
 <li>The administrator switches the feature on or off in the AI module. An off feature never runs, whatever the person chose.</li>
-<li>The administrator sets the system default per feature: <code>ai.feature.&lt;type&gt;.user.default</code> in <code>olat.properties</code>, editable in the AI features form. <code>AiModule.isUserDefaultOn(AiFeature)</code> reads it, <code>setUserDefaultOn(AiFeature, boolean)</code> writes it and fires the cluster-wide change event. Both features preset to <code>true</code>.</li>
+<li>The administrator sets the system default per feature: <code>ai.feature.&lt;type&gt;.user.default</code> in <code>olat.properties</code>, editable in the AI features form. <code>AiModule.isUserDefaultOn(AiFeature)</code> reads it, <code>setUserDefaultOn(AiFeature, boolean)</code> writes it and fires the cluster-wide change event. All three features preset to <code>true</code> (<code>ai.feature.essay-grading.user.default</code>, <code>ai.feature.image-description-generator.user.default</code>, <code>ai.feature.comm-trainer.user.default</code>).</li>
 <li>The person overrides the default in the user settings, segment "AI settings" (<code>AiUserSettingsController</code>). <code>AiUserPreferenceService</code> stores the choice in the GUI preferences, attributed class <code>AiUserPreferenceService</code>, key <code>ai.optout.&lt;feature type&gt;</code>, value <code>default</code>, <code>on</code> or <code>off</code>.</li>
 </ol>
 <p><code>AiUserPreferenceService</code> public methods:</p>
@@ -1163,7 +1183,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 </tr>
 </tbody>
 </table>
-<p><strong>The three gates.</strong> Each automatic trigger asks once, at the point where the AI call would start.</p>
+<p><strong>The gates.</strong> Each automatic trigger asks once, at the point where the AI call would start. The Communication Trainer has a gate of its own <span class="version-badge">New in 21.3.0</span>: the system default does not decide there, the person consents.</p>
 <table>
 <thead>
 <tr>
@@ -1175,7 +1195,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <tbody>
 <tr>
 <td>Quiz start dialog</td>
-<td><code>QuizRunController</code> with <code>AiCorrectionConsentController</code></td>
+<td><code>QuizRunController</code> with <code>AiConsentController</code></td>
 <td>Before the first essay answer is corrected. A stored <code>ON</code> or <code>OFF</code> decides silently. On <code>DEFAULT</code> the modal asks: "Allow once" runs this quiz only, "Always allow" writes <code>ON</code>, "Not now" and Escape refuse for this run. A refusal skips the correction: no correction row, no overlay, no error card. <code>EssayAiCorrectionService.submit(...)</code> repeats the check as a defensive guard for every other caller and returns <code>null</code> on an unavailable feature or a stored <code>OFF</code>. A run rebuilt by a cluster event (<code>SyntheticUserRequest</code>) never opens the modal and fails closed for that run; the next start or retry asks again.</td>
 </tr>
 <tr>
@@ -1187,6 +1207,11 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <td>Upload background submit</td>
 <td><code>MediaUploadController</code>, <code>CollectImageMediaController</code></td>
 <td>The background metadata generation after an image upload runs only when <code>isActive(...)</code> is true. The explicit "Generate metadata with AI" buttons are not gated: the person asks for the result.</td>
+</tr>
+<tr>
+<td>Communication Trainer run view <span class="version-badge">New in 21.3.0</span></td>
+<td><code>CommTrainerRunController</code> with <code>AiConsentController(ureq, wControl, AiFeature.CommTrainer, userDefaultOn)</code></td>
+<td>Before every action that starts a model call: start, turn, retry, end with evaluation, e-mail, voice upload and reply audio. The answer of the dialog in this view decides first, then the stored choice: <code>ON</code> allows, <code>OFF</code> refuses. Without a stored choice the modal asks. The system default <code>ai.feature.comm-trainer.user.default</code> only selects the primary button of the modal. "Always allow" writes <code>ON</code>. "Allow once" and "Not now" hold for this view until a new conversation. After "Not now" or with a stored <code>OFF</code> the view shows a consent box and starts no call. A <code>SyntheticUserRequest</code> never opens the modal and fails closed. See the <a href="../../../../modules/commtrainer/package.html">Communication Trainer</a> documentation, chapter 4.</td>
 </tr>
 </tbody>
 </table>
@@ -1255,7 +1280,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <p>Further overloads exist: <code>generateMCQuestionsResponse(usageContext, input, number, bloomLevels, targetDifficulty, learningObjectives, language)</code> for the essay generation pipeline, and <code>generateMCQuestionsResponse(usageContext, input, number, spiId, modelName)</code> for the admin feature test.</p>
 <p><span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> The <code>Locale language</code> argument is new. Pass the language of the other parts of the same quiz, so the quiz stays in one language. With <code>null</code> the service detects the language of the input text. The variant without <code>language</code> remains as a default method that passes <code>null</code> (OO-10071).</p>
 <h2 id="using-the-image-description-generator">4. Using the Image Description Generator</h2>
-<p>The synchronous API is <code>AiImageDescriptionService.generateImageDescription(...)</code>. It is used directly only where the caller genuinely waits for the result: the admin feature test and the explicit "Generate metadata with AI" buttons in <code>CollectImageMediaController</code> and <code>MediaUploadController</code> (via <code>MediaAiMetadataService.generateNow(...)</code>), which overwrite the open form so the user can review before saving. All automatic enrichment flows (Markdown/Word import in the content editor, media center upload, collect-image save) go through the <strong>asynchronous</strong> <code>MediaAiMetadataService</code> in <code>org.olat.modules.cemedia.manager</code> instead — the user never waits on a provider round-trip:</p>
+<p>The synchronous API is <code>AiImageDescriptionService.generateImageDescription(...)</code>. It is used directly only where the caller genuinely waits for the result: the admin feature test and the explicit "Generate metadata with AI" buttons in <code>CollectImageMediaController</code> and <code>MediaUploadController</code> (via <code>MediaAiMetadataService.generateNow(...)</code>), which overwrite the open form so the user can review before saving. All automatic enrichment flows (Markdown/Word import in the content editor, media center upload, collect-image save) go through the <strong>asynchronous</strong> <code>MediaAiMetadataService</code> in <code>org.olat.modules.cemedia.manager</code> instead: the user never waits on a provider round-trip:</p>
 <pre><code><span class="ann">@Autowired</span>
 <span class="kw">private</span> <span class="typ">MediaAiMetadataService</span> mediaAiMetadataService;
 
@@ -1267,7 +1292,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 <span class="kw">if</span> (scheduled) {
     showInfo(<span class="str">"ai.metadata.background"</span>);
 }</code></pre>
-<p><code>submit()</code> is a no-op returning <code>false</code> when the feature is disabled or the media is not a supported raster image. It schedules one <code>MediaAiMetadataGenerationTask</code> (<code>LongRunnable</code>, <code>Queue.aiBatch</code>, persisted in <code>o_ex_task</code>, cluster-aware crash recovery) per media. The task re-resolves the image from the media storage, calls the vision model plus the optional taxonomy matching, and applies the result defensively: title only when empty or filename-like, description/alt text only when empty, tags and taxonomy only when none are assigned — a user editing the media before the task runs is never overwritten. The last argument <code>overwrite</code> relaxes this rule: with <code>true</code> the AI values replace existing machine-generated title and alt text, for example Word auto alt texts. The Markdown/Word import passes <code>true</code>, the form flows pass <code>false</code>.</p>
+<p><code>submit()</code> is a no-op returning <code>false</code> when the feature is disabled or the media is not a supported raster image. It schedules one <code>MediaAiMetadataGenerationTask</code> (<code>LongRunnable</code>, <code>Queue.aiBatch</code>, persisted in <code>o_ex_task</code>, cluster-aware crash recovery) per media. The task re-resolves the image from the media storage, calls the vision model plus the optional taxonomy matching, and applies the result defensively: title only when empty or filename-like, description/alt text only when empty, tags and taxonomy only when none are assigned: a user editing the media before the task runs is never overwritten. The last argument <code>overwrite</code> relaxes this rule: with <code>true</code> the AI values replace existing machine-generated title and alt text, for example Word auto alt texts. The Markdown/Word import passes <code>true</code>, the form flows pass <code>false</code>.</p>
 <p>Direct synchronous use for testing:</p>
 <pre><code><span class="ann">@Autowired</span>
 <span class="kw">private</span> <span class="typ">AiImageDescriptionService</span> aiImageDescriptionService;
@@ -1327,7 +1352,7 @@ essayGenerationService.submit(poolRequest);</code></pre>
 <p><span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> One language for the whole request (OO-10071). <code>runTask(...)</code> detects the language of the source text with <code>TextService.detectLocale</code> and replaces the language of the request with it (<code>resolveContentLanguage</code>). The requested language stays when it has the same language code, so a country variant such as <code>de_CH</code> is kept, and when no language is detected. Essay questions, MC questions, the grading data and the default labels of the quiz use this language. Before, the MC part used the language of the text and the essay part the UI language of the author.</p>
 <p><span class="version-badge changed" style="margin-left:0">Changed in 21.2.0</span> The requested counts are binding (OO-10071). The service keeps the first <code>targetQuestionCount</code> valid essay drafts and the first <code>mcQuestionCount</code> valid MC questions and drops the rest. The log line of the task names the dropped number as <code>surplusDropped</code>. A requested part (count above 0) without an accepted question counts as failed: the QuizPart sink receives <code>essayFailed</code> or <code>mcFailed</code>. The task fails only when no question at all was accepted (<code>isNothingGenerated</code>), also when the other part was skipped with a count of 0.</p>
 <h2 id="writing-a-custom-spi">7. Writing a Custom SPI</h2>
-<p>Extend <code>AbstractSpringModule</code> and implement <code>AiSPI</code>. If your provider uses an API key, also implement <code>AiApiKeySPI</code> to get the reusable <code>GenericAiApiKeyAdminController</code> for free. If your provider can build embedding models, implement <code>AiEmbeddingSPI</code> instead of <code>AiSPI</code>. The Spring service layer handles all feature-specific prompt construction and response parsing — the SPI only needs to supply a <code>ChatModel</code> and the list of available model names.</p>
+<p>Extend <code>AbstractSpringModule</code> and implement <code>AiSPI</code>. If your provider uses an API key, also implement <code>AiApiKeySPI</code> to get the reusable <code>GenericAiApiKeyAdminController</code> for free. If your provider can build embedding models, implement <code>AiEmbeddingSPI</code> instead of <code>AiSPI</code>. The Spring service layer handles all feature-specific prompt construction and response parsing: the SPI only needs to supply a <code>ChatModel</code> and the list of available model names.</p>
 <p><span class="version-badge changed" style="margin-left:0">Changed in 21.1.0</span> <code>createAdminController</code> receives a <code>readOnly</code> flag. The admin form must disable every input and hide every save, add and delete action when the flag is true. <code>GenericAiApiKeyAdminController</code> takes the flag as its fourth constructor argument.</p>
 <pre><code><span class="ann">@Service</span>
 <span class="kw">public</span> <span class="kw">class</span> <span class="typ">MyAiSPI</span> <span class="kw">extends</span> <span class="typ">AbstractSpringModule</span> <span class="kw">implements</span> <span class="typ">AiSPI</span>, <span class="typ">AiApiKeySPI</span> {
@@ -1407,7 +1432,11 @@ essayGenerationService.submit(poolRequest);</code></pre>
 <tbody>
 <tr>
 <td><code>AiModule</code></td>
-<td>Per feature <code>ai.feature.&lt;type&gt;.enabled</code> (default <code>false</code>), <code>.spi</code>, <code>.model</code> for <code>mc-question-generator</code>, <code>image-description-generator</code>, <code>essay-generation</code>, <code>essay-grading</code>. Output token caps <code>ai.mc.generator.max.output.tokens</code> (16384), <code>ai.img.desc.max.output.tokens</code> (8192), <code>ai.essay.generation.max.output.tokens</code> (16384), <code>ai.essay.grading.max.output.tokens</code> (16384). Provider timeouts <code>ai.mc.generator.timeout.seconds</code> (180), <code>ai.img.desc.timeout.seconds</code> (180), <code>ai.essay.generation.timeout.seconds</code> (180), <code>ai.essay.grading.timeout.seconds</code> (600). Input limits <code>ai.mc.generator.max.input.chars</code> (60000), <code>ai.essay.generation.max.input.chars</code> (60000), <code>ai.essay.grading.max.input.words</code> (400). Task pools <code>ai.task.pool.interactive.size</code> (8), <code>ai.task.pool.batch.size</code> (2). <span class="version-badge">New in 21.1.0</span> <code>ai.feature.essay-grading.user.default</code> and <code>ai.feature.image-description-generator.user.default</code> (both default <code>true</code>)</td>
+<td>Per feature <code>ai.feature.&lt;type&gt;.enabled</code> (default <code>false</code>), <code>.spi</code>, <code>.model</code> for <code>mc-question-generator</code>, <code>image-description-generator</code>, <code>essay-generation</code>, <code>essay-grading</code>. Output token caps <code>ai.mc.generator.max.output.tokens</code> (16384), <code>ai.img.desc.max.output.tokens</code> (8192), <code>ai.essay.generation.max.output.tokens</code> (16384), <code>ai.essay.grading.max.output.tokens</code> (16384). Provider timeouts <code>ai.mc.generator.timeout.seconds</code> (180), <code>ai.img.desc.timeout.seconds</code> (180), <code>ai.essay.generation.timeout.seconds</code> (180), <code>ai.essay.grading.timeout.seconds</code> (600). Input limits <code>ai.mc.generator.max.input.chars</code> (60000), <code>ai.essay.generation.max.input.chars</code> (60000), <code>ai.essay.grading.max.input.words</code> (400). Task pools <code>ai.task.pool.interactive.size</code> (8), <code>ai.task.pool.batch.size</code> (2). <span class="version-badge">New in 21.1.0</span> <code>ai.feature.essay-grading.user.default</code> and <code>ai.feature.image-description-generator.user.default</code> (both default <code>true</code>). <span class="version-badge">New in 21.3.0</span> <code>ai.feature.comm-trainer.enabled</code> (<code>false</code>), <code>.spi</code>, <code>.spi.values</code> (<code>Anthropic, Generic_0</code>), <code>.model</code>, <code>.user.default</code> (<code>true</code>); <code>ai.comm.trainer.max.output.tokens</code> (8192), <code>ai.comm.trainer.timeout.seconds</code> (90)</td>
+</tr>
+<tr>
+<td>Conversation engine (<code>ConversationAiClient</code>)</td>
+<td><span class="version-badge" style="margin-left:0">New in 21.3.0</span> <code>ai.conversation.max.concurrent.calls</code> (16, at least 2): the most model calls per AI provider on this node that run at the same time</td>
 </tr>
 <tr>
 <td><code>OpenAiSPI</code></td>
@@ -1420,6 +1449,10 @@ essayGenerationService.submit(poolRequest);</code></pre>
 <tr>
 <td><code>GenericAiSPI</code></td>
 <td><code>generic.instances=1,2</code>, <code>generic.{id}.name</code>, <code>.base.url</code>, <code>.api.key</code>, <code>.models</code>, <code>.enabled</code></td>
+</tr>
+<tr>
+<td><code>AiModule</code> (speech)</td>
+<td><code>ai.feature.speech-to-text.enabled</code> (<code>false</code>), <code>.spi</code>, <code>.model</code>; <code>ai.feature.text-to-speech.enabled</code> (<code>false</code>), <code>.spi</code>, <code>.model</code>, <code>.voice</code> (the default voice). No timeouts or limits: they are fixed in <code>AiSpeechService</code>.</td>
 </tr>
 <tr>
 <td><code>TaxonomyMatchingModule</code> (<code>org.olat.modules.taxonomy.matching</code>)</td>
@@ -1456,16 +1489,16 @@ essayGenerationService.submit(poolRequest);</code></pre>
 <h3 id="qti-marker">10.1 QTI Marker</h3>
 <p><code>AssessmentItemAiGradingMarker</code> (in <code>org.olat.ims.qti21.model.xml</code>) injects a <code>&lt;ooExt:aiGrading&gt;</code> element into the QTI assessment item XML. The marker carries the content hash, a stable <code>kitId</code>, the generation timestamp, and the schema version.</p>
 <ul>
-<li><code>inject(Document, Marker)</code> — called by the export pipeline after regenerating the marker.</li>
-<li><code>extract(Document)</code> — called by the import pipeline to retrieve the marker.</li>
-<li><code>remove(Document)</code> — strips the marker after it has been verified against the companion file.</li>
+<li><code>inject(Document, Marker)</code>: called by the export pipeline after regenerating the marker.</li>
+<li><code>extract(Document)</code>: called by the import pipeline to retrieve the marker.</li>
+<li><code>remove(Document)</code>: strips the marker after it has been verified against the companion file.</li>
 </ul>
 <p>The marker survives QTI export/import. On pool import the hash is re-verified before the marker is removed.</p>
 <h2 id="ai-usage-logging">11. AI Usage Logging</h2>
 <p>Every provider call writes a row to <code>o_ai_usage_log</code> via <code>AiUsageLogDAO</code>. The row captures:</p>
 <ul>
-<li><code>usageContextType</code> — e.g. <code>essay-grading</code>, <code>qpool-generate-questions</code>, <code>ceditor-quizpart-generate-questions</code></li>
-<li><code>resourceType</code> / <code>resourceId</code> — <code>RepositoryEntry</code> (course/page) or <code>PoolQPool</code> (pool)</li>
+<li><code>usageContextType</code>: e.g. <code>essay-grading</code>, <code>qpool-generate-questions</code>, <code>ceditor-quizpart-generate-questions</code></li>
+<li><code>resourceType</code> / <code>resourceId</code>: <code>RepositoryEntry</code> (course/page) or <code>PoolQPool</code> (pool)</li>
 <li>Token counts, duration, status, error</li>
 <li>The log carries no feature-specific columns; grading-run provenance (content hash, prompt template version, tier) lives on <code>o_ai_essay_correction</code>, linked from the log via <code>usageContextType=ai-essay-correction</code> + <code>usageContextId=&lt;correction key&gt;</code></li>
 </ul>
@@ -1473,7 +1506,7 @@ essayGenerationService.submit(poolRequest);</code></pre>
 <p><code>AiAdminController</code> is a segmented view with four segments:</p>
 <ol>
 <li><strong>Providers</strong> (<code>AiProvidersAdminController</code>): "Add AI provider" dropdown: OpenAI/Anthropic greyed out when already configured, generic always available with multiple instances. Below it the per-provider forms: enable/disable toggle, config fields (API key, base URL, models), delete with confirmation dialog.</li>
-<li><strong>Features</strong> (<code>AiFeaturesAdminController</code>): per-feature provider + model selection, output token cap, timeout and input limit. Models loaded live from provider API; free-text fallback when API unreachable. Test button for each feature.</li>
+<li><strong>Features</strong> (<code>AiFeaturesAdminController</code>): per-feature provider + model selection, output token cap, timeout and input limit. Models loaded live from provider API; free-text fallback when API unreachable. <span class="version-badge" style="margin-left:0">New in 21.3.0</span> the first entry of every model dropdown is "Specify model": with it a text field under the dropdown takes a model name that the list does not hold (see section 14). Test button for each feature except Taxonomy Matching. A test uses the provider, model and voice that the form shows, saved or not.</li>
 <li><strong>Processing pools</strong> (<code>AiTaskPoolAdminController</code>): size of the <code>aiInteractive</code> and <code>aiBatch</code> pools per node, with a live snapshot of running and waiting jobs.</li>
 <li><strong>Usage log</strong> (<code>AiUsageLogAdminController</code>): tabular view of <code>o_ai_usage_log</code> rows.</li>
 </ol>
@@ -1527,11 +1560,39 @@ essayGenerationService.submit(poolRequest);</code></pre>
 <td>Live test of essay generation structured output via admin UI</td>
 </tr>
 <tr>
+<td><code>AiLiveTestController</code></td>
+<td><span class="version-badge" style="margin-left:0">New in 21.3.0</span> Test of the Communication Trainer, speech to text and text to speech, see below</td>
+</tr>
+<tr>
 <td><code>AiUsageLogAdminController</code></td>
 <td>Usage log table with filters (<code>AiUsageLogDataSource</code>, <code>AiUsageLogTableModel</code>, <code>AiFeatureCellRenderer</code>, <code>AiStatusCellRenderer</code>)</td>
 </tr>
 </tbody>
 </table>
+<p><span class="version-badge" style="margin-left:0">New in 21.3.0</span> <code>AiLiveTestController</code> runs the three tests on a virtual thread of <code>ConversationAiClient.execute(...)</code>. While a test runs, the modal shows the AI pulse animation (<code>ai_pulse_icon.html</code>) and a hidden link polls the result every 1.5 s (template <code>ai_live_test.html</code>). The tests write usage log rows without usage context, as the other tests of the administration.</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Communication Trainer</td>
+<td>A conversation of 3 fixed learner turns with a fixed instruction (a person of an IT help desk), through <code>ConversationAiClient.call(CallSpec, ...)</code>: limiter, deadline and usage log of the feature. Each call gets the whole conversation so far. Output tokens: at most 1000 and at most the form value; deadline: at most 20 s and at most the form timeout. Shows each turn, each reply, the duration per call and the total</td>
+</tr>
+<tr>
+<td>Speech to text</td>
+<td>Transcribes <code>ui/_resources/speech_test_sample_en.mp3</code> (a synthetic voice, 80 KB, English) with <code>AiSpeechService.transcribe(audio, type, language, spiId, model, ctx)</code>. Shows the recording, the spoken text, the transcript and the duration</td>
+</tr>
+<tr>
+<td>Text to speech</td>
+<td>Speaks one fixed sentence (<code>ai.live.test.tts.sentence</code>, in the language of the user) with <code>AiSpeechService.synthesize(text, spiId, model, voice, ctx)</code>. Shows the duration, the content type and the size and offers the audio for playback</td>
+</tr>
+</tbody>
+</table>
+<p>The audio reaches the browser through a mapper of the controller with byte ranges: the content security policy (<code>media-src 'self' blob:</code>) allows no <code>data:</code> URL. The texts of the model are escaped; an error shows fixed words, the exception class or the HTTP status, never a body of the provider.</p>
 <h3 id="user-ui">12.1 User UI<span class="version-badge">New in 21.1.0</span></h3>
 <table>
 <thead>
@@ -1546,8 +1607,8 @@ essayGenerationService.submit(poolRequest);</code></pre>
 <td>Segment "AI settings" in the user settings (<code>UserSettingsController</code>). One row per user-controlled and available feature, with the choice <code>Default (on)</code> / <code>Default (off)</code>, <code>On</code>, <code>Off</code>. Hidden for a guest.</td>
 </tr>
 <tr>
-<td><code>AiCorrectionConsentController</code></td>
-<td>Modal shown by <code>QuizRunController</code> before the first AI correction when the person has no stored choice. Three buttons: "Allow once", "Always allow", "Not now".</td>
+<td><code>AiConsentController</code></td>
+<td>Modal shown by <code>QuizRunController</code> before the first AI correction when the person has no stored choice. Three buttons: "Allow once", "Always allow", "Not now". <span class="version-badge changed">Changed in 21.3.0</span> <code>CommTrainerRunController</code> of the <a href="../../../../modules/commtrainer/package.html">Communication Trainer</a> shows the same modal before an AI call, with the constructor <code>(UserRequest, WindowControl, AiFeature, boolean)</code> and the texts <code>ai.consent.comm-trainer.*</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -1646,10 +1707,132 @@ essayGenerationService.submit(poolRequest);</code></pre>
 </tr>
 <tr>
 <td><code>ai.consent.*</code></td>
-<td><span class="version-badge" style="margin-left:0">New in 21.1.0</span> Consent modal of the AI correction: title, text, system default note, three buttons, hint</td>
+<td><span class="version-badge" style="margin-left:0">New in 21.1.0</span> Consent modal of the AI correction: title, text, system default note, three buttons, hint. <span class="version-badge">New in 21.3.0</span> <code>ai.consent.comm-trainer.*</code> for the Communication Trainer</td>
+</tr>
+<tr>
+<td><code>ai.feature.speech.model.list.help</code> / <code>ai.feature.text-to-speech.voice.list.help</code></td>
+<td><span class="version-badge" style="margin-left:0">New in 21.3.0</span> Help of the model and voice dropdowns of the speech features</td>
+</tr>
+<tr>
+<td><code>ai.feature.model.custom</code> / <code>.name</code>, <code>ai.feature.voice.custom</code> / <code>.name</code></td>
+<td><span class="version-badge" style="margin-left:0">New in 21.3.0</span> Entry "Specify model" / "Specify voice" of a dropdown and the label of its text field</td>
+</tr>
+<tr>
+<td><code>ai.live.test.*</code></td>
+<td><span class="version-badge" style="margin-left:0">New in 21.3.0</span> Tests of the Communication Trainer, speech to text and text to speech (<code>AiLiveTestController</code>)</td>
 </tr>
 </tbody>
 </table>
+<h2 id="speech-to-text-and-text-to-speech">14. Speech to Text and Text to Speech<span class="version-badge">New in 21.3.0</span></h2>
+<p><code>AiSpeechService</code> is one small service for any module that needs speech: today the voice mode of the <a href="../../../../modules/commtrainer/package.html">Communication Trainer</a> (<code>CommTrainerVoice</code>), later an AI tutor, Sophia or another dialogue feature. Two AI features hold the configuration in the AI features form:</p>
+<table>
+<thead>
+<tr>
+<th>Feature (<code>AiFeature</code>)</th>
+<th>Type</th>
+<th>German name</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SpeechToText</code></td>
+<td><code>speech-to-text</code></td>
+<td>Spracherkennung</td>
+<td>on/off, provider, model</td>
+</tr>
+<tr>
+<td><code>TextToSpeech</code></td>
+<td><code>text-to-speech</code></td>
+<td>Sprachausgabe</td>
+<td>on/off, provider, model, default voice</td>
+</tr>
+</tbody>
+</table>
+<p>Only enabled generic OpenAI-compatible instances can do speech (<code>AiModule.getEnabledSpeechProviders()</code>, <code>resolveSpeechProvider(spiId)</code>). There is no speech SPI and no client interface: the service reads base URL and API key from the <code>GenericAiSpiInstance</code>, and neither leaves the service.</p>
+<p>Model and voice in the features form:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Provider lists values</th>
+<th>Provider lists none</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td>Dropdown with the entry "Specify model" and <code>AiSPI.getAvailableModels()</code> (<code>GET {base}/models</code>, else the configured model list of the instance). The list is not filtered: the providers do not mark the modality, thus it holds the language models too</td>
+<td>Free-text field</td>
+</tr>
+<tr>
+<td>Voice</td>
+<td>Dropdown with the entry "Specify voice" and <code>AiSpeechService.getVoices(spiId)</code></td>
+<td>Free-text field</td>
+</tr>
+</tbody>
+</table>
+<p>The first entry of a dropdown is "Specify model" or "Specify voice" (key <code>oo-specify-custom</code>): with it a mandatory text field under the dropdown holds a value that the list does not have, for example a model of an own installation. A stored model or voice that its provider does not list (or no longer lists) selects this entry and fills the text field (<code>AiFeaturesAdminController.customValue(...)</code>), thus a save does not lose it. The model dropdowns of all other features work the same way. <code>getVoices(spiId)</code> asks <code>GET {base}/audio/voices</code> once: not part of the OpenAI API, most providers answer 404 or 405 and the list is empty. The request has a deadline of 5 s, no retry, no redirect, a response limit of 256 KB and no usage log row. The parser accepts a JSON array or an object with the array under <code>voices</code> or <code>data</code>; an entry is a string or an object with <code>id</code>, <code>voice_id</code> or <code>name</code>. It keeps at most 200 voices of at most 100 characters each and drops an entry with a control character. The voice ids are untrusted text: the dropdown escapes them.</p>
+<pre><code><span class="ann">@Autowired</span>
+<span class="kw">private</span> <span class="typ">AiSpeechService</span> aiSpeechService;
+
+<span class="kw">if</span> (aiSpeechService.isTranscriptionAvailable()) {
+    <span class="typ">AiTranscription</span> t = aiSpeechService.transcribe(audio, <span class="str">"audio/webm;codecs=opus"</span>, <span class="str">"de"</span>, usageContext);
+    <span class="typ">String</span> text = t.isSilence() ? <span class="str">""</span> : t.text(); <span class="cmt">// untrusted: validate as typed input</span>
+}
+<span class="kw">if</span> (aiSpeechService.isSynthesisAvailable()) {
+    <span class="typ">AiSpeechAudio</span> audio = aiSpeechService.synthesize(text, <span class="kw">null</span> /* default voice */, usageContext);
+    <span class="cmt">// audio.contentType() is detected from the bytes</span>
+}</code></pre>
+<p>Calls: <code>POST {base}/audio/transcriptions</code> (multipart <code>file</code>, <code>model</code>, optional <code>language</code>, <code>response_format=verbose_json</code>) and <code>POST {base}/audio/speech</code> (JSON <code>model</code>, <code>voice</code>, <code>input</code>). LangChain4j 1.24.1 is not used: its transcription model sends no <code>response_format</code> and returns the text only, thus no <code>no_speech_prob</code> for <code>AiTranscription.isSilence()</code>, and it retries.</p>
+<p>Rules of the service, all fixed (constants of <code>AiSpeechService</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accepted upload types</td>
+<td><code>audio/webm</code>, <code>audio/ogg</code>, <code>audio/mp4</code>, <code>audio/wav</code>, <code>audio/mpeg</code></td>
+</tr>
+<tr>
+<td>Largest audio upload</td>
+<td>10 MB</td>
+</tr>
+<tr>
+<td>Longest synthesis text</td>
+<td>4000 characters</td>
+</tr>
+<tr>
+<td>Largest response</td>
+<td>256 KB JSON (transcription), 10 MB audio (synthesis)</td>
+</tr>
+<tr>
+<td>Deadline per call</td>
+<td>20 s, connection and response included, enforced by a timer</td>
+</tr>
+<tr>
+<td>Retries</td>
+<td>none: no service retry, the HTTP client is built without automatic retries and without redirects</td>
+</tr>
+<tr>
+<td>Synthesis response</td>
+<td>fails closed unless its first bytes are a known audio format (WAV, MP3, AAC, Ogg, FLAC, MP4, WebM); the header does not count</td>
+</tr>
+<tr>
+<td>Errors</td>
+<td><code>AiSpeechException</code> with fixed words, the exception class or the HTTP status (<code>getStatus()</code>), no cause; the body of a response outside 2xx is never read</td>
+</tr>
+<tr>
+<td>Usage log</td>
+<td>one <code>o_ai_usage_log</code> row per provider call with feature <code>speech-to-text</code> or <code>text-to-speech</code>, provider, model, duration, status and, for a synthesis, the text length; no audio, no text; committed at once. A call refused before the request (feature not available, audio, text or voice not accepted) writes no row</td>
+</tr>
+</tbody>
+</table>
+<p>A caller keeps its own, smaller limits first (the Communication Trainer: 2 MB per upload, a transcript of at most 65 s of audio by the duration of the provider, 3 transcriptions per turn and 40 per conversation, one synthesis per reply and 31 per conversation, all in the state of the conversation). Not in the service: the per-provider limiter of the conversation engine (the trainer takes a permit of <code>ConversationAiClient</code> with its own key <code>"speech:" + spiId</code> around each voice call, thus speech never makes a chat call busy), asynchronous calls (2027, architecture review M7), audio length in the usage log (needs a new column).</p>
 
 </main>
 </div>

@@ -72,6 +72,29 @@ public interface AiSPI {
 		return buildChatModel(modelName, maxTokens);
 	}
 
+	/**
+	 * Build a {@link ChatModel} with an explicit per-call timeout and an
+	 * explicit number of retries of the LangChain4j retry policy. Without
+	 * this method the library default applies: 2 retries, also on HTTP 429,
+	 * each logged at the level <code>warn</code> with the exception. A
+	 * caller that has its own retry (a button for the user) or its own
+	 * deadline passes 0. The default implementation ignores
+	 * {@code maxRetries} and delegates to
+	 * {@link #buildChatModel(String, int, Duration)}: every SPI that offers a
+	 * chat model must override this method, otherwise a caller that passes 0
+	 * silently gets the 2 retries of the library, with <code>warn</code> log
+	 * lines that hold the provider body.
+	 *
+	 * @param modelName The name of the model
+	 * @param maxTokens The maximum number of tokens
+	 * @param timeout The timeout (optional)
+	 * @param maxRetries The number of retries after the first request, 0 for
+	 *        none
+	 */
+	public default ChatModel buildChatModel(String modelName, int maxTokens, Duration timeout, int maxRetries) {
+		return buildChatModel(modelName, maxTokens, timeout);
+	}
+
 	public List<String> getAvailableModels();
 
 }

@@ -130,9 +130,10 @@ public class AiUserPreferenceServiceTest {
 	// --- WP1: the flag on the enum ---
 
 	@Test
-	public void feature_userControlled_onlyTwoConstants() {
+	public void feature_userControlled_onlyThreeConstants() {
 		assertThat(AiFeature.EssayGrading.isUserControlled()).isTrue();
 		assertThat(AiFeature.ImageDescriptionGenerator.isUserControlled()).isTrue();
+		assertThat(AiFeature.CommTrainer.isUserControlled()).isTrue();
 		assertThat(AiFeature.MCQuestionGenerator.isUserControlled()).isFalse();
 		assertThat(AiFeature.EssayGeneration.isUserControlled()).isFalse();
 		assertThat(AiFeature.TaxonomyMatching.isUserControlled()).isFalse();
@@ -229,15 +230,33 @@ public class AiUserPreferenceServiceTest {
 	}
 
 	@Test
-	public void isFeatureAvailable_onlyTheTwoControlledFeatures() {
+	public void isFeatureAvailable_onlyTheControlledFeatures() {
 		featuresAvailable(true);
+		when(aiModuleMock.isCommTrainerEnabled()).thenReturn(true);
+		when(aiModuleMock.isCommTrainerConfigured()).thenReturn(true);
 
 		assertThat(sut.isFeatureAvailable(AiFeature.EssayGrading)).isTrue();
 		assertThat(sut.isFeatureAvailable(AiFeature.ImageDescriptionGenerator)).isTrue();
+		assertThat(sut.isFeatureAvailable(AiFeature.CommTrainer)).isTrue();
 		assertThat(sut.isFeatureAvailable(AiFeature.MCQuestionGenerator)).isFalse();
 		assertThat(sut.isFeatureAvailable(AiFeature.EssayGeneration)).isFalse();
 		assertThat(sut.isFeatureAvailable(AiFeature.TaxonomyMatching)).isFalse();
 		assertThat(sut.isFeatureAvailable(null)).isFalse();
+	}
+
+	/**
+	 * The Communication Trainer is available for the AI settings only when
+	 * it is switched on and has a provider and a model.
+	 */
+	@Test
+	public void isFeatureAvailable_commTrainerOnAndConfigured() {
+		when(aiModuleMock.isCommTrainerEnabled()).thenReturn(true);
+		when(aiModuleMock.isCommTrainerConfigured()).thenReturn(false);
+		assertThat(sut.isFeatureAvailable(AiFeature.CommTrainer)).isFalse();
+
+		when(aiModuleMock.isCommTrainerEnabled()).thenReturn(false);
+		when(aiModuleMock.isCommTrainerConfigured()).thenReturn(true);
+		assertThat(sut.isFeatureAvailable(AiFeature.CommTrainer)).isFalse();
 	}
 
 	// --- The null preferences ---

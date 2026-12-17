@@ -39,7 +39,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Controller that runs AI feature tests and displays results in a modal dialog.
- * Supports MC question generation and image description generation tests.
+ * Supports MC question generation, image description generation, essay
+ * generation and grading, and, with {@link AiLiveTestController}, the
+ * Communication Trainer, speech to text and text to speech.
  *
  * Initial date: 20.03.2026<br>
  *
@@ -279,6 +281,7 @@ public class AiFeaturesTestController extends BasicController {
 	private CloseableModalController cmc;
 	private AiEssayGenerationTestController essayGenTestCtrl;
 	private AiEssayGradingTestController essayGradingTestCtrl;
+	private AiLiveTestController liveTestCtrl;
 	
 	@Autowired
 	private AiMCQuestionService mcQuestionService;
@@ -353,6 +356,31 @@ public class AiFeaturesTestController extends BasicController {
 		cmc.activate();
 	}
 
+	public void testCommTrainer(UserRequest ureq, String spiId, String modelName, int maxOutputTokens, int timeoutSeconds) {
+		showLiveTest(AiLiveTestController.commTrainer(ureq, getWindowControl(), spiId, modelName, maxOutputTokens,
+				timeoutSeconds), translate("ai.live.test.comm-trainer.title"));
+	}
+
+	public void testSpeechToText(UserRequest ureq, String spiId, String modelName) {
+		showLiveTest(AiLiveTestController.speechToText(ureq, getWindowControl(), spiId, modelName),
+				translate("ai.live.test.speech-to-text.title"));
+	}
+
+	public void testTextToSpeech(UserRequest ureq, String spiId, String modelName, String voice) {
+		showLiveTest(AiLiveTestController.textToSpeech(ureq, getWindowControl(), spiId, modelName, voice),
+				translate("ai.live.test.text-to-speech.title"));
+	}
+
+	private void showLiveTest(AiLiveTestController ctrl, String title) {
+		cleanUp();
+		liveTestCtrl = ctrl;
+		listenTo(liveTestCtrl);
+		cmc = new CloseableModalController(getWindowControl(), translate("close"),
+				liveTestCtrl.getInitialComponent(), true, title);
+		listenTo(cmc);
+		cmc.activate();
+	}
+
 	private void showModal(VelocityContainer vc, String title) {
 		cleanUp();
 		cmc = new CloseableModalController(getWindowControl(), translate("close"),
@@ -365,9 +393,11 @@ public class AiFeaturesTestController extends BasicController {
 		removeAsListenerAndDispose(cmc);
 		removeAsListenerAndDispose(essayGenTestCtrl);
 		removeAsListenerAndDispose(essayGradingTestCtrl);
+		removeAsListenerAndDispose(liveTestCtrl);
 		cmc = null;
 		essayGenTestCtrl = null;
 		essayGradingTestCtrl = null;
+		liveTestCtrl = null;
 	}
 
 	@Override

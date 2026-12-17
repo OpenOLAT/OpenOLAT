@@ -1682,7 +1682,7 @@ The plausibility check of the AI service caps the score of an answer without a k
 
 The AI correction of essay answers asks the learner for consent (OO-9784, AI Act).
 
-- When the quiz starts, `doAskAiCorrectionConsent(...)` opens `AiCorrectionConsentController` (package `org.olat.core.commons.services.ai.ui`) in a `CloseableModalController`. The dialog opens only when `AiFeature.EssayGrading` is available, the person has no stored preference, and at least one essay question has an `ai-grading.json`.
+- When the quiz starts, `doAskAiCorrectionConsent(...)` opens `AiConsentController` (package `org.olat.core.commons.services.ai.ui`) in a `CloseableModalController`. The dialog opens only when `AiFeature.EssayGrading` is available, the person has no stored preference, and at least one essay question has an `ai-grading.json`.
 - The dialog has three buttons: **Allow once** (`ALLOW_ONCE_EVENT`), **Always allow** (`ALLOW_ALWAYS_EVENT`) and **Not now** (`DENY_EVENT`). **Always allow** stores `AiUserPreference.ON` for `AiFeature.EssayGrading` through `AiUserPreferenceService.set(...)`. Closing the dialog counts as **Not now**.
 - The decision is kept in `aiCorrectionAllowedForRun` for this run only. A retry or a changed quiz part asks again.
 - The decision fails closed: it is `FALSE` while the dialog is open and when a `SyntheticUserRequest` rebuilds the run.
@@ -1710,7 +1710,7 @@ The preference itself and the user settings are documented in the package docume
 | `DocxToMarkdownService` | `core.util.docxToMarkdown` | Server-side DOCX-to-Markdown conversion |
 | `EssayAiCorrectionService` | `core.commons.services.ai.essay` | Submit and poll async AI essay corrections |
 | `MarkdownImportOptions` | `ceditor.manager` | **New in 21.1.0:** Options of the import dialog |
-| `AiCorrectionConsentController` | `core.commons.services.ai.ui` | **New in 21.1.0:** Consent dialog before the AI correction |
+| `AiConsentController` | `core.commons.services.ai.ui` | **New in 21.1.0:** Consent dialog before the AI correction |
 
 ---
 
