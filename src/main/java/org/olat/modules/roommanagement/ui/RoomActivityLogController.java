@@ -29,6 +29,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.apache.logging.log4j.Logger;
 import org.olat.basesecurity.OrganisationService;
 import org.olat.basesecurity.model.OrganisationRefImpl;
 import org.olat.core.commons.controllers.activity.ActivityLogController;
@@ -59,6 +60,7 @@ import org.olat.core.gui.control.Controller;
 import org.olat.core.gui.control.WindowControl;
 import org.olat.core.id.Identity;
 import org.olat.core.id.Organisation;
+import org.olat.core.logging.Tracing;
 import org.olat.core.util.DateUtils;
 import org.olat.core.util.Formatter;
 import org.olat.core.util.StringHelper;
@@ -81,6 +83,8 @@ import org.springframework.beans.factory.annotation.Autowired;
  * @author cpfranger, christoph.pfranger@frentix.com, <a href="https://www.frentix.com">https://www.frentix.com</a>
  */
 public class RoomActivityLogController extends FormBasicController {
+
+	private static final Logger logger = Tracing.createLoggerFor(RoomActivityLogController.class);
 
 	static final String FILTER_CONTEXT = "context";
 	static final String FILTER_ACTIVITY = "activity";
@@ -253,7 +257,7 @@ public class RoomActivityLogController extends FormBasicController {
 					| com.thoughtworks.xstream.converters.ConversionException
 					| com.thoughtworks.xstream.mapper.CannotResolveClassException e) {
 				// Probably a org.hibernate.proxy.pojo.bytebuddy.SerializableProxy: ignore it.
-				System.err.println("Error loading room activity log: " + e.getMessage());
+				logger.warn("Error loading room activity log entry (key={})", log.getKey(), e);
 			}
 		}
 		Collections.sort(rows, (r1, r2) -> r2.getDate().compareTo(r1.getDate()));
