@@ -31,6 +31,7 @@ import org.olat.core.id.Identity;
 import org.olat.core.id.Organisation;
 import org.olat.core.id.Roles;
 import org.olat.core.util.DateUtils;
+import org.olat.core.util.StringHelper;
 import org.olat.modules.lecture.LectureBlock;
 import org.olat.modules.lecture.LectureBlockManagedFlag;
 import org.olat.modules.lecture.LectureBlockRef;
@@ -252,12 +253,34 @@ public class RoomManagementServiceImpl implements RoomManagementService {
 	public RoomBooking updateBooking(RoomBooking b, Identity doer) {
 		RoomBooking old = roomBookingDao.loadByKey(b);
 		String beforeXml = RoomManagementXStream.toXml(old);
+		String beforeRoom = roomReferenceForLogging(old.getRoom());
 		RoomBooking updated = roomBookingDao.update(b);
+		String afterRoom = roomReferenceForLogging(updated.getRoom());
 		roomModuleLogDao.createLog(RoomModuleLogAction.booking_update,
-				null, beforeXml,
-				null, RoomManagementXStream.toXml(updated),
+				beforeRoom, beforeXml,
+				afterRoom, RoomManagementXStream.toXml(updated),
 				null, updated.getRoom(), updated, updated.getLectureBlock(), doer);
 		return updated;
+	}
+
+	/**
+	 * Builds a human-readable room reference for logging from the room's external reference
+	 * and description.
+	 *
+	 * @param room the room to describe for logging, or {@code null}
+	 * @return the external reference, the description, both values separated by a delimiter
+	 *         when they are non-blank and different, or {@code null} if the room is {@code null}
+	 */
+	private String roomReferenceForLogging(Room room) {
+		if (room == null) {
+			return null;
+		}
+		String ref = room.getExternalRef();
+		String desc = room.getDescription();
+		if (StringHelper.containsNonWhitespace(desc) && !desc.equals(ref)) {
+			return StringHelper.containsNonWhitespace(ref) ? ref + " · " + desc : desc;
+		}
+		return ref;
 	}
 
 	@Override
@@ -341,13 +364,16 @@ public class RoomManagementServiceImpl implements RoomManagementService {
 	public void updateBookingsForBlock(LectureBlock lb) {
 		List<RoomBooking> bookings = roomBookingDao.getBookingsForLectureBlock(lb);
 		for (RoomBooking booking : bookings) {
-			String beforeXml = RoomManagementXStream.toXml(roomBookingDao.loadByKey(booking));
+			RoomBooking old = roomBookingDao.loadByKey(booking);
+			String beforeXml = RoomManagementXStream.toXml(old);
+			String beforeRoom = roomReferenceForLogging(old.getRoom());
 			booking.setStartDate(lb.getStartDate());
 			booking.setEndDate(lb.getEndDate());
 			RoomBooking updated = roomBookingDao.update(booking);
+			String afterRoom = roomReferenceForLogging(updated.getRoom());
 			roomModuleLogDao.createLog(RoomModuleLogAction.booking_update,
-					null, beforeXml,
-					null, RoomManagementXStream.toXml(updated),
+					beforeRoom, beforeXml,
+					afterRoom, RoomManagementXStream.toXml(updated),
 					null, updated.getRoom(), updated, lb, null);
 		}
 	}
