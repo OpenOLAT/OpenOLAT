@@ -84,6 +84,7 @@ public class RoomManagementServiceImpl implements RoomManagementService {
 
 	@Override
 	public Building updateBuilding(Building b, List<Organisation> orgs, Identity doer) {
+		buildingDao.detach(b);
 		Building old = buildingDao.loadByKey(b);
 		String beforeXml = RoomManagementXStream.toXml(old);
 		String beforeStatus = old.getStatus() != null ? old.getStatus().name() : null;
@@ -180,6 +181,7 @@ public class RoomManagementServiceImpl implements RoomManagementService {
 
 	@Override
 	public Room updateRoom(Room r, Identity doer) {
+		roomDao.detach(r);
 		Room old = roomDao.loadByKey(r);
 		String beforeXml = RoomManagementXStream.toXml(old);
 		String beforeStatus = old.getStatus() != null ? old.getStatus().name() : null;
@@ -244,6 +246,7 @@ public class RoomManagementServiceImpl implements RoomManagementService {
 
 	@Override
 	public RoomBooking updateBooking(RoomBooking b, Identity doer) {
+		roomBookingDao.detach(b);
 		RoomBooking old = roomBookingDao.loadByKey(b);
 		String beforeXml = RoomManagementXStream.toXml(old);
 		String beforeRoom = roomReferenceForLogging(old.getRoom());

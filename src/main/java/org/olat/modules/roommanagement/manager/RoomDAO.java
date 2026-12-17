@@ -69,6 +69,12 @@ public class RoomDAO {
 		return dbInstance.getCurrentEntityManager().find(RoomImpl.class, ref.getKey());
 	}
 
+	public void detach(Room room) {
+		if (room != null && dbInstance.getCurrentEntityManager().contains(room)) {
+			dbInstance.getCurrentEntityManager().detach(room);
+		}
+	}
+
 	public Room loadByExternalId(String externalId) {
 		if (!StringHelper.containsNonWhitespace(externalId)) return null;
 		List<Room> rooms = dbInstance.getCurrentEntityManager()

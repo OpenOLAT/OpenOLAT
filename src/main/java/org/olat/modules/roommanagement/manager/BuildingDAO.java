@@ -69,6 +69,12 @@ public class BuildingDAO {
 		return dbInstance.getCurrentEntityManager().find(BuildingImpl.class, ref.getKey());
 	}
 
+	public void detach(Building building) {
+		if (building != null && dbInstance.getCurrentEntityManager().contains(building)) {
+			dbInstance.getCurrentEntityManager().detach(building);
+		}
+	}
+
 	public Building loadByExternalId(String externalId) {
 		if (!StringHelper.containsNonWhitespace(externalId)) return null;
 		List<Building> buildings = dbInstance.getCurrentEntityManager()
