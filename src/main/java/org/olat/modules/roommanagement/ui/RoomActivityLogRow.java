@@ -31,8 +31,8 @@ public class RoomActivityLogRow {
 	private RoomActivityLogContext context;
 	private String object;
 	private String translatedActivity;
-	private String valueOriginal;
-	private String valueNew;
+	private Object valueOriginal;
+	private Object valueNew;
 	private String doerDisplayName;
 	private Long buildingKey;
 	private Long roomKey;
@@ -71,19 +71,19 @@ public class RoomActivityLogRow {
 		this.translatedActivity = translatedActivity;
 	}
 
-	public String getValueOriginal() {
+	public Object getValueOriginal() {
 		return valueOriginal;
 	}
 
-	public void setValueOriginal(String valueOriginal) {
+	public void setValueOriginal(Object valueOriginal) {
 		this.valueOriginal = valueOriginal;
 	}
 
-	public String getValueNew() {
+	public Object getValueNew() {
 		return valueNew;
 	}
 
-	public void setValueNew(String valueNew) {
+	public void setValueNew(Object valueNew) {
 		this.valueNew = valueNew;
 	}
 

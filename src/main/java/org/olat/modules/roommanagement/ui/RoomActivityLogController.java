@@ -122,8 +122,8 @@ public class RoomActivityLogController extends FormBasicController {
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(RoomActivityLogCols.context, new RoomActivityLogContextRenderer()));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(RoomActivityLogCols.object));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(RoomActivityLogCols.activity));
-		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(RoomActivityLogCols.valueOriginal));
-		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(RoomActivityLogCols.valueNew));
+		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(RoomActivityLogCols.valueOriginal, new RoomActivityLogValueRenderer()));
+		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(RoomActivityLogCols.valueNew, new RoomActivityLogValueRenderer()));
 		columnsModel.addFlexiColumnModel(new DefaultFlexiColumnModel(RoomActivityLogCols.user));
 
 		dataModel = new RoomActivityLogTableModel(columnsModel, getLocale());
@@ -303,7 +303,7 @@ public class RoomActivityLogController extends FormBasicController {
 
 			if (!Objects.equals(log.getBeforeStatus(), log.getAfterStatus())) {
 				addRow(rows, log, RoomActivityLogContext.building, "activity.status.changed",
-						translateStatus(log.getBeforeStatus()), translateStatus(log.getAfterStatus()));
+						parseStatus(log.getBeforeStatus()), parseStatus(log.getAfterStatus()));
 			}
 			return rows;
 		}
@@ -335,7 +335,7 @@ public class RoomActivityLogController extends FormBasicController {
 
 			if (!Objects.equals(log.getBeforeStatus(), log.getAfterStatus())) {
 				addRow(rows, log, RoomActivityLogContext.room, "activity.status.changed",
-						translateStatus(log.getBeforeStatus()), translateStatus(log.getAfterStatus()));
+						parseStatus(log.getBeforeStatus()), parseStatus(log.getAfterStatus()));
 			}
 			return rows;
 		}
@@ -382,14 +382,14 @@ public class RoomActivityLogController extends FormBasicController {
 		return formatter.formatDateAndTime(dates[0]) + " - " + formatter.formatDateAndTime(dates[1]);
 	}
 
-	private String translateStatus(String status) {
+	private RoomStatus parseStatus(String status) {
 		if (!StringHelper.containsNonWhitespace(status)) {
 			return null;
 		}
 		try {
-			return translate("building.status." + RoomStatus.valueOf(status).name());
+			return RoomStatus.valueOf(status);
 		} catch (IllegalArgumentException e) {
-			return status;
+			return null;
 		}
 	}
 
@@ -425,14 +425,14 @@ public class RoomActivityLogController extends FormBasicController {
 	}
 
 	private void addIfChanged(List<RoomActivityLogRow> rows, RoomModuleLog log, RoomActivityLogContext context,
-			String activityI18nKey, String valueOriginal, String valueNew) {
+			String activityI18nKey, Object valueOriginal, Object valueNew) {
 		if (!Objects.equals(valueOriginal, valueNew)) {
 			addRow(rows, log, context, activityI18nKey, valueOriginal, valueNew);
 		}
 	}
 
 	private void addRow(List<RoomActivityLogRow> rows, RoomModuleLog log, RoomActivityLogContext context,
-			String activityI18nKey, String valueOriginal, String valueNew) {
+			String activityI18nKey, Object valueOriginal, Object valueNew) {
 		String object = switch (context) {
 			case building -> getBuildingObject(log);
 			case room -> getRoomObject(log);
@@ -442,7 +442,7 @@ public class RoomActivityLogController extends FormBasicController {
 	}
 
 	private RoomActivityLogRow createRow(RoomModuleLog log, RoomActivityLogContext context, String object,
-			String activityI18nKey, String valueOriginal, String valueNew) {
+			String activityI18nKey, Object valueOriginal, Object valueNew) {
 		RoomActivityLogRow row = new RoomActivityLogRow();
 		row.setDate(log.getCreationDate());
 		row.setContext(context);
