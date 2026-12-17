@@ -173,27 +173,36 @@ public class ExportManagerImpl implements ExportManager {
 			String filename, ArchiveType type, Date expirationDate, boolean onlyAdministrators,
 			RepositoryEntry entry, String resSubPath, Identity creator) {
 		final OLATResource resource = entry == null ? null : entry.getOlatResource();
-		return taskExecutorManager.execute(task, creator, resource, resSubPath, null,
+		ExportMetadata metadata = taskExecutorManager.execute(task, creator, resource, resSubPath, null,
 				(id, persistentTask) -> exportMetadataDao.createMetadata(title, description, url, filename, type,
 						expirationDate, onlyAdministrators, entry, resource, resSubPath, id, persistentTask));
+		// The new metadata holds detached objects of the caller, they break further queries in the same session
+		dbInstance.commitAndCloseSession();
+		return metadata;
 	}
 	
 	@Override
 	public ExportMetadata startExport(ExportTask task, String title, String description, String url,
 			String filename, ArchiveType type, Date expirationDate, boolean onlyAdministrators,
 			OLATResource resource, String resSubPath, Identity creator) {
-		return taskExecutorManager.execute(task, creator, resource, resSubPath, null,
+		ExportMetadata metadata = taskExecutorManager.execute(task, creator, resource, resSubPath, null,
 				(id, persistentTask) -> exportMetadataDao.createMetadata(title, description, url, filename, type,
 						expirationDate, onlyAdministrators, null, resource, resSubPath, id, persistentTask));
+		// The new metadata holds detached objects of the caller, they break further queries in the same session
+		dbInstance.commitAndCloseSession();
+		return metadata;
 	}
 
 	@Override
 	public ExportMetadata startExport(ExportTask task, String title, String description, String url,
 			String filename, ArchiveType type, Date expirationDate, boolean onlyAdministrators,
 			String resSubPath, Identity creator) {
-		return taskExecutorManager.execute(task, creator, null, resSubPath, null,
+		ExportMetadata metadata = taskExecutorManager.execute(task, creator, null, resSubPath, null,
 				(id, persistentTask) -> exportMetadataDao.createMetadata(title, description, url, filename, type,
 						expirationDate, onlyAdministrators, null, null, resSubPath, id, persistentTask));
+		// The new metadata holds detached objects of the caller, they break further queries in the same session
+		dbInstance.commitAndCloseSession();
+		return metadata;
 	}
 
 	@Override

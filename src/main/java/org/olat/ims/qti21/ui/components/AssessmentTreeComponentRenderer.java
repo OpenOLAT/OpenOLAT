@@ -258,7 +258,7 @@ public class AssessmentTreeComponentRenderer extends AssessmentObjectComponentRe
 
 		String title = getTitle(component, itemNode, translator);
 		String ariaLabelI18n = mark ? "assessment.item.mark.remove" : "assessment.item.mark.add";
-		String ariaLabel = StringHelper.escapeHtml(translator.translate(ariaLabelI18n, title));
+		String ariaLabel = translator.translate(ariaLabelI18n, title);
 		
 		sb.append("<a href='javascript:;' onclick=\"")
 		  .append(FormJSHelper.getXHRNFFnCallFor(form, dispatchId, 1,
@@ -274,7 +274,7 @@ public class AssessmentTreeComponentRenderer extends AssessmentObjectComponentRe
 		  .append(" class='o_assessmentitem_marks'><i class='o_icon ")
 		  .append("o_icon_bookmark", "o_icon_bookmark_add", mark)
 		  .append("' title='").append(StringHelper.escapeHtml(translator.translate("assessment.item.mark"))).append("'>&nbsp;</i>")
-		  .append("<span class='sr-only'>").appendHtmlEscaped(ariaLabel).append("</span>")
+		  .append("<span class='sr-only'>").append(ariaLabel).append("</span>")
 		  .append("</a>");
 	}
 	

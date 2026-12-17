@@ -830,7 +830,7 @@ public class CurriculumElementDetailsController extends BasicController implemen
 			if(event == Event.DONE_EVENT) {
 				curriculumElement = statusChangeCtrl.getCurriculumElement();
 				updateStatusDropdown();
-				updateOffersView(curriculumElement.getElementStatus());
+				reloadOffersView(ureq);
 				if (offersWidgetCtrl != null) {
 					offersWidgetCtrl.loadModel();
 				}
@@ -912,9 +912,13 @@ public class CurriculumElementDetailsController extends BasicController implemen
 		cmc.activate();
 	}
 	
-	private void updateOffersView(CurriculumElementStatus status) {
+	private void reloadOffersView(UserRequest ureq) {
 		if (offersCtrl != null) {
-			offersCtrl.updateStatus(status);
+			removeAsListenerAndDispose(offersCtrl);
+			offersCtrl = new CurriculumElementOffersController(ureq, getWindowControl(),
+					curriculumElement, secCallback);
+			listenTo(offersCtrl);
+			tabPane.replaceTab(offersTab, offersCtrl);
 		}
 	}
 
