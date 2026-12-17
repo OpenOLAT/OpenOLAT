@@ -50,6 +50,7 @@ public class OLATUpgrade_21_3_0 extends OLATUpgrade {
 	
 	private static final String MIGRATE_ACCESS_REST = "MIGRATE_ACCESS_REST";
 	private static final String INITIALIZE_PROJECT_USER_ACTIVITY = "INITIALIZE PROJECT USER ACTIVITY";
+	private static final String MIGRATE_ROOM_ORGANISATION_LOG_ACTIONS = "MIGRATE_ROOM_ORGANISATION_LOG_ACTIONS";
 
 	@Autowired
 	private DB dbInstance;
@@ -75,6 +76,7 @@ public class OLATUpgrade_21_3_0 extends OLATUpgrade {
 		boolean allOk = true;
 		allOk &= migrateAccessToREST(upgradeManager, uhd);
 		allOk &= initializeProjectUserActivity(upgradeManager, uhd);
+		allOk &= migrateRoomOrganisationLogActions(upgradeManager, uhd);
 
 		uhd.setInstallationComplete(allOk);
 		upgradeManager.setUpgradesHistory(uhd, VERSION);
@@ -141,6 +143,34 @@ public class OLATUpgrade_21_3_0 extends OLATUpgrade {
 		return allOk;
 	}
 	
+	/**
+	 * Migrates room management module log entries that used the former organisation
+	 * add and remove actions to the unified building organisation update action.
+	 * The migration is executed only once, based on the corresponding flag stored
+	 * in the upgrade history. A native query is used because the old values no longer 
+	 * exist in the Java enum and can't be bound as JPQL parameters.
+	 */
+	private boolean migrateRoomOrganisationLogActions(UpgradeManager upgradeManager, UpgradeHistoryData uhd) {
+		boolean allOk = true;
+		if (!uhd.getBooleanDataValue(MIGRATE_ROOM_ORGANISATION_LOG_ACTIONS)) {
+			try {
+				int rows = dbInstance.getCurrentEntityManager()
+						.createNativeQuery("update o_rm_module_log set r_action='building_update_organisation'"
+								+ " where r_action in ('building_add_organisation', 'building_remove_organisation')")
+						.executeUpdate();
+				dbInstance.commitAndCloseSession();
+				log.info("Migrated {} room management activity log rows to building_update_organisation", rows);
+			} catch (Exception e) {
+				log.error("", e);
+				dbInstance.rollbackAndCloseSession();
+				allOk = false;
+			}
+			uhd.setBooleanDataValue(MIGRATE_ROOM_ORGANISATION_LOG_ACTIONS, allOk);
+			upgradeManager.setUpgradesHistory(uhd, VERSION);
+		}
+		return allOk;
+	}
+
 	private List<ProjProjectUserInfoImpl> getProjectUserInfos(Long lastKey, int maxResults) {
 		String sb = """
 			select projectUserInfo from projprojectuserinfo as projectUserInfo
