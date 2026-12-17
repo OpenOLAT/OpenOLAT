@@ -454,6 +454,21 @@ public class UserManagerImpl extends UserManager implements UserDataDeletable, U
 	}
 
 	@Override
+	public String getUserDisplayName(Long identityKey, Locale locale) {
+		if(identityKey == null || identityKey.longValue() <= 0) {
+			return "";
+		}
+
+		String fullName = userToFullnameCache.get(identityKey);
+		if(fullName == null) {
+			// Load the full identity so that the locale will be available for the "unknown user" placeholder fallback.
+			Identity identity = securityManager.loadIdentityByKey(identityKey);
+			fullName = getUserDisplayName(identity, locale);
+		}
+		return fullName;
+	}
+
+	@Override
 	public Map<String, String> getUserDisplayNamesByUserName(Collection<String> usernames) {
 		if(usernames == null || usernames.isEmpty()) {
 			return Collections.emptyMap();
@@ -489,6 +504,14 @@ public class UserManagerImpl extends UserManager implements UserDataDeletable, U
 			return getUserDisplayName(id);
 		}
 		return getUserDisplayName(identity.getKey());
+	}
+
+	@Override
+	public String getUserDisplayName(IdentityRef identity, Locale locale) {
+		if(identity instanceof Identity id) {
+			return getUserDisplayName(id, locale);
+		}
+		return getUserDisplayName(identity.getKey(), locale);
 	}
 
 	@Override

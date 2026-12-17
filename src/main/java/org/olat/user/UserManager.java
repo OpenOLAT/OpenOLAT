@@ -277,7 +277,17 @@ public abstract class UserManager {
 	public abstract String getUserDisplayName(Identity identity, Locale locale);
 
 	public abstract String getUserDisplayName(IdentityRef identity);
-	
+
+	/**
+	 * Returns the users displayable name, e.g. "Firstname Lastname". If the user is
+	 * unknown (e.g. deleted), the placeholder text is translated in the given locale.
+	 *
+	 * @param identity
+	 * @param locale
+	 * @return
+	 */
+	public abstract String getUserDisplayName(IdentityRef identity, Locale locale);
+
 	public abstract String getUserDisplayName(UserPropertiesRow row, List<UserPropertyHandler> userPropertyHandlers);
 	
 	/**
@@ -300,7 +310,17 @@ public abstract class UserManager {
 	public abstract String getUserDisplayName(String username);
 	
 	public abstract String getUserDisplayName(Long identityKey);
-	
+
+	/**
+	 * Returns the users displayable name, e.g. "Firstname Lastname". If the user is
+	 * unknown (e.g. deleted), the placeholder text is translated in the given locale.
+	 *
+	 * @param identityKey
+	 * @param locale
+	 * @return
+	 */
+	public abstract String getUserDisplayName(Long identityKey, Locale locale);
+
 	/**
 	 * Return a map where the key is the username and the value is
 	 * the full name
