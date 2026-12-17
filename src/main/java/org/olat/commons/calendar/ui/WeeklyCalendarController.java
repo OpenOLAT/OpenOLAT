@@ -658,7 +658,7 @@ public class WeeklyCalendarController extends FormBasicController implements Act
 		
 		Component eventCmp = eventDetailsCtr.getInitialComponent();
 		eventCalloutCtr = new CloseableCalloutWindowController(ureq, getWindowControl(), eventCmp, targetDomId,
-				"Event", true, "o_cal_event_callout");
+				translate("cal.event"), true, "o_cal_event_callout");
 		listenTo(eventCalloutCtr);
 		eventCalloutCtr.activate();
 	}
