@@ -1,0 +1,104 @@
+## The detail of a stored run in a modal dialog (CommTrainerStoredRunController):
+## the parts of the end view of the run template, all open, without the
+## actions of the conversation. The conversation only with its part
+## ($showConversation): without it the view has no turn. The replay of the
+## stored audio as in the end view (commtrainerreplay.js); the mapper checks
+## the access on every request. All texts of the run are escaped by the
+## shared templates, as in the live view.
+## The rules of the run template that the detail needs also outside of the
+## run view (assessment tool): section titles and the replay.
+<style>
+.o_comm_trainer_stored_run .panel-heading .o_section_title { margin: 0; }
+.o_comm_trainer_stored_run .o_comm_trainer_replay { display: flex; flex-wrap: wrap; gap: 8px; }
+.o_comm_trainer_stored_run .o_comm_trainer_replay_status { margin: 6px 0 0; }
+.o_comm_trainer_stored_run .o_comm_trainer_replay_status:empty { display: none; }
+.o_comm_trainer_stored_run [data-replay-turn] { cursor: pointer; }
+.o_comm_trainer_stored_run .o_comm_trainer_replay_current { outline: 2px solid var(--o-primary); outline-offset: 4px; border-radius: 4px; }
+</style>
+<div class="o_comm_trainer o_comm_trainer_stored_run">
+#if($r.isTrue($missing))
+	<div class="o_warning">$r.translate("stored.evaluation.missing")</div>
+#else
+	#if($r.isTrue($conversationNotShared))
+	<div class="o_info o_sel_commtrainer_conversation_not_shared">$r.translate("run.conversation.not.shared")</div>
+	#end
+	#if($r.isTrue($showConversation))
+	#set($transcriptId = "$r.getCId()_transcript")
+	<div class="panel panel-default o_comm_trainer_transcript">
+		<div class="panel-heading">
+			$r.sectionHeader($transcriptId, $r.translate($view.textKey("transcript.title"), $view.simulatedPersonName), 3, false, true)
+			<div class="o_comm_trainer_counter o_small">$r.escapeHtml($view.turnCounter)</div>
+		</div>
+		<div id="$transcriptId">
+		<div class="panel-body">
+			<div class="o_comm_trainer_messages">
+			#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_turns.html")
+			</div>
+		</div>
+		</div>
+		<div class="panel-body o_comm_trainer_end"><strong>$r.translate($view.textKey("transcript.end"))</strong> $r.escapeHtml($view.endText)</div>
+		#if($r.isTrue($replayAvailable))
+		<div class="panel-footer o_comm_trainer_footer o_comm_trainer_replay_footer">
+			<div class="o_comm_trainer_replay o_sel_commtrainer_replay" data-playlist-url="${voiceUrl}/audio/conversation.m3u"
+				data-transcript-id="$transcriptId"
+				data-label-play="$r.escapeHtml($r.translate("replay.play"))"
+				data-label-pause="$r.escapeHtml($r.translate("replay.pause"))"
+				data-label-resume="$r.escapeHtml($r.translate("replay.resume"))"
+				data-msg-playing="$r.escapeHtml($r.translate("replay.playing"))"
+				data-msg-paused="$r.escapeHtml($r.translate("replay.paused"))"
+				data-msg-blocked="$r.escapeHtml($r.translate("replay.error.blocked"))"
+				data-msg-skipped="$r.escapeHtml($r.translate("replay.error.skipped"))"
+				data-msg-failed="$r.escapeHtml($r.translate("replay.error.playlist"))">
+				<button type="button" class="btn btn-default btn-sm o_comm_trainer_replay_play" aria-pressed="false"><i class="o_icon o_icon-fw o_icon_play" aria-hidden="true"> </i> <span>$r.translate("replay.play")</span></button>
+				<button type="button" class="btn btn-default btn-sm o_comm_trainer_replay_stop" disabled><i class="o_icon o_icon-fw o_icon_square" aria-hidden="true"> </i> <span>$r.translate("replay.stop")</span></button>
+			</div>
+			<p class="o_comm_trainer_replay_status o_small" role="status"></p>
+		</div>
+		#end
+	</div>
+	#end
+	<div class="panel panel-default o_comm_trainer_evaluation">
+		<div class="panel-heading">
+			$r.sectionHeader("$r.getCId()_evaluation", $r.translate("evaluation.title", $view.communicationModel), 3, false, true)
+		</div>
+		<div class="panel-body">
+		#if($r.isNotEmpty($reason))
+			<div class="o_note">$r.escapeHtml($reason)</div>
+		#else
+			#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_evaluation.html")
+		#end
+		</div>
+	</div>
+	#if($r.isEmpty($reason) && $view.conclusionAvailable)
+	<div class="panel panel-info o_comm_trainer_conclusion">
+		<div class="panel-heading">
+			$r.sectionHeader("$r.getCId()_conclusion", $r.translate("evaluation.conclusion"), 3, false, true)
+		</div>
+		<div class="panel-body">
+			#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_conclusion.html")
+		</div>
+	</div>
+	#end
+	## the print or PDF of the run, as at the end of a conversation
+	#if($r.available("download"))
+	<div class="o_button_group">$r.render("download")</div>
+	#end
+	#if($r.available("correction"))
+	<div class="o_comm_trainer_correction o_block_large">$r.render("correction")</div>
+	#end
+#end
+</div>
+#if($r.available("radarJs"))
+	$r.render("radarJs")
+#end
+#if($r.available("replayjs"))
+	$r.render("replayjs")
+	<script>
+	"use strict";
+	jQuery(function() {
+		if (window.o_commTrainerReplay) {
+			window.o_commTrainerReplay.bind();
+		}
+	});
+	</script>
+#end

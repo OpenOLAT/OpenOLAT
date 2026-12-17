@@ -1,0 +1,11 @@
+## The runs of one Learner (CommTrainerRunListController). For a coach a
+## title, the table and the number of the private runs without their data.
+<div class="o_comm_trainer_runs">
+#if($r.isTrue($coachView))
+	<h3>$r.translate("runs.title")</h3>
+#end
+	$r.render("runs")
+#if($r.isNotEmpty($privateRuns))
+	<p class="o_hint o_sel_commtrainer_private_runs">$r.escapeHtml($privateRuns)</p>
+#end
+</div>

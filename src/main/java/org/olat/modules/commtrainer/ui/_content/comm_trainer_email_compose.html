@@ -1,0 +1,94 @@
+## The dialog of a new e-mail, as the card of an e-mail (comm_trainer_run.html):
+## the header with sender, recipient and subject, then the body. The
+## portrait is decoration next to the visible name: aria-hidden.
+<div class="o_comm_trainer_compose">
+	<div class="panel panel-default o_mail_message">
+		<div class="panel-heading">
+			<div class="media">
+				<div class="media-left" aria-hidden="true">$r.render("composePortrait")</div>
+				<div class="media-body">
+					<div class="o_mail_from"><span class="o_label">$r.translate("email.from"):</span> $r.escapeHtml($from)</div>
+					<div class="o_mail_recipients"><span class="o_label">$r.translate("email.to"):</span> $r.escapeHtml($to)</div>
+					<div class="form-group o_comm_trainer_subject #if($f.hasError("subject")) has-error #end">
+						$r.render("subject", "label")
+						$r.render("subject")
+						#if($f.hasError("subject"))
+						$r.render("subject", "error")
+						#end
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="panel-body">
+			<div class="form-group o_comm_trainer_input #if($f.hasError("body")) has-error #end">
+				$r.render("body", "label")
+				$r.render("body")
+				#if($f.hasError("body"))
+				$r.render("body", "error")
+				#end
+			</div>
+		</div>
+	</div>
+	<div class="o_button_group o_button_group_right">
+		$r.render("cancel")
+		$r.render("send")
+	</div>
+</div>
+<script>
+jQuery(function() {
+	## The text of the Learner goes above the quote. The dialog focuses the body
+	## (autofocus); the cursor goes to the first line, also when the dialog
+	## focuses the body after this script.
+	var body = document.getElementById('$f.getItemId("body")');
+	if (body) {
+		var toTop = function() {
+			try { body.setSelectionRange(0, 0); } catch(e) { /* ignore */ }
+			body.scrollTop = 0;
+		};
+		toTop();
+		if (document.activeElement !== body) {
+			body.addEventListener('focus', toTop, { once: true });
+		}
+	}
+	## A short, soft whoosh when the Learner sends the e-mail: generated with the
+	## Web Audio API, no audio file. Started by the click (a user gesture), silent
+	## with "reduce motion" and when the browser has no Web Audio; never an error.
+	jQuery('.o_comm_trainer_compose .o_comm_trainer_mail_send').on('click', function() {
+		try {
+			if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				return;
+			}
+			var Ctx = window.AudioContext || window.webkitAudioContext;
+			if (!Ctx) {
+				return;
+			}
+			var ctx = new Ctx();
+			var seconds = 0.35;
+			var buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * seconds), ctx.sampleRate);
+			var data = buffer.getChannelData(0);
+			for (var i = 0; i < data.length; i++) {
+				data[i] = Math.random() * 2 - 1;
+			}
+			var noise = ctx.createBufferSource();
+			noise.buffer = buffer;
+			var filter = ctx.createBiquadFilter();
+			filter.type = 'bandpass';
+			filter.Q.value = 1.2;
+			filter.frequency.setValueAtTime(500, ctx.currentTime);
+			filter.frequency.exponentialRampToValueAtTime(3500, ctx.currentTime + seconds);
+			var gain = ctx.createGain();
+			gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+			gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.08);
+			gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + seconds);
+			noise.connect(filter);
+			filter.connect(gain);
+			gain.connect(ctx.destination);
+			noise.onended = function() { try { ctx.close(); } catch(e) { /* ignore */ } };
+			noise.start();
+			noise.stop(ctx.currentTime + seconds);
+		} catch(e) {
+			/* a missing sound is no error */
+		}
+	});
+});
+</script>

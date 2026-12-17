@@ -1,0 +1,10 @@
+## The body of the conclusion, shared by the run view and the print view
+## (comm_trainer_print.html)
+#if($r.isNotEmpty($view.simulatedPersonView))
+<h4>$r.translate("evaluation.simulated.view", $r.escapeHtml($view.simulatedPersonName))</h4>
+<p>$r.escapeHtml($view.simulatedPersonView)</p>
+#end
+#if($r.isNotEmpty($view.nextTask))
+<h4>$r.translate($view.textKey("evaluation.next.task"))</h4>
+<p>$r.escapeHtml($view.nextTask)</p>
+#end

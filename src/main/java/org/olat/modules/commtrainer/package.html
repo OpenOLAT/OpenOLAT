@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Communication Trainer Architecture | OpenOlat</title>
+<style>
+:root {
+  --bg: #f5f7fa;
+  --content-bg: #ffffff;
+  --text: #1a1a2e;
+  --heading: #136669;
+  --heading-dark: #16797c;
+  --link: #16797c;
+  --link-hover: #1f999c;
+  --code-bg: #f6f8fa;
+  --code-border: #e2e8f0;
+  --code-color: #7c3aed;
+  --pre-bg: #1e1e2e;
+  --pre-text: #cdd6f4;
+  --table-header: #f8fafc;
+  --table-border: #e2e8f0;
+  --table-alt: #fafbfc;
+  --border: #e2e8f0;
+  --nav-width: 260px;
+  --nav-bg: #ffffff;
+  --aside-bg: #fff7ed;
+  --aside-border: #f97316;
+  --info-bg: #eff6ff;
+  --info-border: #3b82f6;
+  --diagram-bg: #ffffff;
+  --shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+h2[id] { scroll-margin-top: 1rem; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+}
+.doc-header {
+  background: linear-gradient(135deg, #16797c 0%, #1f999c 65%, #23adb1 100%);
+  color: white;
+  padding: 28px 48px 32px;
+}
+.header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.header-logo { display: flex; align-items: center; gap: 11px; }
+.header-logo-text { font-size: 16px; font-weight: 700; color: white; line-height: 1; letter-spacing: 0.1px; }
+.header-doc-type { font-size: 10.5px; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 500; }
+.header-rule { height: 1px; background: rgba(255,255,255,0.2); margin-bottom: 16px; }
+.doc-header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; border: none; margin: 0; padding: 0; color: white; }
+.doc-header .subtitle { margin-top: 5px; color: rgba(255,255,255,0.82); font-size: 13px; }
+.doc-header .meta { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+.doc-header .meta span { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); border-radius: 4px; padding: 3px 10px; font-size: 11px; color: rgba(255,255,255,0.92); }
+.header-nav { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; }
+.header-nav a { color: rgba(255,255,255,0.7); text-decoration: none; padding: 2px 0; transition: color 0.15s; }
+.header-nav a:hover { color: white; text-decoration: underline; }
+.header-nav a.active { color: white; font-weight: 600; }
+.header-nav .sep { color: rgba(255,255,255,0.35); font-size: 11px; }
+.page-layout { display: flex; min-height: 100vh; }
+.side-nav {
+  width: var(--nav-width); min-width: var(--nav-width);
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  border-right: 1px solid var(--border); background: var(--nav-bg);
+  padding: 1.2rem 0; font-size: 12px; scrollbar-width: thin;
+}
+.side-nav::-webkit-scrollbar { width: 4px; }
+.side-nav::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+.side-nav .nav-title { font-size: 13px; font-weight: 700; color: var(--heading); padding: 0 1rem 0.6rem; border-bottom: 1px solid var(--border); margin-bottom: 0.5rem; }
+.side-nav .nav-group { padding: 0.5rem 0 0.2rem; }
+.side-nav .nav-group-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8; padding: 0.3rem 1rem; }
+.side-nav a { display: block; padding: 3px 1rem 3px 1.2rem; color: #475569; text-decoration: none; border-left: 3px solid transparent; transition: all 0.15s; line-height: 1.5; }
+.side-nav a:hover { color: var(--link-hover); background: rgba(22,121,124,0.06); }
+.side-nav a.active { color: var(--link); border-left-color: var(--heading); background: rgba(22,121,124,0.08); font-weight: 600; }
+.main-content { flex: 1; max-width: 960px; padding: 40px 32px 80px; min-width: 0; }
+h2 { font-size: 18px; font-weight: 700; color: var(--heading); border-bottom: 2px solid var(--border); padding-bottom: 10px; margin: 48px 0 20px; }
+h3 { font-size: 14px; font-weight: 600; color: #334155; margin: 20px 0 10px; }
+h4 { font-size: 13px; font-weight: 600; color: #475569; margin: 16px 0 6px; }
+p { margin: 8px 0; font-size: 14px; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; color: var(--link-hover); }
+ul, ol { margin: 6px 0 12px 1.8rem; }
+li { margin: 3px 0; }
+code { font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 12px; background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 4px; padding: 1px 5px; color: var(--code-color); }
+pre { background: var(--pre-bg); color: var(--pre-text); border-radius: 10px; padding: 16px 20px; overflow-x: auto; margin: 10px 0 16px; line-height: 1.7; font-size: 12.5px; box-shadow: var(--shadow); }
+pre code { background: none; border: none; padding: 0; font-size: inherit; color: inherit; }
+.kw { color: #ff7b72; } .str { color: #a6e3a1; } .cmt { color: #6c7086; font-style: italic; } .typ { color: #89b4fa; } .num { color: #89b4fa; } .ann { color: #cba6f7; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 16px; background: var(--content-bg); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+th { background: var(--table-header); padding: 8px 14px; text-align: left; color: #64748b; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+td { padding: 8px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafafa; }
+.aside { background: var(--aside-bg); border-left: 4px solid var(--aside-border); padding: 12px 16px; margin: 12px 0; border-radius: 0 8px 8px 0; font-size: 13px; color: #7c2d12; }
+.aside strong { color: #92400e; }
+.info { background: var(--info-bg); border-left: 4px solid var(--info-border); padding: 12px 16px; margin: 12px 0; border-radius: 0 8px 8px 0; font-size: 13px; color: #1e3a5f; }
+.info strong { color: #1e40af; }
+.diagram-box { background: var(--diagram-bg); border-radius: 12px; padding: 32px; margin: 16px 0 20px; text-align: center; overflow-x: auto; box-shadow: var(--shadow); }
+.diagram-box svg { max-width: 100%; height: auto; }
+.diagram-caption { font-size: 12px; color: #64748b; margin-top: 10px; font-style: italic; }
+hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+.version-badge { display:inline-block; font-size:10.5px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; color:#135e5f; background:#e6f4f4; border:1px solid #9fd3d4; border-radius:3px; padding:1px 7px; margin-left:8px; vertical-align:middle; } .version-badge.changed { color:#7c4a03; background:#fff4e5; border-color:#f5c98a; }
+@media (max-width: 1100px) { .side-nav { display: none; } .main-content { padding: 24px 16px 40px; } .doc-header { padding: 20px 16px 24px; } .doc-header h1 { font-size: 22px; } }
+@media print { .side-nav { display: none; } .doc-header { display: none; } body { background: white; } .diagram-box, table, pre { box-shadow: none; } }
+</style>
+</head>
+<body>
+
+<header class="doc-header">
+  <div class="header-top">
+    <div class="header-logo" style="text-decoration:none">
+      <div>
+        <div class="header-logo-text">OpenOlat</div>
+        <div class="header-doc-type">Module Documentation</div>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <a href="../../../../../../../doc/openolat-architecture.html">Architecture</a>
+      <span class="sep">|</span>
+      <a href="../../course/nodes/commtrainer/package.html">Course Element</a>
+      <span class="sep">|</span>
+      <a href="#" class="active">Communication Trainer</a>
+    </nav>
+  </div>
+  <div class="header-rule"></div>
+  <h1>Communication Trainer Architecture <span class="version-badge">New in 21.3.0</span></h1>
+  <div class="subtitle">Reference for the conversation simulation module with AI Simulated person and AI Facilitator</div>
+  <div class="meta">
+    <span>Java 25+</span>
+    <span>Jakarta EE</span>
+    <span>OpenOlat Module</span>
+    <span>118 Java Files</span>
+  </div>
+</header>
+
+<div class="page-layout">
+<nav class="side-nav">
+  <div class="nav-title">Communication Trainer</div>
+  <div class="nav-group">
+    <div class="nav-group-label">Overview</div>
+    <a href="#1-overview-and-purpose">1. Overview and Purpose</a>
+    <a href="#2-domain-model">2. Domain Model</a>
+    <a href="#3-persistence-and-file-storage">3. Persistence and File Storage</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Runtime</div>
+    <a href="#4-conversation-runtime">4. Conversation Runtime</a>
+    <a href="#5-speech">5. Speech</a>
+    <a href="#6-evaluation-and-scoring">6. Evaluation and Scoring</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Authoring and Hosts</div>
+    <a href="#7-scenario-authoring">7. Scenario Authoring</a>
+    <a href="#8-host-seams">8. Host Seams</a>
+    <a href="#9-deletion-and-data-life-cycle">9. Deletion and Data Life Cycle</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Reference</div>
+    <a href="#10-security">10. Security</a>
+    <a href="#11-configuration">11. Configuration</a>
+    <a href="#12-ui-reference">12. UI Reference</a>
+    <a href="#13-tests">13. Tests</a>
+  </div>
+</nav>
+
+<main class="main-content">
+
+<div class="info"><strong>Package:</strong> <code>org.olat.modules.commtrainer</code><br>
+<strong>Source root:</strong> <code>src/main/java/org/olat/modules/commtrainer/</code><br>
+<strong>Purpose:</strong> A Learner practises a conversation with an AI counterpart, the Simulated person. A second AI role, the Facilitator, watches every turn and can give a hint or end the conversation. At the end the Facilitator evaluates the conversation along the criteria of a communication model, with the rubric of a form. The medium is a chat or an e-mail exchange; a chat can also run with speech.</div>
+<hr />
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol>
+<li><a href="#1-overview-and-purpose">Overview and Purpose</a></li>
+<li><a href="#2-domain-model">Domain Model</a></li>
+<li><a href="#3-persistence-and-file-storage">Persistence and File Storage</a></li>
+<li><a href="#4-conversation-runtime">Conversation Runtime</a></li>
+<li><a href="#5-speech">Speech</a></li>
+<li><a href="#6-evaluation-and-scoring">Evaluation and Scoring</a></li>
+<li><a href="#7-scenario-authoring">Scenario Authoring</a></li>
+<li><a href="#8-host-seams">Host Seams</a></li>
+<li><a href="#9-deletion-and-data-life-cycle">Deletion and Data Life Cycle</a></li>
+<li><a href="#10-security">Security</a></li>
+<li><a href="#11-configuration">Configuration</a></li>
+<li><a href="#12-ui-reference">UI Reference</a></li>
+<li><a href="#13-tests">Tests</a></li>
+</ol>
+<hr />
+<h2 id="1-overview-and-purpose">1. Overview and Purpose</h2>
+<p>The Communication Trainer is a conversation simulation. The UI name of the course element is "Communication Trainer" (<code>title_commtrainer</code>). Three roles take part in a conversation (<code>CommTrainerSpeaker</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Enum value</th>
+<th>Who</th>
+<th>Task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Learner</td>
+<td><code>LEARNER</code></td>
+<td>The person who practises</td>
+<td>Writes or speaks the turns</td>
+</tr>
+<tr>
+<td>Simulated person</td>
+<td><code>SIMULATED_PERSON</code></td>
+<td>AI</td>
+<td>Plays the other person of the scenario</td>
+</tr>
+<tr>
+<td>Facilitator</td>
+<td><code>FACILITATOR</code></td>
+<td>AI</td>
+<td>Judges each Learner turn (monitor) and writes the evaluation at the end</td>
+</tr>
+</tbody>
+</table>
+<p>The scenario sets the situation, the Simulated person, the goal, the frame and the criteria. The criteria come from a communication model (<code>CommunicationModel</code>) and are rows of a rubric in a form learning resource.</p>
+<h3 id="key-design-principles">Key design principles</h3>
+<ul>
+<li><strong>The model judges, Java decides.</strong> The Facilitator monitor returns a verdict. <code>FacilitatorPolicy</code> applies the intervention level and decides what the Learner sees.</li>
+<li><strong>A running conversation lives in the user session.</strong> <code>UserSessionConversationStore</code> keeps one <code>ConversationRuntime</code> per person and place. Nothing reaches the database before the outcome of the conversation is final.</li>
+<li><strong>A stored run is a snapshot.</strong> A run keeps the JSON of the scenario that it was played and scored with. A later change of the scenario or of the form does not change a stored run.</li>
+<li><strong>Model output is untrusted.</strong> Every model text is parsed, cleaned, screened and escaped before a person sees it. See <a href="#10-security">chapter 10</a>.</li>
+<li><strong>No course import.</strong> The module imports nothing from <code>org.olat.course</code>. The course element uses the seams of the root package. See <a href="#8-host-seams">chapter 8</a>.</li>
+</ul>
+<h3 id="package-structure">Package structure</h3>
+<table>
+<thead>
+<tr>
+<th>Package / folder</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>root</td>
+<td>Seams and configuration: <code>CommTrainerModule</code>, <code>CommTrainerConfig</code>, <code>CommTrainerRunService</code>, <code>CommTrainerRunContext</code>, <code>CommTrainerRunListener</code>, <code>CommTrainerCoachRights</code></td>
+</tr>
+<tr>
+<td><code>communicationmodel/</code></td>
+<td>The communication models (<code>CommunicationModel</code>, <code>AbstractCommunicationModel</code>, the four built-in models, <code>CustomCommunicationModel</code>), the registry <code>CommunicationModels</code> and <code>CommunicationModelTexts</code></td>
+</tr>
+<tr>
+<td><code>communicationmodel/_i18n/</code></td>
+<td>Names, descriptions and criteria texts of the models</td>
+</tr>
+<tr>
+<td><code>model/</code></td>
+<td>Scenario, session state, turns, run entities, enums, evaluation, verdicts</td>
+</tr>
+<tr>
+<td><code>manager/</code></td>
+<td>Services, DAOs, turn runner, model calls, parsers, validators, audio stores, scenario tools</td>
+</tr>
+<tr>
+<td><code>manager/_resources/</code></td>
+<td>The four example scenarios of the release (Markdown, German)</td>
+</tr>
+<tr>
+<td><code>ui/</code></td>
+<td>Run view, stored run views, scenario editor parts, wizard "Create scenario", administration</td>
+</tr>
+<tr>
+<td><code>ui/_content/</code>, <code>ui/_i18n/</code></td>
+<td>Velocity templates and i18n bundle of the UI</td>
+</tr>
+<tr>
+<td><code>_spring/commTrainerContext.xml</code></td>
+<td>Administration extension and the nightly audio cleanup job</td>
+</tr>
+</tbody>
+</table>
+<p>Two scripts belong to the module: <code>src/main/webapp/static/js/openolat/commtrainervoice.js</code> and <code>commtrainerreplay.js</code>. See <a href="#5-speech">chapter 5</a>.</p>
+<h3 id="dependency-rule">Dependency rule</h3>
+<div class="diagram-box">
+<svg viewBox="0 0 780 330" width="780" height="330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Package dependencies of the Communication Trainer">
+<defs><marker id="ctr-dep-arrow-grey" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#64748b"/></marker><marker id="ctr-dep-arrow-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#dc2626"/></marker></defs>
+<rect x="20" y="120" width="210" height="70" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="125.0" y="145.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">org.olat.course.nodes</text>
+<text x="125.0" y="159.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">CommTrainerCourseNode</text>
+<text x="125.0" y="173.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">course.nodes.commtrainer</text>
+<rect x="290" y="120" width="210" height="70" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="395.0" y="145.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">org.olat.modules.commtrainer</text>
+<text x="395.0" y="159.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">root seams, model,</text>
+<text x="395.0" y="173.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">manager, ui</text>
+<rect x="560" y="20" width="200" height="50" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="660.0" y="42.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">ai.conversation</text>
+<text x="660.0" y="56.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">ConversationAiClient, QuoteVerifier</text>
+<rect x="560" y="95" width="200" height="50" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="660.0" y="117.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">core.commons.services.ai</text>
+<text x="660.0" y="131.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">AiModule, AiSpeechService</text>
+<rect x="560" y="170" width="200" height="50" rx="6" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+<text x="660.0" y="192.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">org.olat.modules.forms</text>
+<text x="660.0" y="206.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">form with rubric</text>
+<rect x="560" y="245" width="200" height="50" rx="6" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+<text x="660.0" y="267.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">org.olat.repository</text>
+<text x="660.0" y="281.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">RepositoryEntry</text>
+<line x1="230" y1="155" x2="288" y2="155" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-dep-arrow-grey)"/>
+<text x="259" y="148" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">uses</text>
+<line x1="500" y1="155" x2="558" y2="45" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-dep-arrow-grey)"/>
+<line x1="500" y1="155" x2="558" y2="120" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-dep-arrow-grey)"/>
+<line x1="500" y1="155" x2="558" y2="195" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-dep-arrow-grey)"/>
+<line x1="500" y1="155" x2="558" y2="270" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-dep-arrow-grey)"/>
+<path d="M395,190 L395,300 L125,300 L125,192" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ctr-dep-arrow-red)"/>
+<text x="260" y="294" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#dc2626">no import</text>
+<path d="M560,32 L395,32 L395,118" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ctr-dep-arrow-red)"/>
+<text x="478" y="26" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#dc2626">no import</text>
+<text x="260" y="318" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#64748b" font-style="italic">Dotted: imports that PackageDependencyTest forbids</text>
+</svg>
+<div class="diagram-caption">Figure 1: Package dependencies. Dotted arrows show the imports that <code>PackageDependencyTest</code> forbids.</div>
+</div>
+<p><code>PackageDependencyTest</code> (in <code>src/test/java/org/olat/core/commons/services/ai/conversation/</code>) reads the source tree and enforces these rules:</p>
+<ul>
+<li>The conversation engine <code>org.olat.core.commons.services.ai.conversation</code> imports nothing of <code>org.olat.course</code> and nothing of <code>org.olat.modules.commtrainer</code>.</li>
+<li>The module <code>org.olat.modules.commtrainer</code> imports nothing of <code>org.olat.course</code>.</li>
+<li>A <code>model</code> package imports no <code>manager</code> package and no <code>ui</code> package.</li>
+</ul>
+<p>The rule applies in one direction only. The course package imports the root seams and also classes of <code>manager</code> and <code>ui</code>, for example the editor controllers. See <a href="#8-host-seams">chapter 8</a>.</p>
+<hr />
+<h2 id="2-domain-model">2. Domain Model</h2>
+<h3 id="scenario">Scenario</h3>
+<p><code>CommTrainerScenario</code> is an immutable record. A host stores it as canonical JSON (<code>ScenarioJson</code>). A scenario has no id: the place that stores it is its identity.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Type</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>modelKey</code>, <code>communicationModel</code></td>
+<td>String</td>
+<td>The key of the communication model and its name in the instructions</td>
+</tr>
+<tr>
+<td><code>language</code>, <code>title</code>, <code>setting</code>, <code>learnerBriefing</code>, <code>conversationGoal</code>, <code>successConditions</code></td>
+<td></td>
+<td>Frame for the Learner</td>
+</tr>
+<tr>
+<td><code>simulatedPerson</code></td>
+<td><code>SimulatedPerson</code></td>
+<td>Name, role, situation, persona, register, opening line, hidden interests, response rules, instruction parts, <code>voice</code>, <code>voiceMood</code></td>
+</tr>
+<tr>
+<td><code>facilitatorBriefing</code></td>
+<td><code>FacilitatorBriefing</code></td>
+<td>Observation focus, abort criteria, instruction parts, <code>debriefing</code> (<code>Debriefing</code>)</td>
+</tr>
+<tr>
+<td><code>frame</code></td>
+<td><code>Frame</code></td>
+<td><code>topicLimits</code>, <code>maxLearnerTurns</code>, <code>interventionLevel</code> (0 to 3, default 2)</td>
+</tr>
+<tr>
+<td><code>criteria</code></td>
+<td><code>List&lt;Criterion&gt;</code></td>
+<td>The rows of the rubric: id, name, description, focus, level texts, <code>spelling</code>, <code>reaction</code>, <code>minFindings</code>, scale, weight</td>
+</tr>
+<tr>
+<td><code>medium</code></td>
+<td><code>CommTrainerMedium</code></td>
+<td><code>CHAT</code> (default) or <code>EMAIL</code></td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td><code>Email</code></td>
+<td>Subject, addresses, signature, Learner name. Only for an e-mail scenario</td>
+</tr>
+</tbody>
+</table>
+<p><code>Debriefing</code> switches the three fixed blocks of the evaluation: summary, view of the Simulated person and next task. <code>Debriefing.ALL</code> is the default.</p>
+<p>A criterion with <code>spelling</code> gets its level from the number of verified findings (<code>Criterion.levelForFindings(int)</code>, default <code>[7, 4, 1, 0]</code>). A criterion with <code>reaction</code> needs a verified quote from a Learner turn after the event turn for any level above the lowest.</p>
+<h3 id="communication-models">Communication models</h3>
+<p><code>CommunicationModels</code> is the registry. The administrator enables models in <code>CommTrainerModule</code> (<code>ai.comm.trainer.models</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Class</th>
+<th>Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ActiveListening</code></td>
+<td><code>ActiveListeningModel</code></td>
+<td>Six criteria, two with focus</td>
+</tr>
+<tr>
+<td><code>MotivationalInterviewing</code></td>
+<td><code>MotivationalInterviewingModel</code></td>
+<td>Six criteria, two with focus</td>
+</tr>
+<tr>
+<td><code>NonviolentCommunication</code></td>
+<td><code>NonviolentCommunicationModel</code></td>
+<td>Six criteria, two with focus</td>
+</tr>
+<tr>
+<td><code>FiveSentenceArgumentation</code></td>
+<td><code>FiveSentenceArgumentationModel</code></td>
+<td>Eight criteria, four of them for an e-mail, one reaction criterion, one spelling criterion</td>
+</tr>
+<tr>
+<td><code>Custom</code></td>
+<td><code>CustomCommunicationModel</code></td>
+<td>None. The Author sets the name and selects the form</td>
+</tr>
+</tbody>
+</table>
+<p>A built-in model reads its texts from <code>communicationmodel/_i18n</code> (<code>&lt;key&gt;.name</code>, <code>&lt;key&gt;.description</code>, <code>&lt;key&gt;.instruction</code>, <code>&lt;key&gt;.&lt;criterion id&gt;.name</code>, <code>.description</code>, <code>.level0</code> to <code>.level3</code>). A language has criteria only if every text exists. The form of a model in a language has the external reference <code>CommModel.&lt;key&gt;.&lt;language&gt;.v&lt;version&gt;</code> (<code>CommunicationModel.formReference(...)</code>).</p>
+<h3 id="session-turn-and-phase">Session, turn and phase</h3>
+<p><code>CommTrainerSession</code> is the state of one conversation. It holds no runtime object. Only its <code>ConversationRuntime</code> reads and changes it, inside the lock of the runtime. <code>CommTrainerTurn</code> is one turn: number, speaker, text, category, subject and time.</p>
+<p><code>CommTrainerPhase</code> controls what the Learner can do:</p>
+<div class="diagram-box">
+<svg viewBox="0 0 720 340" width="720" height="340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Phases of a conversation">
+<defs><marker id="ctr-phase-arrow-grey" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#64748b"/></marker><marker id="ctr-phase-arrow-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#dc2626"/></marker></defs>
+<circle cx="22" cy="142" r="8" fill="#1a1a2e"/>
+<rect x="50" y="120" width="150" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="125.0" y="146.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CONVERSATION</text>
+<rect x="290" y="120" width="150" height="44" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="365.0" y="146.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">WAITING</text>
+<rect x="290" y="240" width="150" height="44" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="365.0" y="266.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">TURN_FAILED</text>
+<rect x="530" y="120" width="150" height="44" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="605.0" y="146.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">EVALUATING</text>
+<rect x="530" y="240" width="150" height="44" rx="6" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+<text x="605.0" y="266.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">DONE</text>
+<circle cx="605" cy="318" r="8" fill="none" stroke="#1a1a2e" stroke-width="1.5"/><circle cx="605" cy="318" r="4" fill="#1a1a2e"/>
+<line x1="30" y1="142" x2="48" y2="142" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-phase-arrow-grey)"/>
+<text x="38" y="112" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#475569">start</text>
+<line x1="200" y1="132" x2="288" y2="132" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-phase-arrow-grey)"/>
+<text x="244" y="126" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">Learner turn</text>
+<line x1="290" y1="154" x2="202" y2="154" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-phase-arrow-grey)"/>
+<text x="244" y="170" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">reply applied</text>
+<line x1="345" y1="164" x2="345" y2="238" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-phase-arrow-grey)"/>
+<text x="340" y="205" text-anchor="end" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">model call failed</text>
+<line x1="385" y1="240" x2="385" y2="166" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-phase-arrow-grey)"/>
+<text x="392" y="205" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">retry</text>
+<line x1="440" y1="142" x2="528" y2="142" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-phase-arrow-grey)"/>
+<text x="484" y="124" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">goal, abort,</text>
+<text x="484" y="137" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">last turn</text>
+<path d="M125,120 L125,70 L605,70 L605,118" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-phase-arrow-grey)"/>
+<text x="365" y="64" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">Learner ends</text>
+<line x1="605" y1="164" x2="605" y2="238" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-phase-arrow-grey)"/>
+<text x="612" y="205" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">evaluation or failure</text>
+<line x1="440" y1="175" x2="545" y2="238" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-phase-arrow-grey)"/>
+<text x="506" y="196" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">too short</text>
+<path d="M125,164 L125,310 L560,310 L560,286" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-phase-arrow-grey)"/>
+<text x="340" y="304" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">too short</text>
+<line x1="605" y1="284" x2="605" y2="308" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-phase-arrow-grey)"/>
+</svg>
+<div class="diagram-caption">Figure 2: Phases of a conversation (<code>CommTrainerPhase</code>).</div>
+</div>
+<p>An end with fewer than 2 Learner turns (<code>CommTrainerSession.MIN_LEARNER_TURNS_FOR_EVALUATION</code>) goes to <code>DONE</code> with the flag "too short" and gets no evaluation.</p>
+<p><code>CommTrainerEndReason</code> says why a conversation ended: <code>GOAL</code>, <code>ABORT</code>, <code>LEARNER</code> or <code>MAX_TURNS</code>.</p>
+<h3 id="run">Run</h3>
+<p><code>CommTrainerRun</code> is one stored conversation of a Learner in one place (repository entry and sub ident). <code>CommTrainerRunTurn</code> is one stored turn.</p>
+<p><code>CommTrainerRunState</code>:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Attempt</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EVALUATED</code></td>
+<td>yes</td>
+<td>The Facilitator evaluated the conversation. The run has the evaluation and the points</td>
+</tr>
+<tr>
+<td><code>TOO_SHORT</code></td>
+<td>yes</td>
+<td>The conversation ended with too few Learner turns for an evaluation</td>
+</tr>
+<tr>
+<td><code>DISCARDED</code></td>
+<td>yes</td>
+<td>The Learner started a new conversation before the end, after at least one Learner turn</td>
+</tr>
+<tr>
+<td><code>FAILED</code></td>
+<td>no</td>
+<td>A technical failure, for example an evaluation that failed after the last retry</td>
+</tr>
+</tbody>
+</table>
+<h3 id="coach-access">Coach access</h3>
+<p><code>CommTrainerCoachAccess</code> sets what coaches see of a run. The host setting gives the value at the start of the conversation. A later change of the setting never changes a stored run. The Learner can only widen it (<code>includes(...)</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>UI label</th>
+<th>Coaches see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PRIVATE</code></td>
+<td>"Private"</td>
+<td>Only the number of the private runs</td>
+</tr>
+<tr>
+<td><code>EVALUATION</code></td>
+<td>"Evaluation only"</td>
+<td>The evaluation with its quotes</td>
+</tr>
+<tr>
+<td><code>CONVERSATION</code></td>
+<td>"Conversation and evaluation"</td>
+<td>The evaluation, the conversation and the recordings</td>
+</tr>
+</tbody>
+</table>
+<p>With a score, the access is at least <code>EVALUATION</code> (<code>CommTrainerScoring.coachAccess(ModuleConfiguration)</code>).</p>
+<h3 id="evaluation-and-verdict">Evaluation and verdict</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CommTrainerEvaluation</code></td>
+<td>One <code>CriterionFeedback</code> per criterion, in the order of the scenario, plus <code>summary</code>, <code>nextTask</code>, <code>simulatedPersonView</code>. No global grade</td>
+</tr>
+<tr>
+<td><code>FacilitatorVerdict</code></td>
+<td>The proposal of the monitor: <code>verdict</code>, <code>reason</code>, <code>criterionId</code>, <code>explanation</code>, <code>hint</code></td>
+</tr>
+<tr>
+<td><code>FacilitatorAction</code></td>
+<td>What the Learner sees after <code>FacilitatorPolicy</code>: <code>NONE</code>, <code>SHOW_HINT</code>, <code>END_ABORT</code>, <code>END_GOAL</code>, <code>NOT_COUNTED</code></td>
+</tr>
+<tr>
+<td><code>RubricScale</code></td>
+<td>The scale of one rubric row: slider type, steps, scale type</td>
+</tr>
+<tr>
+<td><code>CommTrainerErrors</code></td>
+<td>The i18n keys of turn and evaluation errors. The view shows only these keys</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-persistence-and-file-storage">3. Persistence and File Storage</h2>
+<h3 id="tables">Tables</h3>
+<p>The scripts are <code>setupDatabase.sql</code> and <code>alter_21_2_x_to_21_3_0.sql</code> for PostgreSQL and Oracle. Both entities are registered in <code>META-INF/persistence.xml</code>.</p>
+<p><strong><code>o_ctr_run</code></strong> (entity <code>CommTrainerRunImpl</code>, JPQL name <code>commtrainerrun</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fk_identity</code></td>
+<td>int8, not null</td>
+<td>The Learner</td>
+</tr>
+<tr>
+<td><code>fk_entry</code></td>
+<td>int8, not null</td>
+<td>The repository entry of the host (the course)</td>
+</tr>
+<tr>
+<td><code>c_subident</code></td>
+<td>varchar(64), not null</td>
+<td>The place in the host (the course element ident)</td>
+</tr>
+<tr>
+<td><code>c_conversation_id</code></td>
+<td>varchar(64), not null, unique</td>
+<td>The id of the conversation</td>
+</tr>
+<tr>
+<td><code>c_start</code>, <code>c_end</code></td>
+<td>timestamp</td>
+<td>Start and end of the conversation</td>
+</tr>
+<tr>
+<td><code>c_end_reason</code>, <code>c_state</code>, <code>c_medium</code></td>
+<td>varchar(16)</td>
+<td><code>CommTrainerEndReason</code>, <code>CommTrainerRunState</code>, <code>CommTrainerMedium</code></td>
+</tr>
+<tr>
+<td><code>c_attempt</code></td>
+<td>bool</td>
+<td>The run counts as an attempt</td>
+</tr>
+<tr>
+<td><code>c_learner_turns</code></td>
+<td>int4</td>
+<td>The counted Learner turns</td>
+</tr>
+<tr>
+<td><code>c_coach_access</code>, <code>c_access_widened_date</code>, <code>fk_access_widened_by</code></td>
+<td></td>
+<td>Coach access and who widened it when</td>
+</tr>
+<tr>
+<td><code>c_points</code>, <code>c_max_points</code></td>
+<td>decimal</td>
+<td>The points of the evaluation and the most points of the rubric</td>
+</tr>
+<tr>
+<td><code>c_corrected_points</code>, <code>c_corrected_date</code>, <code>fk_corrected_by</code></td>
+<td></td>
+<td>The correction of a coach</td>
+</tr>
+<tr>
+<td><code>c_scenario_title</code>, <code>c_scenario_hash</code>, <code>c_template_version</code></td>
+<td>varchar</td>
+<td>Title, SHA-256 of the scenario JSON, <code>CommTrainerInstructionCompiler.TEMPLATE_VERSION</code></td>
+</tr>
+<tr>
+<td><code>c_evaluation</code></td>
+<td>text</td>
+<td>The evaluation as JSON (<code>CommTrainerEvaluation</code>)</td>
+</tr>
+<tr>
+<td><code>c_scenario</code></td>
+<td>text, not null</td>
+<td>The played scenario as JSON, with the criteria the run was scored with</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>o_ctr_run_turn</code></strong> (entity <code>CommTrainerRunTurnImpl</code>, JPQL name <code>commtrainerrunturn</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fk_run</code></td>
+<td>The run</td>
+</tr>
+<tr>
+<td><code>c_position</code></td>
+<td>The order in the conversation, from 0</td>
+</tr>
+<tr>
+<td><code>c_number</code></td>
+<td>The turn number of the transcript. A Facilitator hint has the number of the turn before it</td>
+</tr>
+<tr>
+<td><code>c_speaker</code>, <code>c_category</code>, <code>c_uncounted</code></td>
+<td>Speaker, category (<code>hint</code>, <code>hint-generic</code>, <code>abort</code>, <code>goal</code>, <code>uncounted</code>), uncounted flag</td>
+</tr>
+<tr>
+<td><code>c_subject</code>, <code>c_text</code>, <code>c_time</code></td>
+<td>E-mail subject, text, time</td>
+</tr>
+<tr>
+<td><code>c_audio_file</code></td>
+<td>The name of the audio file in the folder of the run, <code>null</code> without audio</td>
+</tr>
+</tbody>
+</table>
+<p>Lists and queries use the columns, never the JSON.</p>
+<h3 id="daos">DAOs</h3>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Methods</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CommTrainerRunDAO</code></td>
+<td><code>createRun</code>, <code>updateRun</code>, <code>loadByKey</code>, <code>loadByConversationId</code>, <code>loadRuns</code>, <code>countRunsByIdentity</code>, <code>countAttempts</code>, <code>loadRunKeys</code>, <code>deleteRuns</code> (turns first, chunks of 500 keys), <code>removeActor</code></td>
+</tr>
+<tr>
+<td><code>CommTrainerRunTurnDAO</code></td>
+<td><code>createTurn</code>, <code>loadTurns</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="audio-folder-of-a-run">Audio folder of a run</h3>
+<p><code>CommTrainerRunStorage</code> is the one owner of the folder of a run. It creates, resolves and deletes the folder. The path depends on the run key only:</p>
+<pre><code>bcroot/commtrainer/runs/&lt;bucket&gt;/&lt;run key&gt;/
+    001-learner.webm
+    002-person.mp3
+    ...
+</code></pre>
+<ul>
+<li>The bucket is the run key modulo 1000, with three digits (<code>bucket(Long)</code>).</li>
+<li>No column stores the path.</li>
+<li>The folder exists only if the run has audio.</li>
+<li>The file name is the turn number (three digits or more), <code>learner</code> or <code>person</code>, and the extension of the type.</li>
+<li><code>storeAudio(...)</code> copies the parts of the temporary store with <code>StoredConversationAudioStore.copy(...)</code>. A folder that exists already belongs to no run: the method empties it first.</li>
+<li><code>deleteRunFolders(...)</code> deletes the folders and removes an empty bucket folder. A folder that cannot be deleted is logged with its path.</li>
+<li>The files are written with <code>java.nio</code>, not with the VFS. They get no VFS metadata.</li>
+</ul>
+<p>The examples of the administration live next to the runs in <code>bcroot/commtrainer/examples</code> (<code>ScenarioExamples</code>).</p>
+<h3 id="temporary-audio">Temporary audio</h3>
+<p><code>TempConversationAudioStore</code> keeps the audio of a running conversation in <code>{java.io.tmpdir}/commtrainer/&lt;random UUID&gt;/</code> (<code>WebappHelper.getTmpDir()</code>).</p>
+<ul>
+<li>One part per turn number. The file name holds the turn number, the speaker and the extension only.</li>
+<li>Accepted types: <code>audio/webm</code>, <code>audio/ogg</code>, <code>audio/mp4</code>, <code>audio/mpeg</code>, <code>audio/wav</code>, <code>audio/aac</code>, <code>audio/flac</code>.</li>
+<li>At most 48 MB per conversation (<code>MAX_TOTAL_BYTES</code>). A part over the limit or a failed write closes the store. The conversation goes on without further audio.</li>
+<li><code>discard()</code> (new start) and <code>dispose()</code> (end of the user session) of <code>ConversationRuntime</code> delete the folder.</li>
+<li><code>deleteLeftovers(Path, Duration)</code> deletes folders older than one day (<code>LEFTOVER_AGE</code>). <code>CommTrainerModule.init()</code> calls it at the start. <code>CommTrainerAudioCleanupJob</code> calls it every night at 3:17 on every node (<code>commTrainerContext.xml</code>), because the temporary folder belongs to the node.</li>
+</ul>
+<hr />
+<h2 id="4-conversation-runtime">4. Conversation Runtime</h2>
+<h3 id="start-of-a-conversation">Start of a conversation</h3>
+<p><code>CommTrainerRunController.doStart(...)</code> runs these checks in this order:</p>
+<ol>
+<li>The consent to the AI (see <a href="#consent">Consent</a>).</li>
+<li>The read-only flag of the host and the AI feature (<code>actionRefusalKey(...)</code>).</li>
+<li>A conversation that another browser tab started: the view takes it over and starts no new one.</li>
+<li>A playable scenario (<code>ScenarioResolver.playable(ModuleConfiguration)</code>).</li>
+<li>The maximum of attempts (<code>CommTrainerScoring.isAttemptsExhausted(...)</code>).</li>
+<li>The input guard on the stored scenario (<code>InstructionGeneration.isStartAllowed(...)</code>).</li>
+<li>The daily limits (<code>CommTrainerLimits.checkAndRecordStart(...)</code>).</li>
+</ol>
+<p><code>ConversationRuntime.start(...)</code> creates the conversation with the level of the slider, the most Learner turns of the administration and the most retries. The most Learner turns of a conversation is the smaller value of the scenario and of the administration. For a participant of the host the view sets a <code>CommTrainerRunTarget</code> with the coach access of this moment.</p>
+<p><code>CommTrainerLimits</code> counts conversations in the AI usage log. An accepted start writes the first usage log row of the conversation without a model call. A refusal writes one guard row with the context type <code>commtrainer-refusal</code>, at most one per person, limit and day.</p>
+<h3 id="turn-flow">Turn flow</h3>
+<p>One Learner turn starts one turn task on a virtual thread of the engine (<code>ConversationAiClient.execute(Runnable)</code>). No task uses a pool of the task executor, so a slow provider never blocks the other AI features.</p>
+<div class="diagram-box">
+<svg viewBox="0 0 980 560" width="980" height="560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Turn flow of a chat turn">
+<defs><marker id="ctr-turn-arrow-grey" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#64748b"/></marker><marker id="ctr-turn-arrow-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#dc2626"/></marker></defs>
+<rect x="25.0" y="16" width="178.0" height="40" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="114.0" y="40.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerRunController</text>
+<line x1="114.0" y1="56" x2="114.0" y2="545" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="213.0" y="16" width="178.0" height="40" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="302.0" y="40.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">ConversationRuntime</text>
+<line x1="302.0" y1="56" x2="302.0" y2="545" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="401.0" y="16" width="178.0" height="40" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="490.0" y="40.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerTurnRunner</text>
+<line x1="490.0" y1="56" x2="490.0" y2="545" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="589.0" y="16" width="178.0" height="40" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="678.0" y="40.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerTurnCalls</text>
+<line x1="678.0" y1="56" x2="678.0" y2="545" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="777.0" y="16" width="178.0" height="40" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="866.0" y="40.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerRunService</text>
+<line x1="866.0" y1="56" x2="866.0" y2="545" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line x1="114.0" y1="90" x2="300.0" y2="90" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-turn-arrow-grey)"/>
+<text x="208.0" y="84" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">addLearnerTurn(...)</text>
+<line x1="114.0" y1="120" x2="488.0" y2="120" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-turn-arrow-grey)"/>
+<text x="302.0" y="114" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">submitTurn(...)</text>
+<line x1="490.0" y1="150" x2="304.0" y2="150" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-turn-arrow-grey)"/>
+<text x="396.0" y="144" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">applyLateEndVerdict()</text>
+<rect x="498.0" y="165" width="210" height="20" rx="4" fill="#fef9c3" stroke="#eab308" stroke-width="1"/>
+<text x="504.0" y="179" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#713f12">turn task on a virtual thread</text>
+<line x1="490.0" y1="212" x2="676.0" y2="212" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-turn-arrow-grey)"/>
+<text x="584.0" y="206" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">acquireTurnPermits() (2 permits)</text>
+<rect x="460.0" y="228" width="258.0" height="88" rx="4" fill="none" stroke="#9333ea" stroke-width="1.2" stroke-dasharray="6 3"/>
+<rect x="460.0" y="228" width="76.0" height="18" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.2"/>
+<text x="467.0" y="241" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#6b21a8" font-weight="600">par (chat)</text>
+<line x1="490.0" y1="262" x2="676.0" y2="262" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-turn-arrow-grey)"/>
+<text x="584.0" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">monitor() in its own task</text>
+<line x1="490.0" y1="298" x2="676.0" y2="298" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-turn-arrow-grey)"/>
+<text x="584.0" y="292" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">reply()</text>
+<rect x="498.0" y="323" width="210" height="20" rx="4" fill="#fef9c3" stroke="#eab308" stroke-width="1"/>
+<text x="504.0" y="337" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#713f12">wait at most 5 s for the verdict</text>
+<line x1="490.0" y1="370" x2="304.0" y2="370" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-turn-arrow-grey)"/>
+<text x="396.0" y="364" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">applyTurnResult(reply, verdict)</text>
+<line x1="302.0" y1="400" x2="116.0" y2="400" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ctr-turn-arrow-grey)"/>
+<text x="208.0" y="394" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">fireChanged(), onSessionChanged()</text>
+<rect x="272.0" y="414" width="634.0" height="120" rx="4" fill="none" stroke="#9333ea" stroke-width="1.2" stroke-dasharray="6 3"/>
+<rect x="272.0" y="414" width="237.20000000000002" height="18" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.2"/>
+<text x="279.0" y="427" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#6b21a8" font-weight="600">opt: the turn ended the conversation</text>
+<line x1="490.0" y1="452" x2="676.0" y2="452" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-turn-arrow-grey)"/>
+<text x="584.0" y="446" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">evaluate(), spelling check in parallel</text>
+<line x1="490.0" y1="484" x2="304.0" y2="484" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-turn-arrow-grey)"/>
+<text x="396.0" y="478" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">applyEvaluation(...)</text>
+<line x1="490.0" y1="516" x2="864.0" y2="516" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-turn-arrow-grey)"/>
+<text x="678.0" y="510" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">storeRun(conversation, false)</text>
+</svg>
+<div class="diagram-caption">Figure 3: Turn flow of a chat turn.</div>
+</div>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Chat</th>
+<th>E-mail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Permits</td>
+<td>Two permits of the limiter, taken together</td>
+<td>Two permits, taken together</td>
+</tr>
+<tr>
+<td>Monitor</td>
+<td>Runs in its own task, at the same time as the reply</td>
+<td>Runs after the reply, on the transcript with the reply</td>
+</tr>
+<tr>
+<td>Wait for the verdict</td>
+<td>At most <code>FACILITATOR_GRACE_SECONDS</code> (5 s), then the fallback verdict</td>
+<td>No wait: reply and verdict are applied together</td>
+</tr>
+<tr>
+<td>Late verdict</td>
+<td>Kept for the next turn. A late abort or goal ends the conversation before the next reply. A late hint is dropped</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<p>The model calls of <code>CommTrainerTurnCalls</code>, all with the AI feature <code>AiFeature.CommTrainer</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Output token cap</th>
+<th>Deadline</th>
+<th>Heavy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>REPLY</code> (Simulated person)</td>
+<td>2000</td>
+<td>20 s</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>MONITOR</code> (Facilitator verdict)</td>
+<td>400</td>
+<td>20 s</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>MONITOR_AFTER_REPLY</code> (e-mail)</td>
+<td>400</td>
+<td>40 s, from the permit request</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>EVALUATION</code></td>
+<td>16384</td>
+<td>120 s</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>SPELLING_CHECK</code></td>
+<td>2048</td>
+<td>60 s</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p>The values of the AI feature cap these values (<code>ai.comm.trainer.max.output.tokens</code>, <code>ai.comm.trainer.timeout.seconds</code>). A reply that stopped at the token cap is never used. The reply and the monitor see the turns without the uncounted turns (<code>ConversationRuntime.getModelTurns()</code>).</p>
+<p>The turn task commits after the reply call and before a chained evaluation. When the outcome is final, the task stores the run on its own thread (<code>storeRun(ConversationRuntime, boolean)</code>). The engine commits and closes the database session at the end of each task.</p>
+<h3 id="errors-and-retries">Errors and retries</h3>
+<ul>
+<li>Before a turn and before an evaluation the runner checks the AI feature. A switched-off feature fails with <code>CommTrainerErrors.DISABLED</code> and starts no call.</li>
+<li>No permit within the deadline, or HTTP 429, fails with <code>CommTrainerErrors.BUSY</code>.</li>
+<li>A busy failure and a disabled failure cost no retry.</li>
+<li>The Learner retries a failed turn (<code>doRetry</code>) and a failed evaluation (<code>doRetryEvaluation</code>) up to <code>ai.comm.trainer.max.retries</code> times.</li>
+<li>No exception leaves a task. Every task leaves the conversation in a phase the Learner can act from.</li>
+</ul>
+<h3 id="facilitator-policy">Facilitator policy</h3>
+<p><code>FacilitatorPolicy</code> applies the intervention level (slider "Facilitator interventions", 0 to 3) to each verdict:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>UI text (<code>level.n</code>)</th>
+<th>Hints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>"Level 0: no hints, abort only"</td>
+<td>None. An abort that the policy turns into a hint never ends the conversation</td>
+</tr>
+<tr>
+<td>1</td>
+<td>"Level 1: hint when you are stuck"</td>
+<td>Lost Learner, frame break</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"Level 2: also at clear deviations from the model"</td>
+<td>Adds deviations</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"Level 3: also at each missed opportunity"</td>
+<td>Adds the focus. Hints on two Learner turns in a row</td>
+</tr>
+</tbody>
+</table>
+<p>Fixed rules of the policy:</p>
+<ul>
+<li>A goal ends a chat not before the third Learner turn and an e-mail exchange not before the second (<code>MIN_LEARNER_TURNS_FOR_GOAL</code>, <code>MIN_LEARNER_TURNS_FOR_GOAL_EMAIL</code>). The view shows a fixed end text.</li>
+<li>An abort for a frame break is a hint.</li>
+<li>An abort without an earlier hint is a hint, unless its reason stops at once (<code>stopsAtOnce(Reason)</code>).</li>
+<li>A verdict <code>UNINTELLIGIBLE</code> leaves a spoken turn uncounted, at most <code>MAX_UNCOUNTED_TURNS</code> (5) times per conversation. A typed turn is never uncounted.</li>
+</ul>
+<p>The start level is <code>frame.interventionLevel</code> of the scenario. The Learner changes it during the conversation.</p>
+<h3 id="input-validation">Input validation</h3>
+<p><code>CommTrainerInputValidator</code> checks and cleans a Learner turn before any model call. It does not check the content: injection text goes to the model as a normal Learner turn.</p>
+<table>
+<thead>
+<tr>
+<th>Medium</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chat</td>
+<td><code>ai.comm.trainer.max.chars.chat</code> characters (default 2000), no subject</td>
+</tr>
+<tr>
+<td>E-mail</td>
+<td><code>ai.comm.trainer.max.chars.email</code> characters of own text (default 3000), at most 10000 characters with the quote lines (<code>EMAIL_MAX_TOTAL_LENGTH</code>), a subject of at most 150 characters on one line</td>
+</tr>
+</tbody>
+</table>
+<p><code>CommTrainerEmailQuote</code> separates the own text of the Learner from the quote of the earlier e-mail. A quote line that is not a line of the answered e-mail counts as text of the Learner. For the model calls such a line gets <code>UNVERIFIED_QUOTE_MARKER</code>.</p>
+<h3 id="use-of-the-ai-services">Use of the AI services</h3>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ConversationAiClient</code></td>
+<td>Every model call, the limiter, the virtual threads, the transcript block, the usage log</td>
+</tr>
+<tr>
+<td><code>AiModule</code></td>
+<td>Switch, provider, model, token cap and timeout of <code>AiFeature.CommTrainer</code></td>
+</tr>
+<tr>
+<td><code>AiSpeechService</code></td>
+<td>Speech to text and text to speech, see <a href="#5-speech">chapter 5</a></td>
+</tr>
+<tr>
+<td><code>AiUserPreferenceService</code></td>
+<td>The stored choice of the person for <code>AiFeature.CommTrainer</code></td>
+</tr>
+<tr>
+<td><code>AiUsageLogDAO</code></td>
+<td>The daily counts of <code>CommTrainerLimits</code> and <code>ScenarioAiHelp</code></td>
+</tr>
+</tbody>
+</table>
+<p>Usage log contexts (<code>AiUsageContext</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Context type</th>
+<th>Context id</th>
+<th>Resource</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>commtrainer-session</code> (<code>CommTrainerTurnCalls.USAGE_CONTEXT_TYPE</code>)</td>
+<td>The conversation id</td>
+<td><code>RepositoryEntry</code>, course key, course element ident as sub id</td>
+</tr>
+<tr>
+<td><code>commtrainer-scenario-help</code> (<code>ScenarioAiHelp.USAGE_CONTEXT_TYPE</code>)</td>
+<td></td>
+<td>Calls of the AI help for a new scenario</td>
+</tr>
+<tr>
+<td><code>commtrainer-refusal</code> (<code>CommTrainerLimits.REFUSAL_CONTEXT_TYPE</code>)</td>
+<td></td>
+<td>Guard row of a refused start</td>
+</tr>
+</tbody>
+</table>
+<p>The engine and its rules are described in the package documentation of <a href="../../core/commons/services/ai/conversation/package.md"><code>org.olat.core.commons.services.ai.conversation</code></a>. The AI module, the features and the usage log are described in <a href="../../core/commons/services/ai/package.html"><code>org.olat.core.commons.services.ai</code></a>.</p>
+<h3 id="consent">Consent</h3>
+<p>The AI feature <code>AiFeature.CommTrainer</code> is user controlled. The run view asks for consent before every action that starts a model call: start, turn, retry, end with evaluation, e-mail, voice upload and reply audio.</p>
+<p><code>CommTrainerRunController.aiConsent(AiUserPreference, Boolean)</code> decides:</p>
+<ol>
+<li>The answer of the dialog in this view, if there is one.</li>
+<li>The stored choice in the personal AI settings: <code>ON</code> grants, <code>OFF</code> refuses.</li>
+<li>Without a stored choice the dialog <code>AiConsentController</code> opens.</li>
+</ol>
+<p>The system default (<code>ai.feature.comm-trainer.user.default</code>) does not decide. It only selects the primary button of the dialog. "Always allow" stores <code>ON</code> with <code>AiUserPreferenceService.set(...)</code>. "Allow once" and "Not now" hold for this view until a new conversation. After "Not now" or with a stored <code>OFF</code> the view shows the consent box (<code>comm_trainer_ai_consent.html</code>). A request without a person (<code>SyntheticUserRequest</code>) opens no dialog and fails closed.</p>
+<h3 id="run-view-and-threads">Run view and threads</h3>
+<p>The model calls change the conversation on a virtual thread. <code>ConversationRuntime.fireChanged()</code> calls <code>onSessionChanged()</code> of the view. The view updates inside the window lock and asks for a redraw over the WebSocket. While a call runs, a poll fetches the form as a safety net: every 2000 ms with a WebSocket, every 1500 ms without. Both paths render from <code>snapshot()</code> only.</p>
+<p>A new entry with a running conversation that has a Learner turn asks first: continue or start a new conversation (<code>isResumeQuestion(...)</code>).</p>
+<hr />
+<h2 id="5-speech">5. Speech</h2>
+<h3 id="availability">Availability</h3>
+<p><code>CommTrainerVoice.isAvailable()</code> is true when both speech features of the AI administration are switched on and configured. The voice mode runs in a chat only (<code>CommTrainerMedium.voiceAllowed()</code>). Without voice the run view registers no mapper and loads no script.</p>
+<h3 id="speech-to-text">Speech to text</h3>
+<ol>
+<li><code>commtrainervoice.js</code> records one Learner turn with <code>MediaRecorder</code>.</li>
+<li>The script posts the recording to <code>POST {mapper}/upload</code> of <code>CommTrainerVoiceMapper</code>.</li>
+<li><code>CommTrainerRunController.doVoiceUpload(...)</code> checks the consent and the transcription budget (<code>ConversationRuntime.beginTranscription(...)</code>).</li>
+<li><code>CommTrainerVoice.transcribe(...)</code> calls <code>AiSpeechService</code> with the language of the scenario.</li>
+<li>The view cleans the transcript and validates it with the chat limit.</li>
+<li><code>addSpokenLearnerTurn(...)</code> adds the turn and keeps the recording in the audio store. <code>submitTurn(...)</code> starts the turn task.</li>
+</ol>
+<p>Limits of the voice mode:</p>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upload types</td>
+<td><code>audio/webm</code>, <code>audio/ogg</code>, <code>audio/mp4</code></td>
+<td><code>CommTrainerVoiceMapper</code></td>
+</tr>
+<tr>
+<td>Upload size</td>
+<td>2 MB (<code>MAX_UPLOAD_BYTES</code>)</td>
+<td><code>CommTrainerVoiceMapper</code></td>
+</tr>
+<tr>
+<td>Recording length in the browser</td>
+<td>60 s (<code>MAX_RECORDING_SECONDS</code>)</td>
+<td><code>CommTrainerVoiceMapper</code></td>
+</tr>
+<tr>
+<td>Audio length by the provider duration</td>
+<td>65 s (<code>MAX_TRANSCRIPTION_SECONDS</code>)</td>
+<td><code>CommTrainerVoice</code></td>
+</tr>
+<tr>
+<td>Transcriptions per Learner turn</td>
+<td>3</td>
+<td><code>CommTrainerSession</code></td>
+</tr>
+<tr>
+<td>Transcriptions per conversation</td>
+<td>40</td>
+<td><code>CommTrainerSession</code></td>
+</tr>
+<tr>
+<td>Syntheses per conversation</td>
+<td>31, one per reply</td>
+<td><code>CommTrainerSession</code></td>
+</tr>
+<tr>
+<td>Time between two uploads</td>
+<td>2000 ms</td>
+<td><code>CommTrainerSession</code></td>
+</tr>
+</tbody>
+</table>
+<p>Each speech call takes one permit of the limiter key <code>"speech:" + spiId</code> (<code>CommTrainerVoice.limiterKey(String)</code>) and waits at most 2 s. Speech load never makes a chat call busy.</p>
+<h3 id="text-to-speech">Text to speech</h3>
+<ul>
+<li><code>GET {mapper}/reply/{sessionId}/{turnNumber}</code> returns the audio of the newest reply of the Simulated person.</li>
+<li><code>CommTrainerVoiceState</code> synthesises a reply once and keeps the audio in memory for that reply only.</li>
+<li>When a reply is stored and the conversation uses voice, the view starts the synthesis early on a virtual thread. The request of the browser joins it.</li>
+<li><code>CommTrainerVoiceStyle</code> maps <code>simulatedPerson.voice</code> (<code>female</code>, <code>male</code>) to <code>ai.comm.trainer.voice.female</code> and <code>.male</code>. It adds a mood tag such as <code>[emotion=angry]</code> only for a Voxtral TTS 3 model and with <code>ai.comm.trainer.voice.mood.tags=true</code>.</li>
+</ul>
+<p>The switch "Audio" turns speech off for the conversation (<code>ConversationRuntime.setAudioOn(boolean)</code>). The user session keeps the choice as default for the next conversation (<code>commtrainer.audio</code>).</p>
+<h3 id="the-two-scripts">The two scripts</h3>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>commtrainervoice.js</code></td>
+<td>Recording, upload, reply playback. Manual mode ("Record") and automatic mode ("Auto", level detection with a Web Audio <code>AnalyserNode</code>). Reports the end of the last reply for the end hold. Console helpers <code>o_commTrainerVoice.levels()</code> and <code>o_commTrainerVoice.tune({...})</code></td>
+</tr>
+<tr>
+<td><code>commtrainerreplay.js</code></td>
+<td>Replay of the ended conversation and the WAV download</td>
+</tr>
+</tbody>
+</table>
+<h3 id="replay-and-wav-download">Replay and WAV download</h3>
+<p>At the end of a conversation with a counted spoken Learner turn, the view offers "Replay the conversation" and "Download audio (WAV)". <code>ConversationAudioPlaylist</code> lists the stored parts of the counted turns in the order of the conversation.</p>
+<ul>
+<li><code>GET {mapper}/audio/conversation.m3u</code> returns the playlist (extended M3U).</li>
+<li><code>GET {mapper}/audio/part/{index}</code> returns one part by its index, never by a name or a path.</li>
+<li>The replay plays the parts with one audio element and highlights the spoken row.</li>
+<li>The download decodes the parts with Web Audio, mixes them to mono at 16 kHz, puts a pause of 0.4 s between them and writes one 16 bit PCM WAV file. More than 30 minutes of audio is refused.</li>
+</ul>
+<p><code>CommTrainerStoredRunController</code> uses the same mapper class with the audio of a stored run (<code>StoredRunAudio</code>). The mapper checks <code>canView(..., CONVERSATION, ...)</code> on every request.</p>
+<hr />
+<h2 id="6-evaluation-and-scoring">6. Evaluation and Scoring</h2>
+<h3 id="evaluation-call">Evaluation call</h3>
+<p><code>CommTrainerTurnCalls.evaluate(...)</code> builds the system message with <code>CommTrainerInstructionCompiler.compileFacilitatorEvaluation(...)</code> and the canary token. The user message holds the end reason and the transcript block. For a scenario with a spelling criterion the separate spelling check runs in parallel on its own virtual thread. A failure of the spelling check never fails the evaluation.</p>
+<h3 id="parser-and-verification">Parser and verification</h3>
+<p><code>CommTrainerEvaluationParser.parse(...)</code> reads the JSON of the model. <code>value</code> is a value on the scale of the criterion; the parser turns it into a level (<code>RubricScale.levelOf(double)</code>). <code>verify(...)</code> then checks the evaluation against the Learner turns:</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal</td>
+<td>A level above the lowest without a verified quote is withdrawn (<code>checkEvidence</code>)</td>
+</tr>
+<tr>
+<td>Reaction</td>
+<td>A level above the lowest needs a verified quote from a Learner turn after the event turn (<code>checkReaction</code>)</td>
+</tr>
+<tr>
+<td>Spelling</td>
+<td>The findings of the evaluation and of the spelling check are verified against the Learner text and merged. The level comes from the number of verified findings. The text of the model is removed</td>
+</tr>
+</tbody>
+</table>
+<p><code>QuoteVerifier</code> of the engine compares the quotes in lower case with the Swiss spelling. A withdrawn criterion has no level and counts no points.</p>
+<h3 id="points">Points</h3>
+<p><code>CommTrainerPoints</code> uses the arithmetic of the forms module:</p>
+<ul>
+<li><code>sum(...)</code>: the sum of the values of the rated criteria, each multiplied by the weight of its row.</li>
+<li><code>maxSum(...)</code>: the sum of the highest values, each multiplied by its weight.</li>
+<li><code>maxAverage(...)</code>: the average of the highest values.</li>
+</ul>
+<p>The run stores <code>c_points</code> and <code>c_max_points</code>. A coach correction (<code>c_corrected_points</code>) replaces the points (<code>CommTrainerScoring.effectivePoints(CommTrainerRun)</code>).</p>
+<h3 id="score">Score</h3>
+<p><code>CommTrainerScoring</code> reads the score keys of <code>CommTrainerConfig</code>. These are the keys of the course element "Assessment" with the same values.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Key</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Score on</td>
+<td><code>hasScoreField</code></td>
+<td>off</td>
+</tr>
+<tr>
+<td>Sum or average</td>
+<td><code>score.evaluation</code></td>
+<td>sum</td>
+</tr>
+<tr>
+<td>Scaling factor</td>
+<td><code>evaluation.form.scale</code></td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>Minimum, maximum</td>
+<td><code>scoreMin</code>, <code>scoreMax</code></td>
+<td>Computed from the rubric (<code>updateMinMax(ModuleConfiguration)</code>)</td>
+</tr>
+<tr>
+<td>Passed</td>
+<td><code>hasPassedField</code>, <code>passedCutValue</code></td>
+<td>off</td>
+</tr>
+<tr>
+<td>Maximum attempts</td>
+<td><code>maxAttempts</code></td>
+<td>0, no limit</td>
+</tr>
+</tbody>
+</table>
+<p>The score of a run:</p>
+<ul>
+<li><strong>Sum:</strong> the points times the scaling factor.</li>
+<li><strong>Average:</strong> the points times the average of the highest values, divided by the weighted sum of the highest values, times the scaling factor.</li>
+</ul>
+<p>The score stays within the minimum and the maximum.</p>
+<h3 id="best-run">Best run</h3>
+<p><code>CommTrainerRunService.getBestRun(...)</code> returns the evaluated run with the highest score. Of two runs with the same score it takes the earlier one. A run without evaluation has no score.</p>
+<hr />
+<h2 id="7-scenario-authoring">7. Scenario Authoring</h2>
+<h3 id="storage-of-the-scenario">Storage of the scenario</h3>
+<p><code>ScenarioResolver</code> is the one place that reads and writes the scenario of a module configuration.</p>
+<ul>
+<li><code>store(ModuleConfiguration, CommTrainerScenario)</code> is the only writer. It writes the canonical JSON (<code>scenario</code>), raises <code>scenarioVersion</code>, sets <code>scenarioHash</code> and generates the instructions.</li>
+<li><code>resolve(...)</code> returns the scenario with its origin: <code>STORED</code>, <code>MISSING</code> or <code>UNREADABLE</code>.</li>
+<li><code>playable(...)</code> returns the stored scenario only if it passes <code>ScenarioValidator.validate(...)</code>.</li>
+</ul>
+<h3 id="instruction-generation">Instruction generation</h3>
+<p><code>InstructionGeneration.generate(ModuleConfiguration)</code> checks the scenario with <code>ScenarioValidator.check(...)</code> and <code>InstructionInputGuard.check(...)</code>. Then <code>CommTrainerInstructionCompiler</code> compiles the instructions of the roles. The module configuration stores only a <code>GenerationRecord</code> (<code>instructionsGeneration</code>): template version, scenario hash, SHA-256 and length of each instruction, time. The texts are not stored. A conversation compiles its instructions from the scenario at the start.</p>
+<p>The roles of the compiler: Simulated person, Facilitator monitor, Facilitator evaluation and, with a spelling criterion, the spelling check. Each role gets only its fields. <code>TEMPLATE_VERSION</code> is <code>proto-19</code>. A record is current while its hash is the stored hash and its template version is the current one (<code>isCurrent(ModuleConfiguration)</code>).</p>
+<h3 id="rubric-and-form">Rubric and form</h3>
+<p>The criteria come from the rubric of a form learning resource. <code>ScenarioRubric.read(Form)</code> reads every rubric row of the form as one criterion. <code>storeSnapshot(...)</code> copies the criteria into the stored scenario and stores <code>formSoftkey</code>, <code>rubricSoftkey</code> and <code>rubricHash</code>. A conversation never reads the form.</p>
+<p><code>RubricFormBuilder</code> builds a new form from the criteria of a scenario: one discrete rubric, one step per level, the level texts as step labels. <code>CommunicationModelForms</code> finds and creates the forms of a model in a language.</p>
+<h3 id="wizard-create-scenario">Wizard "Create scenario"</h3>
+<p><code>ScenarioCreateStep</code> and <code>ScenarioCreateContext</code> build the wizard. The ways (<code>ScenarioCreateContext.Way</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Way</th>
+<th>UI label</th>
+<th>Steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IMPORT</code></td>
+<td>"Import a file"</td>
+<td>Start, File, then Evaluation form or the AI steps, Review</td>
+</tr>
+<tr>
+<td><code>EXAMPLE</code></td>
+<td>"Example"</td>
+<td>Start, Example, Evaluation form, Review</td>
+</tr>
+<tr>
+<td><code>EMPTY</code></td>
+<td>"Empty scenario"</td>
+<td>Start, Model, language, medium, Evaluation form, Review</td>
+</tr>
+<tr>
+<td><code>AI</code></td>
+<td>"Describe the scenario (AI help)"</td>
+<td>Start, Model, language, medium, Scenario, Evaluation form, Review</td>
+</tr>
+</tbody>
+</table>
+<p>The import of a file has three choices (<code>ImportChoice</code>): <code>AS_IS</code>, <code>COMPLETE_AI</code> (the AI help asks only about the missing fields) and <code>TEXT_AI</code> (the AI help writes the scenario from the text of the file). The card of the AI help shows only with the AI feature. <code>ScenarioCreation</code> builds the result. "Finish" in the step "Review" creates the form if the Author chose so. The host stores the scenario.</p>
+<h3 id="ai-help">AI help</h3>
+<p><code>ScenarioAiHelp</code> is an adaptive guide. After the description and after each answer the AI decides the next step: one question with a proposed answer, or done. The code stops after 8 questions (<code>MAX_QUESTIONS</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Output token cap</th>
+<th>Deadline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NEXT</code></td>
+<td>800</td>
+<td>30 s</td>
+</tr>
+<tr>
+<td><code>SUGGEST</code> ("Another proposal", "Proposal from my answer")</td>
+<td>600</td>
+<td>30 s</td>
+</tr>
+<tr>
+<td><code>CREATE</code> ("Create scenario with AI")</td>
+<td>16384</td>
+<td>90 s</td>
+</tr>
+</tbody>
+</table>
+<p>Every call counts against <code>ai.comm.trainer.max.scenario.help.per.day</code>. One call at a time runs per person on a node. <code>ScenarioAiPrompt</code> builds the prompts. The texts of the Author and the earlier AI replies go only into the user message, between tags with a random id. <code>ScenarioAiReply</code> parses the reply as JSON only. <code>ScenarioImportMerge</code> keeps every field of an imported file verbatim that has content and passes the check of the editor. The AI writes only the missing fields.</p>
+<h3 id="scenario-form">Scenario form</h3>
+<p><code>CommTrainerScenarioFormController</code> shows the stored scenario as a form. <code>CommTrainerScenarioView</code> arranges the fields in sections:</p>
+<table>
+<thead>
+<tr>
+<th>Section key</th>
+<th>UI label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model</code></td>
+<td>"Learning objective and communication model"</td>
+</tr>
+<tr>
+<td><code>scenario</code></td>
+<td>"Scenario and frame"</td>
+</tr>
+<tr>
+<td><code>medium</code></td>
+<td>"Mode and medium"</td>
+</tr>
+<tr>
+<td><code>person</code></td>
+<td>"Simulated person"</td>
+</tr>
+<tr>
+<td><code>goal</code></td>
+<td>"Goal and abort"</td>
+</tr>
+<tr>
+<td><code>facilitation</code></td>
+<td>"Facilitation during the conversation"</td>
+</tr>
+<tr>
+<td><code>evaluation</code></td>
+<td>"Evaluation and feedback" (shown by <code>CommTrainerEvaluationSettingsController</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>The field keys and the editor limits are in <code>ScenarioFields</code>. A scenario takes its criteria from the rubric of its form: 1 to 20 rows (<code>MAX_CRITERIA</code>). There is no higher minimum, because the author owns the form and the module does not control it. The built-in communication models have at least 3 criteria (<code>MIN_CRITERIA</code>); with fewer than 3 rated criteria the evaluation shows no radar chart. <code>ScenarioLines</code> maps the list fields to one entry per line. <code>ScenarioValidator.check(...)</code> returns <code>ScenarioFinding</code>s with a field and an i18n key.</p>
+<h3 id="markdown-format">Markdown format</h3>
+<p><code>ScenarioMarkdown</code> reads and writes a scenario as a Markdown file, format 1. The button "Export as Markdown" writes it. The import reads it back. No Markdown library is used and the file is never rendered as HTML.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Encoding</td>
+<td>UTF-8, LF. The import accepts CRLF, CR and a byte order mark</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>200 KB, 2000 lines, 5000 characters per line</td>
+</tr>
+<tr>
+<td>Title</td>
+<td><code># &lt;title&gt;</code> on the first line</td>
+</tr>
+<tr>
+<td>Format marker</td>
+<td><code>&gt; OpenOlat Communication Trainer scenario, format 1</code></td>
+</tr>
+<tr>
+<td>Field</td>
+<td><code>### &lt;label&gt; (&lt;key&gt;)</code>, optional token <code>hidden</code></td>
+</tr>
+<tr>
+<td>List entry</td>
+<td><code>- &lt;entry&gt;</code></td>
+</tr>
+<tr>
+<td>Criterion</td>
+<td><code>### &lt;name&gt; (criterion)</code> with the flags <code>focus</code>, <code>reaction</code>, <code>spelling</code> or <code>spelling 7/4/1/0</code>, then the description and the levels <code>0.</code> to <code>3.</code></td>
+</tr>
+<tr>
+<td>Escaping</td>
+<td>A text line that starts with <code>#</code>, <code>&gt;</code>, <code>\</code>, <code>-</code> or <code>&lt;number&gt;.</code> gets a backslash in front</td>
+</tr>
+</tbody>
+</table>
+<h3 id="examples">Examples</h3>
+<p><code>ScenarioExamples</code> keeps the examples of the instance in <code>bcroot/commtrainer/examples</code>. The first start copies the four examples of the release (<code>RELEASE_EXAMPLES</code> in <code>manager/_resources/</code>) and sets the marker <code>ai.comm.trainer.examples.installed</code>. An example that the administrator deletes stays deleted. <code>restoreReleaseExamples()</code> writes them again. <code>add(String, byte[])</code> accepts a file name of <code>[a-z0-9][a-z0-9-]{0,59}\.md</code> and at most 100 files (<code>MAX_FILES</code>). <code>CommTrainerExamplesAdminController</code> lists, uploads, downloads, deletes and restores the examples.</p>
+<hr />
+<h2 id="8-host-seams">8. Host Seams</h2>
+<p>The module knows its host only through the types of the root package and through <code>CommTrainerFormSelection</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Seam</th>
+<th>Type</th>
+<th>Direction</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CommTrainerConfig</code></td>
+<td>Constants</td>
+<td>Host stores</td>
+<td>The keys of the module configuration. The values must never change</td>
+</tr>
+<tr>
+<td><code>CommTrainerRunContext</code></td>
+<td>Record</td>
+<td>Host to view</td>
+<td>What the run view needs to know of its host</td>
+</tr>
+<tr>
+<td><code>CommTrainerRunListener</code></td>
+<td>Interface, Spring beans</td>
+<td>Service to host</td>
+<td>Changes of the runs</td>
+</tr>
+<tr>
+<td><code>CommTrainerCoachRights</code></td>
+<td>Functional interface</td>
+<td>Host to service</td>
+<td>The assessment rights of a viewer</td>
+</tr>
+<tr>
+<td><code>CommTrainerFormSelection</code></td>
+<td>Interface (<code>ui</code>)</td>
+<td>Host to wizard</td>
+<td>The form selection of the host</td>
+</tr>
+<tr>
+<td><code>CommTrainerRunService</code></td>
+<td>Interface</td>
+<td>Host to module</td>
+<td>Runs, access checks, deletion</td>
+</tr>
+</tbody>
+</table>
+<h3 id="commtrainerruncontext"><code>CommTrainerRunContext</code></h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>entry</code>, <code>subIdent</code></td>
+<td>The repository entry and the place of the trainer. Not <code>null</code></td>
+</tr>
+<tr>
+<td><code>shortTitle</code>, <code>longTitle</code></td>
+<td>The titles of the trainer</td>
+</tr>
+<tr>
+<td><code>config</code></td>
+<td>The <code>ModuleConfiguration</code>. Not <code>null</code></td>
+</tr>
+<tr>
+<td><code>participant</code>, <code>guest</code>, <code>readOnly</code></td>
+<td>The role and the state of the host</td>
+</tr>
+<tr>
+<td><code>coachPreview</code></td>
+<td>The segment "Preview" of the coach view</td>
+</tr>
+<tr>
+<td><code>hostPreview</code></td>
+<td>The preview of the host</td>
+</tr>
+<tr>
+<td><code>coachOrAdmin</code></td>
+<td>The view explains a missing configuration</td>
+</tr>
+<tr>
+<td><code>attempts</code></td>
+<td>A supplier of the attempts, or <code>null</code></td>
+</tr>
+<tr>
+<td><code>assessmentSummary</code></td>
+<td>A <code>ControllerCreator</code> of the assessment summary on the start view, or <code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p>A finished conversation counts as an attempt and gets a run target only if <code>participant</code> is true and <code>guest</code>, <code>readOnly</code>, <code>coachPreview</code> and <code>hostPreview</code> are false (<code>CommTrainerRunController.countsAttempts(...)</code>). A guest gets the message "The Communication Trainer is not available for guests."</p>
+<h3 id="commtrainerrunlistener"><code>CommTrainerRunListener</code></h3>
+<p>The service calls every Spring bean that implements the interface. It calls them on the thread of the change, after the commit. A listener handles its own transaction and its own failures.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Called by</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onRunEnded(conversationId, target, state, run)</code></td>
+<td><code>storeRun(...)</code></td>
+<td>Once per conversation, after the end is claimed. Also if the run cannot be stored (<code>run</code> is <code>null</code>)</td>
+</tr>
+<tr>
+<td><code>onRunDeleted(learner, entry, subIdent)</code></td>
+<td><code>deleteRun(...)</code></td>
+<td>After the deletion of one run, rows and folder</td>
+</tr>
+<tr>
+<td><code>onRunCorrected(run)</code></td>
+<td><code>setCorrection(...)</code></td>
+<td>After a correction is set or removed</td>
+</tr>
+<tr>
+<td><code>onCoachAccessWidened(run)</code></td>
+<td><code>widenCoachAccess(...)</code></td>
+<td>After the Learner widened the access</td>
+</tr>
+</tbody>
+</table>
+<p><code>deleteOwnRun(...)</code> and the bulk <code>deleteRuns(...)</code> methods call no listener.</p>
+<h3 id="commtrainercoachrights-and-the-access-check"><code>CommTrainerCoachRights</code> and the access check</h3>
+<p><code>CommTrainerRunService.canView(viewer, run, part, rights)</code> is the one check of every list, detail and audio request of a stored run:</p>
+<ol>
+<li>The Learner of the run sees everything.</li>
+<li>Any other person needs an access of the run that includes the part (<code>EVALUATION</code> or <code>CONVERSATION</code>). <code>PRIVATE</code> is never a part.</li>
+<li>The person also needs assessment rights for the Learner: <code>rights.isAssessedBy(viewer, learner, entry, subIdent)</code>.</li>
+</ol>
+<p><code>canCorrect(...)</code> needs an evaluated run with points, an access of at least <code>EVALUATION</code> and the assessment rights. <code>canDelete(...)</code> allows the Learner to delete an own run only if it is <code>PRIVATE</code> and, with the score on, not the best run.</p>
+<h3 id="how-to-embed-the-trainer-in-another-host">How to embed the trainer in another host</h3>
+<p>The course element is the only host. A new host provides what the course part provides:</p>
+<ol>
+<li><strong>A repository entry.</strong> <code>o_ctr_run.fk_entry</code> references <code>o_repositoryentry</code>. The run, the deletion and the usage log use the entry key.</li>
+<li><strong>A module configuration</strong> with the keys of <code>CommTrainerConfig</code>. The host writes the scenario only with <code>ScenarioResolver.store(...)</code>.</li>
+<li><strong>The editor.</strong> The course embeds <code>CommTrainerScenarioFormController</code>, <code>CommTrainerEvaluationSettingsController</code>, <code>CommTrainerInstructionsController</code> and the wizard <code>ScenarioCreateStep</code> with a <code>ScenarioCreateContext</code>. The host implements <code>CommTrainerFormSelection</code> for the form selection.</li>
+<li><strong>A publish check.</strong> The course blocks the publish with <code>InstructionGeneration.isCurrent(...)</code>, <code>ScenarioValidator.check(...)</code> and <code>ScenarioRubric.isSnapshotCurrent(...)</code>.</li>
+<li><strong>The run view.</strong> The host builds a <code>CommTrainerRunContext</code> and opens <code>CommTrainerRunController</code>.</li>
+<li><strong>Coach views.</strong> The host implements <code>CommTrainerCoachRights</code> and opens <code>CommTrainerRunListController</code> with it.</li>
+<li><strong>A run listener</strong> if the host records attempts or scores.</li>
+<li><strong>Deletion calls.</strong> The host calls <code>deleteRuns(entry, subIdent)</code> when the place is deleted and <code>deleteRuns(identity, entry, subIdent)</code> for a reset. The service deletes the runs on user deletion and on the permanent deletion of the repository entry by itself.</li>
+<li><strong>The archive.</strong> The host writes the runs into its archives with <code>CommTrainerRunArchive</code>, with the person who gets the archive and <code>CommTrainerCoachRights</code> for the Learners of the archive. See <a href="#archive">chapter 9</a>.</li>
+</ol>
+<hr />
+<h2 id="9-deletion-and-data-life-cycle">9. Deletion and Data Life Cycle</h2>
+<div class="diagram-box">
+<svg viewBox="0 0 820 560" width="820" height="560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Run life cycle with database rows and folders">
+<defs><marker id="ctr-life-arrow-grey" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#64748b"/></marker><marker id="ctr-life-arrow-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#dc2626"/></marker></defs>
+<rect x="40" y="20" width="240" height="40" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="160.0" y="37.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">Start</text>
+<text x="160.0" y="51.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">ConversationRuntime.start</text>
+<rect x="40" y="95" width="240" height="50" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="160.0" y="117.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">UserSessionConversationStore</text>
+<text x="160.0" y="131.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">key commtrainer:resourceKey:subIdent</text>
+<rect x="340" y="95" width="240" height="50" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="460.0" y="117.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">TempConversationAudioStore</text>
+<text x="460.0" y="131.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">tmp/commtrainer/UUID/</text>
+<rect x="620" y="20" width="180" height="40" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="710.0" y="44.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">delete temporary folder</text>
+<rect x="605" y="175" width="200" height="50" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="705.0" y="197.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerAudioCleanupJob</text>
+<text x="705.0" y="211.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">every night 3:17</text>
+<polygon points="160,180 260,215 160,250 60,215" fill="#fef9c3" stroke="#eab308" stroke-width="1.5"/>
+<text x="160" y="212" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="#1a1a2e" font-weight="600">Outcome final?</text>
+<text x="160" y="226" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">claimEnd</text>
+<rect x="40" y="300" width="240" height="40" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="160.0" y="324.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">storeRun</text>
+<rect x="20" y="390" width="200" height="50" rx="6" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+<text x="120.0" y="412.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">o_ctr_run</text>
+<text x="120.0" y="426.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">o_ctr_run_turn</text>
+<rect x="240" y="390" width="260" height="50" rx="6" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+<text x="370.0" y="412.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">bcroot/commtrainer/runs/</text>
+<text x="370.0" y="426.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">bucket/key/</text>
+<rect x="520" y="390" width="280" height="50" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="660.0" y="412.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerRunListener</text>
+<text x="660.0" y="426.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">onRunEnded</text>
+<rect x="120" y="490" width="300" height="44" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="270.0" y="509.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">deleteRuns</text>
+<text x="270.0" y="523.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">rows first, then folders</text>
+<line x1="160" y1="60" x2="160" y2="93" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-life-arrow-grey)"/>
+<line x1="280" y1="120" x2="338" y2="120" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-life-arrow-grey)"/>
+<text x="309" y="113" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">audio</text>
+<path d="M280,105 L600,40 L618,40" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-life-arrow-grey)"/>
+<text x="450" y="62" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">discard, end of session</text>
+<line x1="580" y1="135" x2="603" y2="188" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-life-arrow-grey)"/>
+<text x="594" y="150" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">older than 1 day</text>
+<line x1="160" y1="145" x2="160" y2="178" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-life-arrow-grey)"/>
+<line x1="160" y1="250" x2="160" y2="298" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-life-arrow-grey)"/>
+<text x="168" y="278" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">yes, with run target</text>
+<line x1="120" y1="340" x2="120" y2="388" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-life-arrow-grey)"/>
+<line x1="200" y1="340" x2="330" y2="388" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-life-arrow-grey)"/>
+<line x1="260" y1="340" x2="600" y2="388" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-life-arrow-grey)"/>
+<line x1="120" y1="440" x2="220" y2="488" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-life-arrow-grey)"/>
+<line x1="370" y1="440" x2="320" y2="488" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctr-life-arrow-grey)"/>
+</svg>
+<div class="diagram-caption">Figure 4: Run life cycle with database rows and folders.</div>
+</div>
+<h3 id="when-a-run-is-stored">When a run is stored</h3>
+<p><code>ConversationRuntime.claimEnd(boolean)</code> claims the end once. The first thread that sees a final outcome stores the run: the evaluation task, a redraw, a second browser tab or a new start. No run is stored without a run target or for a conversation without a Learner turn.</p>
+<p><code>storeRun(...)</code> writes the run, copies the audio, writes the turns and commits. On a failure it rolls back, deletes the folder of the run and marks the conversation (<code>setRunStoreFailed(true)</code>). It never throws.</p>
+<h3 id="deletion-paths">Deletion paths</h3>
+<table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Method</th>
+<th>Transaction</th>
+<th>Listener</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Learner deletes an own run</td>
+<td><code>deleteOwnRun(...)</code></td>
+<td>Service commits, then deletes the folder</td>
+<td>none</td>
+</tr>
+<tr>
+<td>One run</td>
+<td><code>deleteRun(...)</code></td>
+<td>Service commits, then deletes the folder</td>
+<td><code>onRunDeleted</code></td>
+</tr>
+<tr>
+<td>The host deletes the place</td>
+<td><code>deleteRuns(entry, subIdent)</code></td>
+<td>Host owns it. The folders are deleted in the same call</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Reset of a participant</td>
+<td><code>deleteRuns(identity, entry, subIdent)</code></td>
+<td>Host owns it</td>
+<td>none</td>
+</tr>
+<tr>
+<td>User deletion</td>
+<td><code>deleteUserData(Identity, String)</code> (<code>UserDataDeletable</code>)</td>
+<td>Service commits, then deletes the folders</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Permanent deletion of the repository entry</td>
+<td><code>deleteRepositoryEntryData(RepositoryEntry)</code> (<code>RepositoryEntryDataDeletable</code>)</td>
+<td>Host owns it</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>The order is always: the rows first, then the folders. A rollback after a host-owned deletion leaves a run without audio. The view shows such a run as a run without recordings.</p>
+<p>The user deletion also removes the person from the runs of other persons (<code>removeActor</code>): <code>fk_access_widened_by</code> and <code>fk_corrected_by</code> become <code>null</code>. The corrected points stay. A running conversation of a deleted person and its temporary audio end with the sign off that the user deletion does first.</p>
+<p>A repository entry in the trash keeps its runs. Only the permanent deletion calls <code>deleteRepositoryEntryData</code>.</p>
+<h3 id="archive">Archive</h3>
+<p><code>ui/CommTrainerRunArchive</code> writes the runs of one place (repository entry and sub ident) for a list of Learners into a zip. The host calls it: the course element for the course archive, the archive of a reset and the archive of a deleted course element (course documentation, chapter 8).</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>conversations.xlsx</code></td>
+<td>One row per run: the user properties of the host, number of the run, start, end, counted Learner turns, state, score, passed, "Visible to coaches", the coach of the correction, "In the archive"</td>
+</tr>
+<tr>
+<td><code>&lt;Learner folder&gt;/run_&lt;nn&gt;_transcript.html</code></td>
+<td>Each turn with the role, the time, the mark "spoken" for a turn with audio, the note of a turn that does not count, the subject of an e-mail and the text. The fixed text of a blank Facilitator hint as in the run view</td>
+</tr>
+<tr>
+<td><code>&lt;Learner folder&gt;/run_&lt;nn&gt;_evaluation.html</code></td>
+<td>Score and passed, the points of the AI, the correction of a coach, the summary, per criterion the value on the scale, the assessment, the quotes, the findings, the suggestion and the better wording, the view of the Simulated person and the next task. For a run without evaluation the note of the stored run view</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>&lt;nn&gt;</code> counts the runs of the Learner from the oldest, <code>01</code> for the first.</li>
+<li>The Learner folder is <code>&lt;last name&gt;_&lt;first name&gt;_&lt;nick name&gt;</code>, safe for the file system (<code>learnerFolderName(...)</code>), as the course element "Task" names it. Without Learner folders (the archive of one Learner) the files are next to the table.</li>
+<li>The access check is <code>CommTrainerRunService.canView(...)</code> per run and part, the check of the stored run view. A transcript needs <code>CONVERSATION</code>, an evaluation <code>EVALUATION</code> or more. A private run is a row of the table without files ("Nothing, the conversation is private"). The Learner of a run gets all of it.</li>
+<li>Score, passed and the coach of the correction rest on the evaluation: a row without the evaluation part leaves them empty.</li>
+<li><code>UNKNOWN_VIEWER</code> stands for a person whom the host does not know. It is none of the Learners and sees what the coaches see.</li>
+<li>The archive contains no audio.</li>
+<li>Every text of a person, of the scenario and of the AI is escaped with <code>StringHelper.escapeHtml(...)</code>. The evaluation uses the view model of the stored run view (<code>CommTrainerChatView</code>) and its note (<code>CommTrainerStoredRunController.reason(...)</code>).</li>
+</ul>
+<h3 id="what-is-not-kept">What is not kept</h3>
+<ul>
+<li>Export and copy of a host never take a run. The folder of a run is outside of the course.</li>
+<li>An archive never takes the audio of a run.</li>
+<li>A running conversation is never stored in the database. It ends with the user session.</li>
+</ul>
+<hr />
+<h2 id="10-security">10. Security</h2>
+<h3 id="input-of-the-learner">Input of the Learner</h3>
+<ul>
+<li><code>CommTrainerInputValidator</code> limits the length and cleans the text (<code>CommTrainerTurnText</code>).</li>
+<li>Learner text reaches a model as data in the transcript block of <code>ConversationAiClient</code>.</li>
+<li>An unverified quote line of an e-mail is marked for the model (<code>CommTrainerEmailQuote.UNVERIFIED_QUOTE_MARKER</code>).</li>
+<li>The flag <code>mode=auto</code> of a voice upload is untrusted. It only adds a hint to the instruction of the Simulated person.</li>
+</ul>
+<h3 id="input-of-the-author">Input of the Author</h3>
+<p><code>InstructionInputGuard</code> checks every text that can reach an instruction. It compares in the normalisation form NFKC.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Finds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CHARACTER</code></td>
+<td>Control characters except LF, CR, tab; format, private use and invisible characters</td>
+</tr>
+<tr>
+<td><code>STRUCTURE</code></td>
+<td>Headings and labels of the instructions and the transcript, chat template tokens, role labels, HTML and XML tags, Markdown links and images, code fences, JSON objects</td>
+</tr>
+<tr>
+<td><code>PLACEHOLDER</code></td>
+<td>A placeholder in braces. Only the fields of <code>NAME_PLACEHOLDER_FIELDS</code> accept <code>{name}</code></td>
+</tr>
+<tr>
+<td><code>LINK</code></td>
+<td>URLs and e-mail addresses, except in the address fields</td>
+</tr>
+<tr>
+<td><code>OVERRIDE</code></td>
+<td>Phrases that try to cancel the frame of the instructions</td>
+</tr>
+</tbody>
+</table>
+<p>The guard runs at the instruction generation, on the import of a course (<code>storeImportedScenario</code>) and at the start of every conversation (<code>InstructionGeneration.isStartAllowed(...)</code>).</p>
+<h3 id="prompt-injection-guard-on-model-output">Prompt injection guard on model output</h3>
+<ul>
+<li>Each conversation has a canary token (<code>CommTrainerSession.CANARY_LENGTH</code> 12). <code>CommTrainerTurnCalls.withCanary(...)</code> puts it at the start and the end of the instructions as an unexplained reference id.</li>
+<li><code>ConversationRuntime</code> screens every model text before it enters the state. A reply with the canary or with the structure of the instructions fails the turn with <code>CommTrainerErrors.REPLY_HIDDEN</code>.</li>
+<li>A Facilitator text that repeats a hidden interest or a response rule, or holds the canary, is replaced by the generic hint (<code>FacilitatorPolicy.screen(...)</code>, <code>HiddenTextFilter</code>).</li>
+<li>An evaluation with the canary fails with <code>CommTrainerErrors.EVALUATION_HIDDEN</code>.</li>
+</ul>
+<h3 id="output-cleaning">Output cleaning</h3>
+<ul>
+<li><code>AiReplyCleaner.clean(...)</code> cleans the reply of the Simulated person.</li>
+<li>The parsers (<code>FacilitatorVerdictParser</code>, <code>CommTrainerEvaluationParser</code>, <code>ScenarioAiReply</code>) read JSON only and remove HTML markup with <code>MarkupFilter.removeMarkup(...)</code>.</li>
+<li>The templates escape every text with <code>$r.escapeHtml(...)</code>. <code>CommTrainerChatView</code> holds plain text only.</li>
+<li>The view shows only the error keys of <code>CommTrainerErrors</code>. No exception message and no provider text reaches the page.</li>
+<li>The log of the hidden-text filter names the count of the hits only. The messages of a refused Markdown file put no text of the file into the log.</li>
+</ul>
+<h3 id="mapper-access-checks">Mapper access checks</h3>
+<p><code>CommTrainerVoiceMapper</code> serves only the identity that owns the controller. Every request must come from a page of this server: <code>Sec-Fetch-Site: same-origin</code>, or without fetch metadata an <code>Origin</code> or <code>Referer</code> of the server domain. Any other request gets 403. An upload is checked for owner, origin, type, size, phase and budget before the body is read. The first bytes of the body must match the declared type. The audio answers carry <code>Cache-Control: no-store</code> and <code>nosniff</code>.</p>
+<p>The mapper of a stored run checks <code>canView(..., CONVERSATION, ...)</code> on every request and serves only the parts of the playlist of the run.</p>
+<hr />
+<h2 id="11-configuration">11. Configuration</h2>
+<h3 id="module-properties-commtrainermodule">Module properties (<code>CommTrainerModule</code>)</h3>
+<p>The defaults are in <code>olat.properties</code>. A value saved in the administration applies at once on all nodes.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Default</th>
+<th>UI label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ai.comm.trainer.max.chars.chat</code></td>
+<td>2000</td>
+<td>"Characters per chat turn"</td>
+</tr>
+<tr>
+<td><code>ai.comm.trainer.max.chars.email</code></td>
+<td>3000</td>
+<td>"Characters per e-mail without quote"</td>
+</tr>
+<tr>
+<td><code>ai.comm.trainer.max.learner.turns</code></td>
+<td>15</td>
+<td>"Turns per conversation"</td>
+</tr>
+<tr>
+<td><code>ai.comm.trainer.max.conversations.per.day</code></td>
+<td>50</td>
+<td>"New conversations per person and day"</td>
+</tr>
+<tr>
+<td><code>ai.comm.trainer.max.conversations.per.day.instance</code></td>
+<td>5000</td>
+<td>"New conversations per day in the whole instance"</td>
+</tr>
+<tr>
+<td><code>ai.comm.trainer.max.retries</code></td>
+<td>3</td>
+<td>"Retries per turn and per evaluation"</td>
+</tr>
+<tr>
+<td><code>ai.comm.trainer.max.scenario.help.per.day</code></td>
+<td>300</td>
+<td>"AI help for new scenarios per person and day"</td>
+</tr>
+<tr>
+<td><code>ai.comm.trainer.languages</code></td>
+<td><code>de</code></td>
+<td>"Languages of the scenarios" (at most 20)</td>
+</tr>
+<tr>
+<td><code>ai.comm.trainer.models</code></td>
+<td>all five keys</td>
+<td>"Switched-on communication models"</td>
+</tr>
+<tr>
+<td><code>ai.comm.trainer.examples.installed</code></td>
+<td>not set</td>
+<td>Marker of <code>ScenarioExamples</code></td>
+</tr>
+</tbody>
+</table>
+<p>A daily limit of 0 switches the limit off. A change of the turns and of the retries applies to conversations that start after the change.</p>
+<h3 id="voice-properties-read-by-commtrainervoicestyle">Voice properties (read by <code>CommTrainerVoiceStyle</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ai.comm.trainer.voice.female</code></td>
+<td><code>voice_481</code></td>
+</tr>
+<tr>
+<td><code>ai.comm.trainer.voice.male</code></td>
+<td><code>voice_3150</code></td>
+</tr>
+<tr>
+<td><code>ai.comm.trainer.voice.mood.tags</code></td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="ai-feature-settings-aimodule">AI feature settings (<code>AiModule</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ai.feature.comm-trainer.enabled</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>ai.feature.comm-trainer.spi</code>, <code>.model</code></td>
+<td>empty</td>
+</tr>
+<tr>
+<td><code>ai.feature.comm-trainer.user.default</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>ai.comm.trainer.max.output.tokens</code></td>
+<td>16384</td>
+</tr>
+<tr>
+<td><code>ai.comm.trainer.timeout.seconds</code></td>
+<td>90</td>
+</tr>
+<tr>
+<td><code>ai.conversation.max.concurrent.calls</code></td>
+<td>16 (conversation engine)</td>
+</tr>
+<tr>
+<td><code>ai.feature.speech-to-text.*</code>, <code>ai.feature.text-to-speech.*</code></td>
+<td>off (speech service)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="administration">Administration</h3>
+<p><code>commTrainerContext.xml</code> registers <code>CommTrainerAdminController</code> in the system administration, below the parent <code>modulesParent</code>, with the navigation key <code>commtrainer</code> and the menu title "Communication Trainer". The page title is "Limits of the Communication Trainer". The page holds the limits, the languages, the communication models and the examples (<code>CommTrainerExamplesAdminController</code>). The switch, the provider and the model of the feature are in the AI administration.</p>
+<hr />
+<h2 id="12-ui-reference">12. UI Reference</h2>
+<h3 id="controllers">Controllers</h3>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CommTrainerRunController</code></td>
+<td>Run view: briefing, conversation, hints, slider, end, evaluation, voice, consent, downloads</td>
+</tr>
+<tr>
+<td><code>CommTrainerChatView</code></td>
+<td>Immutable view model of the run view, built from one snapshot</td>
+</tr>
+<tr>
+<td><code>CommTrainerEmailComposeController</code></td>
+<td>Dialog for the next e-mail of the Learner</td>
+</tr>
+<tr>
+<td><code>CommTrainerPrintController</code></td>
+<td>Print view of an ended conversation, source of the PDF</td>
+</tr>
+<tr>
+<td><code>CommTrainerInfoCardController</code></td>
+<td>Context card of the print view</td>
+</tr>
+<tr>
+<td><code>CommTrainerRunListController</code></td>
+<td>The runs of one Learner: own list with share and delete, or coach list with the number of private runs</td>
+</tr>
+<tr>
+<td><code>CommTrainerRunTableModel</code>, <code>CommTrainerRunRow</code></td>
+<td>Table model and row of the run list</td>
+</tr>
+<tr>
+<td><code>CommTrainerStoredRunController</code></td>
+<td>Read-only detail of a stored run, with replay and correction</td>
+</tr>
+<tr>
+<td><code>CommTrainerRunArchive</code></td>
+<td>Archive of the runs: overview table, transcript and evaluation per run, without audio. See <a href="#archive">chapter 9</a></td>
+</tr>
+<tr>
+<td><code>CommTrainerCorrectionController</code></td>
+<td>Correction of the points of an evaluated run by a coach</td>
+</tr>
+<tr>
+<td><code>CommTrainerShareController</code></td>
+<td>"Make available to coaches"</td>
+</tr>
+<tr>
+<td><code>CommTrainerScoreView</code></td>
+<td>Score block at the top of an evaluation</td>
+</tr>
+<tr>
+<td><code>CommTrainerVoiceMapper</code>, <code>CommTrainerVoiceState</code></td>
+<td>Voice endpoints and reply audio cache</td>
+</tr>
+<tr>
+<td><code>CommTrainerScenarioFormController</code>, <code>CommTrainerScenarioView</code></td>
+<td>Tab "Scenario" of the editor</td>
+</tr>
+<tr>
+<td><code>CommTrainerEvaluationSettingsController</code></td>
+<td>Section "Evaluation and feedback"</td>
+</tr>
+<tr>
+<td><code>CommTrainerInstructionsController</code></td>
+<td>Tab "AI prompts"</td>
+</tr>
+<tr>
+<td><code>CommTrainerScenarioUpload</code></td>
+<td>Upload and read of a scenario Markdown file</td>
+</tr>
+<tr>
+<td><code>ScenarioCreateStep</code>, <code>ScenarioCreateContext</code></td>
+<td>Wizard "Create scenario"</td>
+</tr>
+<tr>
+<td><code>CommTrainerCreateStartController</code>, <code>CommTrainerCreateFileController</code>, <code>CommTrainerCreateExampleController</code>, <code>CommTrainerCreateSettingsController</code>, <code>CommTrainerCreateScenarioController</code>, <code>CommTrainerCreateFormController</code>, <code>CommTrainerCreateReviewController</code></td>
+<td>The steps of the wizard</td>
+</tr>
+<tr>
+<td><code>CommTrainerScenarioAiController</code>, <code>ScenarioAiGuide</code></td>
+<td>Guide of the AI help</td>
+</tr>
+<tr>
+<td><code>CommTrainerFormSelection</code></td>
+<td>Form selection of the host</td>
+</tr>
+<tr>
+<td><code>CommTrainerAdminController</code>, <code>CommTrainerExamplesAdminController</code>, <code>CommTrainerExamplesTableModel</code>, <code>CommTrainerExampleUploadController</code></td>
+<td>Administration</td>
+</tr>
+</tbody>
+</table>
+<h3 id="templates-ui_content">Templates (<code>ui/_content/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Template</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>comm_trainer_run.html</code></td>
+<td><code>CommTrainerRunController</code></td>
+</tr>
+<tr>
+<td><code>comm_trainer_briefing.html</code>, <code>comm_trainer_turns.html</code>, <code>comm_trainer_evaluation.html</code>, <code>comm_trainer_conclusion.html</code>, <code>comm_trainer_learner_bubble.html</code>, <code>comm_trainer_ai_consent.html</code></td>
+<td>Parts that <code>comm_trainer_run.html</code>, <code>comm_trainer_print.html</code> and <code>comm_trainer_stored_run.html</code> include with <code>#parse</code></td>
+</tr>
+<tr>
+<td><code>comm_trainer_print.html</code></td>
+<td><code>CommTrainerPrintController</code></td>
+</tr>
+<tr>
+<td><code>comm_trainer_stored_run.html</code></td>
+<td><code>CommTrainerStoredRunController</code></td>
+</tr>
+<tr>
+<td><code>comm_trainer_run_list.html</code></td>
+<td><code>CommTrainerRunListController</code></td>
+</tr>
+<tr>
+<td><code>comm_trainer_email_compose.html</code></td>
+<td><code>CommTrainerEmailComposeController</code></td>
+</tr>
+<tr>
+<td><code>comm_trainer_scenario_ai.html</code></td>
+<td><code>CommTrainerScenarioAiController</code></td>
+</tr>
+<tr>
+<td><code>comm_trainer_scenario_review.html</code></td>
+<td><code>CommTrainerCreateReviewController</code></td>
+</tr>
+<tr>
+<td><code>comm_trainer_instructions.html</code></td>
+<td><code>CommTrainerInstructionsController</code></td>
+</tr>
+<tr>
+<td><code>comm_trainer_rubric.html</code></td>
+<td><code>CommTrainerEvaluationSettingsController</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="i18n">i18n</h3>
+<ul>
+<li><code>ui/_i18n/LocalStrings_de.properties</code> and <code>_en.properties</code>: all texts of the UI, the error keys, the finding messages. The course element uses this bundle through <code>Util.createPackageTranslator(CommTrainerRunController.class, ...)</code>.</li>
+<li><code>communicationmodel/_i18n/</code>: the texts of the models. The criteria texts have no fallback to another language (<code>CommunicationModelTexts.text(...)</code>).</li>
+<li>The view translates i18n keys with plain text arguments only. The template escapes the result.</li>
+</ul>
+<h3 id="selenium-hooks">Selenium hooks</h3>
+<p>All hooks start with <code>o_sel_commtrainer_</code>. Main groups:</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Hooks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run view</td>
+<td><code>start</code>, <code>input</code>, <code>send</code>, <code>end</code>, <code>retry</code>, <code>evaluation_retry</code>, <code>restart</code>, <code>resume_continue</code>, <code>resume_fresh</code>, <code>level</code>, <code>audio</code>, <code>input_mode</code>, <code>voice_record</code>, <code>voice_auto</code>, <code>voice_input</code>, <code>replay</code>, <code>download</code>, <code>download_audio</code>, <code>evaluation</code>, <code>ai_consent</code>, <code>blocked</code>, <code>attempts</code>, <code>attempts_exhausted</code>, <code>access_notice</code>, <code>share</code>, <code>store_failed</code></td>
+</tr>
+<tr>
+<td>Run list</td>
+<td><code>runs</code>, <code>run_share</code>, <code>run_delete</code>, <code>share_access</code>, <code>private_runs</code>, <code>conversation_not_shared</code>, <code>correction_points</code></td>
+</tr>
+<tr>
+<td>Editor</td>
+<td><code>configuration</code>, <code>evaluation_config</code>, <code>score</code>, <code>prompts</code>, <code>scenario_create</code>, <code>scenario_new</code>, <code>markdown_export</code>, <code>markdown_file</code>, <code>section_*</code>, <code>rubric_create</code>, <code>rubric_update</code>, <code>instructions_*</code>, <code>coach_access</code>, <code>max_attempts</code>, <code>scale</code>, <code>cut</code>, <code>passed</code></td>
+</tr>
+<tr>
+<td>Wizard</td>
+<td><code>create_wizard</code>, <code>create_way</code>, <code>create_model</code>, <code>create_language</code>, <code>create_medium</code>, <code>create_example</code>, <code>create_form</code>, <code>create_review</code>, <code>import_choice</code>, <code>ai_*</code></td>
+</tr>
+<tr>
+<td>Coach view</td>
+<td><code>overview</code>, <code>participants</code>, <code>preview</code></td>
+</tr>
+<tr>
+<td>Administration</td>
+<td><code>admin_languages</code>, <code>admin_models</code>, <code>admin_examples</code>, <code>admin_example_upload</code>, <code>admin_example_restore</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="13-tests">13. Tests</h2>
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/test/java/org/olat/modules/commtrainer/</code></td>
+<td><code>CommTrainerModuleTest</code></td>
+</tr>
+<tr>
+<td><code>.../commtrainer/communicationmodel/</code></td>
+<td>Models and their texts</td>
+</tr>
+<tr>
+<td><code>.../commtrainer/manager/</code></td>
+<td>Parsers, validators, guard, compiler, policy, runtime end, turn runner, turn calls, limits, scoring, points, run service, run access, run storage, audio stores, scenario tools, AI help, examples</td>
+</tr>
+<tr>
+<td><code>.../commtrainer/model/</code></td>
+<td><code>CommTrainerSessionTest</code>, <code>RubricScaleTest</code></td>
+</tr>
+<tr>
+<td><code>.../commtrainer/ui/</code></td>
+<td>Controllers, view models, templates, voice mapper, wizard context</td>
+</tr>
+<tr>
+<td><code>src/test/java/org/olat/course/nodes/commtrainer/</code></td>
+<td><code>CommTrainerDeletionTest</code>, <code>CommTrainerAssessmentTest</code>, <code>CommTrainerArchiveTest</code></td>
+</tr>
+<tr>
+<td><code>src/test/java/org/olat/course/nodes/CommTrainerCourseNodeTest.java</code></td>
+<td>Publish checks, import, coach view</td>
+</tr>
+<tr>
+<td><code>src/test/java/org/olat/core/commons/services/ai/conversation/PackageDependencyTest.java</code></td>
+<td>The dependency rules of <a href="#dependency-rule">chapter 1</a></td>
+</tr>
+<tr>
+<td><code>src/test/java/org/olat/selenium/CommTrainerTest.java</code>, page object <code>selenium/page/course/CommTrainerPage.java</code></td>
+<td>Browser tests: an owner adds the course element and creates a scenario, a participant sees the AI notice before the start. The tests switch the AI feature on with a dummy generic provider and never start a conversation</td>
+</tr>
+</tbody>
+</table>
+<p><code>CommTrainerDeletionTest</code> covers every deletion direction: one run, the reset of a participant, the course element, the course in the trash and permanently deleted, the person, and the form of the evaluation.</p>
+
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,632 @@
+#if($blockedKey)
+<div class="o_warning o_sel_commtrainer_blocked">$r.translate($blockedKey)</div>
+#else
+## The end while the last reply of the Simulated person is spoken: the server
+## has ended the conversation, the view shows the conversation until the
+## script reports the end of the audio (endHold, see the run controller).
+#set($ended = $view.ended && !$r.isTrue($endHold))
+<div class="o_comm_trainer">
+## The score, passed and attempts of an assessable course element: the first
+## block of the start view, as in the other assessable course elements (test,
+## assessment, checklist, video task)
+#if($view.briefing && $r.isEmpty($resumeText) && $r.available("assessmentSummary"))
+<div class="o_comm_trainer_assessment">$r.render("assessmentSummary")</div>
+#end
+## The notice box at the top, one box only: the info box with the AI icon
+## of OpenOlat (o_icon_ai) on the left, laid out as a block with an icon
+## (o_block_with_icon_left). First paragraph, the AI notice: every input is
+## processed and evaluated by AI, every reply and evaluation is generated,
+## without provider and model. Second paragraph, the notice on storage: the
+## conversation of a participant is stored in the course as a run, with its
+## evaluation and its audio, and what the coaches will see of the run (the
+## access that the conversation read at its start). The preview stores
+## nothing and says so in the same place.
+<div class="o_info o_block_with_icon_left o_sel_commtrainer_ai_notice"><i class="o_icon o_icon-lg o_icon_ai" aria-hidden="true"></i><div class="o_comm_trainer_notice"><p>$r.translate($view.textKey("ai.notice"))</p>#if($r.isNotEmpty($accessNoticeKey))<p class="o_sel_commtrainer_access_notice $!accessNoticeSel">$r.translate($view.textKey($accessNoticeKey))</p>#else<p class="o_sel_commtrainer_preview_notice">$r.translate($view.textKey("preview.notice"))</p>#end</div></div>
+#if($r.isTrue($aiConsentBox) && !$view.briefing && $r.isEmpty($resumeText))
+#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_ai_consent.html")
+#end
+#if($r.isTrue($readOnly))
+<div class="o_warning">$r.translate("error.course.readonly")</div>
+#end
+## the texts of the voice script, only with audio on: without them the script
+## stops the reply audio and releases the microphone
+#if($r.isTrue($voiceAvailable) && $r.isTrue($audioOn))
+<div class="o_comm_trainer_voice_conf" hidden
+	data-upload-url="${voiceUrl}/upload"
+	data-max-seconds="$voiceMaxSeconds"
+	data-msg-recording="$r.escapeHtml($r.translate("voice.recording", $voiceMaxSeconds))"
+	data-msg-permission="$r.escapeHtml($r.translate("voice.permission"))"
+	data-msg-processing="$r.escapeHtml($r.translate("voice.processing"))"
+	data-msg-unsupported="$r.escapeHtml($r.translate("voice.error.unsupported"))"
+	data-msg-microphone="$r.escapeHtml($r.translate("voice.error.microphone"))"
+	data-msg-permission-timeout="$r.escapeHtml($r.translate("voice.error.permission"))"
+	data-msg-permission-timeout-auto="$r.escapeHtml($r.translate("voice.error.permission.auto"))"
+	data-msg-upload="$r.escapeHtml($r.translate("voice.error.upload"))"
+	data-msg-synthesis="$r.escapeHtml($r.translate("voice.error.synthesis"))"
+	data-msg-short="$r.escapeHtml($r.translate("voice.error.too.short"))"
+	data-msg-listening="$r.escapeHtml($r.translate("voice.auto.listening"))"
+	data-msg-paused="$r.escapeHtml($r.translate("voice.auto.paused"))"
+	data-msg-pending="$r.escapeHtml($r.translate("voice.auto.pending"))"
+	data-msg-cancelled="$r.escapeHtml($r.translate("voice.auto.cancelled"))"
+	data-msg-hidden="$r.escapeHtml($r.translate("voice.auto.hidden"))"
+	data-label-record="$r.escapeHtml($r.translate("voice.record"))"
+	data-label-submit="$r.escapeHtml($r.translate("voice.submit"))"
+	data-label-cancel="$r.escapeHtml($r.translate("voice.cancel"))"
+	data-state-recording="$r.escapeHtml($r.translate("voice.state.recording"))"
+	data-state-listening="$r.escapeHtml($r.translate("voice.state.listening"))"
+	data-state-paused="$r.escapeHtml($r.translate("voice.state.paused"))"
+	data-state-sending="$r.escapeHtml($r.translate("voice.state.sending"))"#if($r.isTrue($endHold))
+	data-end-hold="true" data-end-hold-ms="$endHoldMs"#end></div>
+#end
+## The trainer has no theme file: these rules are its only styles, without
+## own colours. The toggles of the collapsible sections; the section header
+## as panel title; the placeholder of the evaluation as the quiz block of the
+## content editor shows it (quiz_editor.html); the AI animation in a line of
+## text. The footer of the conversation: one row with the input mode, the
+## compact slider of the Facilitator with its context help and the switch
+## "Audio", it wraps on a narrow screen; the input below it. The slider without scale ticks, as the inspector of
+## the content editor shows it (_contenteditor.scss); on a phone the input
+## mode and "Audio" share the first row, the slider takes the second row.
+## The speech input: the level meter as the
+## central element, below it the button "Speak" and the switch "Auto"
+## (commtrainervoice.js). The meter is visible only while the
+## microphone is open; it has no animation of its own, it only follows the
+## level of the microphone. [hidden] wins over the display of the trainer
+## rules, as in Bootstrap 5. The replay of the end view
+## (commtrainerreplay.js) is in the footer of the conversation panel:
+## the turn that is spoken has the outline of the primary colour of the theme
+## and an icon, not a colour only. The heading of the evaluation gets the
+## focus after the end; it is the toggle of its panel.
+<style>
+.o_comm_trainer [hidden] { display: none !important; }
+.o_comm_trainer .o_section_toggle { cursor: pointer; }
+.o_comm_trainer .panel-heading .o_section_title { margin: 0; }
+.o_comm_trainer_footer_tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 10px; }
+.o_comm_trainer_footer_tools > div { display: flex; align-items: center; min-height: 2em; }
+.o_comm_trainer_footer_tools .o_comm_trainer_level { gap: 8px; margin: 0 0 0 auto; }
+.o_comm_trainer_footer_tools .o_comm_trainer_level label { margin: 0; font-weight: normal; font-size: 85%; line-height: 1.2; white-space: nowrap; }
+.o_comm_trainer_footer_tools .o_comm_trainer_level .o_form_chelp { display: inline; margin: 0; padding-left: 0.25em; }
+.o_comm_trainer_footer_tools .o_slider_wrapper { display: flex; align-items: center; width: 7em; margin: 0; padding: 0 6px; }
+.o_comm_trainer_footer_tools .o_slider_wrapper > .ui-slider { flex: 1 1 auto; margin: 0; }
+.o_comm_trainer_footer_tools .ui-slider-pip { display: none; }
+.o_comm_trainer_footer_tools .ui-slider-horizontal.ui-slider-pips { margin-bottom: 0; }
+.o_comm_trainer_audio { gap: 6px; font-size: 85%; line-height: 1.2; }
+@media (max-width: 767px) {
+	.o_comm_trainer_footer_tools .o_comm_trainer_audio { order: 2; margin-left: auto; }
+	.o_comm_trainer_footer_tools .o_comm_trainer_level { order: 3; flex: 1 1 100%; margin: 0; }
+	.o_comm_trainer_footer_tools .o_comm_trainer_level .o_slider_wrapper { flex: 1 1 auto; width: auto; }
+}
+.o_comm_trainer_footer .o_button_group { margin-bottom: 0; }
+.o_comm_trainer_ai_placeholder { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 1.5rem; text-align: center; }
+.o_comm_trainer .o_ai_pulse_sm, .o_comm_trainer .o_ai_pulse_xs { vertical-align: middle; }
+/* the two notices of the info box at the top: paragraphs of one box */
+.o_comm_trainer_notice p { margin: 0; }
+.o_comm_trainer_notice p + p { margin-top: 0.5em; }
+.o_comm_trainer_input_frame { position: relative; background-color: var(--o-panel-bg); border: 1px solid var(--o-border); border-radius: 4px; padding: 28px 12px 12px; margin: 1.75em 0 15px; }
+.o_comm_trainer_input_frame > .o_comm_trainer_input_mode { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); margin: 0; white-space: nowrap; }
+.o_comm_trainer_input_frame > .o_comm_trainer_input_mode .o_form_element, .o_comm_trainer_input_frame > .o_comm_trainer_input_mode .o_button_group { margin: 0; }
+.o_comm_trainer_input_frame > .o_comm_trainer_input { margin-bottom: 0; }
+.o_comm_trainer_voice_visual { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 3em; }
+.o_comm_trainer_voice_indicator { white-space: nowrap; }
+.o_comm_trainer_voice_meter.progress { width: 100%; max-width: 24em; height: 1em; margin: 0; }
+.o_comm_trainer_voice_meter .progress-bar { transition: none; }
+.o_comm_trainer_voice_meter.o_comm_trainer_voice_meter_paused .progress-bar { opacity: 0.35; }
+.o_comm_trainer_voice_controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; margin-top: 8px; }
+.o_comm_trainer_voice_auto_group { display: inline-flex; align-items: center; gap: 6px; }
+.o_comm_trainer_voice_status { margin: 8px 0 0; text-align: center; }
+.o_comm_trainer_replay { display: flex; flex-wrap: wrap; gap: 8px; }
+.o_comm_trainer_replay_status { margin: 6px 0 0; }
+.o_comm_trainer_replay_status:empty { display: none; }
+.o_comm_trainer [data-replay-turn] { cursor: pointer; }
+.o_comm_trainer .o_comm_trainer_replay_current { outline: 2px solid var(--o-primary); outline-offset: 4px; border-radius: 4px; }
+</style>
+
+## The briefing of the scenario is a panel with a collapsible section header
+## of OpenOlat, as the panels of the transcript, the evaluation and the
+## conclusion below: one stack of panels. Open before the start only,
+## collapsed from the start of the conversation on (chat, speech and e-mail);
+## the Learner can open or close it.
+## A redraw (poll, push, new turn) keeps the state that the Learner chose for
+## each collapsible section (data-state-key), see the script at the end.
+## Headings: h2 is the title of the course element, h3 the scenario title (the
+## toggle, the renderer escapes it) and the panels of the transcript, the
+## evaluation and the conclusion; h4 the subject of an e-mail, the chapters of
+## the evaluation and the blocks of the conclusion.
+#set($briefingId = "$r.getCId()_briefing")
+<div class="panel panel-default o_comm_trainer_briefing_panel">
+	<div class="panel-heading">
+		$r.sectionHeader($briefingId, $view.title, 3, true, $view.briefing)
+	</div>
+	<div id="$briefingId" class="panel-collapse collapse o_section_content o_comm_trainer_briefing#if($view.briefing) in#end" data-state-key="$r.escapeHtml($briefingKey)">
+		<div class="panel-body">
+			#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_briefing.html")
+		</div>
+	</div>
+</div>
+#if($r.isNotEmpty($resumeText))
+	## the entry with a running conversation: continue it or start a new one
+	<div class="o_comm_trainer_resume o_block_large">
+		<p>$r.escapeHtml($resumeText)</p>
+		#if($r.isNotEmpty($resumeNote))
+		<p class="o_hint">$r.escapeHtml($resumeNote)</p>
+		#end
+		#if($r.isTrue($aiConsentBox))
+		#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_ai_consent.html")
+		#else
+		<div class="o_button_group">$r.render("resumeContinue") $r.render("resumeFresh")</div>
+		#end
+	</div>
+#elseif($view.briefing)
+	#if($r.isNotEmpty($attemptsExhausted))
+	## the maximum of attempts is reached: no new conversation, the numbers say why
+	<div class="o_warning o_sel_commtrainer_attempts_exhausted">$r.escapeHtml($attemptsExhausted)</div>
+	#else
+	<div class="form-group o_comm_trainer_level">
+		$r.render("level", "label")
+		$r.render("level")
+		<ul class="list-unstyled o_small o_muted">
+			#foreach($l in [0..3])
+			#if($levelIndex == $l)<li aria-current="true"><strong>$r.translate("level.$l")</strong></li>#else<li>$r.translate("level.$l")</li>#end
+			#end
+		</ul>
+	</div>
+	#if($r.isTrue($aiConsentBox))
+	#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_ai_consent.html")
+	#else
+	<div class="o_button_group">$r.render("start")</div>
+	#end
+	#end
+	## the runs of the Learner, the newest first (CommTrainerRunListController):
+	## each opens the run read-only in a modal dialog
+	#if($r.available("runList") && $r.isTrue($hasRuns))
+	<div class="o_comm_trainer_stored o_block_large">
+		<h3>$r.translate("runs.title")</h3>
+		$r.render("runList")
+	</div>
+	#end
+#else
+	## the goal and all other briefing content is in the scenario section only
+
+	## The transcript is a panel: the heading marks the start, the end line
+	## the end of the conversation. The rows are shared with the print view
+	## (comm_trainer_turns.html).
+	## At the end the panel collapses, as the panel of the log in the run view of
+	## the assessment element (ms/_content/run.html): the body is a panel-collapse.
+	## The heading is the section header of OpenOlat: a toggle with keyboard
+	## operation, aria-expanded and the toggle icon of the global section script.
+	## While the conversation runs, the header is no toggle and the body is open.
+	## The end line stays visible below the collapsed body.
+	## While the conversation runs, the footer of the panel holds the input,
+	## close to the newest turn: the heading scrolls out of view in a long
+	## conversation. At the end the footer holds the replay and its status,
+	## visible also while the body is collapsed: only with a spoken Learner
+	## turn that counts. Starting the replay opens the body and scrolls to the
+	## top of the panel (commtrainerreplay.js).
+	#set($transcriptId = "$r.getCId()_transcript")
+	<div class="panel panel-default o_comm_trainer_transcript">
+		<div class="panel-heading">
+			$r.sectionHeader($transcriptId, $r.translate($view.textKey("transcript.title"), $view.simulatedPersonName), 3, $ended, !$ended)
+			<div class="o_comm_trainer_counter o_small">$r.escapeHtml($view.turnCounter)</div>
+		</div>
+		<div id="$transcriptId"#if($ended) class="panel-collapse collapse o_section_content" data-state-key="$r.escapeHtml($briefingKey):transcript"#end>
+		<div class="panel-body">
+			<div class="o_comm_trainer_messages" role="log" aria-live="polite" tabindex="-1">
+			#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_turns.html")
+			</div>
+			#if($view.waiting)
+			## the reply of the Simulated person is pending: the AI animation of
+			## OpenOlat, small, in the row where the reply will appear
+			<div class="o_comm_trainer_turn o_comm_trainer_turn_person o_comm_trainer_waiting" role="status">
+				<div class="o_comm_trainer_speaker" aria-hidden="true"><div class="o_portrait">$r.render("personPortrait")</div></div>
+				<div class="o_im_body">
+					#set( $aiPulseExtraClass = "o_ai_pulse_active o_ai_pulse_sm" )
+					#parse("/org/olat/core/commons/services/ai/ui/_content/ai_pulse_icon.html")
+					#set( $aiPulseExtraClass = "" )
+					$r.translate($view.textKey("thinking"), $r.escapeHtml($view.simulatedPersonName))
+				</div>
+			</div>
+			#end
+		</div>
+		</div>
+		#if(!$view.ended)
+		## The footer: one row with the compact slider of the Facilitator (its
+		## legend is the context help of the form label, a tooltip) and the switch
+		## "Audio"; it wraps on a narrow screen. Below it the input of the phase,
+		## the dominant element. With audio on the input has a frame, and the
+		## input mode "Text" or "Speech" (a button group of the form) sits centred
+		## on the top line of the frame, as the segments in the toolbar of the
+		## course settings (o_tools_segments).
+		<div class="panel-footer o_comm_trainer_footer">
+			<div class="o_comm_trainer_footer_tools">
+				<div class="o_comm_trainer_level o_sel_commtrainer_level" data-help-label="$r.escapeHtml($r.translate("level.help"))">
+					$r.render("level", "label")
+					$r.render("level")
+				</div>
+				#if($r.isTrue($voiceAvailable) && $r.visible("audio"))
+				<div class="o_comm_trainer_audio">
+					<span aria-hidden="true">$r.translate("audio")</span>
+					$r.render("audio")
+				</div>
+				#end
+			</div>
+			#if($view.conversation && $view.email)
+			## The e-mail is written in the dialog of the button "Reply"
+			#if($view.lastReceivedIndex < 0 && $r.visible("reply"))
+			<div class="o_button_group">$r.render("reply")</div>
+			#end
+			<div class="o_button_group">$r.render("end")</div>
+			#elseif($view.conversation)
+			## With audio on and "Speech": the speech input in place of the text field
+			## and the send button; "Text" shows them, the script then releases the
+			## microphone (data-input-mode).
+			#if($r.isTrue($audioOn))
+			<div class="o_comm_trainer_input_frame">
+			<div class="o_comm_trainer_input_mode">$r.render("inputMode")</div>
+			#end
+			#if($r.isTrue($voiceMode))
+			<div class="o_comm_trainer_voice_input o_sel_commtrainer_voice_input" data-input-mode="voice">
+				## the level meter while the microphone is open, the indicator shows the
+				## state with icon and text
+				<div class="o_comm_trainer_voice_visual">
+					<span class="progress o_comm_trainer_voice_meter" aria-hidden="true" hidden><span class="progress-bar" style="width:0"></span></span>
+					<span class="o_comm_trainer_voice_indicator o_small" hidden><i class="o_icon" aria-hidden="true"> </i> <span></span></span>
+				</div>
+				<div class="o_comm_trainer_voice_controls">
+					## The label is "Record", "Submit" while the recording runs and "Cancel
+					## sending" in the short send window; the AI animation shows the
+					## transcription of the recording. The animations that the script shows
+					## and hides use the image of the AI animation (o_ai_pulse_icon_active.svg),
+					## not the inline SVG: the inline SVG refers to its gradient by a fixed id,
+					## and a hidden copy earlier in the page takes the gradient away from a
+					## visible one.
+					<button type="button" class="btn btn-default o_comm_trainer_voice_record o_sel_commtrainer_voice_record"><i class="o_icon o_icon_audio_record" aria-hidden="true"> </i> <span>$r.translate("voice.record")</span></button>
+					<img class="o_ai_pulse_xs o_comm_trainer_voice_ai" src="$r.staticLink("images/openolat/o_ai_pulse_icon_active.svg")" alt="OpenOlat AI" hidden>
+					## The switch "Auto": the markup of the toggle switch of the form
+					## (FormToggleRenderer, presentation SWITCH), without a form event: the
+					## microphone must open in the click, the state lives in the page only.
+					<span class="o_comm_trainer_voice_auto_group">
+						<button type="button" role="switch" aria-checked="false" class="o_button_toggle o_toggle_off o_comm_trainer_voice_auto o_sel_commtrainer_voice_auto" aria-labelledby="$r.getCId()_auto"><i class="o_icon o_icon_toggle" aria-hidden="true"></i> <span class="o_on">$r.translate("on")</span><span class="o_off">$r.translate("off")</span></button>
+						<span id="$r.getCId()_auto">$r.translate("voice.auto")</span>
+					</span>
+				</div>
+				<p class="o_comm_trainer_voice_status o_small"></p>
+			</div>
+			</div>
+			<div class="o_button_group">$r.render("end")</div>
+			#else
+			<div class="o_comm_trainer_input o_sel_commtrainer_input form-group #if($f.hasError("input")) has-error #end"#if($r.isTrue($audioOn)) data-input-mode="text"#end>
+				$r.render("input", "label")
+				$r.render("input")
+				#if($f.hasError("input"))
+				$r.render("input", "error")
+				#end
+			</div>
+			#if($r.isTrue($audioOn))
+			</div>
+			#end
+			<div class="o_button_group">
+				$r.render("send")
+				$r.render("end")
+			</div>
+			#end
+			#elseif($view.turnFailed)
+			<div class="o_error" role="alert">$r.escapeHtml($view.errorText)</div>
+			<div class="o_button_group">
+				$r.render("retry")
+				$r.render("end")
+			</div>
+			#end
+		</div>
+		#end
+		#if($ended)
+		<div class="panel-body o_comm_trainer_end"><strong>$r.translate($view.textKey("transcript.end"))</strong> $r.escapeHtml($view.endText)</div>
+		#if($r.isTrue($replayAvailable))
+		## the replay at the end: the controls in one row, the status below them
+		<div class="panel-footer o_comm_trainer_footer o_comm_trainer_replay_footer">
+			<div class="o_comm_trainer_replay o_sel_commtrainer_replay" data-playlist-url="${voiceUrl}/audio/conversation.m3u"
+				data-transcript-id="$transcriptId"
+				data-file-name="$r.escapeHtml($audioFileName)"
+				data-label-play="$r.escapeHtml($r.translate("replay.play"))"
+				data-label-pause="$r.escapeHtml($r.translate("replay.pause"))"
+				data-label-resume="$r.escapeHtml($r.translate("replay.resume"))"
+				data-msg-playing="$r.escapeHtml($r.translate("replay.playing"))"
+				data-msg-paused="$r.escapeHtml($r.translate("replay.paused"))"
+				data-msg-blocked="$r.escapeHtml($r.translate("replay.error.blocked"))"
+				data-msg-skipped="$r.escapeHtml($r.translate("replay.error.skipped"))"
+				data-msg-failed="$r.escapeHtml($r.translate("replay.error.playlist"))"
+				data-msg-incomplete="$r.escapeHtml($r.translate("download.audio.incomplete"))"
+				data-msg-too-long="$r.escapeHtml($r.translate("download.audio.too.long"))"
+				data-msg-unsupported="$r.escapeHtml($r.translate("download.audio.unsupported"))">
+				<button type="button" class="btn btn-default btn-sm o_comm_trainer_replay_play" aria-pressed="false"><i class="o_icon o_icon-fw o_icon_play" aria-hidden="true"> </i> <span>$r.translate("replay.play")</span></button>
+				<button type="button" class="btn btn-default btn-sm o_comm_trainer_replay_stop" disabled><i class="o_icon o_icon-fw o_icon_square" aria-hidden="true"> </i> <span>$r.translate("replay.stop")</span></button>
+			</div>
+			<p class="o_comm_trainer_replay_status o_small" role="status"></p>
+		</div>
+		#end
+		#end
+	</div>
+
+	#if($ended)
+		## The end view: the collapsed transcript above, then the evaluation, the
+		## conclusion and the actions. The panel of the evaluation always has a
+		## content: the placeholder while the Facilitator evaluates, the result,
+		## the note of a conversation without evaluation or the error. It is
+		## collapsible as the briefing and the transcript, open at the end; its
+		## chapters are collapsible sections of their own (h4).
+		#set($evaluationId = "$r.getCId()_evaluation")
+		<div class="panel panel-default o_comm_trainer_evaluation">
+			<div class="panel-heading">
+				$r.sectionHeader($evaluationId, $r.translate("evaluation.title", $view.communicationModel), 3, true, true)
+			</div>
+			<div id="$evaluationId" class="panel-collapse collapse in o_section_content" data-state-key="$r.escapeHtml($briefingKey):evaluation">
+			<div class="panel-body">
+			#if($view.evaluating)
+				## the placeholder as the quiz block of the content editor shows it
+				## while the AI generates the questions (quiz_editor.html)
+				<div class="o_comm_trainer_ai_placeholder o_comm_trainer_waiting" role="status">
+					#set( $aiPulseExtraClass = "o_ai_pulse_active o_ai_pulse_lg" )
+					#parse("/org/olat/core/commons/services/ai/ui/_content/ai_pulse_icon.html")
+					#set( $aiPulseExtraClass = "" )
+					<div>$r.translate($view.textKey("evaluation.pending"))</div>
+				</div>
+			#elseif($view.evaluationAvailable)
+				#if($r.isTrue($evaluationStoreFailed))
+				<div class="o_warning o_sel_commtrainer_store_failed">$r.translate("evaluation.store.failed")</div>
+				#end
+				#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_evaluation.html")
+			#elseif($view.tooShort)
+				## an abort on the first Learner turn: the reason of the abort, not "too short"
+				#if($r.isNotEmpty($view.earlyAbortText))
+				<div class="o_note">$r.escapeHtml($view.earlyAbortText)</div>
+				#else
+				<div class="o_note">$r.translate($view.textKey("evaluation.too.short"))</div>
+				#end
+			#else
+				<div class="o_error" role="alert">$r.escapeHtml($view.errorText)</div>
+				<div class="o_button_group">$r.render("evaluationRetry")</div>
+			#end
+			</div>
+			</div>
+		</div>
+		## The conclusion, set apart with the info panel of OpenOlat, as the info
+		## form panel (form_panel.html): only with a text to show
+		#if($view.evaluationAvailable && $view.conclusionAvailable)
+		<div class="panel panel-info o_comm_trainer_conclusion">
+			<div class="panel-heading">
+				$r.sectionHeader("$r.getCId()_conclusion", $r.translate("evaluation.conclusion"), 3, false, true)
+			</div>
+			<div class="panel-body">
+				#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_conclusion.html")
+			</div>
+		</div>
+		#end
+		## The actions at the end: back to the overview and the download, a split
+		## button as in the assessment form (assessment_edit_buttons.html) when
+		## the conversation has audio, else a plain button
+		#if($view.done)
+		<div class="o_button_group">
+			$r.render("restart")
+			#if($r.visible("share"))
+			$r.render("share")
+			#end
+			#if($r.isTrue($replayAvailable))
+			<div class="btn-group o_comm_trainer_download_group">$r.render("download")$r.render("download.more")</div>
+			#else
+			$r.render("download")
+			#end
+		</div>
+		#if($r.isTrue($replayAvailable))
+		## the messages of the audio download, written by the script
+		<p class="o_comm_trainer_download_status o_small" role="status"></p>
+		#end
+		#end
+	#end
+#end
+
+#if($r.available("updatecontrol"))
+	$r.render("updatecontrol")
+#end
+#if($r.available("voicejs"))
+	$r.render("voicejs")
+#end
+#if($r.available("replayjs"))
+	$r.render("replayjs")
+#end
+#if($r.available("radarJs"))
+	$r.render("radarJs")
+#end
+</div>
+<script>
+jQuery(function() {
+	## the state of each collapsible section that the Learner chose, per
+	## conversation: a redraw renders the default state again, the script
+	## restores the choice. It sets the end state of the collapse at once, as
+	## the collapse of Bootstrap leaves it, and the header as the global section
+	## script sets it. No animation: with the collapse API each redraw (poll,
+	## push) shrank a restored section to height 0 and opened it again.
+	window.o_commTrainerSections = window.o_commTrainerSections || {};
+	var sections = window.o_commTrainerSections;
+	var redraw = false;
+	jQuery('.o_comm_trainer .o_section_content[data-state-key]').each(function() {
+		var section = jQuery(this);
+		var key = section.attr('data-state-key');
+		var chosen = sections[key];
+		if (typeof chosen === 'boolean' && chosen !== section.hasClass('in')) {
+			var id = section.attr('id');
+			var toggle = jQuery('.o_section_toggle[data-target="' + id + '"]');
+			section.toggleClass('in', chosen).css('height', '');
+			toggle.attr('aria-expanded', chosen ? 'true' : 'false').toggleClass('collapsed', !chosen);
+			jQuery('#' + id + '_toggler').toggleClass('o_icon_close_togglebox', chosen).toggleClass('o_icon_open_togglebox', !chosen);
+			jQuery('#' + id + '_togglerLabel').text(toggle.data(chosen ? 'labelCollapse' : 'labelExpand'));
+			redraw = redraw || (chosen && section.find('.radarChart').length > 0);
+		}
+		section.on('shown.bs.collapse hidden.bs.collapse', function(e) {
+			if (e.target === this) {
+				sections[key] = (e.type === 'shown');
+			}
+		});
+	});
+	## the radar chart takes the width of its container when it draws, and on
+	## each resize of the window: a closed chapter has no width, thus the chart
+	## draws again when its chapter opens, after the layout of the frame
+	var drawChart = function() {
+		if (window.requestAnimationFrame) {
+			window.requestAnimationFrame(function() { jQuery(window).trigger('resize'); });
+		} else {
+			jQuery(window).trigger('resize');
+		}
+	};
+	jQuery('.o_comm_trainer .o_section_content').on('shown.bs.collapse', function(e) {
+		if (e.target === this && jQuery(this).find('.radarChart').length > 0) {
+			drawChart();
+		}
+	});
+	if (redraw) {
+		drawChart();
+	}
+	## the context help of the slider (form help, a tooltip): reachable with
+	## the keyboard, the tooltip opens on the focus
+	jQuery('.o_comm_trainer_footer_tools .o_comm_trainer_level').each(function() {
+		jQuery(this).find('.o_form_chelp').attr({ tabindex: '0', role: 'img', 'aria-label': this.getAttribute('data-help-label') });
+	});
+	## The input mode "Text" or "Speech": the button group of the form has a
+	## script inside each label, and WebKit puts its text into the accessible
+	## name. Each radio gets the text of its label as its name.
+	jQuery('.o_comm_trainer_input_mode input[type="radio"]').each(function() {
+		var label = jQuery(this).closest('label').clone();
+		label.find('script, input').remove();
+		this.setAttribute('aria-label', jQuery.trim(label.text()));
+	});
+	#if($ended)
+	## the end view: the evaluation
+	var last = jQuery('.o_comm_trainer_evaluation').get(0);
+	if (last) {
+		last.scrollIntoView({block: 'nearest'});
+	}
+	var atEnd = true;
+	#else
+	## The newest row: the waiting row, else the last row of the transcript.
+	## Only if the Learner was at the end of the conversation when it came: the
+	## newest Learner turn was in view. A Learner who scrolled up keeps the
+	## position; the live region of the transcript announces the reply.
+	var last = jQuery('.o_comm_trainer_transcript .o_comm_trainer_waiting, .o_comm_trainer_messages > :last-child').last().get(0);
+	var mine = jQuery('.o_comm_trainer_messages > .o_comm_trainer_turn_me, .o_comm_trainer_messages > .o_comm_trainer_me').last().get(0);
+	var viewport = window.innerHeight || document.documentElement.clientHeight;
+	var atEnd = !mine || mine === last || mine.getBoundingClientRect().top < viewport;
+	if (last && atEnd) {
+		last.scrollIntoView({block: 'nearest'});
+	}
+	#end
+	## The focus. Once per change of this view into the end view (end by the
+	## Learner, abort, goal, last turn, end of the wait for the last reply,
+	## evaluationFocus of the controller) the heading of the evaluation takes
+	## it. It stays there across the redraws until the evaluation is shown
+	## (result, note of a short conversation, error), unless the Learner moved
+	## the focus elsewhere: the redraw replaces the heading, the focus falls
+	## back to the page or to the container of the component. The input takes
+	## the focus only if the Learner was at the end of the conversation or in
+	## the input area of the footer. No focus scrolls: the scroll is decided
+	## above.
+	window.o_commTrainerFocus = window.o_commTrainerFocus || { key: null, token: null, inInput: false };
+	var focusState = window.o_commTrainerFocus;
+	var evaluationTitle = jQuery('.o_comm_trainer_evaluation .o_section_title').first();
+	var evaluationKey = jQuery('.o_comm_trainer_evaluation .o_section_content[data-state-key]').first().attr('data-state-key') || null;
+	var focusQuiet = function(el) {
+		if (el) {
+			try {
+				el.focus({ preventScroll: true });
+			} catch (e) {
+				el.focus();
+			}
+		}
+	};
+	## the heading is the toggle of the evaluation panel: it takes the focus
+	var focusEvaluation = function() {
+		focusQuiet(evaluationTitle.get(0));
+	};
+	if (!focusState.listener) {
+		focusState.listener = true;
+		document.addEventListener('focusin', function(e) {
+			var t = e.target;
+			var title = document.querySelector('.o_comm_trainer_evaluation .o_section_title');
+			var container = !!(t && t.querySelector && t.querySelector('.o_comm_trainer'));
+			if (focusState.key && !(title && (t === title || (t.contains && t.contains(title))))) {
+				focusState.key = null;
+			}
+			if (t && t.closest && t.closest('.o_comm_trainer_footer')) {
+				focusState.inInput = true;
+			} else if (!container) {
+				## the restore of the focus to a container after a redraw changes nothing
+				focusState.inInput = false;
+			}
+		});
+	}
+	var focusToken = '$!evaluationFocus';
+	if (evaluationKey && focusToken !== '' && focusToken !== '0' && focusState.token !== evaluationKey + ':' + focusToken) {
+		focusState.token = evaluationKey + ':' + focusToken;
+		focusState.key = evaluationKey;
+		focusEvaluation();
+	}
+	var toInput = atEnd || focusState.inInput;
+	#if($r.isTrue($focusTranscript))
+	## after the send in the dialog: the transcript with the sent e-mail
+	focusQuiet(jQuery('.o_comm_trainer_messages').get(0));
+	#elseif($r.isTrue($focusInput) && $view.email)
+	## back from the dialog without a send: the focus goes to the button that opened it
+	focusQuiet(jQuery('.o_comm_trainer .o_comm_trainer_reply').get(0));
+	#elseif($r.isTrue($focusInput) && $r.isTrue($voiceMode))
+	if (toInput) {
+		focusQuiet(jQuery('.o_comm_trainer .o_comm_trainer_voice_record').get(0));
+	}
+	#elseif($r.isTrue($focusInput))
+	if (toInput) {
+		focusQuiet(jQuery('.o_comm_trainer_input textarea').get(0));
+	}
+	#end
+	if (focusState.key && focusState.key === evaluationKey) {
+		var active = document.activeElement;
+		if (!active || active === document.body || (active !== evaluationTitle.get(0) && active.contains && active.contains(evaluationTitle.get(0)))) {
+			focusEvaluation();
+		}
+	}
+	#if($r.isTrue($endHold))
+	## The end while the last reply is spoken: the voice script reports the end
+	## of the audio (or that it cannot play), the server then shows the end.
+	window.o_commTrainerEndHold = function() {
+		$f.ffXHREvent("endhold", "played", false, false);
+	};
+	#else
+	window.o_commTrainerEndHold = null;
+	#end
+	#if($r.isTrue($voiceAvailable))
+	if (window.o_commTrainerVoice) {
+		window.o_commTrainerVoice.bind();
+	}
+	if (window.o_commTrainerReplay) {
+		window.o_commTrainerReplay.bind();
+	}
+	#end
+});
+## The poll interval grows by 10 percent per poll until the next user
+## activity. While a model call runs, the Learner waits without a click:
+## reset the growth every second, so the poll keeps the interval of the
+## controller: 1.5 s without a WebSocket, 2 s as safety net when the WebSocket
+## pushes the result.
+if (window.o_commTrainerPollReset) {
+	clearInterval(window.o_commTrainerPollReset);
+	window.o_commTrainerPollReset = null;
+}
+#if($view.waiting || $view.evaluating)
+if (typeof initPolling === 'function') {
+	window.o_commTrainerPollReset = setInterval(function() {
+		if (document.querySelector('.o_comm_trainer_waiting')) {
+			try { initPolling(); } catch(e) { /* ignore */ }
+		} else {
+			clearInterval(window.o_commTrainerPollReset);
+			window.o_commTrainerPollReset = null;
+		}
+	}, 1000);
+}
+#end
+</script>
+#end

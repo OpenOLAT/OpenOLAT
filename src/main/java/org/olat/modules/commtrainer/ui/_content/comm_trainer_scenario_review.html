@@ -1,0 +1,47 @@
+<fieldset class="o_form o_sel_commtrainer_create_review">
+	<legend>$reviewTitle</legend>
+	#if($r.isNotNull($way))
+	<dl class="dl-horizontal o_commtrainer_review_overview">
+		<dt>$r.translate("scenario.create.way")</dt>
+		<dd>$r.escapeHtml($way)</dd>
+		<dt>$r.translate("scenario.create.form")</dt>
+		<dd>$r.escapeHtml($form)</dd>
+	</dl>
+	#end
+	#if($r.isNotNull($markup))
+	<div class="o_error_with_icon o_sel_commtrainer_review_markup">$markup</div>
+	#end
+	#if($r.isNotNull($incomplete))
+	<div class="o_warning_with_icon o_sel_commtrainer_review_incomplete">$incomplete</div>
+	#end
+	#foreach($section in $sections)
+	<h4>$section.title()</h4>
+	<dl class="dl-horizontal">
+		#foreach($row in $section.rows())
+		<dt>$row.label()</dt>
+		<dd>
+		#if($row.entriesHtml())
+			#if($row.entriesHtml().isEmpty())
+				-
+			#else
+			<ol>
+			#foreach($entry in $row.entriesHtml())
+				<li>$entry</li>
+			#end
+			</ol>
+			#end
+		#elseif($row.previewHtml())
+			<details>
+				<summary>$row.previewHtml() <span class="o_muted">$r.escapeHtml($showAll)</span></summary>
+				<div>$row.html()</div>
+			</details>
+		#elseif($row.html().isEmpty())
+			-
+		#else
+			$row.html()
+		#end
+		</dd>
+		#end
+	</dl>
+	#end
+</fieldset>

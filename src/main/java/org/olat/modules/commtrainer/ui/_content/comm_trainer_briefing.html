@@ -1,0 +1,20 @@
+## The briefing of the scenario, shared by the run view and the print view
+## (comm_trainer_print.html): one view model, one markup.
+<dl>
+	<dt>$r.translate("field.channel")</dt>
+	<dd>$r.translate($mediumKey)</dd>
+	<dt>$r.translate("config.model")</dt>
+	<dd>$r.escapeHtml($view.communicationModel)</dd>
+	#if($r.isNotEmpty($view.setting))
+	<dt>$r.translate("setting")</dt>
+	<dd>$r.escapeHtml($view.setting)</dd>
+	#end
+	#if($r.isNotEmpty($view.learnerBriefing))
+	<dt>$r.translate("briefing")</dt>
+	<dd>$r.escapeHtml($view.learnerBriefing)</dd>
+	#end
+	#if($r.isNotEmpty($view.goal))
+	<dt>$r.translate($view.textKey("goal"))</dt>
+	<dd>$r.escapeHtml($view.goal)</dd>
+	#end
+</dl>

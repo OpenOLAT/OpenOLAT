@@ -102,6 +102,8 @@
 		<class>org.olat.course.disclaimer.model.CourseDisclaimerConsentImpl</class>
 		<class>org.olat.course.nodes.cl.model.DBCheckbox</class>
 		<class>org.olat.course.nodes.cl.model.DBCheck</class>
+		<class>org.olat.modules.commtrainer.model.CommTrainerRunImpl</class>
+		<class>org.olat.modules.commtrainer.model.CommTrainerRunTurnImpl</class>
 		<class>org.olat.course.nodes.dialog.model.DialogElementImpl</class>
 		<class>org.olat.course.nodes.gta.model.IdentityMarkImpl</class>
 		<class>org.olat.course.nodes.gta.model.TaskImpl</class>

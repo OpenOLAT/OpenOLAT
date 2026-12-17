@@ -1,0 +1,114 @@
+## The available evaluation, shared by the run view and the print view
+## (comm_trainer_print.html): the summary, the radar charts and the criteria.
+## The conclusion (comm_trainer_conclusion.html) follows in a panel of its own.
+## Each chapter is a collapsible section of OpenOlat, open at first: each
+## radar chart and each criterion. The print view has no toggle, every
+## chapter is open.
+## With up to 12 criteria the evaluation has one radar chart, with more one
+## chart per rubric (view.criteriaCharts, components criteriaChart_0 and so
+## on). A radar chart repeats the values of the list below: the chart is hidden
+## from screen readers, the hint above it says what it shows. The chart
+## measures the width of its container when it draws, the script of the run
+## view draws it again when its chapter opens. On a narrow screen the chart
+## keeps its minimum width and scrolls inside its chapter (o_scrollblock).
+## A quote that matches a Learner turn is a bubble of the Learner, as in the
+## transcript (comm_trainer_learner_bubble.html). A quote that does
+## not match is no proven text of the Learner: no bubble, only its note. The
+## better wording of the Facilitator stays plain text.
+## The quote bubble is a blockquote without the look of a quote: the bubble
+## shows the quote. The radar chart keeps a minimum width: the core chart
+## keeps 150 px free on both sides for the labels.
+<style>
+.o_comm_trainer blockquote.o_comm_trainer_quote { margin: 0 0 10px; padding: 0; border: 0; font-size: inherit; }
+.o_comm_trainer_criteria_chart .o_scrollblock .radarChart { min-width: 500px; }
+</style>
+## The score of the conversation, only with the score on: the score of the
+## maximum, passed with a cut value as the mini status of the assessment,
+## the correction of a coach or, without a correction, the notice that the
+## AI gave the score.
+#if($score)
+<div class="o_comm_trainer_score o_block">
+	<p class="o_comm_trainer_score_value"><strong>$r.escapeHtml($score.scoreText)</strong></p>
+	#if($score.passedText)
+	<div class="o_assessment_mini_status #if($score.passed) o_passed #else o_failed #end">$r.escapeHtml($score.passedText)</div>
+	#end
+	#if($score.correctedText)
+	<p class="o_comm_trainer_score_corrected">$r.escapeHtml($score.correctedText)</p>
+	#else
+	<p class="o_hint o_comm_trainer_score_ai">$r.escapeHtml($score.aiNotice)</p>
+	#end
+</div>
+#end
+#set($collapsible = !$r.isTrue($print))
+#set($portraits = !$r.isTrue($print) || $r.isTrue($storedRun))
+#if($r.isNotEmpty($view.summary))
+<p class="o_comm_trainer_summary">$r.escapeHtml($view.summary)</p>
+#end
+#foreach($chart in $view.criteriaCharts)
+#set($chartName = "criteriaChart_$foreach.index")
+#if($r.visible($chartName))
+#set($chartId = "$r.getCId()_chart_$foreach.index")
+<div class="o_block o_comm_trainer_criteria_chart">
+	$r.sectionHeader($chartId, $chart.title, 4, $collapsible, true)
+	<div id="$chartId" class="#if($collapsible)collapse in #{end}o_section_content" data-state-key="$r.escapeHtml($briefingKey):chart:$foreach.index">
+		<p class="o_small o_muted">#if($chart.percent)$r.translate("evaluation.chart.hint.percent")#{else}$r.translate("evaluation.chart.hint")#end</p>
+		<div class="o_scrollblock" aria-hidden="true">$r.render($chartName)</div>
+		#if($chart.notObservable)
+		<p class="o_small o_muted">$r.translate("evaluation.chart.not.observable")</p>
+		#end
+	</div>
+</div>
+#end
+#end
+#foreach($criterion in $view.criteria)
+#set($criterionId = "$r.getCId()_criterion_$foreach.index")
+<div class="o_block o_comm_trainer_criterion">
+	$r.sectionHeader($criterionId, $criterion.name, 4, $collapsible, true)
+	<div id="$criterionId" class="#if($collapsible)collapse in #{end}o_section_content" data-state-key="$r.escapeHtml($briefingKey):criterion:$foreach.index">
+		<p><strong>$r.escapeHtml($criterion.levelLine)</strong></p>
+		#if($r.isNotEmpty($criterion.levelNote))
+		<p class="o_small o_muted">$r.escapeHtml($criterion.levelNote)</p>
+		#end
+		#if($r.isNotEmpty($criterion.assessment))
+		<p>$r.escapeHtml($criterion.assessment)</p>
+		#end
+		#foreach($quote in $criterion.quotes)
+		#if($quote.verified)
+		<blockquote class="o_comm_trainer_quote">
+			#set($bubbleAttrs = "")
+			#set($bubbleLabel = $view.learnerLabel)
+			#set($bubbleText = $quote.text)
+			#set($bubbleNote = $quote.label)
+			#set($bubbleUncounted = false)
+			#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_learner_bubble.html")
+		</blockquote>
+		#else
+		<blockquote class="o_comm_trainer_quote_unverified">
+			<p class="o_markdown_striped">$r.escapeHtml($quote.text)</p>
+			<p class="o_small o_muted">$r.translate($view.textKey("evaluation.quote.unverified"))</p>
+		</blockquote>
+		#end
+		#end
+		#if(!$criterion.findings.isEmpty())
+		<p>$r.translate("evaluation.findings")</p>
+		<ul>
+			#foreach($finding in $criterion.findings)
+			<li>$r.translate("evaluation.finding", $r.escapeHtml($finding.wrong), $r.escapeHtml($finding.correct))</li>
+			#end
+		</ul>
+		#end
+		#if($r.isNotEmpty($criterion.suggestion) || $r.isNotEmpty($criterion.betterWording))
+		<dl>
+			#if($r.isNotEmpty($criterion.suggestion))
+			<dt>$r.translate("evaluation.suggestion")</dt>
+			<dd class="o_markdown_striped">$r.escapeHtml($criterion.suggestion)</dd>
+			#end
+			#if($r.isNotEmpty($criterion.betterWording))
+			<dt>$r.translate("evaluation.better")</dt>
+			<dd class="o_markdown_striped">$r.escapeHtml($criterion.betterWording)</dd>
+			#end
+		</dl>
+		#end
+	</div>
+</div>
+#end

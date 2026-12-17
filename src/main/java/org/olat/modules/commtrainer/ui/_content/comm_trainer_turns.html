@@ -1,0 +1,134 @@
+## The rows of the transcript, shared by the run view and the print view
+## (comm_trainer_print.html). The rows follow the chat of the instant
+## messaging (chatMsgField.html). The portraits are decoration next to the
+## visible name: aria-hidden; the print view has none.
+## An e-mail is a card as the mail box shows a mail (mail.html): the
+## subject as heading, then sender and recipient with their labels, then
+## the body as plain text with its line breaks (o_markdown_striped). The
+## lines of a quoted earlier e-mail ("> ") render as quote (o_quote).
+## Empty lines between two blocks render as the gap of the second block
+## (o_block_top); the quote has no bottom margin, so that the gaps above
+## and below a quote are the same.
+## The Learner is named with the display name of the user. The header of
+## the card has the portrait of the sender next to the sender line, with
+## the markup of the header of the dialog (comm_trainer_email_compose.html):
+## the portrait of the user in a Learner e-mail, the portrait of the
+## Simulated person in a received one. The own e-mails are indented, as the own chat rows (o_im_message_me): the
+## position and the "(Sie)" after the sender tell the two kinds of cards
+## apart, without colour. Bootstrap grid offset from sm on. The button
+## "Reply" follows the newest received e-mail.
+## The replay of the end view (commtrainerreplay.js) plays the rows
+## with data-replay-turn in order: a row with data-audio-index plays that
+## part of the playlist, a row without audio (a typed turn) is highlighted
+## for a moment. The turns that do not count are not replayed.
+## Speech bubbles of the chat: a row is the speaker (portrait and name) and
+## the bubble with the text. On a wide screen the speaker stands beside the
+## bubble, the Simulated person left of it, the Learner mirrored on the right;
+## below 768 px (the breakpoint xs of Bootstrap) the speaker line stands
+## above the bubble. A row leaves the gap of the own chat row of the instant
+## messaging (70 px, _im.scss) free on the opposite side, half of it on a
+## narrow screen, with more padding and more space between the rows than the
+## instant messaging. The bubble of the Simulated person has the soft swatch of
+## the first theme colour: the classes o_color_background o_swatch_theme1
+## o_swatch_soft set fill, text and border from the swatch roles
+## (_colors.scss, _swatches.scss), no colour of its own; theme1 follows the
+## brand colour of every theme. The own bubble has the soft swatch of the hue
+## blue (o_swatch_blue o_swatch_soft), also a quote of the Learner in the
+## evaluation (comm_trainer_learner_bubble.html). Decision of the
+## owner. Print: a border, the bubbles stay apart without their background.
+## Shared with the print view and the evaluation, thus here and not in the run
+## view.
+<style>
+.o_comm_trainer .o_comm_trainer_turn { display: flex; align-items: flex-start; gap: 8px; margin: 8px 70px 8px 3px; }
+.o_comm_trainer .o_comm_trainer_turn_me { flex-direction: row-reverse; margin: 8px 3px 8px 70px; }
+.o_comm_trainer .o_comm_trainer_speaker { flex: 0 0 7em; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 4px; text-align: center; overflow-wrap: anywhere; }
+.o_comm_trainer .o_comm_trainer_speaker .o_im_from { color: var(--o-im-chat-from); font-size: 90%; font-weight: bold; }
+.o_comm_trainer .o_comm_trainer_turn > .o_im_message_group,
+.o_comm_trainer .o_comm_trainer_turn > .o_im_body { flex: 1 1 auto; min-width: 0; min-height: 0; margin: 0; padding: 8px 12px; }
+@media (max-width: 767px) {
+	.o_comm_trainer .o_comm_trainer_turn { display: block; margin-right: 35px; }
+	.o_comm_trainer .o_comm_trainer_turn_me { margin-left: 35px; margin-right: 3px; }
+	.o_comm_trainer .o_comm_trainer_speaker { flex-direction: row; gap: 6px; padding: 0 0 4px; text-align: left; }
+	.o_comm_trainer .o_comm_trainer_turn_me .o_comm_trainer_speaker { justify-content: flex-end; }
+	.o_comm_trainer .o_comm_trainer_transcript > div > .panel-body { padding-left: 6px; padding-right: 6px; }
+}
+@media print {
+	.o_comm_trainer .o_im_message_group.o_comm_trainer_person,
+	.o_comm_trainer .o_im_message_group.o_comm_trainer_me { border: 1px solid var(--o-border); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+## A stored run (comm_trainer_stored_run.html) shows all chapters open, as
+## the print, but with the portraits and the replay of the end view.
+#set($portraits = !$r.isTrue($print) || $r.isTrue($storedRun))
+#set($replay = $r.isTrue($replayAvailable) && (!$r.isTrue($print) || $r.isTrue($storedRun)))
+#foreach($turn in $view.turns)
+	#set($replayAttrs = "")
+	#if($replay && !$turn.uncounted && !$turn.facilitator)
+		#set($audioIndex = $audioPlaylist.indexOf($turn.number))
+		#if($audioIndex >= 0)
+			#set($replayAttrs = " data-replay-turn='$turn.number' data-audio-index='$audioIndex'")
+		#else
+			#set($replayAttrs = " data-replay-turn='$turn.number'")
+		#end
+	#end
+	#if($turn.email)
+	<div class="o_comm_trainer_email #if($turn.person) o_comm_trainer_person #else o_comm_trainer_me row #end">
+	<div#if($turn.me) class="col-sm-10 col-sm-offset-2"#{end}>
+		<div class="panel panel-default o_mail_message">
+			<div class="panel-heading">
+				<div class="media">
+					#if($portraits)<div class="media-left" aria-hidden="true">#if($turn.person) $r.render("personPortrait") #else $r.render("learnerPortrait") #end</div>#end
+					<div class="media-body">
+						<h4 class="panel-title"><span class="sr-only">$r.translate("email.subject"):</span> $r.escapeHtml($turn.email.subject)</h4>
+						<div class="o_mail_from"><span class="o_label">$r.translate("email.from"):</span> $r.escapeHtml($turn.email.senderName)#if($r.isNotEmpty($turn.email.senderAddress)) &lt;$r.escapeHtml($turn.email.senderAddress)&gt;#{end}#if($turn.me) ($r.escapeHtml($turn.label))#{end}</div>
+						<div class="o_mail_recipients"><span class="o_label">$r.translate("email.to"):</span> $r.escapeHtml($turn.email.recipientName)#if($r.isNotEmpty($turn.email.recipientAddress)) &lt;$r.escapeHtml($turn.email.recipientAddress)&gt;#{end}</div>
+					</div>
+				</div>
+			</div>
+			<div class="panel-body o_mail_body">#foreach($part in $turn.bodyParts)#if($part.quote)<blockquote class="o_quote o_markdown_striped#if($part.gap) o_block_top#end" style="margin-bottom:0">$r.escapeHtml($part.text)</blockquote>#else<div class="o_markdown_striped#if($part.gap) o_block_top#end">$r.escapeHtml($part.text)</div>#end#end</div>
+		</div>
+	</div>
+	</div>
+	#if(!$r.isTrue($print) && $foreach.index == $view.lastReceivedIndex && $r.visible("reply"))
+	<div class="o_button_group o_comm_trainer_reply_group">$r.render("reply")</div>
+	#end
+	#elseif($turn.person)
+	<div class="o_comm_trainer_turn o_comm_trainer_turn_person"$replayAttrs>
+		<div class="o_comm_trainer_speaker">
+			#if($portraits)<div class="o_portrait" aria-hidden="true">$r.render("personPortrait")</div>#end
+			<div class="o_im_from">$r.escapeHtml($turn.label)</div>
+		</div>
+		<div class="o_im_message_group o_comm_trainer_person o_color_background o_swatch_theme1 o_swatch_soft">
+			<div class="o_im_body o_markdown_striped">$r.escapeHtml($turn.text)</div>
+			#if($turn.uncounted)
+			<div class="o_small o_muted o_comm_trainer_uncounted">$r.translate("turn.uncounted")</div>
+			#end
+			#if($r.isTrue($voiceAvailable) && $r.isTrue($audioOn) && $foreach.index == $voiceReplyIndex)
+			## A failed synthesis (known to the server, or a failed request in the
+			## script): the note instead of the button, no second call.
+			#set($voiceFailed = $r.isTrue($voiceReplyFailed))
+			<div class="o_comm_trainer_voice_reply" aria-live="off" data-audio-key="$r.escapeHtml($voiceReplyKey)" data-audio-url="${voiceUrl}/reply/$r.escapeHtml($voiceReplyKey)"#if($voiceFailed) data-audio-failed="true"#end>
+				#if(!$voiceFailed)
+				<button type="button" class="btn btn-default btn-xs o_comm_trainer_voice_play" aria-pressed="false"><i class="o_icon o_icon_audio" aria-hidden="true"> </i> <span>$r.translate("voice.play")</span></button>
+				## the AI animation while the audio of the reply is synthesised, shown by the script
+				<img class="o_ai_pulse_xs o_comm_trainer_voice_ai" src="$r.staticLink("images/openolat/o_ai_pulse_icon_active.svg")" alt="OpenOlat AI" hidden>
+				#end
+				<span class="o_small o_muted o_comm_trainer_voice_failed"#if(!$voiceFailed) hidden#end><i class="o_icon o_icon_warn" aria-hidden="true"> </i> $r.translate("voice.error.synthesis")</span>
+			</div>
+			#end
+		</div>
+	</div>
+	#elseif($turn.me)
+	#set($bubbleAttrs = $replayAttrs)
+	#set($bubbleLabel = $turn.label)
+	#set($bubbleText = $turn.text)
+	#set($bubbleNote = "")
+	#set($bubbleUncounted = $turn.uncounted)
+	#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_learner_bubble.html")
+	#else
+	## Facilitator: the message box of OpenOlat with its standard icon
+	## (important, warning, error, success) shows who speaks; the label is
+	## for screen readers only
+	<div class="$turn.boxCss o_comm_trainer_facilitator"><span class="sr-only">$r.escapeHtml($turn.label):</span> $r.escapeHtml($turn.text)</div>
+	#end
+#end

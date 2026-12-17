@@ -1,0 +1,117 @@
+## The areas of the AI help in the dialog "Create scenario"
+## (CommTrainerScenarioAiController): "notice" the AI notice in the info box
+## with the AI icon, as on the run view, "list" shows the description and the
+## answered questions with "Change", "question" the open question with its
+## proposal, "later" the questions after a changed one, "status" the AI
+## pulse animation, the failures and the messages of the guide, "create"
+## above the buttons the creation and the hidden poll link that a timer
+## clicks (pattern of quiz_editor.html). Questions, proposals, answers and
+## the description are plain text: always escaped.
+<div id="$r.getCId()" class="o_comm_trainer_ai_help">
+#if($aiArea == "notice")
+	<div class="o_info o_block_with_icon_left o_sel_commtrainer_ai_notice"><i class="o_icon o_icon-lg o_icon_ai" aria-hidden="true"></i><div>$r.translate("scenario.ai.notice")</div></div>
+#end
+#if($aiArea == "list")
+	<div class="o_comm_trainer_ai_list o_block o_sel_commtrainer_ai_list">
+		#if($r.isTrue($aiFileFields))
+		## labels of the fields: text of OpenOlat, never content of the file
+		<div class="o_block_small o_sel_commtrainer_ai_file_fields">
+			<strong>$r.escapeHtml($aiFileSummary)</strong>
+			#if($r.isNotEmpty($aiFileKnown))<div>$aiFileKnown</div>#end
+			<div class="o_muted">$r.translate("scenario.ai.file.missing", $aiFileMissing)</div>
+		</div>
+		#elseif($r.isTrue($aiFileText))
+		<div class="o_block_small o_sel_commtrainer_ai_file_text"><strong>$r.escapeHtml($aiFileSummary)</strong></div>
+		#else
+		<div class="o_block_small">
+			<strong>$r.translate("scenario.ai.description")</strong>
+			<div style="white-space:pre-line;">$r.escapeHtml($aiDescription)</div>
+		</div>
+		#end
+		#if($aiRows && !$aiRows.isEmpty())
+		<ol class="o_comm_trainer_ai_rows">
+		#foreach($row in $aiRows)
+			<li class="o_block_small o_sel_commtrainer_ai_row">
+				<div><strong>$r.escapeHtml($row.question())</strong></div>
+				#if($row.isAnswered())
+				<div style="white-space:pre-line;">$r.escapeHtml($row.answer())</div>
+				#else
+				<div class="o_muted">$r.translate("scenario.ai.unanswered")</div>
+				#end
+				#if($r.visible("ai_change_$foreach.index"))
+				<div>$r.render("ai_change_$foreach.index")</div>
+				#end
+			</li>
+		#end
+		</ol>
+		#end
+	</div>
+#end
+#if($aiArea == "question")
+	<div class="o_comm_trainer_ai_question o_block o_sel_commtrainer_ai_question">
+		<div class="o_muted o_small">$r.escapeHtml($aiProgress)</div>
+		<p class="o_large"><strong>$r.escapeHtml($aiQuestion)</strong></p>
+		#if($r.isNotEmpty($aiLaterCount))
+		<div class="o_warning o_sel_commtrainer_ai_later_warning" role="note">$r.translate("scenario.ai.later.discarded", $aiLaterCount)</div>
+		#end
+		<div class="o_note o_sel_commtrainer_ai_proposal">
+			<div><i class="o_icon o_icon-fw o_icon_ai" aria-hidden="true"></i> <strong>$r.translate("scenario.ai.proposal")</strong></div>
+			<div style="white-space:pre-line;">$r.escapeHtml($aiProposal)</div>
+		</div>
+		<div class="o_button_group">$r.render("scenario.ai.use.proposal") $r.render("scenario.ai.another.proposal")</div>
+	</div>
+#end
+#if($aiArea == "later")
+	<div class="o_comm_trainer_ai_later o_block o_muted o_sel_commtrainer_ai_later">
+		<ol start="$aiLaterStart">
+		#foreach($row in $aiRows)
+			<li class="o_block_small">
+				<div><strong>$r.escapeHtml($row.question())</strong></div>
+				#if($row.isAnswered())
+				<div style="white-space:pre-line;">$r.escapeHtml($row.answer())</div>
+				#elseif($row.answer() == "")
+				<div>$r.translate("scenario.ai.unanswered")</div>
+				#end
+			</li>
+		#end
+		</ol>
+	</div>
+#end
+#if($aiArea == "status" || $aiArea == "create")
+	#if($r.isTrue($aiRunning))
+	<div class="o_comm_trainer_ai_waiting o_block" role="status" aria-live="polite" style="display:flex; align-items:center; gap:0.75rem;">
+		#set( $aiPulseExtraClass = "o_ai_pulse_active o_ai_pulse_sm" )
+		#parse("/org/olat/core/commons/services/ai/ui/_content/ai_pulse_icon.html")
+		#set( $aiPulseExtraClass = "" )
+		<div>$r.escapeHtml($aiWaitingLabel)</div>
+	</div>
+	#end
+	#if($r.isNotEmpty($aiError))
+	<div class="o_error o_sel_commtrainer_ai_error" role="alert">$r.escapeHtml($aiError)</div>
+	#end
+#end
+#if($aiArea == "status")
+	#if($r.isTrue($aiDiscardNote))
+	<div class="o_hint o_sel_commtrainer_ai_discard">$r.translate("scenario.ai.input.discarded")</div>
+	#end
+	#if($r.isNotEmpty($aiCompleteKey))
+	<div class="o_success o_sel_commtrainer_ai_complete" role="status">$r.translate($aiCompleteKey, $aiMaxQuestions)</div>
+	#end
+#end
+#if($aiArea == "create")
+	<div style="display:none;">$r.render("ai_poll")</div>
+	#if($r.isTrue($aiPolling))
+	<script>
+	(function() {
+		var delay = parseInt('$aiPollDelayMs', 10) || 1500;
+		setTimeout(function() {
+			var host = document.getElementById('$r.getCId()');
+			if (!host) return;
+			var poll = host.querySelector('.o_sel_commtrainer_ai_poll');
+			if (poll) { poll.click(); }
+		}, delay);
+	})();
+	</script>
+	#end
+#end
+</div>

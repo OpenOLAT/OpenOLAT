@@ -1,0 +1,12 @@
+## The course element needs AI: the person has switched the AI of the
+## Communication Trainer off in the AI settings, or answered "Not now" in the
+## consent dialog of this view (AiConsentController). As in the
+## quiz, no button opens the dialog again; the coaches of the course are the
+## contact. With "Off" the box names where the person changes the choice.
+<div class="o_warning o_sel_commtrainer_ai_consent">
+	<p>$r.translate("ai.consent.required")</p>
+	<p>$r.translate("ai.consent.coach")</p>
+	#if($r.isTrue($aiConsentOff))
+	<p>$r.translate("ai.consent.settings")</p>
+	#end
+</div>

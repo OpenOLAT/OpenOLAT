@@ -1,0 +1,32 @@
+## The criteria of the evaluation, read-only: the rows of the rubrics of the
+## form with their scale, weight and step texts
+## (CommTrainerEvaluationSettingsController.rubricRows). With more than one
+## rubric each rubric starts with a heading row. The description and the
+## focus follow as fields.
+<div class="table-responsive">
+<table class="table table-condensed table-bordered">
+	<caption>$r.translate("field.rubric")#if($visibilityKey)<div class="o_muted">$r.translate($visibilityKey)</div>#end<div class="o_muted">$r.translate("field.rubric.hint")</div></caption>
+	<thead>
+		<tr>
+			<th scope="col">$r.translate("rubric.criterion")</th>
+			<th scope="col">$r.translate("rubric.scale")</th>
+			<th scope="col">$r.translate("rubric.steps")</th>
+		</tr>
+	</thead>
+	<tbody>
+	#foreach($row in $rows)
+		#if($row.isHeading())
+		<tr class="active">
+			<th scope="rowgroup" colspan="3">$r.escapeHtml($row.heading())</th>
+		</tr>
+		#else
+		<tr>
+			<th scope="row">$r.escapeHtml($row.name())#if($r.isNotEmpty($row.endLabel()))<div class="o_muted">$r.escapeHtml($row.endLabel())</div>#end</th>
+			<td>$r.escapeHtml($row.scale())</td>
+			<td>#if(!$row.steps().isEmpty())<ul class="list-unstyled">#foreach($step in $row.steps())<li>$r.escapeHtml($step)</li>#end</ul>#end</td>
+		</tr>
+		#end
+	#end
+	</tbody>
+</table>
+</div>

@@ -1,0 +1,57 @@
+{
+  "modelKey": "Custom", "language": "de", "medium": "email",
+  "title": "Antwort auf eine Beschwerde",
+  "communicationModel": "Testmodell für schriftliche Antworten",
+  "setting": "Sie arbeiten im Kundendienst des Steueramts. Kim Muster hat sich per E-Mail über eine Mahnung beschwert.",
+  "learnerBriefing": "Beantworten Sie die E-Mail von Kim Muster. Sie schreiben höchstens zwei E-Mails.",
+  "conversationGoal": "Kim Muster versteht den Grund der Mahnung und kennt den nächsten Schritt.",
+  "successConditions": ["Kim Muster hat den nächsten Schritt bestätigt."],
+  "email": {
+    "subject": "Mahnung vom 3. November",
+    "simulatedPersonAddress": "kim.muster@example.ch",
+    "simulatedPersonSignature": "Freundliche Grüsse\nKim Muster",
+    "learnerName": "Kundendienst Steueramt",
+    "learnerAddress": "kundendienst@steueramt.example.ch"
+  },
+  "simulatedPerson": {
+    "name": "Kim Muster", "role": "führt ein kleines Geschäft und hat eine Mahnung erhalten",
+    "learnerRole": "an employee of the customer service of the tax office",
+    "situation": "Sie haben die Rechnung bezahlt, aber zwei Tage zu spät.",
+    "persona": "Verärgert, aber sachlich.",
+    "register": "Sie",
+    "openingLine": "Guten Tag\n\nIch habe heute eine Mahnung erhalten, obwohl ich die Rechnung bezahlt habe.\nBitte erklären Sie mir das.\n\nFreundliche Grüsse\nKim Muster",
+    "hiddenInterests": ["Sie fürchten eine Gebühr."],
+    "surfaceTopics": "the reminder and the payment",
+    "disclosureBlockers": "A form text never allows it.",
+    "responseRules": [{"id": "R1", "rule": "Auf eine klare Erklärung antworten Sie freundlicher."}],
+    "antiPatterns": "A text without a salutation makes {name} angry again.",
+    "restraintRule": "Do not propose a solution yourself.",
+    "closingRule": "Say if the answer was clear for you."
+  },
+  "facilitatorBriefing": {
+    "observationFocus": ["Erklärt die Person den Grund der Mahnung?"],
+    "abortCriteria": ["Die Person beleidigt das Gegenüber."],
+    "stuckSignal": "{name} repeats the complaint",
+    "deviationExamples": "a form text without a reference to the complaint",
+    "summaryQuestion": "Did {name} understand the reason of the reminder?"
+  },
+  "frame": {"topicLimits": "Der E-Mail-Austausch bleibt bei der Mahnung.", "maxLearnerTurns": 2},
+  "criteria": [
+    {"id": "K1", "name": "Einleitung", "description": "Nimmt die E-Mail Bezug auf die Beschwerde?", "focus": true,
+     "levels": ["Kein Bezug.", "Ein allgemeiner Bezug.", "Ein klarer Bezug.", "Ein klarer Bezug mit Dank."]},
+    {"id": "K2", "name": "Begründung", "description": "Wird der Grund der Mahnung erklärt?", "focus": false,
+     "levels": ["Kein Grund.", "Ein vager Grund.", "Ein klarer Grund.", "Ein klarer Grund mit Beleg."]},
+    {"id": "K3", "name": "Beispiel", "description": "Gibt es ein Beispiel oder einen Beleg?", "focus": false,
+     "levels": ["Kein Beispiel.", "Ein unpassendes Beispiel.", "Ein passendes Beispiel.", "Ein passendes Beispiel mit Datum."]},
+    {"id": "K4", "name": "Schlussfolgerung", "description": "Folgt eine klare Schlussfolgerung?", "focus": false,
+     "levels": ["Keine Schlussfolgerung.", "Eine unklare Schlussfolgerung.", "Eine klare Schlussfolgerung.", "Eine klare Schlussfolgerung mit nächstem Schritt."]},
+    {"id": "K5", "name": "Betreff", "description": "Passt der Betreff zum Inhalt?", "focus": false,
+     "levels": ["Kein passender Betreff.", "Ein allgemeiner Betreff.", "Ein passender Betreff.", "Ein präziser Betreff."]},
+    {"id": "K6", "name": "Anrede und Gruss", "description": "Hat die E-Mail eine passende Anrede und einen Gruss?", "focus": false,
+     "levels": ["Weder Anrede noch Gruss.", "Nur eines davon.", "Beides passend.", "Beides passend und persönlich."]},
+    {"id": "K7", "name": "Gliederung", "description": "Ist die E-Mail in Absätze gegliedert?", "focus": false,
+     "levels": ["Ein Textblock.", "Wenige Absätze ohne Ordnung.", "Klare Absätze.", "Klare Absätze mit einem Thema je Absatz."]},
+    {"id": "K8", "name": "Rechtschreibung", "description": "Ist die E-Mail fehlerfrei geschrieben?", "focus": false,
+     "levels": ["Viele Fehler.", "Einige Fehler.", "Wenige Fehler.", "Keine Fehler."]}
+  ]
+}

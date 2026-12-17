@@ -1,0 +1,23 @@
+## A speech bubble of the Learner, shared by the rows of the transcript
+## (comm_trainer_turns.html) and the quotes of the evaluation
+## (comm_trainer_evaluation.html): the same markup and the same soft
+## swatch of blue, thus a quote shows that it is text of the Learner. The
+## styles are in comm_trainer_turns.html.
+## In: $bubbleLabel and $bubbleText (escaped here), $bubbleNote (escaped here,
+## empty for none), $bubbleUncounted, $bubbleAttrs (the replay attributes of
+## the transcript, built by the template, no user text) and $portraits.
+<div class="o_comm_trainer_turn o_comm_trainer_turn_me"$bubbleAttrs>
+	<div class="o_comm_trainer_speaker">
+		#if($portraits)<div class="o_portrait" aria-hidden="true">$r.render("learnerPortrait")</div>#end
+		<div class="o_im_from">$r.escapeHtml($bubbleLabel)</div>
+	</div>
+	<div class="o_im_message_group o_im_message_me o_comm_trainer_me o_color_background o_swatch_blue o_swatch_soft">
+		<div class="o_im_body o_markdown_striped">$r.escapeHtml($bubbleText)</div>
+		#if($bubbleUncounted)
+		<div class="o_small o_muted o_comm_trainer_uncounted">$r.translate("turn.uncounted")</div>
+		#end
+		#if($r.isNotEmpty($bubbleNote))
+		<div class="o_small o_muted o_comm_trainer_quote_label">$r.escapeHtml($bubbleNote)</div>
+		#end
+	</div>
+</div>

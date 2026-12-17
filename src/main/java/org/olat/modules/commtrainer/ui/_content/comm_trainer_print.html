@@ -1,0 +1,160 @@
+## The print view of an ended conversation: the source of the PDF and, without
+## the PDF service, the page that the browser prints. The same view model and
+## the same parts as the end view of the run template (briefing, turns,
+## evaluation, conclusion), all open, without buttons, slider and toggles.
+## The header as the other downloads have it: the brand of the print view of
+## the member list (print.html), then the header of the print view of a form
+## participation (participation_print.html): on the left the context, the info
+## card of the course with the course element, the scenario and the date
+## (CommTrainerInfoCardController), on the right the user information
+## of the person without its actions.
+<div class="o_comm_trainer o_comm_trainer_print">
+## The logo of the theme in the corner of the first page, as the print view of
+## the member list sizes it (.o_cmembers_print #o_print_brand, _course.scss):
+## without the rule the image keeps its own size and fills the page. The
+## title keeps the corner free.
+## The print view has no portraits: the name of the speaker stands above the
+## bubble, as on a narrow screen.
+## A4 portrait: the print rules of the theme (_print.scss) lay the body out
+## 1240 px wide, the browser and the PDF service shrink it to the page. The
+## page rule sets the size only, the margins stay the ones of the print
+## dialog or of the PDF service. The radar chart takes the width of its
+## container when it draws, at most 800 px (the core renderer), as a fixed
+## size: the script below gives it a viewBox, thus it scales with its
+## container (max-width 100 %). No scroll block and no minimum width in
+## print. The commands of the user card ("Visiting card", "E-mail") are
+## hidden on the screen of the print popup and in print: the card cannot
+## switch them off, and the theme rule is more specific than this one.
+## No page break inside a bubble, a quote, a criterion or the chart; a
+## heading stays with the text below it.
+<style>
+@page { size: A4 portrait; }
+.o_comm_trainer_print { max-width: 100%; overflow-wrap: anywhere; }
+.o_comm_trainer_print .o_user_info_profile_cmds { display: none !important; }
+.o_comm_trainer_print .o_scrollblock { overflow: visible; }
+.o_comm_trainer.o_comm_trainer_print .o_comm_trainer_criteria_chart .o_scrollblock .radarChart { min-width: 0; }
+.o_comm_trainer_print .radarChart svg { max-width: 100%; height: auto; }
+.o_comm_trainer_print img { max-width: 100%; }
+.o_comm_trainer_print .o_im_message_group,
+.o_comm_trainer_print .o_comm_trainer_quote,
+.o_comm_trainer_print .o_comm_trainer_facilitator { page-break-inside: avoid; break-inside: avoid; }
+.o_comm_trainer_print .o_section_title { page-break-after: avoid; break-after: avoid; }
+.o_comm_trainer_print #o_print_brand { position: absolute; top: 1cm; right: 1cm; width: 5cm; height: 4cm; }
+.o_comm_trainer_print #o_print_brand img { width: 100%; max-height: 100%; object-fit: contain; }
+.o_comm_trainer_print > h2 { margin-right: 6cm; }
+.o_comm_trainer_print .panel { page-break-inside: auto; }
+.o_comm_trainer_print .o_comm_trainer_criterion,
+.o_comm_trainer_print .o_comm_trainer_criteria_chart,
+.o_comm_trainer_print .o_comm_trainer_turn,
+.o_comm_trainer_print .o_mail_message { page-break-inside: avoid; }
+.o_comm_trainer.o_comm_trainer_print .o_comm_trainer_turn { display: block; }
+.o_comm_trainer.o_comm_trainer_print .o_comm_trainer_speaker { display: block; padding: 0 0 4px; text-align: left; }
+.o_comm_trainer.o_comm_trainer_print .o_comm_trainer_turn_me .o_comm_trainer_speaker { text-align: right; }
+</style>
+<div id="o_print_brand" class="clearfix">
+	<span class="o_navbar-brand"></span>
+</div>
+<h2>$r.escapeHtml($printTitle)</h2>
+<div class="o_block_large_bottom o_repo_user_header_container">
+	<div class="o_repo_user_header">
+		#if($r.available("repo"))
+			$r.render("repo")
+		#end
+		#if($r.available("user"))
+			$r.render("user")
+		#end
+	</div>
+</div>
+<div class="panel panel-default o_comm_trainer_briefing_panel">
+	<div class="panel-heading">
+		$r.sectionHeader("$r.getCId()_briefing", $view.title, 3, false, true)
+	</div>
+	<div class="panel-body">
+		#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_briefing.html")
+	</div>
+</div>
+## Without the conversation part (a coach with the access "Evaluation
+## only") the view has no turns and the transcript is not printed.
+#if($r.isTrue($showConversation))
+<div class="panel panel-default o_comm_trainer_transcript">
+	<div class="panel-heading">
+		$r.sectionHeader("$r.getCId()_transcript", $r.translate($view.textKey("transcript.title"), $view.simulatedPersonName), 3, false, true)
+		<div class="o_comm_trainer_counter o_small">$r.escapeHtml($view.turnCounter)</div>
+	</div>
+	<div class="panel-body">
+		<div class="o_comm_trainer_messages">
+		#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_turns.html")
+		</div>
+	</div>
+	<div class="panel-body o_comm_trainer_end"><strong>$r.translate($view.textKey("transcript.end"))</strong> $r.escapeHtml($view.endText)</div>
+</div>
+#end
+<div class="panel panel-default o_comm_trainer_evaluation">
+	<div class="panel-heading">
+		$r.sectionHeader("$r.getCId()_evaluation", $r.translate("evaluation.title", $view.communicationModel), 3, false, true)
+	</div>
+	<div class="panel-body">
+	#if($r.isNotEmpty($reason))
+		<div class="o_note">$r.escapeHtml($reason)</div>
+	#elseif($view.evaluationAvailable)
+		#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_evaluation.html")
+	#elseif($view.tooShort)
+		#if($r.isNotEmpty($view.earlyAbortText))
+		<div class="o_note">$r.escapeHtml($view.earlyAbortText)</div>
+		#else
+		<div class="o_note">$r.translate($view.textKey("evaluation.too.short"))</div>
+		#end
+	#else
+		<div class="o_error">$r.escapeHtml($view.errorText)</div>
+	#end
+	</div>
+</div>
+#if($r.isEmpty($reason) && $view.evaluationAvailable && $view.conclusionAvailable)
+<div class="panel panel-info o_comm_trainer_conclusion">
+	<div class="panel-heading">
+		$r.sectionHeader("$r.getCId()_conclusion", $r.translate("evaluation.conclusion"), 3, false, true)
+	</div>
+	<div class="panel-body">
+		#parse("/org/olat/modules/commtrainer/ui/_content/comm_trainer_conclusion.html")
+	</div>
+</div>
+#end
+</div>
+<script>
+jQuery(function() {
+	## the logo of the theme, as the print view of the member list shows it
+	var bgImg = jQuery("#o_print_brand .o_navbar-brand");
+	var imgUrl = bgImg.css("background-image");
+	if (!(typeof imgUrl === "undefined") && !(imgUrl == "none")) {
+		imgUrl = imgUrl.replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
+		if (imgUrl.length > 12) {
+			jQuery("#o_print_brand").empty().append(jQuery('<img alt=""/>').attr('src', imgUrl));
+		} else {
+			jQuery("#o_print_brand").empty();
+		}
+	} else {
+		jQuery("#o_print_brand").empty();
+	}
+	## the chart scales with the page: a viewBox of its drawn size, after each
+	## drawing (the chart draws again on a resize of the window)
+	var scaleCharts = function() {
+		jQuery('.o_comm_trainer_print .radarChart svg').each(function() {
+			var w = this.getAttribute('width');
+			var h = this.getAttribute('height');
+			if (w && h && !this.getAttribute('viewBox')) {
+				this.setAttribute('viewBox', '0 0 ' + parseFloat(w) + ' ' + parseFloat(h));
+				this.setAttribute('preserveAspectRatio', 'xMidYMin meet');
+			}
+		});
+	};
+	scaleCharts();
+	jQuery(window).on('resize', scaleCharts);
+	#if($r.isTrue($printDialog))
+	## without the PDF service: the print dialog of the browser, after the radar chart has drawn
+	setTimeout(function() {
+		window.focus();
+		window.print();
+	}, 1000);
+	#end
+});
+</script>

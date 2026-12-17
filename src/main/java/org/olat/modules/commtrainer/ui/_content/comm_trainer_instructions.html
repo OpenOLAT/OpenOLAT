@@ -1,0 +1,34 @@
+## The tab "AI prompts" of the course editor: the state of the instructions,
+## the findings of a failed generation, "Regenerate" and the instructions,
+## each in its own collapsed block.
+<fieldset class="o_form form-horizontal o_sel_commtrainer_instructions">
+	<legend>$r.translate("instructions.title")</legend>
+	#if($noScenario)
+	<div class="o_info o_sel_commtrainer_instructions_none">$r.translate("instructions.none")</div>
+	#else
+	<div class="$!stateCss o_sel_commtrainer_instructions_state">
+		<p>$!stateText</p>
+		#if($findings && !$findings.isEmpty())
+		<ul>
+		#foreach($finding in $findings)
+			<li>#if($finding.linkName())$r.render($finding.linkName()): #elseif($finding.label())$finding.label(): #end$finding.message()</li>
+		#end
+		</ul>
+		#end
+	</div>
+	#if($r.available("instructions.regenerate"))
+	<div class="o_button_group o_button_group_left">$r.render("instructions.regenerate")</div>
+	#end
+	#if($instructionKeys && !$instructionKeys.isEmpty())
+	<div class="o_hint">$r.translate("instructions.hint")</div>
+	#foreach($key in $instructionKeys)
+	<div>
+		$r.sectionHeader("$r.getCId()_instr_${key}", $r.translate($instructionTitleKeys.get($key)), true, true, false)
+		<div id="$r.getCId()_instr_${key}" class="collapse o_section_content">
+			$r.render("instr_${key}")
+		</div>
+	</div>
+	#end
+	#end
+	#end
+</fieldset>
