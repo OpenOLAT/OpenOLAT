@@ -24,6 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 
 import org.assertj.core.api.Assertions;
+import org.hibernate.Hibernate;
+import org.hibernate.proxy.HibernateProxy;
 import org.junit.Assert;
 import org.junit.Test;
 import org.olat.basesecurity.OrganisationService;
@@ -120,6 +122,38 @@ public class ExportManagerTest extends OlatTestCase {
 		Assert.assertNotNull(metadata.getTask());
 		Assert.assertEquals(entry.getOlatResource(), metadata.getTask().getResource());
 		Assert.assertEquals(subIdent, metadata.getTask().getResSubPath());
+	}
+	
+	/**
+	 * The course environment can hold a detached, initialized proxy of the
+	 * repository entry. The list of exports is reloaded in the same request
+	 * after the export is started.
+	 */
+	@Test
+	public void startExportWithDetachedEntryProxy() {
+		Identity id = JunitTestHelper.createAndPersistIdentityAsRndUser("task-3");
+		RepositoryEntry entry = JunitTestHelper.createAndPersistRepositoryEntry();
+		dbInstance.commitAndCloseSession();
+		
+		RepositoryEntry entryProxy = dbInstance.getCurrentEntityManager()
+				.getReference(RepositoryEntry.class, entry.getKey());
+		Hibernate.initialize(entryProxy);
+		Hibernate.initialize(entryProxy.getOlatResource());
+		dbInstance.commitAndCloseSession();
+		Assert.assertTrue(entryProxy instanceof HibernateProxy);
+		
+		String subIdent = "task-proxy";
+		ExportMetadata metadata = exportManager.startExport(new LittleTask(), "Proxy archive", "With a proxy", null, ArchiveType.QTI21,
+				null, false, entryProxy, subIdent, id);
+		
+		SearchExportMetadataParameters params = new SearchExportMetadataParameters(List.of(ArchiveType.QTI21));
+		params.setRepositoryEntries(List.of(entry));
+		params.setResSubPath(subIdent);
+		List<ExportInfos> infos = exportManager.getResultsExport(params);
+		assertThat(infos)
+			.hasSize(1)
+			.map(ExportInfos::getExportMetadata)
+			.containsExactly(metadata);
 	}
 	
 	@Test
