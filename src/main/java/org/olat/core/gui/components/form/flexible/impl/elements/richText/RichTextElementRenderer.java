@@ -292,14 +292,14 @@ class RichTextElementRenderer extends DefaultComponentRenderer {
 		// since it points to the invisible text area. Also add a text for mandatory elements. 
 		String labelTxt = "";
 		if (StringHelper.containsNonWhitespace(te.getLabelText())) {
-			labelTxt = StringHelper.escapeForHtmlAttribute(te.getLabelText());
+			labelTxt = FilterFactory.getHtmlTagAndDescapingFilter().filter(te.getLabelText());
 		}
 		if (te.isMandatory()) {
 			labelTxt = labelTxt + " " + translator.translate("a11y.mandatory");				
 		}
 		labelTxt = labelTxt + ". " + translator.translate("richText.help");
-		sb.append("		 jQuery('#").append(domID).append("_ifr').attr('aria-label', '").appendHtmlAttributeEscaped(labelTxt).append("');\n");
-		sb.append("		 jQuery(editor.getBody()).attr('aria-label', '").appendHtmlAttributeEscaped(labelTxt).append("')\n");
+		sb.append("		 jQuery('#").append(domID).append("_ifr').attr('aria-label', '").append(StringHelper.escapeJavaScript(labelTxt)).append("');\n");
+		sb.append("		 jQuery(editor.getBody()).attr('aria-label', '").append(StringHelper.escapeJavaScript(labelTxt)).append("')\n");
 		//
 		sb.append("    },\n");
 		
