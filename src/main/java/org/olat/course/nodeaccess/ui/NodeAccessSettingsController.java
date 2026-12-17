@@ -422,12 +422,6 @@ public class NodeAccessSettingsController extends FormBasicController {
 	protected void formOK(UserRequest ureq) {
 		//
 	}
-
-	@Override
-	protected void doDispose() {
-		CourseFactory.closeCourseEditSession(courseEntry.getOlatResource().getResourceableId(), false);
-        super.doDispose();
-	}
 	
 	private final class MissingDurationPredicate implements Predicate<CourseNode> {
 
