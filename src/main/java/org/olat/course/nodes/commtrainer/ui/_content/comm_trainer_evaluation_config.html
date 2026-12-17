@@ -1,0 +1,19 @@
+## The tab "Evaluation" of the course editor, built like the configuration
+## of the course element "Form" (form_config.html): the reference to the form,
+## the findings of its rubric and the actions of the snapshot.
+<fieldset #if(!$!f.domReplacementWrapperRequired  && !$!f.domLayoutWrapper) id="$r.getCId()" #end class="o_form form-horizontal o_sel_commtrainer_evaluation_config $f.getContainerCssClass()">
+#if ($off_title)
+	<legend>$!off_title</legend>
+#end
+#if ($off_desc || $off_warn || $off_info)
+	<div class="clearfix"><div class="col-sm-12">
+		#if ($off_desc) <div class="o_info_with_icon">$off_desc</div> #end
+		#if ($off_warn) <div class="o_warning_with_icon">$off_warn</div> #end
+		#if ($off_info) <div class="o_hint">$off_info</div> #end
+	</div></div>
+#end
+$r.render("reference")
+#foreach ($item in $formitemnames)
+	$r.render(${item}, "3_9", "form")
+#end
+</fieldset>

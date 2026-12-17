@@ -1,0 +1,7 @@
+#if($r.available("scenarioForm"))
+	$r.render("scenarioForm")
+#elseif($r.available("emptyState"))
+	$r.render("emptyState")
+#else
+	<div class="o_error">$r.translate("config.scenario.error")</div>
+#end

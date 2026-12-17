@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course Element Communication Trainer | OpenOlat</title>
+<style>
+:root {
+  --bg: #f5f7fa;
+  --content-bg: #ffffff;
+  --text: #1a1a2e;
+  --heading: #136669;
+  --heading-dark: #16797c;
+  --link: #16797c;
+  --link-hover: #1f999c;
+  --code-bg: #f6f8fa;
+  --code-border: #e2e8f0;
+  --code-color: #7c3aed;
+  --pre-bg: #1e1e2e;
+  --pre-text: #cdd6f4;
+  --table-header: #f8fafc;
+  --table-border: #e2e8f0;
+  --table-alt: #fafbfc;
+  --border: #e2e8f0;
+  --nav-width: 260px;
+  --nav-bg: #ffffff;
+  --aside-bg: #fff7ed;
+  --aside-border: #f97316;
+  --info-bg: #eff6ff;
+  --info-border: #3b82f6;
+  --diagram-bg: #ffffff;
+  --shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+h2[id] { scroll-margin-top: 1rem; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+}
+.doc-header {
+  background: linear-gradient(135deg, #16797c 0%, #1f999c 65%, #23adb1 100%);
+  color: white;
+  padding: 28px 48px 32px;
+}
+.header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.header-logo { display: flex; align-items: center; gap: 11px; }
+.header-logo-text { font-size: 16px; font-weight: 700; color: white; line-height: 1; letter-spacing: 0.1px; }
+.header-doc-type { font-size: 10.5px; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 500; }
+.header-rule { height: 1px; background: rgba(255,255,255,0.2); margin-bottom: 16px; }
+.doc-header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; border: none; margin: 0; padding: 0; color: white; }
+.doc-header .subtitle { margin-top: 5px; color: rgba(255,255,255,0.82); font-size: 13px; }
+.doc-header .meta { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+.doc-header .meta span { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); border-radius: 4px; padding: 3px 10px; font-size: 11px; color: rgba(255,255,255,0.92); }
+.header-nav { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; }
+.header-nav a { color: rgba(255,255,255,0.7); text-decoration: none; padding: 2px 0; transition: color 0.15s; }
+.header-nav a:hover { color: white; text-decoration: underline; }
+.header-nav a.active { color: white; font-weight: 600; }
+.header-nav .sep { color: rgba(255,255,255,0.35); font-size: 11px; }
+.page-layout { display: flex; min-height: 100vh; }
+.side-nav {
+  width: var(--nav-width); min-width: var(--nav-width);
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  border-right: 1px solid var(--border); background: var(--nav-bg);
+  padding: 1.2rem 0; font-size: 12px; scrollbar-width: thin;
+}
+.side-nav::-webkit-scrollbar { width: 4px; }
+.side-nav::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+.side-nav .nav-title { font-size: 13px; font-weight: 700; color: var(--heading); padding: 0 1rem 0.6rem; border-bottom: 1px solid var(--border); margin-bottom: 0.5rem; }
+.side-nav .nav-group { padding: 0.5rem 0 0.2rem; }
+.side-nav .nav-group-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8; padding: 0.3rem 1rem; }
+.side-nav a { display: block; padding: 3px 1rem 3px 1.2rem; color: #475569; text-decoration: none; border-left: 3px solid transparent; transition: all 0.15s; line-height: 1.5; }
+.side-nav a:hover { color: var(--link-hover); background: rgba(22,121,124,0.06); }
+.side-nav a.active { color: var(--link); border-left-color: var(--heading); background: rgba(22,121,124,0.08); font-weight: 600; }
+.main-content { flex: 1; max-width: 960px; padding: 40px 32px 80px; min-width: 0; }
+h2 { font-size: 18px; font-weight: 700; color: var(--heading); border-bottom: 2px solid var(--border); padding-bottom: 10px; margin: 48px 0 20px; }
+h3 { font-size: 14px; font-weight: 600; color: #334155; margin: 20px 0 10px; }
+h4 { font-size: 13px; font-weight: 600; color: #475569; margin: 16px 0 6px; }
+p { margin: 8px 0; font-size: 14px; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; color: var(--link-hover); }
+ul, ol { margin: 6px 0 12px 1.8rem; }
+li { margin: 3px 0; }
+code { font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 12px; background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 4px; padding: 1px 5px; color: var(--code-color); }
+pre { background: var(--pre-bg); color: var(--pre-text); border-radius: 10px; padding: 16px 20px; overflow-x: auto; margin: 10px 0 16px; line-height: 1.7; font-size: 12.5px; box-shadow: var(--shadow); }
+pre code { background: none; border: none; padding: 0; font-size: inherit; color: inherit; }
+.kw { color: #ff7b72; } .str { color: #a6e3a1; } .cmt { color: #6c7086; font-style: italic; } .typ { color: #89b4fa; } .num { color: #89b4fa; } .ann { color: #cba6f7; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 16px; background: var(--content-bg); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+th { background: var(--table-header); padding: 8px 14px; text-align: left; color: #64748b; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+td { padding: 8px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafafa; }
+.aside { background: var(--aside-bg); border-left: 4px solid var(--aside-border); padding: 12px 16px; margin: 12px 0; border-radius: 0 8px 8px 0; font-size: 13px; color: #7c2d12; }
+.aside strong { color: #92400e; }
+.info { background: var(--info-bg); border-left: 4px solid var(--info-border); padding: 12px 16px; margin: 12px 0; border-radius: 0 8px 8px 0; font-size: 13px; color: #1e3a5f; }
+.info strong { color: #1e40af; }
+.diagram-box { background: var(--diagram-bg); border-radius: 12px; padding: 32px; margin: 16px 0 20px; text-align: center; overflow-x: auto; box-shadow: var(--shadow); }
+.diagram-box svg { max-width: 100%; height: auto; }
+.diagram-caption { font-size: 12px; color: #64748b; margin-top: 10px; font-style: italic; }
+hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+.version-badge { display:inline-block; font-size:10.5px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; color:#135e5f; background:#e6f4f4; border:1px solid #9fd3d4; border-radius:3px; padding:1px 7px; margin-left:8px; vertical-align:middle; } .version-badge.changed { color:#7c4a03; background:#fff4e5; border-color:#f5c98a; }
+@media (max-width: 1100px) { .side-nav { display: none; } .main-content { padding: 24px 16px 40px; } .doc-header { padding: 20px 16px 24px; } .doc-header h1 { font-size: 22px; } }
+@media print { .side-nav { display: none; } .doc-header { display: none; } body { background: white; } .diagram-box, table, pre { box-shadow: none; } }
+</style>
+</head>
+<body>
+
+<header class="doc-header">
+  <div class="header-top">
+    <div class="header-logo" style="text-decoration:none">
+      <div>
+        <div class="header-logo-text">OpenOlat</div>
+        <div class="header-doc-type">Course Element Documentation</div>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <a href="../../../../../../../../doc/openolat-architecture.html">Architecture</a>
+      <span class="sep">|</span>
+      <a href="../../../modules/commtrainer/package.html">Communication Trainer</a>
+      <span class="sep">|</span>
+      <a href="#" class="active">Course Element</a>
+    </nav>
+  </div>
+  <div class="header-rule"></div>
+  <h1>Course Element Communication Trainer <span class="version-badge">New in 21.3.0</span></h1>
+  <div class="subtitle">Course integration of the Communication Trainer: editor, publish, assessment, learning path, coach views and course data</div>
+  <div class="meta">
+    <span>Java 25+</span>
+    <span>Jakarta EE</span>
+    <span>OpenOlat Course Element</span>
+    <span>11 Java Files</span>
+  </div>
+</header>
+
+<div class="page-layout">
+<nav class="side-nav">
+  <div class="nav-title">Course Element</div>
+  <div class="nav-group">
+    <div class="nav-group-label">Course</div>
+    <a href="#1-what-stays-in-the-course-and-why">1. What Stays in the Course and Why</a>
+    <a href="#2-the-course-element">2. The Course Element</a>
+    <a href="#3-run-context">3. Run Context</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Assessment</div>
+    <a href="#4-assessment-and-the-bridge">4. Assessment and the Bridge</a>
+    <a href="#5-learning-path">5. Learning Path</a>
+    <a href="#6-coach-access-and-coach-views">6. Coach Access and Coach Views</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Resources and Data</div>
+    <a href="#7-the-form-of-the-evaluation">7. The Form of the Evaluation</a>
+    <a href="#8-deletion-copy-export-import-and-archive">8. Deletion, Copy, Export, Import and Archive</a>
+    <a href="#9-tests">9. Tests</a>
+  </div>
+</nav>
+
+<main class="main-content">
+
+<div class="info"><strong>Package:</strong> <code>org.olat.course.nodes.commtrainer</code>, with <code>org.olat.course.nodes.CommTrainerCourseNode</code><br>
+<strong>Source root:</strong> <code>src/main/java/org/olat/course/nodes/commtrainer/</code><br>
+<strong>Purpose:</strong> The course element "Communication Trainer". It connects the module <code>org.olat.modules.commtrainer</code> with the course: the course editor, the publish check, the run view of the participants, the assessment, the learning path, the coach views, the archive and the deletion of the course data.</div>
+<p>The conversation, the AI calls, the runs and the scenario tools are in the module. See the <a href="../../../modules/commtrainer/package.html">module documentation</a>. The AI services are described in the <a href="../../../core/commons/services/ai/package.html">AI package documentation</a>.</p>
+<hr />
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol>
+<li><a href="#1-what-stays-in-the-course-and-why">What Stays in the Course and Why</a></li>
+<li><a href="#2-the-course-element">The Course Element</a></li>
+<li><a href="#3-run-context">Run Context</a></li>
+<li><a href="#4-assessment-and-the-bridge">Assessment and the Bridge</a></li>
+<li><a href="#5-learning-path">Learning Path</a></li>
+<li><a href="#6-coach-access-and-coach-views">Coach Access and Coach Views</a></li>
+<li><a href="#7-the-form-of-the-evaluation">The Form of the Evaluation</a></li>
+<li><a href="#8-deletion-copy-export-import-and-archive">Deletion, Copy, Export, Import and Archive</a></li>
+<li><a href="#9-tests">Tests</a></li>
+</ol>
+<hr />
+<h2 id="1-what-stays-in-the-course-and-why">1. What Stays in the Course and Why</h2>
+<p>The module imports nothing of <code>org.olat.course</code> (<code>PackageDependencyTest.noClassInTrainerModuleImportsCourse</code>). Everything that needs a course class stays in the course package:</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Why it is in the course</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CommTrainerCourseNode</code> (in <code>org.olat.course.nodes</code>)</td>
+<td>Extends <code>AbstractAccessableCourseNode</code>. Publish check, editor, run view, export, import, archive, deletion</td>
+</tr>
+<tr>
+<td><code>CommTrainerCourseNodeConfiguration</code></td>
+<td>Registers the course element in the course editor</td>
+</tr>
+<tr>
+<td><code>CommTrainerCourseAssessmentService</code></td>
+<td>The bridge. Implements <code>CommTrainerRunListener</code> and writes attempts, status, score and passed with <code>CourseAssessmentService</code></td>
+</tr>
+<tr>
+<td><code>CommTrainerAssessmentConfig</code></td>
+<td><code>ModuleAssessmentConfig</code> of the course element</td>
+</tr>
+<tr>
+<td><code>CommTrainerAssessmentHandler</code></td>
+<td><code>AssessmentHandler</code> of the course element. Extends <code>LearningPathOnlyAssessmentHandler</code></td>
+</tr>
+<tr>
+<td><code>CommTrainerLearningPathNodeHandler</code></td>
+<td><code>LearningPathNodeHandler</code> of the course element</td>
+</tr>
+<tr>
+<td><code>ui/CommTrainerEditController</code></td>
+<td>The tabs of the course editor</td>
+</tr>
+<tr>
+<td><code>ui/CommTrainerEvaluationConfigController</code></td>
+<td>Tab "Evaluation": the form with <code>RepositoryEntryReferenceController</code></td>
+</tr>
+<tr>
+<td><code>ui/CommTrainerScoreConfigController</code></td>
+<td>Tab "Grading": score, access of the coaches, attempts</td>
+</tr>
+<tr>
+<td><code>ui/CommTrainerCoachRunController</code></td>
+<td>The coach view with the segments "Overview", "Participants" and "Preview"</td>
+</tr>
+<tr>
+<td><code>ui/CommTrainerIdentityListController</code></td>
+<td>The participant list of the assessment tool with the column "Conversations"</td>
+</tr>
+</tbody>
+</table>
+<p>The course package uses the module through its seams (<code>CommTrainerRunContext</code>, <code>CommTrainerRunListener</code>, <code>CommTrainerCoachRights</code>, <code>CommTrainerRunService</code>, <code>CommTrainerConfig</code>) and through the editor parts of the module (<code>CommTrainerScenarioFormController</code>, <code>CommTrainerEvaluationSettingsController</code>, <code>CommTrainerInstructionsController</code>, <code>ScenarioCreateStep</code>). The archives use <code>CommTrainerRunArchive</code>. The course package has no i18n bundle of its own. Its controllers use the bundle of <code>org.olat.modules.commtrainer.ui</code>, with the bundles of the course elements "Task" and "Assessment" as fallback in the tab "Grading".</p>
+<div class="diagram-box">
+<svg viewBox="0 0 890 460" width="890" height="460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Course integration of the Communication Trainer">
+<defs><marker id="ctrc-int-arrow-grey" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#64748b"/></marker><marker id="ctrc-int-arrow-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#dc2626"/></marker></defs>
+<rect x="10" y="10" width="400" height="440" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="22" y="28" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#64748b">org.olat.course</text>
+<rect x="520" y="10" width="360" height="440" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="532" y="28" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#64748b">org.olat.modules.commtrainer</text>
+<rect x="30" y="40" width="170" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="115.0" y="59.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerCourse-</text>
+<text x="115.0" y="73.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">NodeConfiguration</text>
+<rect x="225" y="40" width="170" height="44" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="310.0" y="66.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerCourseNode</text>
+<rect x="30" y="110" width="170" height="54" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="115.0" y="134.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerEditController</text>
+<text x="115.0" y="148.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">EvaluationConfig, ScoreConfig</text>
+<rect x="30" y="210" width="170" height="54" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="115.0" y="234.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerCoachRun-</text>
+<text x="115.0" y="248.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">Controller, IdentityList</text>
+<rect x="225" y="210" width="170" height="54" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="310.0" y="234.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerCourse-</text>
+<text x="310.0" y="248.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">AssessmentService</text>
+<rect x="30" y="300" width="170" height="54" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="115.0" y="324.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerAssessment-</text>
+<text x="115.0" y="338.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">Handler, AssessmentConfig</text>
+<rect x="30" y="390" width="170" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="115.0" y="409.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerLearning-</text>
+<text x="115.0" y="423.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">PathNodeHandler</text>
+<rect x="225" y="390" width="170" height="44" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="310.0" y="416.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CourseAssessmentService</text>
+<rect x="545" y="40" width="310" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="700.0" y="66.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerRunController</text>
+<rect x="545" y="110" width="310" height="54" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="700.0" y="134.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">Scenario form, wizard,</text>
+<text x="700.0" y="148.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">AI prompts</text>
+<rect x="545" y="195" width="310" height="80" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="700.0" y="239.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerRunService</text>
+<rect x="545" y="305" width="310" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="700.0" y="331.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerRunListController</text>
+<line x1="395" y1="62" x2="543" y2="62" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctrc-int-arrow-grey)"/>
+<text x="469" y="56" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">CommTrainerRunContext</text>
+<line x1="200" y1="137" x2="543" y2="137" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctrc-int-arrow-grey)"/>
+<path d="M225,74 L212,74 L212,237 L202,237" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctrc-int-arrow-grey)"/>
+<line x1="310" y1="84" x2="310" y2="208" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctrc-int-arrow-grey)"/>
+<text x="316" y="172" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">createRunContext,</text>
+<text x="316" y="185" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">recalculateScores</text>
+<path d="M395,76 L470,76 L470,205 L543,205" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctrc-int-arrow-grey)"/>
+<text x="476" y="190" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">deleteRuns</text>
+<line x1="395" y1="232" x2="543" y2="232" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctrc-int-arrow-grey)"/>
+<text x="469" y="226" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">getBestRun, coach rights</text>
+<line x1="545" y1="256" x2="397" y2="256" stroke="#0284c7" stroke-width="1.5" marker-end="url(#ctrc-int-arrow-grey)"/>
+<text x="469" y="272" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#0284c7">CommTrainerRunListener</text>
+<line x1="310" y1="264" x2="310" y2="388" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctrc-int-arrow-grey)"/>
+<text x="316" y="372" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">attempts, status, score</text>
+<line x1="200" y1="327" x2="543" y2="327" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctrc-int-arrow-grey)"/>
+<text x="250" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">details</text>
+</svg>
+<div class="diagram-caption">Figure 1: Course integration. The module calls the course only through the listener seam.</div>
+</div>
+<hr />
+<h2 id="2-the-course-element">2. The Course Element</h2>
+<h3 id="type-and-registration">Type and registration</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type</td>
+<td><code>commtrainer</code> (<code>CommTrainerCourseNode.TYPE</code> = <code>CommTrainerConfig.TYPE</code>)</td>
+</tr>
+<tr>
+<td>UI name</td>
+<td>"Communication Trainer" (<code>title_commtrainer</code>)</td>
+</tr>
+<tr>
+<td>Bean</td>
+<td><code>commtrainer</code> in <code>course/nodes/_spring/buildingblockContext.xml</code>, order 167</td>
+</tr>
+<tr>
+<td>Group</td>
+<td><code>CourseNodeGroup.assessment</code></td>
+</tr>
+<tr>
+<td>Icon</td>
+<td><code>o_icon_chats</code></td>
+</tr>
+<tr>
+<td>Available</td>
+<td>Only when the AI feature "Communication Trainer" is switched on and configured (<code>CommTrainerCourseNodeConfiguration.isEnabled()</code> calls <code>CommTrainerTurnCalls.isEnabled()</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><code>CommTrainerAssessmentHandler</code>, <code>CommTrainerLearningPathNodeHandler</code> and <code>CommTrainerCourseAssessmentService</code> are Spring <code>@Service</code> beans.</p>
+<h3 id="configuration-keys">Configuration keys</h3>
+<p>The keys are the constants of <code>CommTrainerConfig</code>. Their values must never change, because stored courses use them.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Content</th>
+<th>Written by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scenario</code></td>
+<td>The scenario as canonical JSON</td>
+<td><code>ScenarioResolver.store(...)</code> only</td>
+</tr>
+<tr>
+<td><code>scenarioVersion</code>, <code>scenarioHash</code></td>
+<td>Version counter and SHA-256 of the JSON</td>
+<td><code>ScenarioResolver.store(...)</code></td>
+</tr>
+<tr>
+<td><code>instructionsGeneration</code></td>
+<td>The record of the instruction generation (hashes, lengths, template version, time). No instruction text</td>
+<td><code>InstructionGeneration.generate(...)</code></td>
+</tr>
+<tr>
+<td><code>formSoftkey</code></td>
+<td>The soft key of the form of the evaluation</td>
+<td><code>ScenarioRubric</code></td>
+</tr>
+<tr>
+<td><code>rubricSoftkey</code>, <code>rubricHash</code></td>
+<td>The rubric and the hash of the snapshot in the scenario</td>
+<td><code>ScenarioRubric.storeSnapshot(...)</code></td>
+</tr>
+<tr>
+<td><code>coachAccess</code></td>
+<td><code>PRIVATE</code> (default), <code>EVALUATION</code> or <code>CONVERSATION</code></td>
+<td>Tab "Grading"</td>
+</tr>
+<tr>
+<td><code>maxAttempts</code></td>
+<td>Maximum of attempts, 0 for no limit</td>
+<td>Tab "Grading"</td>
+</tr>
+<tr>
+<td><code>hasScoreField</code>, <code>scoreMin</code>, <code>scoreMax</code>, <code>hasPassedField</code>, <code>passedCutValue</code>, <code>score.evaluation</code>, <code>evaluation.form.scale</code></td>
+<td>The score. The same keys and values as the course element "Assessment"</td>
+<td>Tab "Grading"</td>
+</tr>
+</tbody>
+</table>
+<h3 id="editor-tabs">Editor tabs</h3>
+<p><code>CommTrainerCourseNode.createEditController(...)</code> wraps <code>CommTrainerEditController</code> in a <code>NodeEditController</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>i18n key</th>
+<th>UI label</th>
+<th>Selenium hook</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scenario</td>
+<td><code>pane.tab.config</code></td>
+<td>"Scenario"</td>
+<td><code>o_sel_commtrainer_configuration</code></td>
+<td><code>CommTrainerScenarioFormController</code>. Without a readable scenario: an empty state with "Create scenario" (wizard <code>ScenarioCreateStep</code>)</td>
+</tr>
+<tr>
+<td>Evaluation</td>
+<td><code>pane.tab.evaluation</code></td>
+<td>"Evaluation"</td>
+<td><code>o_sel_commtrainer_evaluation</code></td>
+<td><code>CommTrainerEvaluationConfigController</code> (the form) and, with a usable form, the section "Evaluation and feedback" (<code>CommTrainerEvaluationSettingsController</code>)</td>
+</tr>
+<tr>
+<td>Grading</td>
+<td><code>pane.tab.score</code></td>
+<td>"Grading"</td>
+<td><code>o_sel_commtrainer_score</code></td>
+<td><code>CommTrainerScoreConfigController</code></td>
+</tr>
+<tr>
+<td>AI prompts</td>
+<td><code>pane.tab.prompts</code></td>
+<td>"AI prompts"</td>
+<td><code>o_sel_commtrainer_prompts</code></td>
+<td><code>CommTrainerInstructionsController</code>: state, findings, "Regenerate", the instructions</td>
+</tr>
+</tbody>
+</table>
+<p>On "Finish" the wizard stores the scenario with <code>ScenarioResolver.store(...)</code> and selects its form through <code>CommTrainerEvaluationConfigController.selectForm(...)</code>. A change in a tab fires <code>Event.CHANGED_EVENT</code>. <code>CommTrainerEditController</code> then fires <code>NodeEditController.NODECONFIG_CHANGED_EVENT</code>, which saves the course editor tree.</p>
+<p>The tab "Grading" has these fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>UI label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>form.score</code></td>
+<td>"Score granted"</td>
+</tr>
+<tr>
+<td><code>score.evaluation.scoring</code></td>
+<td>"Score calculation" (sum or average)</td>
+</tr>
+<tr>
+<td><code>form.score.type.scoring.scale</code></td>
+<td>"Scaling factor for rubric assessment"</td>
+</tr>
+<tr>
+<td><code>form.min</code>, <code>form.max</code></td>
+<td>Minimum and maximum, computed from the rubric</td>
+</tr>
+<tr>
+<td><code>form.passed</code>, <code>form.cut</code></td>
+<td>"Display passed / not passed", "Passed cut value"</td>
+</tr>
+<tr>
+<td><code>coach.access</code></td>
+<td>"Coaches see"</td>
+</tr>
+<tr>
+<td><code>attempts.limit</code>, <code>attempts.max</code></td>
+<td>"Limit number of attempts", "Max. number of attempts"</td>
+</tr>
+</tbody>
+</table>
+<p>When the score is switched on, the form raises the access of the coaches to at least "Evaluation only" (<code>CommTrainerScoring.coachAccess(...)</code>).</p>
+<h3 id="publish-check">Publish check</h3>
+<p><code>CommTrainerCourseNode.configErrors()</code> returns the errors that block the publish. Each error is <code>StatusDescription.ERROR</code> and opens one tab of the editor.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Check</th>
+<th>i18n key</th>
+<th>Tab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>No stored scenario. The check stops here</td>
+<td><code>config.scenario.missing</code></td>
+<td>Scenario</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>ScenarioValidator.check(...)</code> has findings, or the scenario cannot be read</td>
+<td><code>config.scenario.invalid</code></td>
+<td>Scenario</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Only fields of the section "Evaluation and feedback" have findings</td>
+<td><code>config.scenario.invalid.evaluation</code></td>
+<td>Evaluation</td>
+</tr>
+<tr>
+<td>3</td>
+<td>No form</td>
+<td><code>config.form.missing</code></td>
+<td>Evaluation</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The form is unknown, deleted or in the trash</td>
+<td><code>config.form.deleted</code></td>
+<td>Evaluation</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The rubric of the form does not fit (<code>Reading.isUsable()</code>)</td>
+<td><code>config.form.unusable</code></td>
+<td>Evaluation</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The snapshot of the rubric is not current (<code>ScenarioRubric.isSnapshotCurrent(...)</code>)</td>
+<td><code>config.form.changed</code></td>
+<td>Evaluation</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Only if nothing failed before: no generation record</td>
+<td><code>config.instructions.missing</code> or <code>config.instructions.missing.evaluation</code></td>
+<td>AI prompts or Evaluation</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Only if nothing failed before: the record is not current (<code>InstructionGeneration.isCurrent(...)</code>)</td>
+<td><code>config.instructions.outdated</code></td>
+<td>AI prompts</td>
+</tr>
+</tbody>
+</table>
+<p><code>isConfigValid()</code> returns the first error. <code>isConfigValid(CourseEditorEnv)</code> returns all of them. The status descriptions use the bundle of <code>CommTrainerRunController</code>.</p>
+<h3 id="publish">Publish</h3>
+<p><code>updateOnPublish(...)</code> calls <code>super</code> and then <code>CommTrainerCourseAssessmentService.recalculateScores(...)</code>. A change of sum or average, of the scaling factor or of the cut value thus applies to the runs played before. See <a href="#4-assessment-and-the-bridge">chapter 4</a>.</p>
+<h3 id="run-view">Run view</h3>
+<p><code>createNodeRunConstructionResult(...)</code> selects the view:</p>
+<table>
+<thead>
+<tr>
+<th>Person</th>
+<th>View</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Not a participant, but coach, owner or administrator (<code>isCoachView(participant, coach, admin)</code>)</td>
+<td><code>CommTrainerCoachRunController</code></td>
+</tr>
+<tr>
+<td>Everybody else, also a guest</td>
+<td><code>CommTrainerRunController</code> with <code>createRunContext(userCourseEnv, this, false)</code>. A guest gets the message "The Communication Trainer is not available for guests."</td>
+</tr>
+</tbody>
+</table>
+<p><code>TitledWrapperHelper</code> wraps the view with the icon <code>o_icon_chats</code>.</p>
+<hr />
+<h2 id="3-run-context">3. Run Context</h2>
+<p><code>CommTrainerCourseAssessmentService.createRunContext(UserCourseEnvironment, CourseNode, boolean coachPreview)</code> fills <code>CommTrainerRunContext</code> from the course environment:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>entry</code></td>
+<td>The course entry (<code>CourseGroupManager.getCourseEntry()</code>)</td>
+</tr>
+<tr>
+<td><code>subIdent</code></td>
+<td>The ident of the course element</td>
+</tr>
+<tr>
+<td><code>shortTitle</code>, <code>longTitle</code></td>
+<td>The titles of the course element</td>
+</tr>
+<tr>
+<td><code>config</code></td>
+<td>The module configuration of the course element</td>
+</tr>
+<tr>
+<td><code>participant</code></td>
+<td><code>userCourseEnv.isParticipant()</code></td>
+</tr>
+<tr>
+<td><code>guest</code></td>
+<td><code>userCourseEnv.isGuestOnly()</code></td>
+</tr>
+<tr>
+<td><code>readOnly</code></td>
+<td><code>userCourseEnv.isCourseReadOnly()</code></td>
+</tr>
+<tr>
+<td><code>coachPreview</code></td>
+<td>The argument. <code>true</code> only from the segment "Preview" of the coach view</td>
+</tr>
+<tr>
+<td><code>hostPreview</code></td>
+<td><code>CourseEnvironment.isPreview()</code></td>
+</tr>
+<tr>
+<td><code>coachOrAdmin</code></td>
+<td><code>isAdmin()</code> or <code>isCoach()</code></td>
+</tr>
+<tr>
+<td><code>attempts</code></td>
+<td><code>CourseAssessmentService.getAttempts(courseNode, userCourseEnv)</code></td>
+</tr>
+<tr>
+<td><code>assessmentSummary</code></td>
+<td>An <code>AssessmentParticipantViewController</code> with score, passed and attempts. <code>null</code> when the course element is not assessable and no comment of the coach is visible to the participant</td>
+</tr>
+</tbody>
+</table>
+<p>A conversation counts as an attempt only for a participant outside of the preview, not a guest and in a course that is not read-only. See the module documentation, chapter 8.</p>
+<hr />
+<h2 id="4-assessment-and-the-bridge">4. Assessment and the Bridge</h2>
+<h3 id="assessment-configuration">Assessment configuration</h3>
+<p><code>CommTrainerAssessmentConfig</code> extends <code>ModuleAssessmentConfig</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>isAssessable()</code></td>
+<td>Score on, or a maximum of attempts</td>
+</tr>
+<tr>
+<td><code>ignoreInCourseAssessment()</code></td>
+<td><code>true</code> when not assessable</td>
+</tr>
+<tr>
+<td><code>getScoreMode()</code></td>
+<td><code>setByNode</code> with the score on, else <code>none</code></td>
+</tr>
+<tr>
+<td><code>getPassedMode()</code></td>
+<td><code>setByNode</code> with a cut value, else <code>none</code></td>
+</tr>
+<tr>
+<td><code>getCompletionMode()</code></td>
+<td><code>setByNode</code></td>
+</tr>
+<tr>
+<td><code>hasAttempts()</code>, <code>hasStatus()</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>hasMaxAttempts()</code>, <code>getMaxAttempts()</code></td>
+<td>From <code>maxAttempts</code></td>
+</tr>
+<tr>
+<td><code>getInitialUserVisibility(...)</code></td>
+<td><code>true</code>: the participant sees the score of the AI at once</td>
+</tr>
+<tr>
+<td><code>isEditable()</code></td>
+<td><code>true</code>: the coach always has the assessment form, with the attempts and the comment, also without a score</td>
+</tr>
+<tr>
+<td><code>isBulkEditable()</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>hasEditableDetails()</code></td>
+<td><code>true</code>: the assessment of a participant shows the runs</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-bridge">The bridge</h3>
+<p><code>CommTrainerCourseAssessmentService</code> implements <code>CommTrainerRunListener</code>. The run service calls it after each commit, on the thread of the change.</p>
+<div class="diagram-box">
+<svg viewBox="0 0 860 450" width="860" height="450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The end of a conversation in the course">
+<defs><marker id="ctrc-end-arrow-grey" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#64748b"/></marker><marker id="ctrc-end-arrow-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#dc2626"/></marker></defs>
+<rect x="27.5" y="16" width="190" height="40" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="122.5" y="40.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">Turn task (module)</text>
+<line x1="122.5" y1="56" x2="122.5" y2="440" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="232.5" y="16" width="190" height="40" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="327.5" y="40.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerRunService</text>
+<line x1="327.5" y1="56" x2="327.5" y2="440" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="437.5" y="16" width="190" height="40" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="532.5" y="33.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CommTrainerCourse-</text>
+<text x="532.5" y="47.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">AssessmentService</text>
+<line x1="532.5" y1="56" x2="532.5" y2="440" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="642.5" y="16" width="190" height="40" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="737.5" y="40.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a1a2e">CourseAssessmentService</text>
+<line x1="737.5" y1="56" x2="737.5" y2="440" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line x1="122.5" y1="90" x2="325.5" y2="90" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctrc-end-arrow-grey)"/>
+<text x="225.0" y="84" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">storeRun(conversation, false)</text>
+<rect x="335.5" y="105" width="200" height="20" rx="4" fill="#fef9c3" stroke="#eab308" stroke-width="1"/>
+<text x="341.5" y="119" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#713f12">create run, copy audio, commit</text>
+<line x1="327.5" y1="152" x2="530.5" y2="152" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctrc-end-arrow-grey)"/>
+<text x="430.0" y="146" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">onRunEnded(id, target, state, run)</text>
+<rect x="240" y="170" width="610" height="255" rx="4" fill="none" stroke="#9333ea" stroke-width="1.2" stroke-dasharray="6 3"/>
+<rect x="240" y="170" width="181.4" height="18" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.2"/>
+<text x="247" y="183" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#6b21a8" font-weight="600">alt: course element missing</text>
+<line x1="240" y1="222" x2="850" y2="222" stroke="#9333ea" stroke-width="1" stroke-dasharray="6 3"/>
+<text x="247" y="236" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#6b21a8" font-weight="600">else: state counts as an attempt</text>
+<line x1="532.5" y1="206" x2="329.5" y2="206" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctrc-end-arrow-grey)"/>
+<text x="430.0" y="200" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">deleteRun(run), if published since the start</text>
+<line x1="532.5" y1="256" x2="735.5" y2="256" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctrc-end-arrow-grey)"/>
+<text x="635.0" y="250" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">incrementAttempts(Role.user)</text>
+<line x1="532.5" y1="286" x2="735.5" y2="286" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctrc-end-arrow-grey)"/>
+<text x="635.0" y="280" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">updateCompletion(1.0, done, Role.user)</text>
+<rect x="270" y="300" width="560" height="86" rx="4" fill="none" stroke="#9333ea" stroke-width="1.2" stroke-dasharray="6 3"/>
+<rect x="270" y="300" width="138.0" height="18" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.2"/>
+<text x="277" y="313" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#6b21a8" font-weight="600">opt: state EVALUATED</text>
+<line x1="532.5" y1="336" x2="329.5" y2="336" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctrc-end-arrow-grey)"/>
+<text x="430.0" y="330" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">getBestRun(...), getScore(...)</text>
+<line x1="532.5" y1="370" x2="735.5" y2="370" stroke="#64748b" stroke-width="1.5" marker-end="url(#ctrc-end-arrow-grey)"/>
+<text x="635.0" y="364" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1a1a2e">updateScoreEvaluation(Role.auto)</text>
+<rect x="540.5" y="393" width="70" height="20" rx="4" fill="#fef9c3" stroke="#eab308" stroke-width="1"/>
+<text x="546.5" y="407" text-anchor="start" font-family="system-ui,sans-serif" font-size="10.5" fill="#713f12">commit</text>
+</svg>
+<div class="diagram-caption">Figure 2: The end of a conversation in the course.</div>
+</div>
+<table>
+<thead>
+<tr>
+<th>Listener method</th>
+<th>What the bridge does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onRunEnded</code></td>
+<td>Returns at once when the state is no attempt and no run exists. When the course element is missing from the published course: deletes the run if the course was published after the start of the conversation, else only logs. For an attempt: <code>incrementAttempts</code>, <code>updateCompletion</code> with 1.0 and status done, the score for an evaluated run, then commit. A failure is logged and rolled back</td>
+</tr>
+<tr>
+<td><code>onRunDeleted</code></td>
+<td><code>updateScore(...)</code></td>
+</tr>
+<tr>
+<td><code>onRunCorrected</code></td>
+<td><code>updateScore(...)</code></td>
+</tr>
+<tr>
+<td><code>onCoachAccessWidened</code></td>
+<td>Not overridden: no action</td>
+</tr>
+</tbody>
+</table>
+<p>The bridge loads the course and builds a <code>UserCourseEnvironment</code> of the Learner in the role of a participant. It needs no request.</p>
+<h3 id="score">Score</h3>
+<p><code>updateScore(...)</code> writes the score of the best run into the assessment entry:</p>
+<ul>
+<li>Without the score on, nothing changes.</li>
+<li>Without a run with points, the score and passed of the assessment entry stay.</li>
+<li>The score comes from <code>CommTrainerRunService.getBestRun(...)</code> and <code>getScore(...)</code>. Passed comes from <code>CommTrainerScoring.passed(...)</code>.</li>
+<li>Nothing is written if score and passed are the same already.</li>
+<li>The <code>ScoreEvaluation</code> carries the key of the best run as assessment id. A user visibility that a coach set stays.</li>
+<li>The role is <code>Role.auto</code>. A worse run never lowers the score of the best run. A correction can.</li>
+</ul>
+<p><code>recalculateScores(ICourse, CourseNode, Identity)</code> runs on publish when the score is on. It writes the score of the best run for every person with an assessment entry, with the role <code>Role.coach</code> and the publisher as doer. A score that a coach entered in the assessment form changes to the score of the best run.</p>
+<hr />
+<h2 id="5-learning-path">5. Learning Path</h2>
+<p><code>CommTrainerLearningPathNodeHandler</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supported</td>
+<td><code>isSupported()</code> is <code>true</code></td>
+</tr>
+<tr>
+<td>Default trigger</td>
+<td><code>FullyAssessedTrigger.statusDone</code> for a new course element</td>
+</tr>
+<tr>
+<td>Criteria</td>
+<td>Visited, confirmed, status done with the label "Training done" (<code>fully.assessed.trigger.status.done</code>)</td>
+</tr>
+<tr>
+<td>With the score on</td>
+<td>Adds the score</td>
+</tr>
+<tr>
+<td>With the score on and a cut value</td>
+<td>Adds passed</td>
+</tr>
+</tbody>
+</table>
+<p>The status done comes from the bridge after the first finished conversation that counts as an attempt.</p>
+<hr />
+<h2 id="6-coach-access-and-coach-views">6. Coach Access and Coach Views</h2>
+<h3 id="coach-rights">Coach rights</h3>
+<p><code>CommTrainerCourseAssessmentService.coachRights(...)</code> returns a <code>CommTrainerCoachRights</code> from the <code>AssessmentToolSecurityCallback</code> of the viewer. The check runs the same search as the participant list of the assessment tool (<code>AssessmentToolManager.getAssessedIdentities(...)</code> with <code>SearchAssessedIdentityParams</code>). It then looks for the Learner in the result. The search is not narrowed to the key of the Learner: for a coach, the search adds identity keys with "or", and every coach would pass.</p>
+<p>The module checks every access to a stored run with these rights (<code>CommTrainerRunService.canView(...)</code>, <code>canCorrect(...)</code>). The access of a run comes from the setting "Coaches see" at the start of the conversation:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>UI label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PRIVATE</code></td>
+<td>"Private"</td>
+</tr>
+<tr>
+<td><code>EVALUATION</code></td>
+<td>"Evaluation only"</td>
+</tr>
+<tr>
+<td><code>CONVERSATION</code></td>
+<td>"Conversation and evaluation"</td>
+</tr>
+</tbody>
+</table>
+<p>The participant can widen the access of an own run with "Make available to coaches" (<code>CommTrainerShareController</code>).</p>
+<h3 id="coach-view">Coach view</h3>
+<p><code>CommTrainerCoachRunController</code> shows three segments:</p>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Selenium hook</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Overview"</td>
+<td><code>o_sel_commtrainer_overview</code></td>
+<td><code>AssessmentCourseNodeOverviewController</code>: the statistics of the course assessment</td>
+</tr>
+<tr>
+<td>"Participants"</td>
+<td><code>o_sel_commtrainer_participants</code></td>
+<td>The participant list of the course assessment (<code>CommTrainerIdentityListController</code>)</td>
+</tr>
+<tr>
+<td>"Preview"</td>
+<td><code>o_sel_commtrainer_preview</code></td>
+<td><code>CommTrainerRunController</code> with <code>coachPreview</code> set. A conversation there counts no attempt and changes no status</td>
+</tr>
+</tbody>
+</table>
+<p><code>CommTrainerIdentityListController</code> adds the column "Conversations" (<code>table.header.runs</code>). The column counts the runs with the access <code>EVALUATION</code> or <code>CONVERSATION</code> (<code>CommTrainerRunService.countCoachRuns(...)</code>). It counts no private run.</p>
+<h3 id="details-of-a-participant">Details of a participant</h3>
+<p><code>CommTrainerAssessmentHandler.getDetailsEditController(...)</code> returns <code>CommTrainerRunListController</code> of the module, with the run context of the coach and the coach rights. The list shows the runs that the coach may see and the number of the private runs. <code>CommTrainerStoredRunController</code> shows one run. A coach with the rights corrects the points there (<code>CommTrainerCorrectionController</code>). The participant sees the own runs in the same list on the start view of the run view.</p>
+<hr />
+<h2 id="7-the-form-of-the-evaluation">7. The Form of the Evaluation</h2>
+<p>The criteria of the evaluation come from the rubric of a form learning resource, as in the course element "Form".</p>
+<h3 id="as-a-learning-resource">As a learning resource</h3>
+<p>The tab "Evaluation" (<code>CommTrainerEvaluationConfigController</code>) uses <code>RepositoryEntryReferenceController</code>. The Author selects, creates, imports, edits and previews the form there. The controller enforces the access rights of the Author.</p>
+<ul>
+<li>A selected form is stored at once (<code>formSoftkey</code>).</li>
+<li>If its rubric fits, <code>ScenarioRubric</code> copies the criteria into the stored scenario.</li>
+<li>If the rubric does not fit, the tab lists what to change in the form (<code>CommTrainerFormSelection.unusableWarning(...)</code>).</li>
+<li>"Update from form" copies a changed rubric again.</li>
+<li>Without a form, the Author creates one from the criteria of the scenario with one click (<code>RubricFormBuilder</code>).</li>
+<li>The wizard "Create scenario" uses the form selection of this tab through <code>CommTrainerFormSelection</code>.</li>
+</ul>
+<p>A conversation never reads the form. A stored run keeps the criteria that it was scored with.</p>
+<h3 id="as-a-reference">As a reference</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getReferencedRepositoryEntry()</code></td>
+<td>Looks up the form by <code>formSoftkey</code>. <code>null</code> without a form or with an unknown soft key</td>
+</tr>
+<tr>
+<td><code>needsReferenceToARepositoryEntry()</code></td>
+<td><code>true</code> when a form is set. The publish adds the reference that keeps the form from being deleted</td>
+</tr>
+</tbody>
+</table>
+<p><code>CommTrainerDeletionTest.deleteForm_refusedWhileReferenced</code> verifies it. A form cannot be deleted while a published course element references it. After the course element is deleted and the course is published, the form can be deleted.</p>
+<hr />
+<h2 id="8-deletion-copy-export-import-and-archive">8. Deletion, Copy, Export, Import and Archive</h2>
+<h3 id="deletion">Deletion</h3>
+<table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Method</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The course element is deleted and the course is published</td>
+<td><code>cleanupOnDelete(ICourse)</code> calls <code>CommTrainerRunService.deleteRuns(courseEntry, ident)</code></td>
+<td>All runs of the course element, with turns and folders</td>
+</tr>
+<tr>
+<td>A conversation ends after such a publish</td>
+<td><code>onRunEnded(...)</code> of the bridge calls <code>deleteRun(run)</code></td>
+<td>The run that was just stored</td>
+</tr>
+<tr>
+<td>Reset of the data of a participant</td>
+<td><code>resetUserData(...)</code> calls <code>deleteRuns(identity, courseEntry, ident)</code> before <code>super</code></td>
+<td>All runs of the participant in the course element</td>
+</tr>
+<tr>
+<td>The course goes into the trash</td>
+<td>none</td>
+<td>The runs stay. A restore shows them again</td>
+</tr>
+<tr>
+<td>The course is deleted permanently</td>
+<td><code>CommTrainerRunServiceImpl.deleteRepositoryEntryData(...)</code></td>
+<td>All runs of the course</td>
+</tr>
+<tr>
+<td>The person is deleted</td>
+<td><code>CommTrainerRunServiceImpl.deleteUserData(...)</code></td>
+<td>All runs of the person. The person is removed from the corrections and the widened access of other runs. The points stay</td>
+</tr>
+</tbody>
+</table>
+<h3 id="copy">Copy</h3>
+<p><code>CommTrainerCourseNode</code> overrides no copy method. The copy of a course contains no run: the runs are rows and folders outside of the course.</p>
+<h3 id="export">Export</h3>
+<p><code>exportNode(...)</code> exports the form with <code>RepositoryEntryImportExport</code> into the folder of the course element ident, for <code>WITH_REFERENCE</code> and <code>WITH_SOFT_KEY</code>. The export contains no run.</p>
+<h3 id="import">Import</h3>
+<p><code>importNode(...)</code>:</p>
+<ol>
+<li>With <code>WITH_REFERENCE</code> and an exported form, it imports the form as a new learning resource and sets the new soft key (<code>ScenarioRubric.replaceFormReference(...)</code>).</li>
+<li>With <code>WITH_SOFT_KEY</code> it keeps the soft key.</li>
+<li>In every other case it removes the form reference (<code>ScenarioRubric.removeFormReference(...)</code>). The scenario keeps its criteria and the editor asks for a form.</li>
+<li>Then <code>storeImportedScenario(...)</code> stores a readable scenario again with <code>ScenarioResolver.store(...)</code>. This computes the hash and generates the record of the instructions with the checks of the editor and the input guard. A scenario that cannot be read loses its record.</li>
+</ol>
+<p>An imported course can bring any record and any hash. Step 4 makes sure that the publish trusts only a record that this instance computed.</p>
+<h3 id="archive">Archive</h3>
+<p><code>CommTrainerCourseNode</code> writes the runs into three archives with <code>CommTrainerRunArchive</code> of the module. See the <a href="../../../modules/commtrainer/package.html#archive">module documentation</a>, chapter 9, for the files and their content. No archive contains audio.</p>
+<table>
+<thead>
+<tr>
+<th>Archive</th>
+<th>Method</th>
+<th>Learners</th>
+<th>Person who gets the archive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Course archive (<code>CourseArchiveExportTask</code>)</td>
+<td><code>archiveNodeData(...)</code></td>
+<td>The identities of the <code>ArchiveOptions</code>, else <code>ScoreAccountingHelper.loadUsers(...)</code>, as the course element "Task"</td>
+<td><code>ArchiveOptions.getDoer()</code></td>
+</tr>
+<tr>
+<td>Course element deleted and course published (<code>PublishProcess.archiveDeletedNode</code>), course before its permanent deletion (<code>CourseFactory.archiveCourseToDelete</code>)</td>
+<td><code>archiveNodeData(...)</code> without options</td>
+<td><code>ScoreAccountingHelper.loadUsers(...)</code></td>
+<td>Not known: <code>CommTrainerRunArchive.UNKNOWN_VIEWER</code></td>
+</tr>
+<tr>
+<td>Reset of the data of a participant (<code>ResetCourseDataHelper</code>)</td>
+<td><code>archiveForResetUserData(...)</code>, before <code>resetUserData(...)</code> deletes the runs</td>
+<td>The participant</td>
+<td>The person who resets</td>
+</tr>
+</tbody>
+</table>
+<p><code>CourseArchiveContext.acceptCourseElement(...)</code> accepts the course element, thus the wizard of the course archive lists it.</p>
+<p>The zip under the path of the course element. A course element without a path (the archive of a deletion) gets the folder <code>commtrainer_&lt;short title&gt;_&lt;date&gt;</code>:</p>
+<pre><code>&lt;path&gt;/conversations.xlsx
+&lt;path&gt;/&lt;last name&gt;_&lt;first name&gt;_&lt;nick name&gt;/run_01_transcript.html
+&lt;path&gt;/&lt;last name&gt;_&lt;first name&gt;_&lt;nick name&gt;/run_01_evaluation.html
+</code></pre>
+<p>The archive of a reset has no folder per participant: the files of the runs are next to <code>conversations.xlsx</code>. The archive of a reset is in the language of the participant, as the course element "Form" does it. The user properties of the table are the ones of <code>ScoreAccountingHelper</code>.</p>
+<p>The access check is the one of the stored run view: <code>CommTrainerRunService.canView(...)</code> per run, with the person who gets the archive. The <code>CommTrainerCoachRights</code> of the archive accept the Learners of the archive: the course decides who may create an archive and for which participants.</p>
+<table>
+<thead>
+<tr>
+<th>Access of the run</th>
+<th>Row in <code>conversations.xlsx</code></th>
+<th>Evaluation</th>
+<th>Transcript</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PRIVATE</code></td>
+<td>yes, without score, passed and correction</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>EVALUATION</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>CONVERSATION</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Own run of the person who gets the archive</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="9-tests">9. Tests</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/test/java/org/olat/course/nodes/CommTrainerCourseNodeTest.java</code></td>
+<td>The publish check (<code>isConfigValid_*</code>, 16 tests), the import (<code>importNode_*</code>, 5 tests), <code>isCoachView_coachOwnerAdminWithoutParticipation</code></td>
+</tr>
+<tr>
+<td><code>src/test/java/org/olat/course/nodes/commtrainer/CommTrainerAssessmentTest.java</code></td>
+<td>Assessment configuration with and without score and attempts, learning path criteria and default trigger</td>
+</tr>
+<tr>
+<td><code>src/test/java/org/olat/selenium/CommTrainerTest.java</code></td>
+<td>Browser tests of the course element: <code>ownerAddsElementAndCreatesScenario</code>, <code>participantSeesAiNoticeBeforeStart</code></td>
+</tr>
+<tr>
+<td><code>src/test/java/org/olat/course/nodes/commtrainer/CommTrainerDeletionTest.java</code></td>
+<td>Folder of a stored run, own deletion, one run, reset, deletion of the course element (also during a conversation), trash and permanent deletion of the course, deletion of a person and of a correcting coach, deletion of a referenced form</td>
+</tr>
+<tr>
+<td><code>src/test/java/org/olat/course/nodes/commtrainer/CommTrainerArchiveTest.java</code></td>
+<td>Course archive with a run "Conversation and evaluation", a run "Evaluation only" and a private run, archive of a reset for a coach and for the participant, archive of a deleted course element</td>
+</tr>
+</tbody>
+</table>
+
+</main>
+</div>
+</body>
+</html>

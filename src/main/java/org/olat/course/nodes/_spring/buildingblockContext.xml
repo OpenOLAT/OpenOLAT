@@ -101,6 +101,10 @@
 		<property name="order" value="166" />
 	</bean>
 	
+	<bean id="commtrainer" class="org.olat.course.nodes.commtrainer.CommTrainerCourseNodeConfiguration" scope="prototype">
+		<property name="order" value="167" />
+	</bean>
+	
 	<bean id="livestream" class="org.olat.course.nodes.livestream.LiveStreamCourseNodeConfiguration" scope="prototype">
 		<property name="order" value="222" />
 	</bean>

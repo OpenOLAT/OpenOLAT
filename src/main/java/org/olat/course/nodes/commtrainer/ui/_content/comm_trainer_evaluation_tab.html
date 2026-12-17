@@ -1,0 +1,7 @@
+## The tab "Evaluation" of the course editor: the form of the evaluation and,
+## for a stored scenario with a usable form, the section "Evaluation and
+## feedback" with its own form.
+$r.render("evaluationConfig")
+#if($r.available("evaluationSettings"))
+	$r.render("evaluationSettings")
+#end

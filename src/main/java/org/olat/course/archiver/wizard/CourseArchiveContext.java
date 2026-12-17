@@ -35,6 +35,7 @@ import org.olat.course.nodes.CheckListCourseNode;
 import org.olat.course.nodes.CourseNode;
 import org.olat.course.nodes.DialogCourseNode;
 import org.olat.course.nodes.FOCourseNode;
+import org.olat.course.nodes.CommTrainerCourseNode;
 import org.olat.course.nodes.FormCourseNode;
 import org.olat.course.nodes.GTACourseNode;
 import org.olat.course.nodes.IQTESTCourseNode;
@@ -173,6 +174,7 @@ public class CourseArchiveContext {
 				|| courseNode instanceof IQTESTCourseNode
 				|| courseNode instanceof CheckListCourseNode
 				|| courseNode instanceof FormCourseNode
+				|| courseNode instanceof CommTrainerCourseNode
 				|| courseNode instanceof SurveyCourseNode
 				|| courseNode instanceof WikiCourseNode
 				|| courseNode instanceof FOCourseNode
