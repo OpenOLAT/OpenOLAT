@@ -307,8 +307,7 @@ public class RoomActivityLogController extends FormBasicController {
 			}
 			return rows;
 		}
-		case building_add_organisation:
-		case building_remove_organisation: {
+		case building_update_organisation: {
 			String valueOriginal = getOrganisationNames(log.getBefore());
 			String valueNew = getOrganisationNames(log.getAfter());
 			return List.of(createRow(log, RoomActivityLogContext.building, getBuildingObject(log),

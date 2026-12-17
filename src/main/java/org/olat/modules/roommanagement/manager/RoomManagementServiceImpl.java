@@ -108,28 +108,21 @@ public class RoomManagementServiceImpl implements RoomManagementService {
 		String keysBefore = currentKeys.stream().map(String::valueOf).collect(Collectors.joining(","));
 		String keysAfter = newKeys.stream().map(String::valueOf).collect(Collectors.joining(","));
 
-		boolean added = false;
+		boolean changed = false;
 		for (Organisation org : newOrgs) {
 			if (!currentKeys.contains(org.getKey())) {
 				buildingDao.addOrganisation(building, org);
-				added = true;
+				changed = true;
 			}
 		}
-		if (added) {
-			roomModuleLogDao.createLog(RoomModuleLogAction.building_add_organisation,
-					null, keysBefore, null, keysAfter,
-					building, null, null, null, doer);
-		}
-
-		boolean removed = false;
 		for (Organisation curr : currentOrgs) {
 			if (!newKeys.contains(curr.getKey())) {
 				buildingDao.removeOrganisation(building, curr);
-				removed = true;
+				changed = true;
 			}
 		}
-		if (removed) {
-			roomModuleLogDao.createLog(RoomModuleLogAction.building_remove_organisation,
+		if (changed) {
+			roomModuleLogDao.createLog(RoomModuleLogAction.building_update_organisation,
 					null, keysBefore, null, keysAfter,
 					building, null, null, null, doer);
 		}
