@@ -724,6 +724,7 @@ public class FolderController extends FormBasicController implements Activateabl
 		} else {
 			loadModel(ureq);
 		}
+		tableEl.announceResult();
 	}
 
 	private void initFilters() {

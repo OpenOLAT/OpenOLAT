@@ -4463,7 +4463,7 @@ if (itemDeleted) {
 <!-- ==================== SECTION 36: ACCESSIBILITY ==================== -->
 <h2 id="accessibility">36. Accessibility</h2>
 
-<p>This chapter collects the accessibility mechanisms of the frontend layer. Markers show what changed in 21.1.0 and in 21.2.0.</p>
+<p>This chapter collects the accessibility mechanisms of the frontend layer. Markers show what changed in 21.1.0, 21.2.0 and 21.3.0.</p>
 
 <h3>36.1 Focus Management</h3>
 <p><span class="version-badge changed">Changed in 21.2.0</span> One rule in <code>o_ainvoke()</code> puts the focus back after a server redraw. It replaces <code>o_info.lastFormFocusEl</code> and the class <code>o_can_have_focus</code>, which are removed (OO-9603).</p>
@@ -4579,13 +4579,80 @@ if (itemDeleted) {
 </tbody>
 </table>
 
-<h3>36.3 Live Regions</h3>
+<h3 id="live-regions">36.3 Live Regions <span class="version-badge">New in 21.3.0</span></h3>
+
+<p>One common live region announces status changes, results and messages that do not move the focus (OO-10252, WCAG 4.1.3).</p>
+
+<table>
+<thead><tr><th>Part</th><th>Behaviour</th></tr></thead>
+<tbody>
+<tr><td>Regions</td><td><code>#o_live_regions</code> in <code>fullwebapplayout.html</code> (<code>sr-only</code>, rendered once, never replaced) holds <code>div.o_live_polite[role=status]</code> and <code>div.o_live_assertive[role=alert]</code>. Content outside an open modal <code>&lt;dialog&gt;</code> is inert, so <code>o_liveRegion()</code> creates the two regions in the topmost modal dialog (not in <code>#o_ajax_busy</code>) and uses them while the dialog is open.</td></tr>
+<tr><td><code>o_announce(text, assertive)</code></td><td>Clears the region and writes the text after 250 ms, or after 1000 ms while the focus is in a text field. So the same text is announced again, and typing announces once after a pause.</td></tr>
+<tr><td>Queue</td><td>Texts of one response are joined. A later response replaces the waiting polite texts; the waiting errors stay. The same text is queued only once.</td></tr>
+<tr><td>Server command</td><td><code>announce</code> (<code>FunctionCommand.announce(text, assertive)</code>), sent by <code>WindowControl.announce()</code> and <code>announceError()</code> (<a href="openolat-architecture.html#a11y">architecture reference, section 15</a>).</td></tr>
+<tr><td>Renderer path</td><td>A text that exists only at render time is written as <code>&lt;script&gt;o_announce('...')&lt;/script&gt;</code>, with <code>StringHelper.escapeJavaScript()</code> and without HTML tags: <code>AbstractFlexiTableRenderer</code> (result count, empty state, page, sort order), <code>DayNavRenderer</code> (new period), <code>CountDownComponentRenderer</code> (once at 15, 5, 1 and 0).</td></tr>
+<tr><td>Client only</td><td><code>showInfoBox()</code> announces the text of the box, else its title. <code>b_handleFileUploadFormChange()</code> announces the chosen files with name and size.</td></tr>
+</tbody>
+</table>
+
+<div class="diagram-box">
+<svg viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,sans-serif" role="img" aria-label="Path of an announcement to the live region">
+  <defs><marker id="ar363" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#64748b"/></marker></defs>
+
+  <rect x="10" y="10" width="230" height="62" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1"/>
+  <text x="125" y="30" text-anchor="middle" font-size="10" font-weight="600" fill="#1e40af">Controller</text>
+  <text x="125" y="46" text-anchor="middle" font-size="9" fill="#1e40af">WindowControl.announce(text)</text>
+  <text x="125" y="61" text-anchor="middle" font-size="9" fill="#1e40af">announceError(text): command announce</text>
+
+  <rect x="10" y="94" width="230" height="62" rx="6" fill="#f0fdf4" stroke="#22c55e" stroke-width="1"/>
+  <text x="125" y="114" text-anchor="middle" font-size="10" font-weight="600" fill="#166534">Renderer</text>
+  <text x="125" y="130" text-anchor="middle" font-size="9" fill="#166534">&lt;script&gt;o_announce('...')&lt;/script&gt;</text>
+  <text x="125" y="145" text-anchor="middle" font-size="9" fill="#166534">FlexiTable, DayNav, CountDown</text>
+
+  <rect x="10" y="178" width="230" height="62" rx="6" fill="#faf5ff" stroke="#8b5cf6" stroke-width="1"/>
+  <text x="125" y="198" text-anchor="middle" font-size="10" font-weight="600" fill="#6d28d9">Client only</text>
+  <text x="125" y="214" text-anchor="middle" font-size="9" fill="#6d28d9">showInfoBox()</text>
+  <text x="125" y="229" text-anchor="middle" font-size="9" fill="#6d28d9">file chooser: name and size</text>
+
+  <line x1="240" y1="41" x2="298" y2="112" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar363)"/>
+  <line x1="240" y1="125" x2="298" y2="125" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar363)"/>
+  <line x1="240" y1="209" x2="298" y2="138" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar363)"/>
+
+  <rect x="300" y="78" width="210" height="94" rx="6" fill="#fef9c3" stroke="#eab308" stroke-width="1"/>
+  <text x="405" y="98" text-anchor="middle" font-size="10" font-weight="600" fill="#854d0e">o_announce(text, assertive)</text>
+  <text x="405" y="116" text-anchor="middle" font-size="9" fill="#854d0e">one response: texts joined</text>
+  <text x="405" y="131" text-anchor="middle" font-size="9" fill="#854d0e">later response: waiting polite texts</text>
+  <text x="405" y="144" text-anchor="middle" font-size="9" fill="#854d0e">replaced, errors stay</text>
+  <text x="405" y="161" text-anchor="middle" font-size="9" fill="#854d0e">write after 250 ms (typing: 1000 ms)</text>
+
+  <line x1="510" y1="110" x2="548" y2="82" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar363)"/>
+  <line x1="510" y1="140" x2="548" y2="168" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar363)"/>
+
+  <rect x="550" y="40" width="240" height="78" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="670" y="60" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Modal dialog open</text>
+  <text x="670" y="77" text-anchor="middle" font-size="9" fill="#334155">regions in the topmost dialog</text>
+  <text x="670" y="92" text-anchor="middle" font-size="9" fill="#334155">(page content is inert)</text>
+
+  <rect x="550" y="132" width="240" height="78" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="670" y="152" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">#o_live_regions</text>
+  <text x="670" y="169" text-anchor="middle" font-size="9" fill="#334155">.o_live_polite role=status</text>
+  <text x="670" y="184" text-anchor="middle" font-size="9" fill="#334155">.o_live_assertive role=alert (errors)</text>
+</svg>
+<div class="diagram-caption">Figure 10: Path of an announcement: the controller command, the renderer script and the client functions call <code>o_announce()</code>; the queue writes into the regions of the topmost modal dialog, else into <code>#o_live_regions</code></div>
+</div>
+
+<p>Rules for new code:</p>
 <ul>
-<li><strong>Status:</strong> AI job overlays and messages use <code>role="status"</code> (question generation overlay <code>o_ai_questions_overlay</code> and essay correction overlay also <code>aria-live="polite"</code>).</li>
-<li><strong>Announcements:</strong> the dashboard edit mode writes into <code>#o_dashboard_edit_live</code> (<code>sr-only</code>, <code>aria-live="polite" aria-atomic="true"</code>).</li>
-<li><strong>Errors:</strong> the AI correction error box uses <code>role="alert"</code>.</li>
+<li>Do not add an own <code>aria-live</code>, <code>role="status"</code> or <code>role="alert"</code> region for a text that changes. Use <code>announce()</code> on the server or <code>o_announce()</code> in JavaScript.</li>
+<li><code>assertive</code> only for errors that need immediate attention.</li>
+<li>Short text, the important word first ("12 Einträge"). Do not announce what the focused element already says (checked, expanded, pressed), and do not announce on page load.</li>
+</ul>
+
+<p>Remaining local roles:</p>
+<ul>
+<li><strong>Status boxes rendered with their content:</strong> the AI generation boxes of the quiz (<code>o_ai_generation_stalled</code>, <code>o_ai_generation_failed</code>, <code>o_ai_generation_partial</code>) use <code>role="status"</code>; the question pool overlay <code>o_ai_questions_overlay</code> uses <code>role="status" aria-live="polite"</code>.</li>
+<li><strong>Errors:</strong> the AI essay correction error box <code>o_essay_ai_correction_error</code> and static error and warning boxes in templates use <code>role="alert"</code>.</li>
 <li><strong>Progress:</strong> the AJAX busy dialog <code>#o_ajax_busy</code> contains a <code>role="progressbar"</code> with <code>aria-valuenow</code>, updated by <code>functions.js</code>.</li>
-<li><strong>Gap:</strong> the info messages of <code>showInfoBox()</code> are prepended to the topmost open modal dialog or to <code>#o_messages</code>. Neither is a live region. Screen readers do not announce them.</li>
 </ul>
 
 <h3>36.4 Keyboard Patterns</h3>
@@ -4623,6 +4690,7 @@ if (itemDeleted) {
 <tr><td><code>o_scrollToElementIfInvisible()</code></td><td>Scroll only when needed, also inside modal content</td></tr>
 <tr><td><code>triggerClick()</code></td><td>Keyboard activation for link buttons</td></tr>
 <tr><td><code>o_doEscapeDispatch()</code></td><td>Escape closes the top layer</td></tr>
+<tr><td><code>o_announce()</code>, <code>announce</code></td><td><span class="version-badge">New in 21.3.0</span> Text for the live region, see <a href="#live-regions">36.3 Live Regions</a></td></tr>
 <tr><td>section handler (<code>click.oSection keydown.oSection</code>)</td><td>Disclosure state for <code>.o_section_toggle</code> (<span class="version-badge">New in 21.1.0</span>)</td></tr>
 </tbody>
 </table>
@@ -4664,11 +4732,10 @@ if (itemDeleted) {
 <tr><td>Formula field (<code>math-field:focus</code>, <code>:focus-within</code>)</td><td>ring also after a click</td><td>a text field; the focus is in the shadow tree of the field</td></tr>
 </table>
 
-<h3>36.7 Known Gaps (verified 2026-09-25, updated 2026-12-08)</h3>
+<h3>36.7 Known Gaps (verified 2026-09-25, updated 2026-12-17)</h3>
 <ul>
 <li>Only text fields (<code>TextElementRenderer</code>) have <code>aria-invalid</code> and link the error text with <code>aria-describedby</code>. Other error fields (selects, checkboxes, date fields) have neither.</li>
 <li>An element without a stable id falls back to the closest surviving ancestor. Example: after a stack panel pop (assessment form "Zwischenspeichern") the focus goes to the stack panel container.</li>
-<li><code>#o_messages</code> info boxes are not announced (no live region).</li>
 <li>AI essay marks carry the meaning by colour and <code>title</code> only.</li>
 <li>Question pool AI overlay: the classes <code>o_ai_questions_overlay</code> and <code>o_ai_questions_generating</code> have no rule in the light theme.</li>
 </ul>

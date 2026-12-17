@@ -123,6 +123,7 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 	private int rowCount = -1;
 	
 	private int currentPage;
+	private Announcement announcement;
 	private int pageSize;
 	private final int defaultPageSize;
 	private boolean footer;
@@ -1160,6 +1161,26 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 	}
 	
 	@Override
+	public void announceResult() {
+		announcement = Announcement.result;
+	}
+	
+	/**
+	 * @return The announcement for screen readers after a user action, only once
+	 */
+	public Announcement consumeAnnouncement() {
+		Announcement a = announcement;
+		announcement = null;
+		return a;
+	}
+	
+	public enum Announcement {
+		result,
+		page,
+		sort
+	}
+	
+	@Override
 	public void setPage(int page) {
 		if(currentPage == page) return;
 		if(page < 0) {
@@ -1260,6 +1281,7 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 
 	@Override
 	public void evalFormRequest(UserRequest ureq) {
+		announcement = null;
 		Form form = getRootForm();
 		SearchFormEvent searchElEvent = searchEl == null ? null : searchEl.evalLocalDispatch(ureq);
 		String selectedIndex = form.getRequestParameter("rSelect");
@@ -1289,6 +1311,7 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 		} else if(StringHelper.containsNonWhitespace(page) && dispatchuri != null && dispatchuri.equals(component.getFormDispatchId())) {
 			int p = Integer.parseInt(page);
 			setPage(p);
+			announcement = Announcement.page;
 		 } else if(StringHelper.containsNonWhitespace(pagesize)) {
 			int p;
 			if("all".equals(pagesize)) {
@@ -1301,6 +1324,9 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 			String asc = form.getRequestParameter("asc");
 			sort(sort, "asc".equals(asc));
 			saveCustomSettings(ureq);
+			if("true".equals(form.getRequestParameter("sortmenu"))) {
+				announcement = Announcement.sort;
+			}
 		} else if(StringHelper.containsNonWhitespace(selectedIndex)) {
 			int index = selectedIndex.lastIndexOf('-');
 			if(index > 0 && index+1 < selectedIndex.length()) {
@@ -1308,6 +1334,7 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 				doSelect(ureq, Integer.parseInt(pos));
 			}
 		} else if(searchElEvent != null) {
+			announcement = Announcement.result;
 			if(SearchFormEvent.RESET.equals(searchElEvent.getCommand())) {
 				resetSearch(ureq);
 			} else if(isSearchEnabled() && isSearchLarge()) {
@@ -1322,8 +1349,10 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 			expandExtendedSearch(ureq);
 		} else if(dispatchuri != null && StringHelper.containsNonWhitespace(filter)) {
 			doFilter(ureq, filter);
+			announcement = Announcement.result;
 		} else if(StringHelper.containsNonWhitespace(removeFilter)) {
 			doFilter(ureq, null);
+			announcement = Announcement.result;
 		} else if(StringHelper.isLong(treeTableFocus)
 				&& dispatchuri != null && dispatchuri.equals(component.getFormDispatchId())) {
 			doTreeFocus(Integer.parseInt(treeTableFocus));
@@ -1349,10 +1378,13 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 			// fired already
 		} else if(dispatchuri != null && select != null && select.equals("checkall")) {
 			selectAll();
+			announceSelection();
 		} else if(dispatchuri != null && select != null && select.equals("checkpage")) {
 			selectPage();
+			announceSelection();
 		} else if(dispatchuri != null && select != null && select.equals("uncheckall")) {
 			doUnSelectAll();
+			announceSelection();
 		} else if(dispatchuri != null && StringHelper.isLong(selectAllColumn)) {
 			doSelectAllColumn(ureq, Integer.parseInt(selectAllColumn));
 		} else if(dispatchuri != null && StringHelper.isLong(deselectAllColumn)) {
@@ -1455,6 +1487,7 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 				collapseExtendedSearch();
 			} else if(event == Event.DONE_EVENT) {
 				evalExtendedSearch(ureq);
+				announcement = Announcement.result;
 			}
 		} else if(settingsCtrl == source) {
 			if(event instanceof FiltersAndSettingsEvent se) {
@@ -1491,17 +1524,21 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 			if(event instanceof SelectFilterTabEvent tabEvent) {
 				FlexiFiltersTab tab = tabEvent.getTab();
 				setSelectedFilterTab(ureq, tab);
+				announcement = Announcement.result;
 				getRootForm().fireFormEvent(ureq, new FlexiTableFilterTabEvent(this, tab, FormEvent.ONCLICK));
 			} else if(event instanceof RemoveFiltersEvent) {
 				resetFiltersSearch(ureq, false);
+				announcement = Announcement.result;
 			}
 		} else if(filtersEl != null && filtersEl.getComponent() == source) {
 			if(event instanceof ChangeFilterEvent ce) {
 				doSearch(ureq, FlexiTableReduceEvent.FILTER, getSearchText(), List.of((FlexiTableFilter)ce.getFilter()));
+				announcement = Announcement.result;
 			} else if(event instanceof ExpandFiltersEvent && filterTabsEl != null && filterTabsEl.isVisible()) {
 				filterTabsEl.getComponent().setDirty(true);
 			} else if(event instanceof RemoveFiltersEvent) {
 				resetFiltersSearch(ureq, true);
+				announcement = Announcement.result;
 			} else if(event instanceof SaveCurrentPresetEvent saveEvent) {
 				doSaveCurrentPreset(ureq, saveEvent.getName());
 			} else if(event instanceof UpdateCurrentPresetEvent) {
@@ -2148,25 +2185,31 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 	private void updateSelectAllToggle() {
 		if (multiSelect == SelectionMode.multi) {
 			int count = dataModel.getRowCount();
-			int selectCount = 0;
-			if(dataModel instanceof FlexiTableSelectionDelegate) {
-				selectCount = ((FlexiTableSelectionDelegate<?>)dataModel).getSelectedTreeNodes().size();
-			} else if(multiSelectedIndex != null) {
-				selectCount = multiSelectedIndex.size();
-			}
-			
+			int selectCount = getSelectCount();
 			boolean showSelectAll = (selectCount == 0);
 			boolean showDeselectAll = (count != 0 && count == selectCount);
-			String selectedEntriesInfo;
-			if(selectCount <= 1) {
-				selectedEntriesInfo = translator.translate("number.selected.entry", Integer.toString(selectCount));
-			} else {
-				selectedEntriesInfo = translator.translate("number.selected.entries", Integer.toString(selectCount));
-			}
+			String selectedEntriesInfo = getSelectedEntriesInfo(selectCount);
 			Command updateSelectAllToggleCmd = FunctionCommand.tableUpdateCheckAllMenu(getFormDispatchId(),
 					showSelectAll, showDeselectAll, selectedEntriesInfo);
 			getRootForm().getWindowControl().getWindowBackOffice().sendCommandTo(updateSelectAllToggleCmd);
 		}
+	}
+	
+	private void announceSelection() {
+		if (multiSelect == SelectionMode.multi) {
+			getRootForm().getWindowControl().announce(getSelectedEntriesInfo(getSelectCount()));
+		}
+	}
+	
+	private int getSelectCount() {
+		if(dataModel instanceof FlexiTableSelectionDelegate) {
+			return ((FlexiTableSelectionDelegate<?>)dataModel).getSelectedTreeNodes().size();
+		}
+		return multiSelectedIndex == null ? 0 : multiSelectedIndex.size();
+	}
+	
+	private String getSelectedEntriesInfo(int selectCount) {
+		return translator.translate(selectCount <= 1 ? "number.selected.entry" : "number.selected.entries", Integer.toString(selectCount));
 	}
 	
 	@Override
@@ -2416,6 +2459,7 @@ public class FlexiTableElementImpl extends FormItemImpl implements FlexiTableEle
 			//can happen
 		}
 		updateSelectAllToggle();
+		announceSelection();
 	}
 	
 	protected void toogleDetails(String rowIndex, UserRequest ureq) {

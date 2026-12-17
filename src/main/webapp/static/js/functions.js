@@ -597,6 +597,9 @@ function o_aexecute(command, parameters, opener) {
 				}
 			}
 			break;
+		case "announce":
+			o_announce(parameters["text"], parameters["assertive"]);
+			break;
 		default:
 			console.log("Unkown command", command, parameters);
 	}
@@ -1539,6 +1542,11 @@ function b_handleFileUploadFormChange(fileInputElement, fakeInputElement, saveBu
 			let fileName = o_extractFileName(fileInputElement.value);
 			o_handleFileMetadata(inputWrapperEl, fileName, fileSize);
 		}
+	}
+	if (fileInputElement.files) {
+		o_announce(Array.from(fileInputElement.files).map(function(file) {
+			return o_extractFileName(file.name) + ' (' + o_handleFileFormatSize(file.size) + ')';
+		}).join(', '));
 	}
 	// set focus to next element if available
 	let elements = fileInputElement.form.elements;
@@ -3208,8 +3216,74 @@ function triggerClick(event, enter, space) {
 }
 
 function dismissInfoBox(uuid) {
-	jQuery('#' + uuid).remove();
+	const box = document.getElementById(uuid);
+	if (box) {
+		const hadFocus = box.contains(document.activeElement);
+		const triggerId = box.dataset.trigger;
+		box.remove();
+		const trigger = triggerId ? document.getElementById(triggerId) : null;
+		if (hadFocus && trigger) {
+			trigger.focus();
+		}
+	}
 	return true;
+}
+
+/*
+* Screen reader announcement through a live region. Content outside an open modal dialog
+* is inert, so the region of the topmost modal dialog is used. The region is cleared first
+* and filled after a delay, so the same text is announced again and texts sent in the same
+* response are announced together.
+*/
+const o_liveQueue = { polite: [], assertive: [], timer: null, batch: false };
+function o_liveRegion(type) {
+	'use strict';
+	const modals = document.querySelectorAll('dialog:modal:not(#o_ajax_busy)');
+	let container = modals.length > 0 ? modals[modals.length - 1] : document.getElementById('o_live_regions');
+	if (!container) {
+		container = document.createElement('div');
+		container.id = 'o_live_regions';
+		container.className = 'sr-only';
+		document.body.appendChild(container);
+	}
+	let region = container.querySelector(':scope > .o_live_' + type);
+	if (!region) {
+		region = document.createElement('div');
+		region.className = 'o_live_' + type + (container.id === 'o_live_regions' ? '' : ' sr-only');
+		region.setAttribute('role', type === 'assertive' ? 'alert' : 'status');
+		container.appendChild(region);
+	}
+	return region;
+}
+function o_announce(text, assertive) {
+	'use strict';
+	if (!text) {
+		return;
+	}
+	const type = assertive ? 'assertive' : 'polite';
+	// texts of one response are joined, a later response replaces the waiting status texts but keeps the errors
+	if (!o_liveQueue.batch) {
+		o_liveQueue.batch = true;
+		o_liveQueue.polite = [];
+		setTimeout(function() {
+			o_liveQueue.batch = false;
+		}, 0);
+	}
+	if (!o_liveQueue[type].includes(text)) {
+		o_liveQueue[type].push(text);
+	}
+	o_liveRegion(type).textContent = '';
+	clearTimeout(o_liveQueue.timer);
+	// while typing, announce once after a pause
+	const typing = document.activeElement && document.activeElement.matches('input[type=text], input[type=search], input:not([type]), textarea');
+	o_liveQueue.timer = setTimeout(function() {
+		['polite', 'assertive'].forEach(function(t) {
+			if (o_liveQueue[t].length > 0) {
+				o_liveRegion(t).textContent = o_liveQueue[t].join(' ');
+				o_liveQueue[t] = [];
+			}
+		});
+	}, typing ? 1000 : 250);
 }
 /*
 * renders an info msg that slides from top into the window
@@ -3219,11 +3293,16 @@ function showInfoBox(title, content) {
 	// Factory method to create message box
 	const uuid = Math.floor(Math.random() * 0x10000 /* 65536 */).toString(16);
 	const info = '<div id="' + uuid
-	     + '" class="o_alert_info"><div class="alert alert-info clearfix o_sel_info_message"><a class="o_alert_close o_sel_info_close" href="javascript:;" onclick="dismissInfoBox(\'' + uuid + '\')"><i class="o_icon o_icon_close"> </i></a><h3><i class="o_icon o_icon_info"> </i> '
+	     + '" class="o_alert_info"><div class="alert alert-info clearfix o_sel_info_message"><a class="o_alert_close o_sel_info_close" href="javascript:;" role="button" aria-label="' + (o_info.close_message || 'Close') + '" onclick="dismissInfoBox(\'' + uuid + '\')"><i class="o_icon o_icon_close" aria-hidden="true"> </i></a><h3><i class="o_icon o_icon_info"> </i> '
 		 + title + '</h3><p>' + content + '</p></div></div>';
     // Modal dialogs live in the browser top layer, the message must be inside the topmost one to be visible
     const modals = document.querySelectorAll('dialog:modal:not(#o_ajax_busy)');
     jQuery(modals.length > 0 ? modals[modals.length - 1] : '#o_messages').prepend(info);
+    if (document.activeElement && document.activeElement.id) {
+    	document.getElementById(uuid).dataset.trigger = document.activeElement.id;
+    }
+    const infoText = jQuery('#' + uuid + ' p').text().trim();
+    o_announce(infoText ? infoText : jQuery('#' + uuid + ' h3').text().trim());
     // Hide message automatically based on content length
     const time = (content.length > 150) ? 10000 : ((content.length > 70) ? 8000 : 6000);
 
@@ -3231,7 +3310,7 @@ function showInfoBox(title, content) {
     const cleanup = function() {
     	jQuery('#' + uuid)
     		.transition({top : '-100%'}, 333, function() {
-    			jQuery('#' + uuid).remove();
+    			dismissInfoBox(uuid);
     		});    	
     };
     // Show info box now

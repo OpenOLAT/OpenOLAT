@@ -86,6 +86,7 @@ public class QuizEditorController extends FormBasicController implements PageEle
 	private static final String EDIT_ACTION = "edit";
 	private static final String CMD_TOOLS = "tools";
 
+	private String lastAiState;
 	private QuizPart quizPart;
 	private final PageElementStore<QuizElement> store;
 	private QuestionModel tableModel;
@@ -361,6 +362,10 @@ public class QuizEditorController extends FormBasicController implements PageEle
 			// server-side; reopening the editor resumes polling.
 			aiState = "stalled";
 		}
+		if ("generating".equals(aiState) && lastAiState != null && !lastAiState.equals(aiState)) {
+			getWindowControl().announce(translate("ai.generation.editor.waiting"));
+		}
+		lastAiState = aiState == null ? "" : aiState;
 		flc.contextPut("aiState", aiState);
 		flc.contextPut("title", displayTitle);
 		flc.contextPut("aiGenerationWaitingLabel", translate("ai.generation.editor.waiting"));

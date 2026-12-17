@@ -110,6 +110,16 @@ public class ResultsController extends FormBasicController {
 	private void setSearchResults(UserRequest ureq, int page) {
 		currentPage = page;
 		updateUI(ureq);
+		announceResults();
+	}
+	
+	private void announceResults() {
+		if(documents.isEmpty()) {
+			getWindowControl().announce(translate("search.empty.result"));
+		} else {
+			getWindowControl().announce(translate("search.result.title",
+					Integer.toString(getStartResult()), Integer.toString(getEndResult()), Integer.toString(getNumOfResults())));
+		}
 	}
 	
 	public void nextSearchResults(UserRequest ureq, SearchResults results) {
@@ -133,6 +143,7 @@ public class ResultsController extends FormBasicController {
 			}
 		}
 		updateUI(ureq);
+		announceResults();
 	}
 	
 	private void updateUI(UserRequest ureq) {

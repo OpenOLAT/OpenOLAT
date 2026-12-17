@@ -22,6 +22,8 @@ package org.olat.course.assessment.ui.inspection;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -57,6 +59,7 @@ import org.olat.core.util.Formatter;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.UserSession;
 import org.olat.core.util.event.GenericEventListener;
+import org.olat.core.util.filter.FilterFactory;
 import org.olat.course.assessment.AssessmentInspectionLog.Action;
 import org.olat.course.assessment.AssessmentInspectionService;
 import org.olat.course.assessment.AssessmentMode.Status;
@@ -83,6 +86,7 @@ public class AssessmentInspectionGuardController extends FormBasicController imp
 	
 	private FormLink mainContinueButton;
 	private ExternalLinkItem mainSEBQuitButton;
+	private String sebAnnouncement;
 
 	private final String address;
 	private final String mapperUri;
@@ -126,6 +130,20 @@ public class AssessmentInspectionGuardController extends FormBasicController imp
 		formLayout.add("quit-seb-main", mainSEBQuitButton);
 	}
 
+	private void announceSebChange(List<ResourceGuard> guardList) {
+		String text = guardList.stream()
+				.flatMap(guard -> guard.isSebPending()
+						? Stream.of(guard.getSebDescription())
+						: Stream.of(guard.getSebTitle(), guard.getSebDescription()))
+				.filter(StringHelper::containsNonWhitespace)
+				.map(t -> FilterFactory.getHtmlTagAndDescapingFilter().filter(t))
+				.collect(Collectors.joining(". "));
+		if(sebAnnouncement != null && !sebAnnouncement.equals(text) && StringHelper.containsNonWhitespace(text)) {
+			getWindowControl().announce(text);
+		}
+		sebAnnouncement = text;
+	}
+	
 	private void syncInspections(SafeExamBrowserProbe probe) {
 		List<ResourceGuard> guardsList = new ArrayList<>();
 		
@@ -145,6 +163,7 @@ public class AssessmentInspectionGuardController extends FormBasicController imp
 			}
 		}
 		guards.setList(guardsList);
+		announceSebChange(guardsList);
 
 		mainContinueButton.setVisible(guardsList.isEmpty());
 		

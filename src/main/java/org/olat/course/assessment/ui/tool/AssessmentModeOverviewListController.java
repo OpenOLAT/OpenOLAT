@@ -449,6 +449,7 @@ public class AssessmentModeOverviewListController extends FormBasicController im
 		} else if(stopCtrl == source) {
 			if(event == Event.DONE_EVENT) {
 				loadModel();
+				AssessmentModeHelper.announceStatus(getWindowControl(), stopCtrl.getAssessmentMode(), getLocale());
 				fireEvent(ureq, new AssessmentModeStatusEvent());
 			}
 			cmc.deactivate();
@@ -505,6 +506,7 @@ public class AssessmentModeOverviewListController extends FormBasicController im
 					mode.getName(), mode.getKey(), courseEntry.getDisplayname(), courseEntry.getKey());
 		}
 		loadModel();
+		AssessmentModeHelper.announceStatus(getWindowControl(), mode, getLocale());
 	}
 	
 	private void doConfirmStop(UserRequest ureq, AssessmentModeOverviewRow row) {

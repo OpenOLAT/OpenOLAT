@@ -18,7 +18,7 @@ For live rendered component examples with theme switching, open: `doc/component-
 
 `doc/openolat-frontend.md` and `doc/openolat-frontend.html` have the same 37 chapters and numbering. Chapter 35 is the info page pattern, chapter 36 the accessibility chapter.
 
-State of this skill: release 21.2.0 (2026-12-08). `**New in 21.2.0:**` marks changes of 21.2.0; the 21.1.0 markers stay. Changes that shipped in a 21.1.x update have no marker. For new components check the GUI demo site (navbar More > gui_demo, needs `guidemo.enabled=true`) and read the rendered DOM there.
+State of this skill: release 21.2.0 (2026-12-08), 21.3.0 changes so far (2026-12-17). `**New in 21.3.0:**` marks changes on the 21.3 code line (master), `**New in 21.2.0:**` changes of 21.2.0; the 21.1.0 markers stay. Changes that shipped in a 21.1.x update have no marker. For new components check the GUI demo site (navbar More > gui_demo, needs `guidemo.enabled=true`) and read the rendered DOM there.
 
 ## Technology Stack
 
@@ -238,7 +238,7 @@ Collapsible sections need no per-instance script: one delegated handler in `func
 - Fallback chain (`o_resolveFocusTarget()`): same id, table row key + slot, table, closest surviving ancestor (temporary `tabindex="-1"`), never `body`
 - No new focus opt-in classes or `onfocus` hooks (`o_can_have_focus` and `o_info.lastFormFocusEl` are removed); a focusable element needs a DOM id that stays the same across redraws
 - **New in 21.2.0, modals:** `GuiStackNiceImpl` pushes and pops the dialog focus for every modal, so the focus returns to the opener; `o_focusModalField()` moves the open focus from the close link to `[autofocus]` or the first text field (not date, typeahead or combobox fields). Do not call `setFocus(true)` on the first field of a modal form and do not send `pushdialogfocus` from a modal controller.
-- Live regions: use `role="status"` / `aria-live="polite"` for async state (AI overlays, `#o_dashboard_edit_live`); `#o_messages` info boxes are NOT announced (`showInfoBox()` puts the box into the topmost open modal, else into `#o_messages`)
+- Live regions (**New in 21.3.0**): never add an own `aria-live`, `role="status"` or `role="alert"` region for a changing text. Announce with `getWindowControl().announce(text)` (`announceError()` for errors) or, in JavaScript and in a renderer, `o_announce(text, assertive)`. One common region `#o_live_regions`, inside a modal the regions of the topmost `<dialog>`. Info boxes, FlexiTable results, sort, page and selection, and the chosen file are announced by the framework. Details: `doc/openolat-frontend.md` 36.3
 - Keyboard: `triggerClick(event, enter, space)` on link buttons; Escape closes the top layer via `o_doEscapeDispatch()`
 - Callout triggers: `Link/FormLink.setAriaDialogOpener()` → `role="button" aria-haspopup="dialog" aria-expanded`; `CloseableCalloutWindowController` toggles `aria-expanded` and returns the focus to the trigger (`pushdialogfocus`/`popdialogfocus`). Pass the trigger component, not its DOM id. **New in 21.1.0:** used on action columns, table tools and filters; the focus goes to the first visible element of the callout.
 - Disabled links: `LinkRenderer` writes `role`, `aria-disabled="true"` and `aria-haspopup` only for links with an ARIA role (all `Link.BUTTON*` presentations, `setAriaRole`, `setAriaDialogOpener`); plain links and breadcrumbs get no `aria-disabled`. Never `aria-expanded` on a disabled trigger. Do not add `aria-disabled` by hand. The tooltip is `setTextReasonForDisabling(...)`, fallback the translated title.

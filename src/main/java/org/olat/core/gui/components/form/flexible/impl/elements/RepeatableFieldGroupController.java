@@ -159,6 +159,7 @@ public class RepeatableFieldGroupController<R extends RepeatableFieldGroupRow> e
 		}
 		
 		int index = rows.indexOf(wrapper);
+		String removedTitle = wrapper.getTitle();
 		rows.remove(wrapper);
 		for(FormItem item:wrapper.getRow().getFormItems()) {
 			flc.remove(item);
@@ -166,6 +167,7 @@ public class RepeatableFieldGroupController<R extends RepeatableFieldGroupRow> e
 		flc.remove(wrapper.getDuplicateLink());
 		flc.remove(wrapper.getRemoveLink());
 		updateRows();
+		getWindowControl().announce(translate("rfg.removed", removedTitle));
 		
 		if(rows.isEmpty()) {
 			focus(addLink);

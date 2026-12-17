@@ -592,7 +592,7 @@ dashboard.addWidget("myStats", null, statsCtrl, BentoBoxSize.box_2_2);</code></p
   <li>User clicks "Edit dashboard" &rarr; <code>DashboardController.doEdit()</code></li>
   <li>The main panel swaps from the dashboard view to the <code>DashboardEditController</code> component</li>
   <li>Edit view shows active widgets (reorderable via drag&nbsp;&amp;&nbsp;drop or the move up / move down buttons) and available widgets (with "Add" buttons).
-    A move with the buttons updates an <code>aria-live</code> region with the new position (<code>dashboard.moved</code>)</li>
+    A move with the buttons announces the new position to screen readers (<code>dashboard.moved</code>, <code>WindowControl.announce()</code>)</li>
   <li>User clicks Save &rarr; preferences are written to <code>GuiPreferences</code> &rarr; <code>CHANGED_EVENT</code> is fired</li>
   <li>User clicks Reset &rarr; personal preferences are deleted (reverts to system default or all widgets) &rarr; <code>CHANGED_EVENT</code> is fired</li>
   <li>User clicks Cancel &rarr; <code>CANCELLED_EVENT</code> is fired, no changes saved</li>
@@ -725,7 +725,6 @@ dashboard.addWidget("myStats", null, statsCtrl, BentoBoxSize.box_2_2);</code></p
   Shows enabled widgets in a SortableJS container with move up / move down buttons and disabled widgets with "Add" buttons.
   A drop sends <code>o_ffXHREvent</code> with the parameters <code>draggedName</code> and <code>siblingName</code>
   back to the Java controller. Add, remove and move buttons are regular form links.
-  The template contains the <code>aria-live</code> region for move announcements.
   For system administrators, renders the admin ellipsis
   menu (<code>adminMenu</code>) next to the "Active widgets" heading when available:
 </p>

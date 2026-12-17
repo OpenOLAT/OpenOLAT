@@ -211,6 +211,7 @@ public class TagSelectionController extends FormBasicController {
 			} else {
 				doSearch();
 			}
+			announceSearchResult();
 		} else if (source instanceof FormToggle toggle) {
 			doToggleTag(ureq, toggle);
 		} else if (source instanceof FormLink link) {
@@ -247,6 +248,7 @@ public class TagSelectionController extends FormBasicController {
 		createLink.setVisible(false);
 		searchEl.reset();
 		doSearch();
+		getWindowControl().announce(translate("tag.announce.created", tagItem.getDisplayValue()));
 		fireSelectionEvent(ureq);
 	}
 	
@@ -282,6 +284,22 @@ public class TagSelectionController extends FormBasicController {
 		}
 
 		tagsCont.setDirty(true);
+	}
+	
+	private void announceSearchResult() {
+		long count = tagItems.stream().filter(item -> item.getToggle().isVisible()).count();
+		String text;
+		if (count == 0) {
+			text = translate("tag.announce.none");
+		} else if (count == 1) {
+			text = translate("tag.announce.found.one");
+		} else {
+			text = translate("tag.announce.found", Long.toString(count));
+		}
+		if (createLink.isVisible()) {
+			text += ". " + translate("tag.announce.create", searchEl.getValue());
+		}
+		getWindowControl().announce(text);
 	}
 	
 	private boolean isTagExists(String searchText) {

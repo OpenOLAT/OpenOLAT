@@ -47,11 +47,11 @@
 			</div>
 		#elseif($inspection.status == "seb")
 			#if($inspection.sebPending)
-				<div class="o_info o_assessment_mode_seb_pending" role="status" aria-live="polite">
+				<div class="o_info o_assessment_mode_seb_pending">
 					<i class="o_icon o_icon_pending o_icon-spin" aria-hidden="true"> </i> $inspection.sebDescription
 				</div>
 			#else
-				<div class="o_info_with_icon o_assessment_mode_seb o_sel_seb_${inspection.sebStatus}" role="status" aria-live="polite">
+				<div class="o_info_with_icon o_assessment_mode_seb o_sel_seb_${inspection.sebStatus}">
 					<h4>$inspection.sebTitle</h4>
 					<p>$inspection.sebDescription</p>
 					#if($inspection.sebButtons)

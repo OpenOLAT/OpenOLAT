@@ -29,7 +29,9 @@ package org.olat.core.gui.control;
 import org.olat.core.gui.components.Component;
 import org.olat.core.gui.control.generic.closablewrapper.CalloutSettings;
 import org.olat.core.gui.control.info.WindowControlInfo;
+import org.olat.core.gui.control.winmgr.functions.FunctionCommand;
 import org.olat.core.id.context.BusinessControl;
+import org.olat.core.util.StringHelper;
 
 /**
  * Description: <br>
@@ -115,6 +117,31 @@ public interface WindowControl {
 	 * @param string
 	 */
 	public void setError(String string);
+	
+	/**
+	 * Announce a short plain text to screen readers, without a visible message.
+	 * 
+	 * @param text The text, important word first
+	 */
+	public default void announce(String text) {
+		sendAnnouncement(text, false);
+	}
+	
+	/**
+	 * Announce an error to screen readers, the screen reader interrupts its output.
+	 * 
+	 * @param text The error text
+	 */
+	public default void announceError(String text) {
+		sendAnnouncement(text, true);
+	}
+	
+	private void sendAnnouncement(String text, boolean assertive) {
+		WindowBackOffice wbo = getWindowBackOffice();
+		if (wbo != null && StringHelper.containsNonWhitespace(text)) {
+			wbo.sendCommandTo(FunctionCommand.announce(text, assertive));
+		}
+	}
 
 	/**
 	 * @param text The text in the warning message

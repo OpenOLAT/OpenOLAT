@@ -297,6 +297,7 @@ public class AssessmentModeListController extends FormBasicController implements
 		} else if(stopCtrl == source) {
 			if(event == Event.DONE_EVENT) {
 				loadModel();
+				AssessmentModeHelper.announceStatus(getWindowControl(), stopCtrl.getAssessmentMode(), getLocale());
 				fireEvent(ureq, new AssessmentModeStatusEvent());
 			}
 			cmc.deactivate();
@@ -538,6 +539,7 @@ public class AssessmentModeListController extends FormBasicController implements
 		getLogger().info(Tracing.M_AUDIT, "Start assessment mode : {} ({}) in course: {} ({})",
 				mode.getName(), mode.getKey(), entry.getDisplayname(), entry.getKey());
 		loadModel();
+		AssessmentModeHelper.announceStatus(getWindowControl(), mode, getLocale());
 		fireEvent(ureq, new AssessmentModeStatusEvent());
 	}
 

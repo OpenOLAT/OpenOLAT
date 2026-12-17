@@ -3783,7 +3783,7 @@ The info page of courses and implementations was redesigned in 21.1.0 (OO-8728).
 
 ## 36. Accessibility
 
-This chapter collects the accessibility mechanisms of the frontend layer. Markers show what changed in 21.1.0 and in 21.2.0.
+This chapter collects the accessibility mechanisms of the frontend layer. Markers show what changed in 21.1.0, 21.2.0 and 21.3.0.
 
 ### 36.1 Focus Management
 
@@ -3849,11 +3849,30 @@ Rules for new code:
 
 ### 36.3 Live Regions
 
-- **Status:** AI job overlays and messages use `role="status"` (question generation overlay `o_ai_questions_overlay` and essay correction overlay also `aria-live="polite"`).
-- **Announcements:** the dashboard edit mode writes into `#o_dashboard_edit_live` (`sr-only`, `aria-live="polite" aria-atomic="true"`).
-- **Errors:** the AI correction error box uses `role="alert"`.
+**New in 21.3.0:** One common live region announces status changes, results and messages that do not move the focus (OO-10252, WCAG 4.1.3).
+
+| Part | Behaviour |
+|---|---|
+| Regions | `#o_live_regions` in `fullwebapplayout.html` (`sr-only`, rendered once, never replaced) holds `div.o_live_polite[role=status]` and `div.o_live_assertive[role=alert]`. Content outside an open modal `<dialog>` is inert, so `o_liveRegion()` creates the two regions in the topmost modal dialog (not in `#o_ajax_busy`) and uses them while the dialog is open. |
+| `o_announce(text, assertive)` | Clears the region and writes the text after 250 ms, or after 1000 ms while the focus is in a text field. So the same text is announced again, and typing announces once after a pause. |
+| Queue | Texts of one response are joined. A later response replaces the waiting polite texts; the waiting errors stay. The same text is queued only once. |
+| Server command | `announce` (`FunctionCommand.announce(text, assertive)`), sent by `WindowControl.announce()` and `announceError()` (architecture reference, section 15). |
+| Renderer path | A text that exists only at render time is written as `<script>o_announce('...')</script>`, with `StringHelper.escapeJavaScript()` and without HTML tags: `AbstractFlexiTableRenderer` (result count, empty state, page, sort order), `DayNavRenderer` (new period), `CountDownComponentRenderer` (once at 15, 5, 1 and 0). |
+| Client only | `showInfoBox()` announces the text of the box, else its title. `b_handleFileUploadFormChange()` announces the chosen files with name and size. |
+
+*Figure 10: Path of an announcement: the controller command, the renderer script and the client functions call `o_announce()`; the queue writes into the regions of the topmost modal dialog, else into `#o_live_regions` (diagram in the HTML version)*
+
+Rules for new code:
+
+- Do not add an own `aria-live`, `role="status"` or `role="alert"` region for a text that changes. Use `announce()` on the server or `o_announce()` in JavaScript.
+- `assertive` only for errors that need immediate attention.
+- Short text, the important word first ("12 Einträge"). Do not announce what the focused element already says (checked, expanded, pressed), and do not announce on page load.
+
+Remaining local roles:
+
+- **Status boxes rendered with their content:** the AI generation boxes of the quiz (`o_ai_generation_stalled`, `o_ai_generation_failed`, `o_ai_generation_partial`) use `role="status"`; the question pool overlay `o_ai_questions_overlay` uses `role="status" aria-live="polite"`.
+- **Errors:** the AI essay correction error box `o_essay_ai_correction_error` and static error and warning boxes in templates use `role="alert"`.
 - **Progress:** the AJAX busy dialog `#o_ajax_busy` contains a `role="progressbar"` with `aria-valuenow`, updated by `functions.js`.
-- **Gap:** the info messages of `showInfoBox()` are prepended to the topmost open modal dialog or to `#o_messages`. Neither is a live region. Screen readers do not announce them.
 
 ### 36.4 Keyboard Patterns
 
@@ -3888,6 +3907,7 @@ Rules for new code:
 | `o_scrollToElementIfInvisible()` | Scroll only when needed, also inside modal content |
 | `triggerClick()` | Keyboard activation for link buttons |
 | `o_doEscapeDispatch()` | Escape closes the top layer |
+| `o_announce()`, `announce` | Text for the live region, see [Live Regions](#363-live-regions) (**New in 21.3.0**) |
 | section handler (`click.oSection keydown.oSection`) | Disclosure state for `.o_section_toggle` (**New in 21.1.0**) |
 
 ### 36.6 A11y Rules of the Theme
@@ -3925,11 +3945,10 @@ Rules for new code:
 | File chooser (`.o_realchooser:focus-visible + .o_fakechooser`, `+ .o_dnd .btn`) | on the visible field or button | the chooser input is invisible |
 | Formula field (`math-field:focus`, `:focus-within`) | ring also after a click | a text field; the focus is in the shadow tree of the field |
 
-### 36.7 Known Gaps (verified 2026-09-25, updated 2026-12-08)
+### 36.7 Known Gaps (verified 2026-09-25, updated 2026-12-17)
 
 - Only text fields (`TextElementRenderer`) have `aria-invalid` and link the error text with `aria-describedby`. Other error fields (selects, checkboxes, date fields) have neither.
 - An element without a stable id falls back to the closest surviving ancestor. Example: after a stack panel pop (assessment form "Zwischenspeichern") the focus goes to the stack panel container.
-- `#o_messages` info boxes are not announced (no live region).
 - AI essay marks carry the meaning by colour and `title` only.
 - Question pool AI overlay: the classes `o_ai_questions_overlay` and `o_ai_questions_generating` have no rule in the light theme.
 

@@ -583,6 +583,12 @@ public interface FlexiTableElement extends FormItem, FormItemCollection {
 	public void resetSearchField(UserRequest ureq);
 
 	public void reloadData();
+	
+	/**
+	 * Announce the number of rows or the empty state to screen readers at the
+	 * next rendering. Use it after a search outside the table changed its rows.
+	 */
+	public void announceResult();
 
 	/**
 	 * Configures the empty state settings with the specified {@code EmptyStateConfig}.

@@ -81,7 +81,11 @@ public class ConfirmStopAssessmentModeController extends FormBasicController {
 		this.mode = mode;
 		initForm(ureq);
 	}
-
+	
+	public AssessmentMode getAssessmentMode() {
+		return mode;
+	}
+	
 	@Override
 	protected void initForm(FormItemContainer formLayout, Controller listener, UserRequest ureq) {
 		formLayout.setElementCssClass("o_assessment_mode_stop");

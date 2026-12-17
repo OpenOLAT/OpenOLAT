@@ -2548,6 +2548,38 @@ calloutCtrl = <span class="kw">new</span> CloseableCalloutWindowController(ureq,
 <li>A link in a form that handles Enter itself calls <code>preventDefault()</code> on <code>keydown</code> (like <code>triggerClick()</code> of <code>LinkRenderer</code>). Otherwise <code>FormJSHelper.submitOnKeypressEnter()</code> also submits the form.</li>
 </ul>
 
+<h3>Announcements (Live Region) <span class="version-badge">New in 21.3.0</span></h3>
+
+<p>Results and status changes that do not move the focus are announced to screen readers in one common live region (OO-10252, WCAG 4.1.3). <a href="openolat-frontend.html#live-regions">Frontend reference, 36.3 Live Regions</a> describes the client part.</p>
+
+<pre><code><span class="cmt">// DashboardEditController: polite, waits until the screen reader is quiet</span>
+getWindowControl().announce(translate(<span class="str">"dashboard.moved"</span>, widget.getTitle(),
+        String.valueOf(newIndex + 1), String.valueOf(enabled.size())));
+
+<span class="cmt">// FileElementImpl: assertive, interrupts the screen reader</span>
+getRootForm().getWindowControl().announceError(FilterFactory.getHtmlTagAndDescapingFilter().filter(getErrorText()));</code></pre>
+
+<ul>
+<li><code>WindowControl.announce(text)</code> and <code>announceError(text)</code> send the command <code>FunctionCommand.announce(text, assertive)</code>. A form item reaches them through <code>getRootForm().getWindowControl()</code>. The text is plain: remove HTML tags with <code>FilterFactory.getHtmlTagAndDescapingFilter()</code>.</li>
+<li>Use <code>announceError()</code> only for errors that need immediate attention.</li>
+<li>Short text, the important word first ("12 Einträge"). Do not announce what the focused element already says (checked, expanded, pressed), and do not announce on page load.</li>
+<li>Do not add an own <code>aria-live</code>, <code>role="status"</code> or <code>role="alert"</code> region for a text that changes.</li>
+<li>A renderer whose text exists only at render time writes <code>&lt;script&gt;o_announce('...')&lt;/script&gt;</code> with <code>StringHelper.escapeJavaScript()</code> (<code>AbstractFlexiTableRenderer</code>, <code>DayNavRenderer</code>, <code>CountDownComponentRenderer</code>). A component has no <code>WindowControl</code>.</li>
+</ul>
+
+<p>The framework announces by itself, so calling code does not repeat it:</p>
+
+<table>
+<thead><tr><th>Source</th><th>Announcement</th></tr></thead>
+<tbody>
+<tr><td>FlexiTable</td><td>Result count or empty state after search, filter tab, filter and quick search (table and card view); new page and range; new sort order from the sort menu; number of selected rows after a row checkbox and "Select all". After a search outside the table that changes its rows, call <code>FlexiTableElement.announceResult()</code>.</td></tr>
+<tr><td>Info box</td><td><code>showInfo()</code> / <code>setInfo()</code>: the text of the box</td></tr>
+<tr><td>File upload</td><td>The chosen files with name and size; validation errors as <code>announceError()</code></td></tr>
+<tr><td>Search</td><td>Full-text search (<code>ResultsController</code>) and multiple selection with autocompletion: result count or "no results"; tag selection: create option and new tag</td></tr>
+<tr><td>Others</td><td>Repeatable field group (row removed), day navigation (new period), countdown (once at 15, 5, 1 and 0), chat (incoming message), assessment mode and inspection (new status), QTI "Antwort gespeichert", dashboard edit (new position), quiz element (AI generation or correction started)</td></tr>
+</tbody>
+</table>
+
 <h3>Form Label Association</h3>
 
 <p>The FlexiForm layout templates (<code>form_inputgroup.html</code>, <code>form_default.html</code>) automatically generate <code>&lt;label&gt;</code> elements with the correct <code>for</code> attribute pointing to the form element's DOM ID. When a text field has an error, <code>aria-describedby</code> links it to the error message (<code>TextElementRenderer</code>); other field types have no link and no field has <code>aria-invalid</code>. Mandatory fields get <code>aria-required="true"</code> automatically.</p>
@@ -2570,6 +2602,7 @@ calloutCtrl = <span class="kw">new</span> CloseableCalloutWindowController(ureq,
 <li><strong>Set <code>ariaLabel</code> on icon-only links:</strong> <code>link.setAriaLabel(translate("action.edit"))</code> &mdash; otherwise screen readers only see the icon CSS class.</li>
 <li><strong>Use <code>$r.screenreaderOnly()</code></strong> for visually hidden context text that screen readers need.</li>
 <li><strong>Use <code>setMandatory(true)</code></strong> on form elements &mdash; this triggers both the visual asterisk and <code>aria-required="true"</code>.</li>
+<li><span class="version-badge">New in 21.3.0</span> <strong>Announce results and status changes with <code>getWindowControl().announce()</code></strong>, never with an own live region.</li>
 <li><strong>Mark decorative images:</strong> set empty alt text (<code>alt=""</code>) on decorative images, meaningful alt text on content images.</li>
 <li><strong>Use semantic elements:</strong> prefer <code>&lt;dialog&gt;</code> for modals, <code>&lt;nav&gt;</code> for navigation, <code>&lt;main&gt;</code> for primary content.</li>
 <li><strong>Test with keyboard-only navigation</strong> &mdash; ensure all interactive paths are reachable via Tab/Enter/Space/Escape.</li>

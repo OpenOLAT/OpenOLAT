@@ -43,6 +43,7 @@ import org.olat.core.gui.control.Event;
 import org.olat.core.gui.control.WindowControl;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.Util;
+import org.olat.core.util.filter.FilterFactory;
 
 /**
  * 
@@ -179,11 +180,14 @@ public class AutoCompletionController extends FormBasicController {
 					resultsMoreEl.setValue(String.valueOf(moreResults));
 					resultsMoreEl.setVisible(true);
 				}
+				int count = searchResult.getCountTotal();
+				getWindowControl().announce(count + " " + translate(count == 1 ? "table.entry" : "table.entries"));
 			} else {
 				resultsNoneEl.setLabel("autocompletion.results", new String[] {searchText});
 				resultsNoneEl.setVisible(true);
 				resultsEl.setKeysAndValues(emptyStrings(), emptyStrings(), null, emptyStrings());
 				resultsEl.setVisible(false);
+				getWindowControl().announce(FilterFactory.getHtmlTagAndDescapingFilter().filter(translate("autocompletion.results.none")));
 			}
 		} else {
 			resultsEl.setKeysAndValues(emptyStrings(), emptyStrings(), null, emptyStrings());

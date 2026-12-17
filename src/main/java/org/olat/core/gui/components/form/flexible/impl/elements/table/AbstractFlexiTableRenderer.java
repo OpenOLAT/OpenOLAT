@@ -38,6 +38,7 @@ import org.olat.core.gui.components.form.flexible.elements.SearchElement;
 import org.olat.core.gui.components.form.flexible.impl.Form;
 import org.olat.core.gui.components.form.flexible.impl.FormJSHelper;
 import org.olat.core.gui.components.form.flexible.impl.NameValuePair;
+import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableElementImpl.Announcement;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.FlexiTableElementImpl.SelectionMode;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.filter.FlexiFilterButton;
 import org.olat.core.gui.components.form.flexible.impl.elements.table.filter.FlexiFiltersElementImpl;
@@ -47,6 +48,7 @@ import org.olat.core.gui.render.StringOutput;
 import org.olat.core.gui.render.URLBuilder;
 import org.olat.core.gui.translator.Translator;
 import org.olat.core.util.StringHelper;
+import org.olat.core.util.filter.FilterFactory;
 
 /**
  * 
@@ -95,6 +97,7 @@ public abstract class AbstractFlexiTableRenderer extends DefaultComponentRendere
 		renderSearchAndOptions(renderer, sb, ftE, ubu, translator, renderResult, args);
 		renderBreadcrumbs(sb, ftE);
 		renderBulkActions(renderer, sb, ftE.getComponent(), ubu, translator, renderResult, args);
+		renderAnnouncement(sb, ftE, translator);
 	}
 	
 	protected void renderTable(Renderer renderer, StringOutput sb, FlexiTableComponent ftC, URLBuilder ubu, Translator translator,
@@ -172,6 +175,55 @@ public abstract class AbstractFlexiTableRenderer extends DefaultComponentRendere
 		sb.append("</div>"); // END o_table_wrapper
 		// Initialize the scrolling overflow indicator code
 		sb.append("<script>o_initScrollableOverflowIndicator('").append(scrollableWrapperId).append("');</script>");
+	}
+
+	private void renderAnnouncement(StringOutput sb, FlexiTableElementImpl ftE, Translator translator) {
+		Announcement announcement = ftE.consumeAnnouncement();
+		if(announcement == null) {
+			return;
+		}
+		String text = switch(announcement) {
+			case result -> getResultAnnouncement(ftE, translator);
+			case page -> getPageAnnouncement(ftE, translator);
+			case sort -> getSortAnnouncement(ftE, translator);
+		};
+		if(StringHelper.containsNonWhitespace(text)) {
+			sb.append("<script>o_announce('").append(StringHelper.escapeJavaScript(text)).append("');</script>");
+		}
+	}
+	
+	private String getResultAnnouncement(FlexiTableElementImpl ftE, Translator translator) {
+		int rowCount = ftE.getTreeTableDataModel() == null
+				? ftE.getTableDataModel().getRowCount() : ftE.getTreeTableDataModel().getTotalNodesCount();
+		if(rowCount > 0) {
+			return rowCount + " " + ftE.getTranslator().translate(rowCount == 1 ? "table.entry" : "table.entries");
+		}
+		String message = ftE.getEmptyStateConfig() == null ? null : getMessage(ftE.getEmptyStateConfig(), translator);
+		return StringHelper.containsNonWhitespace(message)
+				? FilterFactory.getHtmlTagAndDescapingFilter().filter(message)
+				: ftE.getTranslator().translate("default.tableEmptyMessage");
+	}
+	
+	private String getPageAnnouncement(FlexiTableElementImpl ftE, Translator translator) {
+		int pageSize = ftE.getPageSize();
+		int rows = ftE.getTableDataModel().getRowCount();
+		if(pageSize <= 0 || rows <= 0) {
+			return null;
+		}
+		int page = ftE.getPage();
+		int maxPage = (int)Math.ceil((double)rows / pageSize);
+		int first = page * pageSize + 1;
+		int last = Math.min(rows, first + pageSize - 1);
+		return translator.translate("table.announce.page", Integer.toString(page + 1), Integer.toString(maxPage),
+				Integer.toString(first), Integer.toString(last));
+	}
+	
+	private String getSortAnnouncement(FlexiTableElementImpl ftE, Translator translator) {
+		FlexiTableSort selected = ftE.getSelectedSort();
+		if(selected == null) {
+			return null;
+		}
+		return translator.translate(selected.getSortKey().isAsc() ? "sort.announce.asc" : "sort.announce.desc", selected.getLabel());
 	}
 
 	protected void renderEmptyState(Renderer renderer, StringOutput sb, URLBuilder ubu, Translator translator,
@@ -459,7 +511,7 @@ public abstract class AbstractFlexiTableRenderer extends DefaultComponentRendere
 				boolean asc = !checked || !selected.getSortKey().isAsc();
 				sb.append("<li role='none'><a role='menuitemradio' aria-checked='").append(checked).append("' href=\"javascript:")
 				  .append(FormJSHelper.getXHRFnCallFor(theForm, dispatchId, 1, false, true, true,
-						  new NameValuePair("sort", key), new NameValuePair("asc", asc ? "asc" : "desc")))
+						  new NameValuePair("sort", key), new NameValuePair("asc", asc ? "asc" : "desc"), new NameValuePair("sortmenu", "true")))
 				  .append("\" draggable=\"false\"><i class='o_icon o_icon-fw")
 				  .append(" ").append(getSortIconCss(selected != null && selected.getSortKey().isAsc()), checked)
 				  .append("' aria-hidden='true'> </i> ").appendHtmlEscaped(sort.getLabel()).append("</a></li>");
@@ -791,7 +843,7 @@ public abstract class AbstractFlexiTableRenderer extends DefaultComponentRendere
 		boolean disabled = (page <= 0);
 		FlexiTableElementImpl ftE = ftC.getFormItem();
 		Form theForm = ftE.getRootForm();
-		sb.append("<li").append(" class='disabled'", disabled).append("><a href=\"");
+		sb.append("<li").append(" class='disabled'", disabled).append("><a id='").append(ftC.getFormDispatchId()).append("_pprev' href=\"");
 		if(disabled) {
 			sb.append("#");
 		} else {
@@ -807,7 +859,7 @@ public abstract class AbstractFlexiTableRenderer extends DefaultComponentRendere
 		boolean disabled = (page >= maxPage);
 		FlexiTableElementImpl ftE = ftC.getFormItem();
 		Form theForm = ftE.getRootForm();
-		sb.append("<li ").append(" class='disabled'", disabled).append("><a href=\"");
+		sb.append("<li ").append(" class='disabled'", disabled).append("><a id='").append(ftC.getFormDispatchId()).append("_pnext' href=\"");
 		if(disabled) {
 			sb.append("#");
 		} else {
@@ -861,7 +913,7 @@ public abstract class AbstractFlexiTableRenderer extends DefaultComponentRendere
 	private void appendPagenNumberLink(StringOutput sb, FlexiTableComponent ftC, int page, int i) {
 		FlexiTableElementImpl ftE = ftC.getFormItem();
 		Form theForm = ftE.getRootForm();
-		sb.append("<li").append(" class='active' aria-current='true'", (page == i)).append("><a href=\"javascript:")
+		sb.append("<li").append(" class='active' aria-current='true'", (page == i)).append("><a id='").append(ftC.getFormDispatchId()).append("_p").append(i).append("' href=\"javascript:")
 		  .append(FormJSHelper.getXHRFnCallFor(theForm, ftC.getFormDispatchId(), 1, true, true, true,
 				  new NameValuePair("page", Integer.toString(i))))
 		  .append(";o_scrollToElement('#").append(Renderer.getComponentPrefix(ftC)).append("');\" ")

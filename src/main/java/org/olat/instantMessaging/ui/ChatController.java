@@ -62,6 +62,7 @@ import org.olat.core.util.CodeHelper;
 import org.olat.core.util.Formatter;
 import org.olat.core.util.SignOnOffEvent;
 import org.olat.core.util.StringHelper;
+import org.olat.core.util.filter.FilterFactory;
 import org.olat.core.util.coordinate.Coordinator;
 import org.olat.core.util.coordinate.CoordinatorManager;
 import org.olat.core.util.event.GenericEventListener;
@@ -806,6 +807,10 @@ public class ChatController extends BasicController implements GenericEventListe
 		if(Objects.equals(channel, event.getChannel())) {
 			InstantMessage message = imService.getMessageById(getIdentity(), messageId, true);
 			appended = appendToMessageHistory(message, false, securityManager.loadIdentityByKey(message.getFromKey()));
+			if(appended && message.getType() == InstantMessageTypeEnum.text && !getIdentity().getKey().equals(message.getFromKey())) {
+				String body = FilterFactory.getHtmlTagAndDescapingFilter().filter(message.getBody());
+				getWindowControl().announce(translate("chat.announce.message", message.getFromNickName(), body));
+			}
 		}
 		
 		if(supervisorRosterCtrl != null && StringHelper.containsNonWhitespace(event.getChannel())) {

@@ -26,6 +26,8 @@ import org.olat.core.gui.render.Renderer;
 import org.olat.core.gui.render.StringOutput;
 import org.olat.core.gui.render.URLBuilder;
 import org.olat.core.gui.translator.Translator;
+import org.olat.core.util.StringHelper;
+import org.olat.core.util.filter.FilterFactory;
 
 /**
  * 
@@ -34,6 +36,8 @@ import org.olat.core.gui.translator.Translator;
  *
  */
 class CountDownComponentRenderer extends DefaultComponentRenderer {
+	
+	private static final long[] ANNOUNCE_THRESHOLDS = { 15L, 5L, 1L, 0L };
 
 	@Override
 	public void renderComponent(Renderer renderer, StringOutput sb, Component source, URLBuilder ubu,
@@ -43,6 +47,7 @@ class CountDownComponentRenderer extends DefaultComponentRenderer {
 		sb.append("<span id='o_c").append(cmp.getDispatchID()).append("'>");
 		
 		Long countDown = cmp.getCountDown();
+		Long previous = cmp.getCurrentRenderedTime();
 		cmp.setCurrentRenderedTime(countDown);
 		if(countDown != null) {
 			String i18nKey = cmp.getI18nKey();
@@ -52,12 +57,25 @@ class CountDownComponentRenderer extends DefaultComponentRenderer {
 				i18nKey = cmp.getI18nKeySingular();
 			}
 			
-			if(i18nKey == null) {
-				sb.append(countDown);
-			} else {
-				sb.append(translator.translate(i18nKey, countDown.toString()));
+			String text = i18nKey == null ? countDown.toString() : translator.translate(i18nKey, countDown.toString());
+			sb.append(text);
+			if(isThresholdCrossed(previous, countDown)) {
+				String announcement = FilterFactory.getHtmlTagAndDescapingFilter().filter(text);
+				sb.append("<script>o_announce('").append(StringHelper.escapeJavaScript(announcement)).append("');</script>");
 			}
 		}
 		sb.append("</span>");
+	}
+	
+	private boolean isThresholdCrossed(Long previous, Long countDown) {
+		if(previous == null || previous.longValue() <= countDown.longValue()) {
+			return false;
+		}
+		for(long threshold:ANNOUNCE_THRESHOLDS) {
+			if(previous.longValue() > threshold && countDown.longValue() <= threshold) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

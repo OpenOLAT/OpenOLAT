@@ -51,6 +51,7 @@ public class DayNavComponent extends FormBaseComponentImpl {
 	private final DayNavWeekComponent weekComponent;
 	private Date startDate;
 	private int selectedDateIndex;
+	private boolean announcePeriod;
 	private boolean[] markedDays = new boolean[DAYS_PER_WEEK];
 	
 	DayNavComponent(String name) {
@@ -146,6 +147,7 @@ public class DayNavComponent extends FormBaseComponentImpl {
 	private void moveTo(UserRequest ureq, Date startDate) {
 		this.startDate = startDate;
 		selectedDateIndex = 0;
+		announcePeriod = true;
 		setDirty(true);
 		fireChanged(ureq);
 	}
@@ -166,6 +168,15 @@ public class DayNavComponent extends FormBaseComponentImpl {
 			fireEvent(ureq, Event.CHANGED_EVENT);
 		}
 		// else the element fires the event
+	}
+
+	/**
+	 * @return true once after the user moved to another period
+	 */
+	boolean consumeAnnouncePeriod() {
+		boolean announce = announcePeriod;
+		announcePeriod = false;
+		return announce;
 	}
 
 	public Date getStartDate() {

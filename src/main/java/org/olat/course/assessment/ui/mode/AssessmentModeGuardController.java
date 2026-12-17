@@ -23,6 +23,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -55,6 +57,7 @@ import org.olat.core.util.Formatter;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.coordinate.CoordinatorManager;
 import org.olat.core.util.event.GenericEventListener;
+import org.olat.core.util.filter.FilterFactory;
 import org.olat.course.assessment.AssessmentMode;
 import org.olat.course.assessment.AssessmentMode.EndStatus;
 import org.olat.course.assessment.AssessmentMode.Status;
@@ -82,6 +85,7 @@ public class AssessmentModeGuardController extends BasicController implements Lo
 	private final Link mainContinueButton;
 	private final ExternalLink mainSEBQuitButton;
 	private final VelocityContainer mainVC;
+	private String sebAnnouncement;
 	
 	private final String address;
 	private final String mapperUri;
@@ -166,6 +170,20 @@ public class AssessmentModeGuardController extends BasicController implements Lo
 		return f;
 	}
 	
+	private void announceSebChange(List<ResourceGuard> guardList) {
+		String text = guardList.stream()
+				.flatMap(guard -> guard.isSebPending()
+						? Stream.of(guard.getSebDescription())
+						: Stream.of(guard.getSebTitle(), guard.getSebDescription()))
+				.filter(StringHelper::containsNonWhitespace)
+				.map(t -> FilterFactory.getHtmlTagAndDescapingFilter().filter(t))
+				.collect(Collectors.joining(". "));
+		if(sebAnnouncement != null && !sebAnnouncement.equals(text) && StringHelper.containsNonWhitespace(text)) {
+			getWindowControl().announce(text);
+		}
+		sebAnnouncement = text;
+	}
+	
 	private void syncAssessmentModes(SafeExamBrowserProbe probe) {
 		List<ResourceGuard> modeWrappers = new ArrayList<>();
 		
@@ -185,6 +203,7 @@ public class AssessmentModeGuardController extends BasicController implements Lo
 		}
 		
 		guards.setList(modeWrappers);
+		announceSebChange(modeWrappers);
 		mainContinueButton.setVisible(modeWrappers.isEmpty());
 		// See if we can use a quit URL for SEB
 		if(modeWrappers.isEmpty()) {

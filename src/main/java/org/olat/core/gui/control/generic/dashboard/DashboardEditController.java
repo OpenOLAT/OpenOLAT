@@ -359,9 +359,8 @@ public class DashboardEditController extends FormBasicController {
 		enabled.add(newIndex, widget);
 		recreateMoveLinks(enabled);
 
-		String announcement = translate("dashboard.moved", widget.getTitle(),
-				String.valueOf(newIndex + 1), String.valueOf(enabled.size()));
-		editCont.contextPut("announcement", announcement);
+		getWindowControl().announce(translate("dashboard.moved", widget.getTitle(),
+				String.valueOf(newIndex + 1), String.valueOf(enabled.size())));
 
 		log.debug("Dashboard '{}' widget '{}' moved to position {}", dashboardId, widget.getName(), newIndex);
 		editCont.setDirty(true);

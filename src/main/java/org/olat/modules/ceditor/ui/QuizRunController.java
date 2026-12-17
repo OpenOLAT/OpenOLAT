@@ -728,6 +728,7 @@ public class QuizRunController extends BasicController implements PageRunElement
 			aiCorrectionForQuestionId = currentQuizQuestion.getId();
 			aiCorrectionPollAttempts = 0;
 			aiCorrectionVisible = true;
+			getWindowControl().announce(translate("ai.essay.correction.waiting"));
 			aiCorrectionFeedbackView = null;
 			aiCorrectionError = null;
 			logInfo("AI correction " + aiCorrectionKey

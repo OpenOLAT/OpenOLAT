@@ -57,6 +57,7 @@ import org.olat.course.assessment.AssessmentModeCoordinationService;
 import org.olat.course.assessment.AssessmentModeManager;
 import org.olat.course.assessment.AssessmentModeNotificationEvent;
 import org.olat.course.assessment.model.TransientAssessmentMode;
+import org.olat.course.assessment.ui.mode.AssessmentModeHelper;
 import org.olat.course.assessment.ui.mode.AssessmentModeListController;
 import org.olat.course.assessment.ui.mode.ChangeAssessmentModeEvent;
 import org.olat.course.assessment.ui.mode.ModeStatusCellRenderer;
@@ -268,6 +269,7 @@ public class StopAssessmentWarningController extends BasicController implements 
 		} else if (stopCtrl == source) {
 			if (event == Event.DONE_EVENT) {
 				doAfterStop(ureq);
+				AssessmentModeHelper.announceStatus(getWindowControl(), stopCtrl.getAssessmentMode(), getLocale());
 			}
 			cmc.deactivate();
 			cleanUp();
@@ -417,6 +419,7 @@ public class StopAssessmentWarningController extends BasicController implements 
 					mode.getName(), mode.getKey(), courseEntry.getDisplayname(), courseEntry.getKey());
 		}
 		reloadAssessmentModeMessage();
+		AssessmentModeHelper.announceStatus(getWindowControl(), mode, getLocale());
 	}
 
 	private void doAfterStop(UserRequest ureq) {

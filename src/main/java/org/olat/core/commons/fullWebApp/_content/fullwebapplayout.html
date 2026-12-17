@@ -33,6 +33,7 @@ o_info.o_baseURI = "$r.staticLink("")";
 o_info.oo_noresponse_title = "$r.escapeJavaScript($r.translateWithPackage("org.olat.login","timeout.title"))";
 o_info.oo_noresponse = "$r.escapeJavaScript($r.translateWithPackage("org.olat.login","timeout.message"))";
 o_info.oo_noresponse_unsaved_data = "$r.escapeJavaScript($r.translateWithPackage("org.olat.login","timeout.message.unsaved.data"))";
+o_info.close_message = "$r.escapeJavaScript($r.translateWithPackage("org.olat.core","close.message"))";
 ## edu-sharing
 #if($edusharingEnabled)
 o_info.edusharing_enabled = true;
@@ -239,6 +240,7 @@ $r.renderForce("development")
 ## This prevents an ugly IE bug that appears when the messages are at the top of the page.
 ## IE can't render empty div's properly which results in an ugly white bar.
 <div id="o_messages" class="hidden-print" data-nosnippet>$r.renderForce("guimessage")</div>
+<div id="o_live_regions" class="sr-only" data-nosnippet><div class="o_live_polite" role="status"></div><div class="o_live_assertive" role="alert"></div></div>
 ## ---- END #o_messages ---
 ## ---- START #o_header ---
 #if($screenMode.standardScreen)

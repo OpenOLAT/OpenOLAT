@@ -54,6 +54,7 @@ import org.olat.core.logging.Tracing;
 import org.olat.core.util.CodeHelper;
 import org.olat.core.util.FileUtils;
 import org.olat.core.util.StringHelper;
+import org.olat.core.util.filter.FilterFactory;
 import org.olat.core.util.UserSession;
 import org.olat.core.util.WebappHelper;
 import org.olat.core.util.vfs.LocalFileImpl;
@@ -165,7 +166,9 @@ public class FileElementImpl extends FormItemImpl
 			
 			// Mark associated component dirty, that it gets rerendered
 			component.setDirty(true);
-			validate();
+			if(!validate()) {
+				getRootForm().getWindowControl().announceError(FilterFactory.getHtmlTagAndDescapingFilter().filter(getErrorText()));
+			}
 			
 			getRootForm().fireFormEvent(ureq, new UploadFileElementEvent(this, tempUploadFileList,
 					List.copyOf(tempUploadFiles), uploadDirectory, FormEvent.ONCHANGE));

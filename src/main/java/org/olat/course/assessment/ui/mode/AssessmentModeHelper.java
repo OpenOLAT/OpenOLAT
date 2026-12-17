@@ -23,12 +23,16 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import org.apache.commons.lang3.time.DateUtils;
 import org.olat.commons.calendar.CalendarUtils;
+import org.olat.core.CoreSpringFactory;
+import org.olat.core.gui.control.WindowControl;
 import org.olat.core.gui.translator.Translator;
 import org.olat.core.util.Formatter;
+import org.olat.core.util.Util;
 import org.olat.course.assessment.AssessmentMode;
 import org.olat.course.assessment.AssessmentMode.Status;
 import org.olat.course.assessment.AssessmentMode.Target;
@@ -65,6 +69,19 @@ public class AssessmentModeHelper {
 	public String getStatusLabel(AssessmentMode mode) {
 		Status status = getStatus(mode);
 		return getStatusLabel(status);
+	}
+	
+	/**
+	 * Announce the current status of the assessment mode to screen readers.
+	 */
+	public static void announceStatus(WindowControl wControl, AssessmentMode mode, Locale locale) {
+		AssessmentMode reloadedMode = mode == null ? null
+				: CoreSpringFactory.getImpl(AssessmentModeManager.class).getAssessmentModeById(mode.getKey());
+		if(reloadedMode != null) {
+			Translator translator = Util.createPackageTranslator(AssessmentModeHelper.class, locale);
+			String status = new AssessmentModeHelper(translator).getStatusLabel(reloadedMode);
+			wControl.announce(translator.translate("assessment.mode.announce.status", reloadedMode.getName(), status));
+		}
 	}
 	
 	public String getStatusLabel(Status status) {

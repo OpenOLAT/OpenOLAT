@@ -1,9 +1,9 @@
 # OpenOlat Architecture Knowledge Base
 
 > Compressed reference for developers working with Claude Code on the OpenOlat codebase.
-> Covers release 21.2.0 (updated 2026-12-08). For full documentation see `doc/openolat-architecture.md` and `doc/openolat-architecture.html` ("doc §N" refers to their section numbers).
+> Covers release 21.2.0 and the 21.3.0 changes so far (updated 2026-12-17). For full documentation see `doc/openolat-architecture.md` and `doc/openolat-architecture.html` ("doc §N" refers to their section numbers).
 > The `openolat-dev` skill lives in `.claude/skills/openolat-dev/`.
-> Markers: `**New in 21.2.0:**` / `**Changed in 21.2.0:**` = only on the 21.2 code line (master), not on the 21.1 branch. `**New in 21.1.0:**` / `**Changed in 21.1.0:**` = since the 21.1 code line, not on 21.0.x. Items without a marker also exist on 21.0.x.
+> Markers: `**New in 21.3.0:**` / `**Changed in 21.3.0:**` = only on the 21.3 code line (master), not on the 21.2 branch. `**New in 21.2.0:**` / `**Changed in 21.2.0:**` = since the 21.2 code line, not on the 21.1 branch. `**New in 21.1.0:**` / `**Changed in 21.1.0:**` = since the 21.1 code line, not on 21.0.x. Items without a marker also exist on 21.0.x.
 
 ## 1. Core Concepts
 
@@ -115,6 +115,7 @@ Pattern: Define columns enum implementing `FlexiSortableColumnDef`, create `Defa
 - Preferences: `setAndLoadPersistedPreferences(ureq, id)`. **Changed in 21.2.0:** they also store the shown filter buttons by position; change the ID (`-v2`) when you reorder or remove filters (OO-10083)
 - Cell renderers: `TextFlexiCellRenderer`, `DateFlexiCellRenderer`, `StaticFlexiCellRenderer`, `BooleanCellRenderer`, `CSSIconFlexiCellRenderer`, `TreeNodeFlexiCellRenderer`, `ActionsCellRenderer`; **New in 21.1.0:** `TranslateCellRenderer`; **Changed in 21.2.0:** `ProgressBarCellRenderer` (bar, radial, pie) replaces `ProgressRadialCellRenderer`
 - Renderer types: `classic`, `custom` (Velocity card layout), `external` (`setExternalRenderer()`), `verticalTimeLine`
+- **New in 21.3.0:** the table announces to screen readers by itself (§30): result count or empty state, page, sort order, selected rows. Do not announce them again; after a search outside the table that changes its rows call `tableEl.announceResult()`
 
 **Changed in 21.1.0:** The table search field is a `SearchElement` (`getSearchEl()`). `setSearchEnabled(ListProvider, UserSession)` uses the typeahead variant.
 
@@ -247,7 +248,7 @@ User interactions → AJAX POST → dispatch → render dirty components → JSO
 
 **New in 21.2.0:** WebSocket push (OO-9839, `websocket.enabled`, default off). Endpoint `/ws/notifications?oow=<window>`; handshake checks `Origin` (`OriginValidator`: server and content domain), authenticated session and window, else close 1008. `AjaxController` holds a `WebSocketChannel` per socket (one send at a time, queue 32, no duplicates). Server sends `redraw` → browser polls at once; poller sends `ping`, expects `pong` within 15 s. In code: `setDirty(true)` then `getWindowBackOffice().requestImmediateRender()` (no-op without socket); `isWebSocketConnected()` to skip own refresh timers.
 
-**Callouts (a11y):** trigger `link.setAriaDialogOpener()`; `CloseableCalloutWindowController` sets `aria-expanded` and returns the focus to the trigger. **Changed in 21.1.0:** pass the trigger `Link`/`FormLink` (not a DOM id); the aria label falls back to the trigger title; the focus goes to the first visible element.
+**Callouts (a11y):** see §30.
 
 ## 18. Business Path & Deep Linking
 
@@ -342,7 +343,29 @@ Map: filters (`SameSiteCookieFilter`, `HeadersFilter`, `RestApiLoginFilter`, **N
 
 **New in 21.2.0:** `/metrics` (Prometheus/OpenMetrics, Micrometer) and `/metrics/config`, off by default (`metrics.enabled`), allowlist + 404 for proxied requests. Add a metric with a `MeterBinder` bean in the feature package (`manager`): live `MeterBinder`, `RefreshableMeterBinder`, or `AbstractCachedMetrics` for queries and remote calls (own `getGroup()` per binder, `getMaxAge()`, `refresh(query, refresher, onError)`, query timeout `AbstractCachedMetrics.QUERY_TIMEOUT_HINT`). Names `openolat_*` with base units; label values only from the code, never IDs or free text. Config report: `ConfigOnOff` (L1), `@ConfigExport` on `@Value` fields (L2), `ConfigFactProvider` (L3); `SecretPropertyKeys` keeps secrets out. Job metrics use the job details bean name as `job_name`: never leave a `JobDetailFactoryBean` without `id`/`name`. Details: `org/olat/core/commons/services/metrics/package.md`.
 
-## 30. Key Conventions
+## 30. Accessibility (doc §15)
+
+Framework renderers write the ARIA attributes. Icon-only link: `link.setAriaLabel(...)`; hidden context text: `$r.screenreaderOnly("text")`; `setMandatory(true)` also sets `aria-required`.
+
+**Callouts:** trigger `link.setAriaDialogOpener()`; `CloseableCalloutWindowController` sets `aria-expanded` and returns the focus to the trigger. **Changed in 21.1.0:** pass the trigger `Link`/`FormLink` (not a DOM id); the aria label falls back to the trigger title; the focus goes to the first visible element.
+
+**Changed in 21.2.0, focus after a server response (OO-9603):** `functions.js` puts the focus back on the same element, or on its closest replacement, when a response redraws it (client part: `doc/openolat-frontend.md` §36.1).
+- Keep component objects when a controller rebuilds a part of the page: a new component gets a new DOM id (e.g. `RepositoryEntryRuntimeController.initToolbar()` refills its dropdowns with `removeAllComponents()`)
+- A focusable element that a renderer writes needs an id that stays the same across redraws
+- Do not send a focus command (`FormJSHelper.getFormFocusCommand()`) to restore the focus; `FormItem.setFocus()` / `Link.setFocus()` only to move it to a new place
+- Validation errors: `FormBasicController` moves the focus to the first error field on `EVNT_VALIDATION_NOK` and after a validating `FormLink`; an override of `validateFormLogic()` calls `super.validateFormLogic(ureq)`
+- Modals: the framework returns the focus to the opener and focuses the first field; no `setFocus(true)` on the first field of a modal form, no `pushDialogFocus`/`popDialogFocus` from a modal controller
+- No focus opt-in classes or `onfocus` hooks (`o_info.lastFormFocusEl`, `o_can_have_focus` are removed)
+
+**New in 21.3.0, announcements (OO-10252, WCAG 4.1.3):** one common live region (`#o_live_regions`, inside an open modal the regions of the topmost dialog) for results and status changes that do not move the focus.
+- `getWindowControl().announce(text)` (polite) or `announceError(text)` (assertive, errors only); in a form item `getRootForm().getWindowControl()`. Plain text: remove HTML with `FilterFactory.getHtmlTagAndDescapingFilter()`
+- Short text, important word first ("12 Einträge"); not what the focused element already says (checked, expanded, pressed); nothing on page load
+- Never an own `aria-live`, `role="status"` or `role="alert"` region for a text that changes
+- Renderer path (text exists only at render time, a component has no `WindowControl`): `<script>o_announce('...')</script>` with `StringHelper.escapeJavaScript()`, as in `AbstractFlexiTableRenderer`, `DayNavRenderer`, `CountDownComponentRenderer`
+- Announced by the framework, do not repeat: FlexiTable (§6), info box (`showInfo()`), chosen file and upload errors, autocompletion results, tag selection, repeatable field group, day navigation, countdown, chat, assessment mode
+- Client part (queue, delays, dialog regions): `doc/openolat-frontend.md` §36.3
+
+## 31. Key Conventions
 
 - Always use `listenTo()` for child controllers
 - Always `removeAsListenerAndDispose()` before replacing controllers
@@ -355,3 +378,4 @@ Map: filters (`SameSiteCookieFilter`, `HeadersFilter`, `RestApiLoginFilter`, **N
 - Use `Tracing.createLoggerFor()` for logging (returns a Log4j2 `Logger`), never instantiate loggers directly
 - Use parameterized log messages: `log.info("msg: {}", val)`
 - Choose the `ProtectionProfile` by the origin of the URL; when in doubt `USER_PROVIDED`
+- Announce results and status changes with `getWindowControl().announce()`, never with an own live region (§30)

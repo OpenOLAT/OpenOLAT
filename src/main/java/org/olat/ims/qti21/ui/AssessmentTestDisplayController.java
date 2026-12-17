@@ -907,8 +907,13 @@ public class AssessmentTestDisplayController extends BasicController implements 
 				processTestPartNavigation(ureq);
 				break;
 			case response:
+				CandidateEvent eventBefore = lastEvent;
+				TestPlanNodeKey itemKeyBefore = getCurrentItemKey();
 				handleResponse(ureq, qe.getStringResponseMap(), qe.getFileResponseMap(), qe.getComment());
 				nextItemIfAllowed(ureq);
+				if(lastEvent != eventBefore && itemKeyBefore != null && itemKeyBefore.equals(getCurrentItemKey())) {
+					getWindowControl().announce(translate("response.saved"));
+				}
 				break;
 			case endTestPart:
 				confirmEndTestPart(ureq);
@@ -1069,6 +1074,11 @@ public class AssessmentTestDisplayController extends BasicController implements 
 	 * 
 	 * @param ureq
 	 */
+	private TestPlanNodeKey getCurrentItemKey() {
+		TestSessionState testSessionState = testSessionController.getTestSessionState();
+		return testSessionState == null || testSessionState.isEnded() ? null : testSessionState.getCurrentItemKey();
+	}
+	
 	private void nextItemIfAllowed(UserRequest ureq) {
 		if (testSessionController.hasFollowingNonLinearItem()
 				&& testSessionController.getTestSessionState() != null

@@ -81,6 +81,10 @@ public class DayNavRenderer extends DefaultComponentRenderer {
 		renderButton(sb, ubu, cmp, getElementId(cmp, "today"), "btn btn-default btn-sm o_button_primary_light o_day_nav_today", attributes,
 				todayText, nameValue);
 		sb.append("<script>\"use strict\";o_initDayNavHeaderFit('o_c").append(weekCmp.getDispatchID()).append("');</script>");
+		if (cmp.consumeAnnouncePeriod()) {
+			String announcement = getPeriod(cmpTranslator, cmp) + ", " + cmpTranslator.translate("day.nav.week", String.valueOf(cmp.getWeekOfYear()));
+			sb.append("<script>o_announce('").append(StringHelper.escapeJavaScript(announcement)).append("');</script>");
+		}
 		sb.append("</div>");
 	}
 

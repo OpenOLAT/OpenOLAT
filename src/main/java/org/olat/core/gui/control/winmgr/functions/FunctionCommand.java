@@ -58,6 +58,7 @@ public class FunctionCommand extends Command {
 		PUSH_DIALOG_FOCUS("pushdialogfocus"),
 		POP_DIALOG_FOCUS("popdialogfocus"),
 		SET_ATTRIBUTE("setattribute"),
+		ANNOUNCE("announce"),
 
 		FLEXITABLE_UPDATE_CHECKALL("tableupdatecheckkallmenu"),
 		RELOAD_WINDOW("reloadWindow"),
@@ -277,5 +278,18 @@ public class FunctionCommand extends Command {
 		parameters.put("name", name);
 		parameters.put("value", value);
 		return valueOf(Functions.SET_ATTRIBUTE, parameters);
+	}
+
+	/**
+	 * Announce a plain text to screen readers in a live region.
+	 *
+	 * @param text The text, short and with the important word first
+	 * @param assertive true only for errors which need immediate attention
+	 */
+	public static FunctionCommand announce(String text, boolean assertive) {
+		JSONObject parameters = new JSONObject();
+		parameters.put("text", text);
+		parameters.put("assertive", assertive);
+		return valueOf(Functions.ANNOUNCE, parameters);
 	}
 }

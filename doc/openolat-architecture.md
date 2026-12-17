@@ -1408,6 +1408,35 @@ calloutCtrl = new CloseableCalloutWindowController(ureq, getWindowControl(),
 - Do not add focus opt-in classes or `onfocus` hooks. `o_info.lastFormFocusEl` and `o_can_have_focus` are removed.
 - A link in a form that handles Enter itself calls `preventDefault()` on `keydown` (like `triggerClick()` of `LinkRenderer`). Otherwise `FormJSHelper.submitOnKeypressEnter()` also submits the form.
 
+### Announcements (Live Region)
+
+**New in 21.3.0:** Results and status changes that do not move the focus are announced to screen readers in one common live region (OO-10252, WCAG 4.1.3). `doc/openolat-frontend.md` §36.3 "Live Regions" describes the client part.
+
+```java
+// DashboardEditController: polite, waits until the screen reader is quiet
+getWindowControl().announce(translate("dashboard.moved", widget.getTitle(),
+		String.valueOf(newIndex + 1), String.valueOf(enabled.size())));
+
+// FileElementImpl: assertive, interrupts the screen reader
+getRootForm().getWindowControl().announceError(FilterFactory.getHtmlTagAndDescapingFilter().filter(getErrorText()));
+```
+
+- `WindowControl.announce(text)` and `announceError(text)` send the command `FunctionCommand.announce(text, assertive)`. A form item reaches them through `getRootForm().getWindowControl()`. The text is plain: remove HTML tags with `FilterFactory.getHtmlTagAndDescapingFilter()`.
+- Use `announceError()` only for errors that need immediate attention.
+- Short text, the important word first ("12 Einträge"). Do not announce what the focused element already says (checked, expanded, pressed), and do not announce on page load.
+- Do not add an own `aria-live`, `role="status"` or `role="alert"` region for a text that changes.
+- A renderer whose text exists only at render time writes `<script>o_announce('...')</script>` with `StringHelper.escapeJavaScript()` (`AbstractFlexiTableRenderer`, `DayNavRenderer`, `CountDownComponentRenderer`). A component has no `WindowControl`.
+
+The framework announces by itself, so calling code does not repeat it:
+
+| Source | Announcement |
+|---|---|
+| FlexiTable | Result count or empty state after search, filter tab, filter and quick search (table and card view); new page and range; new sort order from the sort menu; number of selected rows after a row checkbox and "Select all". After a search outside the table that changes its rows, call `FlexiTableElement.announceResult()`. |
+| Info box | `showInfo()` / `setInfo()`: the text of the box |
+| File upload | The chosen files with name and size; validation errors as `announceError()` |
+| Search | Full-text search (`ResultsController`) and multiple selection with autocompletion: result count or "no results"; tag selection: create option and new tag |
+| Others | Repeatable field group (row removed), day navigation (new period), countdown (once at 15, 5, 1 and 0), chat (incoming message), assessment mode and inspection (new status), QTI "Antwort gespeichert", dashboard edit (new position), quiz element (AI generation or correction started) |
+
 ### Form Label Association
 
 FlexiForm layout templates auto-generate `<label>` with `for` attribute. Errors of text fields are linked via `aria-describedby` (`TextElementRenderer`); other field types have no link and no field has `aria-invalid`. Mandatory fields get `aria-required="true"`.
@@ -1424,6 +1453,7 @@ FlexiForm layout templates auto-generate `<label>` with `for` attribute. Errors 
 - **Set `ariaLabel` on icon-only links:** `link.setAriaLabel(translate("action.edit"))`
 - **Use `$r.screenreaderOnly()`** for hidden context text
 - **Use `setMandatory(true)`** — triggers both visual asterisk and `aria-required`
+- **Announce results and status changes with `getWindowControl().announce()`**, never with an own live region (21.3.0)
 - **Mark decorative images:** empty `alt=""`, meaningful alt text on content images
 - **Use semantic elements:** `<dialog>`, `<nav>`, `<main>`
 - **Test with keyboard-only navigation**
