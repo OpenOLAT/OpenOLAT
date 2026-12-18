@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.Test;
 import org.olat.basesecurity.GroupRoles;
+import org.olat.core.CoreSpringFactory;
 import org.olat.core.commons.persistence.DB;
 import org.olat.core.id.Identity;
 import org.olat.modules.reminder.Reminder;
@@ -72,12 +73,18 @@ public class ReminderJobTest extends OlatTestCase {
 		Reminder reminderInvalidRules = createReminder(JunitTestHelper.createAndPersistRepositoryEntry(), owner, "<rules><rule>");
 		dbInstance.commitAndCloseSession();
 		
-		new ReminderJob().executeWithDB(null);
-		new ReminderJob().executeWithDB(null);
+		runJob();
+		runJob();
 		
 		assertThat(reminderService.getSentReminders(reminder)).extracting(SentReminder::getIdentity).containsExactly(owner);
 		assertThat(reminderService.getSentReminders(reminderWithoutRules)).isEmpty();
 		assertThat(reminderService.getSentReminders(reminderInvalidRules)).isEmpty();
+	}
+	
+	private void runJob() throws Exception {
+		ReminderJob job = new ReminderJob();
+		CoreSpringFactory.autowireObject(job);
+		job.executeWithDB(null);
 	}
 	
 	private Reminder createReminder(RepositoryEntry entry, Identity creator, String configuration) {
