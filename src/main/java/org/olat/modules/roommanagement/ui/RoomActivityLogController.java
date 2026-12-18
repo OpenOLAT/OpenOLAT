@@ -351,7 +351,11 @@ public class RoomActivityLogController extends FormBasicController {
 			return List.of(createRow(log, RoomActivityLogContext.room, getRoomObject(log), "activity.deleted", null, null));
 		}
 		case booking_create: {
-			return List.of(createRow(log, RoomActivityLogContext.booking, getBookingObject(log), "activity.created", null, null));
+			List<RoomActivityLogRow> rows = new ArrayList<>(2);
+			rows.add(createRow(log, RoomActivityLogContext.booking, getBookingObject(log), "activity.created", null, null));
+			addIfChanged(rows, log, RoomActivityLogContext.booking, "activity.booking.change.room",
+					null, getRoomObject(log));
+			return rows;
 		}
 		case booking_update: {
 			List<RoomActivityLogRow> rows = new ArrayList<>(2);
