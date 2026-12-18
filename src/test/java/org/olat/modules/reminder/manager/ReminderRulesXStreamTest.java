@@ -19,6 +19,8 @@
  */
 package org.olat.modules.reminder.manager;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -51,6 +53,12 @@ public class ReminderRulesXStreamTest {
 		Assert.assertNotNull(reminderRules);
 		Assert.assertNotNull(reminderRules.getRules());
 		Assert.assertEquals(3, reminderRules.getRules().size());
+	}
+	
+	@Test
+	public void readReminderRulesWithoutXml() {
+		assertThat(ReminderRulesXStream.toRules((String)null).getRules()).isEmpty();
+		assertThat(ReminderRulesXStream.toRules(" ").getRules()).isEmpty();
 	}
 	
 	@Test
