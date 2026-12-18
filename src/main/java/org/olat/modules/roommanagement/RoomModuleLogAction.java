@@ -30,6 +30,7 @@ public enum RoomModuleLogAction {
 	building_update_organisation,
 	room_create,
 	room_update,
+	room_update_building,
 	room_delete,
 	booking_create,
 	booking_update,

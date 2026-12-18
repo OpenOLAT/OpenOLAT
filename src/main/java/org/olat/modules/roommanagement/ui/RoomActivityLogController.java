@@ -73,6 +73,7 @@ import org.olat.modules.roommanagement.RoomManagementService;
 import org.olat.modules.roommanagement.RoomModuleLog;
 import org.olat.modules.roommanagement.RoomStatus;
 import org.olat.modules.roommanagement.manager.RoomManagementXStream;
+import org.olat.modules.roommanagement.model.BuildingRefImpl;
 import org.olat.modules.roommanagement.model.RoomModuleLogSearchParameters;
 import org.olat.modules.roommanagement.ui.RoomActivityLogTableModel.RoomActivityLogCols;
 import org.olat.user.UserManager;
@@ -100,6 +101,7 @@ public class RoomActivityLogController extends FormBasicController {
 
 	private final Formatter formatter;
 	private final Map<Long, String> organisationKeyToName = new HashMap<>(1);
+	private final Map<Long, String> buildingKeyToName = new HashMap<>(1);
 
 	@Autowired
 	private RoomManagementService roomManagementService;
@@ -229,6 +231,8 @@ public class RoomActivityLogController extends FormBasicController {
 		addSelectionValue(filterSV, translate("activity.room.change.description"));
 		addSelectionValue(filterSV, translate("activity.room.change.seats"));
 		addSelectionValue(filterSV, translate("activity.room.change.info"));
+		addSelectionValue(filterSV, translate("activity.room.change.admin.info"));
+		addSelectionValue(filterSV, translate("activity.room.change.building"));
 		addSelectionValue(filterSV, translate("activity.booking.change.room"));
 		addSelectionValue(filterSV, translate("activity.booking.change.date"));
 		filterSV.sort(SelectionValues.VALUE_ASC);
@@ -319,27 +323,29 @@ public class RoomActivityLogController extends FormBasicController {
 			return List.of(createRow(log, RoomActivityLogContext.building, getBuildingObject(log), "activity.deleted", null, null));
 		}
 		case room_create: {
-			return List.of(createRow(log, RoomActivityLogContext.room, getRoomObject(log), "activity.created", null, null));
+			List<RoomActivityLogRow> rows = new ArrayList<>(7);
+			rows.add(createRow(log, RoomActivityLogContext.room, getRoomObject(log), "activity.created", null, null));
+			Room after = RoomManagementXStream.fromXml(log.getAfter(), Room.class);
+			addRoomAttributeChanges(rows, log, null, after);
+			addIfChanged(rows, log, RoomActivityLogContext.room, "activity.room.change.building",
+					null, getBuildingObject(log));
+			return rows;
 		}
 		case room_update: {
-			List<RoomActivityLogRow> rows = new ArrayList<>(3);
+			List<RoomActivityLogRow> rows = new ArrayList<>(7);
 			Room before = RoomManagementXStream.fromXml(log.getBefore(), Room.class);
 			Room after = RoomManagementXStream.fromXml(log.getAfter(), Room.class);
-
-			addIfChanged(rows, log, RoomActivityLogContext.room, "activity.room.change.reference",
-					valueOrBlank(before, Room::getExternalRef), valueOrBlank(after, Room::getExternalRef));
-			addIfChanged(rows, log, RoomActivityLogContext.room, "activity.room.change.description",
-					valueOrBlank(before, Room::getDescription), valueOrBlank(after, Room::getDescription));
-			addIfChanged(rows, log, RoomActivityLogContext.room, "activity.room.change.seats",
-					valueOrBlank(before, Room::getSeats), valueOrBlank(after, Room::getSeats));
-			addIfChanged(rows, log, RoomActivityLogContext.room, "activity.room.change.info",
-					valueOrBlank(before, Room::getRoomInfo), valueOrBlank(after, Room::getRoomInfo));
+			addRoomAttributeChanges(rows, log, before, after);
 
 			if (!Objects.equals(log.getBeforeStatus(), log.getAfterStatus())) {
 				addRow(rows, log, RoomActivityLogContext.room, "activity.status.changed",
 						parseStatus(log.getBeforeStatus()), parseStatus(log.getAfterStatus()));
 			}
 			return rows;
+		}
+		case room_update_building: {
+			return List.of(createRow(log, RoomActivityLogContext.room, getRoomObject(log), "activity.room.change.building",
+					getBuildingNameForKey(log.getBefore()), getBuildingNameForKey(log.getAfter())));
 		}
 		case room_delete: {
 			return List.of(createRow(log, RoomActivityLogContext.room, getRoomObject(log), "activity.deleted", null, null));
@@ -413,6 +419,17 @@ public class RoomActivityLogController extends FormBasicController {
 		return names.stream().sorted().collect(Collectors.joining(", "));
 	}
 
+	private String getBuildingNameForKey(String keyString) {
+		if (!StringHelper.containsNonWhitespace(keyString)) {
+			return "";
+		}
+		Long key = Long.valueOf(keyString.trim());
+		return buildingKeyToName.computeIfAbsent(key, k -> {
+			Building building = roomManagementService.getBuilding(new BuildingRefImpl(k));
+			return building != null ? RoomUIHelper.getBuildingObject(building) : k.toString();
+		});
+	}
+
 	private String getBuildingObject(RoomModuleLog log) {
 		return RoomUIHelper.getBuildingObject(log.getBuilding());
 	}
@@ -439,6 +456,19 @@ public class RoomActivityLogController extends FormBasicController {
 				valueOrBlank(before, Building::getInfoUrl), valueOrBlank(after, Building::getInfoUrl));
 		addIfChanged(rows, log, RoomActivityLogContext.building, "activity.building.change.info",
 				valueOrBlank(before, Building::getInfo), valueOrBlank(after, Building::getInfo));
+	}
+
+	private void addRoomAttributeChanges(List<RoomActivityLogRow> rows, RoomModuleLog log, Room before, Room after) {
+		addIfChanged(rows, log, RoomActivityLogContext.room, "activity.room.change.reference",
+				valueOrBlank(before, Room::getExternalRef), valueOrBlank(after, Room::getExternalRef));
+		addIfChanged(rows, log, RoomActivityLogContext.room, "activity.room.change.description",
+				valueOrBlank(before, Room::getDescription), valueOrBlank(after, Room::getDescription));
+		addIfChanged(rows, log, RoomActivityLogContext.room, "activity.room.change.seats",
+				valueOrBlank(before, Room::getSeats), valueOrBlank(after, Room::getSeats));
+		addIfChanged(rows, log, RoomActivityLogContext.room, "activity.room.change.info",
+				valueOrBlank(before, Room::getRoomInfo), valueOrBlank(after, Room::getRoomInfo));
+		addIfChanged(rows, log, RoomActivityLogContext.room, "activity.room.change.admin.info",
+				valueOrBlank(before, Room::getAdminInfo), valueOrBlank(after, Room::getAdminInfo));
 	}
 
 	private void addIfChanged(List<RoomActivityLogRow> rows, RoomModuleLog log, RoomActivityLogContext context,

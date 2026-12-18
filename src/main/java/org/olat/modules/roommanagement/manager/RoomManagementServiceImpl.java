@@ -22,6 +22,7 @@ package org.olat.modules.roommanagement.manager;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -185,6 +186,7 @@ public class RoomManagementServiceImpl implements RoomManagementService {
 		Room old = roomDao.loadByKey(r);
 		String beforeXml = RoomManagementXStream.toXml(old);
 		String beforeStatus = old.getStatus() != null ? old.getStatus().name() : null;
+		Long beforeBuildingKey = old.getBuilding() != null ? old.getBuilding().getKey() : null;
 
 		Room updated = roomDao.update(r);
 
@@ -192,6 +194,14 @@ public class RoomManagementServiceImpl implements RoomManagementService {
 				beforeStatus, beforeXml,
 				updated.getStatus() != null ? updated.getStatus().name() : null, RoomManagementXStream.toXml(updated),
 				updated.getBuilding(), updated, null, null, doer);
+
+		Long afterBuildingKey = updated.getBuilding() != null ? updated.getBuilding().getKey() : null;
+		if (!Objects.equals(beforeBuildingKey, afterBuildingKey)) {
+			roomModuleLogDao.createLog(RoomModuleLogAction.room_update_building,
+					null, beforeBuildingKey != null ? beforeBuildingKey.toString() : null,
+					null, afterBuildingKey != null ? afterBuildingKey.toString() : null,
+					updated.getBuilding(), updated, null, null, doer);
+		}
 		return updated;
 	}
 
