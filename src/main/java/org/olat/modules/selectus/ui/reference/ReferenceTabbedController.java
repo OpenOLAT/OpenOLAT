@@ -537,12 +537,13 @@ public class ReferenceTabbedController extends BasicController {
 	}
 	
 	private void doConsent(UserRequest ureq, ReferenceRequestStatus status, String comment) {
-		reference = recruitingService.getReferenceById(reference.getKey());
-		reference.setRequestStatus(status);
-		reference.setDateConsent(new Date());
-		reference.setConsentByStaff(Boolean.FALSE);
-		reference = recruitingService.updateReference(reference);
-		dbInstance.commit();
+		Reference ref = recruitingService.getReferenceById(reference.getKey());
+		ref.setRequestStatus(status);
+		ref.setDateConsent(new Date());
+		ref.setConsentByStaff(Boolean.FALSE);
+		ref = recruitingService.updateReference(ref);
+		dbInstance.commitAndCloseSession();
+		reference = recruitingService.getReferenceById(ref.getKey());
 		
 		String[] logArgs = new String[] {
 				salutationGenerator.getTitleFullname(reference, getLocale()),
