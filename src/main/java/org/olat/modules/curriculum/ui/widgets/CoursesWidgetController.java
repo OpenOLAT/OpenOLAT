@@ -119,7 +119,7 @@ public class CoursesWidgetController extends TableWidgetController implements Fl
 
 		this.secCallback = secCallback;
 		this.curriculumElement = curriculumElement;
-		singleCourse = curriculumElement.isSingleCourseImplementation();
+		singleCourse = curriculumElement.getType() != null && curriculumElement.getType().getMaxRepositoryEntryRelations() == 1;
 		businessPath = "[CurriculumAdmin:0][Implementations:0][CurriculumElement:" + curriculumElement.getKey() + "]";
 
 		initForm(ureq);
@@ -182,7 +182,7 @@ public class CoursesWidgetController extends TableWidgetController implements Fl
 	
 	public void loadModel() {
 		List<RepositoryEntry> repositoryEntries = curriculumService.getRepositoryEntries(curriculumElement);
-		List<RepositoryEntry> repositoryTemplates = singleCourse && repositoryEntries.isEmpty()
+		List<RepositoryEntry> repositoryTemplates = repositoryEntries.isEmpty()
 				? curriculumService.getRepositoryTemplates(curriculumElement)
 				: List.of();
 		final int numOfEntries = repositoryEntries.size();

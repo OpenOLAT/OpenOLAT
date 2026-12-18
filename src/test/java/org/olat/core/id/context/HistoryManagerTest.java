@@ -19,15 +19,23 @@
  */
 package org.olat.core.id.context;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertNotNull;
 
 import java.io.File;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.util.List;
+import java.util.UUID;
 
 import org.junit.Assert;
 import org.junit.Test;
+import org.olat.core.commons.persistence.DB;
+import org.olat.core.id.Identity;
+import org.olat.repository.RepositoryEntry;
+import org.olat.repository.RepositoryService;
+import org.olat.test.JunitTestHelper;
 import org.olat.test.OlatTestCase;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -39,7 +47,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 public class HistoryManagerTest extends OlatTestCase {
 
 	@Autowired
+	private DB dbInstance;
+	@Autowired
 	private HistoryManager historyManager;
+	@Autowired
+	private RepositoryService repositoryService;
 	
 	
 	/**
@@ -124,5 +136,24 @@ public class HistoryManagerTest extends OlatTestCase {
 		File resumeXml = new File(xmlUrl.toURI());
 		HistoryPoint history = historyManager.readHistory(resumeXml);
 		Assert.assertNotNull(history);
+	}
+	
+	@Test
+	public void persistAndRead_deletedEntry() {
+		Identity author = JunitTestHelper.createAndPersistIdentityAsRndAuthor("resume-1");
+		RepositoryEntry entry = JunitTestHelper.createAndPersistRepositoryEntry();
+		repositoryService.deleteSoftly(entry, author, false, false);
+		dbInstance.commitAndCloseSession();
+		
+		RepositoryEntry reloadedEntry = repositoryService.loadByKey(entry.getKey());
+		dbInstance.commitAndCloseSession();
+		
+		List<ContextEntry> entries = BusinessControlFactory.getInstance().createCEListFromString(reloadedEntry);
+		HistoryPoint point = new HistoryPointImpl(UUID.randomUUID().toString(), "[RepositoryEntry:" + entry.getKey() + "]", entries);
+		historyManager.persistHistoryPoint(author, point);
+		
+		HistoryPoint readPoint = historyManager.readHistoryPoint(author);
+		assertThat(readPoint).isNotNull();
+		assertThat(readPoint.getEntries()).hasSize(1);
 	}
 }

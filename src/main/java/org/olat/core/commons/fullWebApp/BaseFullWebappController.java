@@ -1296,7 +1296,8 @@ public class BaseFullWebappController extends BasicController implements DTabs, 
 			dtabs.add(dt);
 			dtabsLinkNames.add(dtabCreateCounter);
 			String linkId = "a" + dtabCreateCounter;
-			String navTitle = StringHelper.escapeHtml(dt.getNavElement().getTitle());
+			String rawNavTitle = dt.getNavElement().getTitle();
+			String navTitle = StringHelper.escapeHtml(rawNavTitle);
 			Link link = LinkFactory.createCustomLink(linkId, linkId, "", Link.NONTRANSLATED, navTabsVc, this);
 			link.setCustomDisplayText(navTitle);
 			link.setIconLeftCSS("o_icon o_icon-fw ".concat(dt.getNavElement().getIconCSSClass()));
@@ -1312,8 +1313,8 @@ public class BaseFullWebappController extends BasicController implements DTabs, 
 			calink.setUserObject(dt);
 			
 			if(StringHelper.containsNonWhitespace(navTitle)) {
-				link.setTitle(translate("resource.opened", navTitle));
-				calink.setTitle(translate("resource.close", navTitle));
+				link.setTitle(translate("resource.opened", rawNavTitle));
+				calink.setTitle(translate("resource.close", rawNavTitle));
 			}
 
 			Controller dtabCtr = dt.getController();

@@ -23,6 +23,7 @@ import java.util.Date;
 import java.util.List;
 
 import org.apache.logging.log4j.Logger;
+import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.olat.modules.reminder.Reminder;
@@ -48,6 +49,8 @@ public class ReminderJob extends JobWithDB implements InterruptableJob {
 	private boolean cancel = false;
 
 	@Autowired
+	private DB dbInstance;
+	@Autowired
 	private ReminderModule reminderModule;
 	@Autowired
 	private ReminderService reminderService;
@@ -56,7 +59,6 @@ public class ReminderJob extends JobWithDB implements InterruptableJob {
 	public void executeWithDB(JobExecutionContext context)
 	throws JobExecutionException {
 		if(reminderModule.isEnabled()) {
-			
 			log.info("Start sending reminders");
 			Date now = new Date();
 			List<Reminder> reminders = reminderService.getReminders(now);
@@ -65,7 +67,16 @@ public class ReminderJob extends JobWithDB implements InterruptableJob {
 					log.info("Reminders sending cancelled");
 					break;
 				}
-				reminderService.sendReminder(reminder, false);
+				try {
+					Reminder reloadedReminder = reminderService.loadByKey(reminder.getKey());
+					if(reloadedReminder != null) {
+						reminderService.sendReminder(reloadedReminder, false);
+					}
+					dbInstance.commitAndCloseSession();
+				} catch (Exception e) {
+					log.error("Cannot send reminder: {}", reminder.getKey(), e);
+					dbInstance.rollbackAndCloseSession();
+				}
 			}
 			log.info("Reminders sent");
 		}

@@ -304,6 +304,8 @@ public class FileModifyToolProviderTest extends OlatTestCase {
 		ProjProject otherProject = createProject(stranger);
 		ProjFile foreignFile = createTextFile(stranger, otherProject, "foreign.txt", "x");
 		createTextFile(owner, project, "exists.txt", "x");
+		ProjFile deletedFile = createTextFile(owner, project, "deleted.txt", "x");
+		projectService.deleteFileSoftly(owner, deletedFile);
 		dbInstance.commitAndCloseSession();
 		long filesBefore = countFiles(project);
 
@@ -321,7 +323,11 @@ public class FileModifyToolProviderTest extends OlatTestCase {
 
 		McpToolResult exists = invoke(context(owner), Map.of("action", "create", "projectKey", project.getKey(), "filename", "exists.txt", "content", "x"));
 		Assert.assertTrue(exists.error());
-		assertThat(exists.text()).contains("exists.txt").contains("exists in this project");
+		assertThat(exists.text()).contains("exists.txt").contains("exists in this project").doesNotContain("deleted file");
+		
+		McpToolResult existsDeleted = invoke(context(owner), Map.of("action", "create", "projectKey", project.getKey(), "filename", "deleted.txt", "content", "x"));
+		Assert.assertTrue(existsDeleted.error());
+		assertThat(existsDeleted.text()).contains("A deleted file named deleted.txt").contains("tab Deleted");
 
 		McpToolResult badBase64 = invoke(context(owner), Map.of("action", "create", "projectKey", project.getKey(), "filename", "x.bin", "contentBase64", "%%%"));
 		Assert.assertTrue(badBase64.error());

@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.olat.basesecurity.IdentityRef;
 import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.services.vfs.VFSMetadata;
 import org.olat.core.commons.services.vfs.VFSRepositoryService;
@@ -51,6 +50,7 @@ import org.olat.modules.project.ProjFileSearchParams;
 import org.olat.modules.project.ProjProject;
 import org.olat.modules.project.ProjProjectSecurityCallback;
 import org.olat.modules.project.ProjectService;
+import org.olat.modules.project.ProjectStatus;
 import org.olat.modules.project.ui.ProjectBCFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -166,7 +166,7 @@ public class FileModifyToolProvider implements McpToolProvider {
 			return McpToolResult.error("The action create needs the argument filename, e.g. report.pdf.");
 		}
 		if(projectService.existsFile(project, filename)) {
-			return McpToolResult.error("A file named " + filename + " exists in this project. Choose another filename or update the existing file.");
+			return filenameInUse(project, filename, "Choose another filename or update the existing file.");
 		}
 		byte[] bytes = content(arguments);
 		if(bytes == null) {
@@ -198,7 +198,7 @@ public class FileModifyToolProvider implements McpToolProvider {
 			vfsRepositoryService.updateMetadata(metadata);
 		}
 		if(members != null) {
-			projectService.updateMembers(doer, ProjectBCFactory.createFactory(project), file.getArtefact(), new ArrayList<IdentityRef>(members));
+			projectService.updateMembers(doer, ProjectBCFactory.createFactory(project), file.getArtefact(), new ArrayList<>(members));
 		}
 		if(!links.isEmpty()) {
 			projectService.updateLinkedArtefacts(doer, file.getArtefact(), links);
@@ -232,7 +232,7 @@ public class FileModifyToolProvider implements McpToolProvider {
 			return McpToolResult.error("The filename of a file cannot be empty.");
 		}
 		if(!filename.equals(metadata.getFilename()) && projectService.existsFile(project, filename)) {
-			return McpToolResult.error("A file named " + filename + " exists in this project. Choose another filename.");
+			return filenameInUse(project, filename, "Choose another filename.");
 		}
 		String title = arguments.containsKey("title") ? McpToolSupport.string(arguments, "title", null) : metadata.getTitle();
 		String description = arguments.containsKey("description") ? McpToolSupport.string(arguments, "description", null) : metadata.getComment();
@@ -264,7 +264,7 @@ public class FileModifyToolProvider implements McpToolProvider {
 			projectService.updateLinkedArtefacts(doer, file.getArtefact(), links);
 		}
 		if(members != null) {
-			projectService.updateMembers(doer, ProjectBCFactory.createFactory(project), file.getArtefact(), new ArrayList<IdentityRef>(members));
+			projectService.updateMembers(doer, ProjectBCFactory.createFactory(project), file.getArtefact(), new ArrayList<>(members));
 		}
 		return result(file.getKey(), "Updated: ");
 	}
@@ -287,6 +287,20 @@ public class FileModifyToolProvider implements McpToolProvider {
 		return result(file.getKey(), "Deleted: ");
 	}
 
+	private McpToolResult filenameInUse(ProjProject project, String filename, String advice) {
+		ProjFileSearchParams searchParams = new ProjFileSearchParams();
+		searchParams.setProject(project);
+		searchParams.setExactFilenames(List.of(filename));
+		searchParams.setStatus(List.of(ProjectStatus.deleted));
+		List<ProjFile> deletedFiles = projectService.getFiles(searchParams);
+		if(!deletedFiles.isEmpty()) {
+			return McpToolResult.error("A deleted file named " + filename + " exists in this project. " + advice
+					+ " The file can be restored or deleted permanently in the tab Deleted of the files in OpenOlat: "
+					+ ProjectToolSupport.url(project, ProjFile.TYPE, deletedFiles.get(0).getKey()));
+		}
+		return McpToolResult.error("A file named " + filename + " exists in this project. " + advice);
+	}
+	
 	/**
 	 * @param arguments The arguments
 	 * @param currentFilename The current filename for update, its suffix is kept as the UI does, null for create
