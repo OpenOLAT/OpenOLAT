@@ -106,7 +106,7 @@ public class InvoiceModule extends AbstractSpringModule {
 			if (StringHelper.containsNonWhitespace(cancellingFeeDefault)) {
 				for (String fee : cancellingFeeDefault.split(DELIMITER)) {
 					try {
-						if (fee.length() > 4) {
+						if (fee.length() > 3) {
 							String currency = fee.substring(0, 3);
 							String ammountValue = fee.substring(3);
 							BigDecimal ammount = new BigDecimal(ammountValue);
