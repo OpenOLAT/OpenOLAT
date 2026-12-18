@@ -182,7 +182,7 @@ public class CoursesWidgetController extends TableWidgetController implements Fl
 	
 	public void loadModel() {
 		List<RepositoryEntry> repositoryEntries = curriculumService.getRepositoryEntries(curriculumElement);
-		List<RepositoryEntry> repositoryTemplates = singleCourse && repositoryEntries.isEmpty()
+		List<RepositoryEntry> repositoryTemplates = repositoryEntries.isEmpty()
 				? curriculumService.getRepositoryTemplates(curriculumElement)
 				: List.of();
 		final int numOfEntries = repositoryEntries.size();
