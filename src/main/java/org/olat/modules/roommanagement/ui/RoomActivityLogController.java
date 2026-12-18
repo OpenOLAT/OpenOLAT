@@ -222,6 +222,8 @@ public class RoomActivityLogController extends FormBasicController {
 		addSelectionValue(filterSV, translate("activity.building.change.description"));
 		addSelectionValue(filterSV, translate("activity.building.change.color"));
 		addSelectionValue(filterSV, translate("activity.building.change.address"));
+		addSelectionValue(filterSV, translate("activity.building.change.info.url"));
+		addSelectionValue(filterSV, translate("activity.building.change.info"));
 		addSelectionValue(filterSV, translate("activity.building.change.organisations"));
 		addSelectionValue(filterSV, translate("activity.room.change.reference"));
 		addSelectionValue(filterSV, translate("activity.room.change.description"));
@@ -289,21 +291,17 @@ public class RoomActivityLogController extends FormBasicController {
 	private List<RoomActivityLogRow> toRows(RoomModuleLog log) {
 		switch (log.getAction()) {
 		case building_create: {
-			return List.of(createRow(log, RoomActivityLogContext.building, getBuildingObject(log), "activity.created", null, null));
+			List<RoomActivityLogRow> rows = new ArrayList<>(7);
+			rows.add(createRow(log, RoomActivityLogContext.building, getBuildingObject(log), "activity.created", null, null));
+			Building after = RoomManagementXStream.fromXml(log.getAfter(), Building.class);
+			addBuildingAttributeChanges(rows, log, null, after);
+			return rows;
 		}
 		case building_update: {
-			List<RoomActivityLogRow> rows = new ArrayList<>(3);
+			List<RoomActivityLogRow> rows = new ArrayList<>(7);
 			Building before = RoomManagementXStream.fromXml(log.getBefore(), Building.class);
 			Building after = RoomManagementXStream.fromXml(log.getAfter(), Building.class);
-
-			addIfChanged(rows, log, RoomActivityLogContext.building, "activity.building.change.reference",
-					valueOrBlank(before, Building::getExternalRef), valueOrBlank(after, Building::getExternalRef));
-			addIfChanged(rows, log, RoomActivityLogContext.building, "activity.building.change.description",
-					valueOrBlank(before, Building::getDescription), valueOrBlank(after, Building::getDescription));
-			addIfChanged(rows, log, RoomActivityLogContext.building, "activity.building.change.color",
-					valueOrBlank(before, Building::getColorCss), valueOrBlank(after, Building::getColorCss));
-			addIfChanged(rows, log, RoomActivityLogContext.building, "activity.building.change.address",
-					valueOrBlank(before, Building::getAddress), valueOrBlank(after, Building::getAddress));
+			addBuildingAttributeChanges(rows, log, before, after);
 
 			if (!Objects.equals(log.getBeforeStatus(), log.getAfterStatus())) {
 				addRow(rows, log, RoomActivityLogContext.building, "activity.status.changed",
@@ -426,6 +424,21 @@ public class RoomActivityLogController extends FormBasicController {
 	private String getBookingObject(RoomModuleLog log) {
 		LectureBlock lectureBlock = log.getLectureBlock();
 		return lectureBlock != null ? RoomUIHelper.getBookingObject(lectureBlock) : null;
+	}
+
+	private void addBuildingAttributeChanges(List<RoomActivityLogRow> rows, RoomModuleLog log, Building before, Building after) {
+		addIfChanged(rows, log, RoomActivityLogContext.building, "activity.building.change.reference",
+				valueOrBlank(before, Building::getExternalRef), valueOrBlank(after, Building::getExternalRef));
+		addIfChanged(rows, log, RoomActivityLogContext.building, "activity.building.change.description",
+				valueOrBlank(before, Building::getDescription), valueOrBlank(after, Building::getDescription));
+		addIfChanged(rows, log, RoomActivityLogContext.building, "activity.building.change.color",
+				valueOrBlank(before, Building::getColorCss), valueOrBlank(after, Building::getColorCss));
+		addIfChanged(rows, log, RoomActivityLogContext.building, "activity.building.change.address",
+				valueOrBlank(before, Building::getAddress), valueOrBlank(after, Building::getAddress));
+		addIfChanged(rows, log, RoomActivityLogContext.building, "activity.building.change.info.url",
+				valueOrBlank(before, Building::getInfoUrl), valueOrBlank(after, Building::getInfoUrl));
+		addIfChanged(rows, log, RoomActivityLogContext.building, "activity.building.change.info",
+				valueOrBlank(before, Building::getInfo), valueOrBlank(after, Building::getInfo));
 	}
 
 	private void addIfChanged(List<RoomActivityLogRow> rows, RoomModuleLog log, RoomActivityLogContext context,
