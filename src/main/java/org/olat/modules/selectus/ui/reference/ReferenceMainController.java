@@ -237,19 +237,21 @@ public class ReferenceMainController extends MainLayoutBasicController implement
 	}
 	
 	private void doAcceptDisclaimer(UserRequest ureq) {
-		reference = recruitingService.getReferenceById(reference.getKey());
-		reference.setDisclaimer(true);
-		reference = recruitingService.updateReference(reference);
-		dbInstance.commit();
-
+		Reference ref = recruitingService.getReferenceById(reference.getKey());
+		ref.setDisclaimer(true);
+		ref = recruitingService.updateReference(ref);
+		dbInstance.commitAndCloseSession();
+		reference = recruitingService.getReferenceById(ref.getKey());
+		
 		doReview(ureq);
 	}
 	
 	private void doAcceptPrivacyDisclaimer(UserRequest ureq) {
-		reference = recruitingService.getReferenceById(reference.getKey());
-		reference.setPrivacyDisclaimer(true);
-		reference = recruitingService.updateReference(reference);
-		dbInstance.commit();
+		Reference ref = recruitingService.getReferenceById(reference.getKey());
+		ref.setPrivacyDisclaimer(true);
+		ref = recruitingService.updateReference(ref);
+		dbInstance.commitAndCloseSession();
+		reference = recruitingService.getReferenceById(ref.getKey());
 
 		doReview(ureq);
 	}

@@ -105,25 +105,28 @@ public class ReferenceDAO {
 	}
 	
 	public Reference loadByKey(Long key) {
-		StringBuilder sb = new StringBuilder();
-		sb.append("select ref from rreference ref where ref.key=:referenceKey");
+		String query = """
+				select ref from rreference ref
+				left join fetch ref.letter as letter
+				where ref.key=:referenceKey""";
 		
 		List<Reference> references = dbInstance.getCurrentEntityManager()
-				.createQuery(sb.toString(), Reference.class)
+				.createQuery(query, Reference.class)
 				.setParameter("referenceKey", key)
 				.getResultList();
 		return references.isEmpty() ? null : references.get(0);
 	}
 	
 	public Reference loadBySubmissionUrl(String url) {
-		StringBuilder sb = new StringBuilder();
-		sb.append("select ref from rreference ref ")
-		  .append(" left join fetch ref.application app")
-		  .append(" left join fetch app.position position")
-		  .append(" where ref.submissionUrl=:url");
+		String query = """
+				select ref from rreference ref
+				left join fetch ref.application app
+				left join fetch app.position position
+				left join fetch ref.letter as letter
+				where ref.submissionUrl=:url""";
 		
 		List<Reference> references = dbInstance.getCurrentEntityManager()
-				.createQuery(sb.toString(), Reference.class)
+				.createQuery(query, Reference.class)
 				.setParameter("url", url)
 				.getResultList();
 		return references.isEmpty() ? null : references.get(0);
