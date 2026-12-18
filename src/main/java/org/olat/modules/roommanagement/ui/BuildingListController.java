@@ -225,6 +225,11 @@ public class BuildingListController extends FormBasicController implements Flexi
 	private void loadModel() {
 		SearchBuildingParameters params = new SearchBuildingParameters();
 
+		String searchString = tableEl.getQuickSearchString();
+		if (StringHelper.containsNonWhitespace(searchString)) {
+			params.setSearchString(searchString);
+		}
+
 		List<FlexiTableFilter> filters = tableEl.getFilters();
 		if (filters != null) {
 			for (FlexiTableFilter filter : filters) {
