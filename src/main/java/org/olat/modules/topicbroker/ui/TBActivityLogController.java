@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -234,9 +235,9 @@ public class TBActivityLogController extends FormBasicController {
 		tableEl.setExportEnabled(true);
 		tableEl.setSortSettings(options);
 
+		loadModel(true);
 		initFilters();
 		initFilterTabs(ureq);
-		loadModel(true);
 	}
 	
 	private void initFilterTabs(UserRequest ureq) {
@@ -244,6 +245,10 @@ public class TBActivityLogController extends FormBasicController {
 		
 		Date now = DateUtils.getStartOfDay(new Date());
 		Date end = DateUtils.getEndOfDay(new Date());
+		
+		FlexiFiltersTab allTab = FlexiFiltersTabFactory.tabWithFilters(TAB_ID_ALL, translate("tab.all"),
+				TabSelectionBehavior.clear, List.of());
+		tabs.add(allTab);
 		
 		DateRange last7Days = new DateRange();
 		last7Days.setStart(DateUtils.addDays(now, -7));
@@ -268,10 +273,6 @@ public class TBActivityLogController extends FormBasicController {
 				TabSelectionBehavior.clear, List.of(
 						FlexiTableFilterValue.valueOf(FILTER_DATE, last12Months)));
 		tabs.add(last12MonthsTab);
-		
-		FlexiFiltersTab allTab = FlexiFiltersTabFactory.tabWithFilters(TAB_ID_ALL, translate("tab.all"),
-				TabSelectionBehavior.clear, List.of());
-		tabs.add(allTab);
 
 		tableEl.setFilterTabs(true, tabs);
 		tableEl.setSelectedFilterTab(ureq, allTab);
@@ -296,18 +297,25 @@ public class TBActivityLogController extends FormBasicController {
 				getActivityFilterValues(), true));
 		
 		if (participant == null) {
-			SelectionValues identityValues = new SelectionValues();
-			List<Identity> filterIdentities = participantCandidates.getVisibleIdentities();
-			if (filterIdentities != null && !filterIdentities.isEmpty()) {
-				filterIdentities.stream().forEach(identity -> identityValues.add(
-						SelectionValues.entry(
-								identity.getKey().toString(),
-								StringHelper.escapeHtml(userManager.getUserDisplayName(identity.getKey())))));
-				identityValues.sort(SelectionValues.VALUE_ASC);
-				if (!identityValues.isEmpty()) {
-					filters.add(new FlexiTableMultiSelectionFilter(translate("activity.log.participant"), FILTER_PARTICIPANT,
-							identityValues, true));
+			Set<Long> filterIdentityKeys = new HashSet<>();
+			for (Identity identity : participantCandidates.getVisibleIdentities()) {
+				filterIdentityKeys.add(identity.getKey());
+			}
+			for (TBActivityLogRow row : dataModel.getObjects()) {
+				if (row.getParticipantKey() != null) {
+					filterIdentityKeys.add(row.getParticipantKey());
 				}
+			}
+			if (!filterIdentityKeys.isEmpty()) {
+				SelectionValues identityValues = new SelectionValues();
+				for (Long identityKey : filterIdentityKeys) {
+					identityValues.add(SelectionValues.entry(
+							identityKey.toString(),
+							StringHelper.escapeHtml(userManager.getUserDisplayName(identityKey))));
+				}
+				identityValues.sort(SelectionValues.VALUE_ASC);
+				filters.add(new FlexiTableMultiSelectionFilter(translate("activity.log.participant"), FILTER_PARTICIPANT,
+						identityValues, true));
 			}
 		}
 		
