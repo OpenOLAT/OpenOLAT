@@ -37,8 +37,10 @@ import org.olat.core.util.FileUtils;
 import org.olat.core.util.StringHelper;
 import org.olat.core.util.Util;
 import org.olat.modules.project.ProjFile;
+import org.olat.modules.project.ProjFileSearchParams;
 import org.olat.modules.project.ProjProject;
 import org.olat.modules.project.ProjectService;
+import org.olat.modules.project.ProjectStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
@@ -145,7 +147,8 @@ public class ProjFileContentController extends FormBasicController {
 					filenameEl.setErrorKey("create.doc.name.notvalid");
 					allOk &= false;
 				} else if (isCheckExistsFile(filename) && projectService.existsFile(project, filename)) {
-					filenameEl.setErrorKey("create.doc.already.exists", new String[] { filename });
+					String errorKey = isDeletedFile(filename)? "file.already.exists.deleted": "create.doc.already.exists";
+					filenameEl.setErrorKey(errorKey, new String[] { filename });
 					allOk &= false;
 				}
 			}
@@ -154,6 +157,14 @@ public class ProjFileContentController extends FormBasicController {
 		return allOk;
 	}
 
+	private boolean isDeletedFile(String filename) {
+		ProjFileSearchParams searchParams = new ProjFileSearchParams();
+		searchParams.setProject(project);
+		searchParams.setExactFilenames(List.of(filename));
+		searchParams.setStatus(List.of(ProjectStatus.deleted));
+		return projectService.getFilesCount(searchParams) > 0;
+	}
+	
 	private boolean isCheckExistsFile(String filename) {
 		if (initialFilename == null) {
 			// New file uploaded
