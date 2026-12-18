@@ -323,7 +323,7 @@ public class MenuTreeRenderer extends DefaultComponentRenderer {
 				openCloseScreenReader = tree.getTranslator().translate("level." + openCloseCss + ".screenreader", StringHelper.escapeHtml(curRoot.getTitle()));
 			}
 			target.append(" class='o_tree_open_close  o_tree_oc_l").append(level).append("'><i class='o_icon o_icon_").append(openCloseCss).append("_tree' title=\"")
-				.appendHtmlAttributeEscaped(openCloseTitle).append("\")></i><span class='sr-only'>").append(openCloseScreenReader).append("</span></a>");
+				.appendHtmlAttributeEscaped(openCloseTitle).append("\"></i><span class='sr-only'>").append(openCloseScreenReader).append("</span></a>");
 		} else if (level != 0 && chdCnt == 0) {
 			target.append("<span class=\"o_tree_leaf o_tree_oc_l").append(level).append("\">&nbsp;</span>");
 		}
