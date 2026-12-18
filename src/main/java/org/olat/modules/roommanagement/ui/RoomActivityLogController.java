@@ -144,6 +144,10 @@ public class RoomActivityLogController extends FormBasicController {
 	private void initFilterTabs(UserRequest ureq) {
 		List<FlexiFiltersTab> tabs = new ArrayList<>();
 
+		FlexiFiltersTab allTab = FlexiFiltersTabFactory.tabWithFilters(TAB_ID_ALL, translate("tab.all"),
+				TabSelectionBehavior.clear, List.of());
+		tabs.add(allTab);
+
 		Date now = DateUtils.getStartOfDay(new Date());
 		Date end = DateUtils.getEndOfDay(new Date());
 
@@ -170,10 +174,6 @@ public class RoomActivityLogController extends FormBasicController {
 				TabSelectionBehavior.clear, List.of(
 						FlexiTableFilterValue.valueOf(FILTER_DATE, last12Months)));
 		tabs.add(last12MonthsTab);
-
-		FlexiFiltersTab allTab = FlexiFiltersTabFactory.tabWithFilters(TAB_ID_ALL, translate("tab.all"),
-				TabSelectionBehavior.clear, List.of());
-		tabs.add(allTab);
 
 		tableEl.setFilterTabs(true, tabs);
 		tableEl.setSelectedFilterTab(ureq, allTab);
