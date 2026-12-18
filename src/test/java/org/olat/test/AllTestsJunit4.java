@@ -598,6 +598,7 @@ import org.junit.runners.Suite;
 	org.olat.modules.lecture.ui.ParticipantLecturesOverviewControllerTest.class,
 	org.olat.modules.reminder.ReminderModuleTest.class,
 	org.olat.modules.reminder.manager.ReminderDAOTest.class,
+	org.olat.modules.reminder.manager.ReminderJobTest.class,
 	org.olat.modules.reminder.manager.ReminderRuleEngineTest.class,
 	org.olat.modules.reminder.manager.ReminderRulesXStreamTest.class,
 	org.olat.modules.reminder.rule.RepositoryEntryStatusRuleSPITest.class,

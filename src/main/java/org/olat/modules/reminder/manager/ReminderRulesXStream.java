@@ -22,6 +22,7 @@ package org.olat.modules.reminder.manager;
 import java.io.InputStream;
 import java.io.OutputStream;
 
+import org.olat.core.util.StringHelper;
 import org.olat.core.util.xml.XStreamHelper;
 import org.olat.modules.reminder.ReminderRule;
 import org.olat.modules.reminder.model.ImportExportReminder;
@@ -55,6 +56,9 @@ public class ReminderRulesXStream {
 	}
 	
 	public static ReminderRules toRules(String rulesXml) {
+		if(!StringHelper.containsNonWhitespace(rulesXml)) {
+			return new ReminderRules();
+		}
 		return (ReminderRules)ruleXStream.fromXML(rulesXml);
 	}
 	

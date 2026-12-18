@@ -24,6 +24,7 @@ import java.util.List;
 
 import org.apache.logging.log4j.Logger;
 import org.olat.core.CoreSpringFactory;
+import org.olat.core.commons.persistence.DB;
 import org.olat.core.commons.services.scheduler.JobWithDB;
 import org.olat.core.logging.Tracing;
 import org.olat.modules.reminder.Reminder;
@@ -53,6 +54,7 @@ public class ReminderJob extends JobWithDB implements InterruptableJob {
 		ReminderModule reminderModule = CoreSpringFactory.getImpl(ReminderModule.class);
 		if(reminderModule.isEnabled()) {
 			ReminderService reminderService = CoreSpringFactory.getImpl(ReminderService.class);
+			DB dbInstance = CoreSpringFactory.getImpl(DB.class);
 			
 			log.info("Start sending reminders");
 			Date now = new Date();
@@ -62,7 +64,16 @@ public class ReminderJob extends JobWithDB implements InterruptableJob {
 					log.info("Reminders sending cancelled");
 					break;
 				}
-				reminderService.sendReminder(reminder, false);
+				try {
+					Reminder reloadedReminder = reminderService.loadByKey(reminder.getKey());
+					if(reloadedReminder != null) {
+						reminderService.sendReminder(reloadedReminder, false);
+					}
+					dbInstance.commitAndCloseSession();
+				} catch (Exception e) {
+					log.error("Cannot send reminder: {}", reminder.getKey(), e);
+					dbInstance.rollbackAndCloseSession();
+				}
 			}
 			log.info("Reminders sent");
 		}
