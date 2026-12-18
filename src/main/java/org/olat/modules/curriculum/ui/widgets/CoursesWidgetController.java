@@ -119,7 +119,7 @@ public class CoursesWidgetController extends TableWidgetController implements Fl
 
 		this.secCallback = secCallback;
 		this.curriculumElement = curriculumElement;
-		singleCourse = curriculumElement.isSingleCourseImplementation();
+		singleCourse = curriculumElement.getType() != null && curriculumElement.getType().getMaxRepositoryEntryRelations() == 1;
 		businessPath = "[CurriculumAdmin:0][Implementations:0][CurriculumElement:" + curriculumElement.getKey() + "]";
 
 		initForm(ureq);
