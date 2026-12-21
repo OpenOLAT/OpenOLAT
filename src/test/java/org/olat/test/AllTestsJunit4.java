@@ -786,6 +786,7 @@ import org.junit.runners.Suite;
 	org.olat.course.learningpath.obligation.CurriculumElementExceptionalObligationHandlerTest.class,
 	org.olat.course.learningpath.obligation.OrganisationExceptionalObligationHandlerTest.class,
 	org.olat.course.learningpath.obligation.PassedExceptionalObligationHandlerTest.class,
+	org.olat.course.nodes.DocumentCourseNodeTest.class,
 	org.olat.course.nodes.cns.assessment.CNSCompletionEvaluatorTest.class,
 	org.olat.course.nodes.cns.assessment.CNSFullyAssesssedEvaluatorTest.class,
 	org.olat.course.nodes.cns.assessment.CNSObligationEvaluatorTest.class,
