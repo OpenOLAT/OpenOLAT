@@ -19,6 +19,7 @@
  */
 package org.olat.course.nodes;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -33,11 +34,13 @@ import org.olat.core.gui.control.generic.tabbable.TabbableController;
 import org.olat.core.gui.util.CSSHelper;
 import org.olat.core.id.Identity;
 import org.olat.core.logging.Tracing;
+import org.olat.core.util.StringHelper;
 import org.olat.core.util.Util;
 import org.olat.core.util.nodes.INode;
 import org.olat.core.util.vfs.VFSContainer;
 import org.olat.core.util.vfs.VFSItem;
 import org.olat.core.util.vfs.VFSLeaf;
+import org.olat.core.util.vfs.VFSManager;
 import org.olat.core.util.vfs.filters.VFSSystemItemFilter;
 import org.olat.course.ICourse;
 import org.olat.course.editor.ConditionAccessEditConfig;
@@ -309,7 +312,7 @@ public class DocumentCourseNode extends AbstractAccessableCourseNode {
 		ModuleConfiguration config = getModuleConfiguration();
 		if (config.has(DocumentCourseNode.CONFIG_DOC_COURSE_REL_PATH)) {
 			String relPath = config.getStringValue(DocumentCourseNode.CONFIG_DOC_COURSE_REL_PATH);
-			VFSItem vfsItem = courseFolderCont.resolve(relPath);
+			VFSItem vfsItem = VFSManager.resolveInside(courseFolderCont, relPath);
 			if (vfsItem instanceof VFSLeaf) {
 				vfsLeaf = (VFSLeaf)vfsItem;
 			}
@@ -338,7 +341,7 @@ public class DocumentCourseNode extends AbstractAccessableCourseNode {
 			VFSContainer sourceCourseFolderCont = sourceCourse.getCourseEnvironment()
 					.getCourseFolderContainer(CourseContainerOptions.withoutElements());
 			String relPath = config.getStringValue(DocumentCourseNode.CONFIG_DOC_COURSE_REL_PATH);
-			VFSItem vfsItem = sourceCourseFolderCont.resolve(relPath);
+			VFSItem vfsItem = VFSManager.resolveInside(sourceCourseFolderCont, relPath);
 			if (vfsItem instanceof VFSLeaf) {
 				VFSLeaf sourceLeaf = (VFSLeaf)vfsItem;
 				
@@ -360,6 +363,17 @@ public class DocumentCourseNode extends AbstractAccessableCourseNode {
 		super.postImportCourseNodes(course, sourceCourseNode, sourceCourse, settings, envMapper);
 	}
 
+	@Override
+	public void postImport(File importDirectory, ICourse course, CourseEnvironmentMapper envMapper, Processing processType) {
+		super.postImport(importDirectory, course, envMapper, processType);
+		ModuleConfiguration config = getModuleConfiguration();
+		if (config.has(CONFIG_DOC_COURSE_REL_PATH)
+				&& VFSManager.normalizeRelativePath(config.getStringValue(CONFIG_DOC_COURSE_REL_PATH)) == null) {
+			log.warn("Document path outside the course folder removed: {}", StringHelper.stripLineBreaks(config.getStringValue(CONFIG_DOC_COURSE_REL_PATH)));
+			config.remove(CONFIG_DOC_COURSE_REL_PATH);
+		}
+	}
+	
 	@Override
 	public List<NodeRightType> getNodeRightTypes() {
 		return NODE_RIGHT_TYPES;
