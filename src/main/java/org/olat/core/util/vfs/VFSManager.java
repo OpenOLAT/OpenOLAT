@@ -33,7 +33,9 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
 import org.apache.commons.codec.digest.DigestUtils;
@@ -111,6 +113,53 @@ public class VFSManager {
 	}
 	
 	/**
+	 * Remove the "." and ".." segments of a relative path. ".." segments which
+	 * stay inside the container are allowed. Backslashes are refused because
+	 * Windows uses them as separator.
+	 *
+	 * @param path The path relative to a container
+	 * @return The path starting with "/", or null if the path leaves the container
+	 */
+	public static String normalizeRelativePath(String path) {
+		if (!StringHelper.containsNonWhitespace(path)) {
+			return "/";
+		}
+		if (path.indexOf('\\') >= 0) {
+			return null;
+		}
+		Deque<String> segments = new ArrayDeque<>();
+		for (String segment : path.split("/")) {
+			if (segment.isEmpty() || ".".equals(segment)) {
+				continue;
+			}
+			if ("..".equals(segment)) {
+				if (segments.isEmpty()) {
+					return null;
+				}
+				segments.removeLast();
+			} else {
+				segments.addLast(segment);
+			}
+		}
+		return "/" + String.join("/", segments);
+	}
+	
+	/**
+	 * Resolve a relative path only if it stays inside the container.
+	 *
+	 * @param container The container
+	 * @param path The path relative to the container
+	 * @return The resolved item, or null if not found or if the path leaves the container
+	 */
+	public static VFSItem resolveInside(VFSContainer container, String path) {
+		String normalizedPath = normalizeRelativePath(path);
+		if (normalizedPath == null) {
+			return null;
+		}
+		return container.resolve(normalizedPath);
+	}
+	
+	/**
 	 * Extract the next subfolder (e.g. /foo/bla/gnu.txt -> "foo"
 	 * PRE: a sanitized path, has a child
 	 * @param path
@@ -170,7 +219,12 @@ public class VFSManager {
 	 */
 	public static VFSItem resolveFile(VFSContainer rootContainer, String path) {
 		
-		path = VFSManager.sanitizePath(path);
+		String normalizedPath = normalizeRelativePath(path);
+		if (normalizedPath == null) {
+			log.debug("Path outside the container refused: {}", StringHelper.stripLineBreaks(path));
+			return null;
+		}
+		path = normalizedPath;
 		if (path.equals("/")) { // slash or empty path -> return this vfsitem
 			return rootContainer;
 		}

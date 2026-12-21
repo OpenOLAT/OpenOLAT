@@ -25,9 +25,15 @@
 */
 package org.olat.core.util.vfs;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertTrue;
 
+import java.io.File;
+import java.io.IOException;
+
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 /**
  * 
@@ -37,6 +43,9 @@ import org.junit.Test;
  */
 public class VFSManagerTest {
 
+	@Rule
+	public TemporaryFolder tmpFolder = new TemporaryFolder();
+	
 	/**
 	 * Test method for {@link org.olat.core.util.vfs.VFSManager#sanitizePath(java.lang.String)}.
 	 */
@@ -70,5 +79,77 @@ public class VFSManagerTest {
 		assertTrue(VFSManager.sanitizePath(path6).equals(path6_expected));
 	}
 
+	@Test
+	public void normalizeRelativePath() {
+		assertThat(VFSManager.normalizeRelativePath("/baseline.docx")).isEqualTo("/baseline.docx");
+		assertThat(VFSManager.normalizeRelativePath("baseline.docx")).isEqualTo("/baseline.docx");
+		assertThat(VFSManager.normalizeRelativePath("/docs/./report.pdf")).isEqualTo("/docs/report.pdf");
+		assertThat(VFSManager.normalizeRelativePath("/docs/../report.pdf")).isEqualTo("/report.pdf");
+		assertThat(VFSManager.normalizeRelativePath("//docs//report.pdf/")).isEqualTo("/docs/report.pdf");
+		assertThat(VFSManager.normalizeRelativePath("/docs/..")).isEqualTo("/");
+	}
+	
+	@Test
+	public void normalizeRelativePathOutside() {
+		assertThat(VFSManager.normalizeRelativePath("..")).isNull();
+		assertThat(VFSManager.normalizeRelativePath("/../marker.txt")).isNull();
+		assertThat(VFSManager.normalizeRelativePath("../../../../etc/passwd")).isNull();
+		assertThat(VFSManager.normalizeRelativePath("/docs/../../marker.txt")).isNull();
+		assertThat(VFSManager.normalizeRelativePath("/../../../../../../../../tmp/marker.txt")).isNull();
+		assertThat(VFSManager.normalizeRelativePath("..\\..\\marker.txt")).isNull();
+		assertThat(VFSManager.normalizeRelativePath("/docs\\report.pdf")).isNull();
+	}
+	
+	@Test
+	public void normalizeRelativePathEmpty() {
+		assertThat(VFSManager.normalizeRelativePath(null)).isEqualTo("/");
+		assertThat(VFSManager.normalizeRelativePath("")).isEqualTo("/");
+		assertThat(VFSManager.normalizeRelativePath("/")).isEqualTo("/");
+	}
+	
+	@Test
+	public void normalizeRelativePathAbsoluteAndEncoded() {
+		assertThat(VFSManager.normalizeRelativePath("/etc/passwd")).isEqualTo("/etc/passwd");
+		assertThat(VFSManager.normalizeRelativePath("%2e%2e/marker.txt")).isEqualTo("/%2e%2e/marker.txt");
+		assertThat(VFSManager.normalizeRelativePath("%2e%2e%2fmarker.txt")).isEqualTo("/%2e%2e%2fmarker.txt");
+	}
+	
+	@Test
+	public void resolveInside() throws IOException {
+		File root = tmpFolder.newFolder("root");
+		File docs = new File(root, "docs");
+		assertThat(docs.mkdirs()).isTrue();
+		assertThat(new File(docs, "report.txt").createNewFile()).isTrue();
+		assertThat(new File(root, "other.txt").createNewFile()).isTrue();
+		assertThat(tmpFolder.newFile("outside.txt")).exists();
+		
+		VFSContainer container = new LocalFolderImpl(docs);
+		assertThat(container.resolve("../../outside.txt")).isNull();
+		assertThat(container.resolve("../other.txt")).isNull();
+		assertThat(container.resolve("./sub/../report.txt")).isNotNull();
+		assertThat(new LocalFolderImpl(root).resolve("/docs/../other.txt")).isNotNull();
+		assertThat(new LocalFolderImpl(root).resolve("/docs/../../outside.txt")).isNull();
+		assertThat(VFSManager.resolveInside(container, "../../outside.txt")).isNull();
+		assertThat(VFSManager.resolveInside(container, "../other.txt")).isNull();
+		assertThat(VFSManager.resolveInside(container, "report.txt")).isNotNull();
+		assertThat(VFSManager.resolveInside(container, "/report.txt")).isNotNull();
+		assertThat(VFSManager.resolveInside(container, "./sub/../report.txt")).isNotNull();
+		assertThat(VFSManager.resolveInside(container, "missing.txt")).isNull();
+	}
+	
+	@Test
+	public void resolveMergeSourceOutside() throws IOException {
+		File root = tmpFolder.newFolder("courseroot");
+		File courseFolder = new File(root, "coursefolder");
+		assertThat(courseFolder.mkdirs()).isTrue();
+		assertThat(new File(courseFolder, "baseline.docx").createNewFile()).isTrue();
+		assertThat(tmpFolder.newFile("marker.txt")).exists();
+		
+		MergeSource mergeSource = new MergeSource(null, "merged");
+		mergeSource.addContainersChildren(new LocalFolderImpl(courseFolder), true);
+		assertThat(mergeSource.resolve("/baseline.docx")).isNotNull();
+		assertThat(mergeSource.resolve("/../../marker.txt")).isNull();
+	}
+	
 	
 }

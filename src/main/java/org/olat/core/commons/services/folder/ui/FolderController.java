@@ -1864,7 +1864,11 @@ public class FolderController extends FormBasicController implements Activateabl
 		if(uploadFilesInfos != null && !uploadFilesInfos.isEmpty()) {
 			VFSContainer container = currentContainer;
 			if(StringHelper.containsNonWhitespace(directory)) {
-				VFSItem dir = container.resolve(directory);
+				if(VFSManager.normalizeRelativePath(directory) == null) {
+					log.warn("Upload refused, folder outside the current folder: {} (identity: {})", StringHelper.stripLineBreaks(directory), getIdentity().getKey());
+					return;
+				}
+				VFSItem dir = VFSManager.resolveInside(container, directory);
 				if(dir instanceof VFSContainer subContainer) {
 					container = subContainer;
 				}
@@ -1891,9 +1895,13 @@ public class FolderController extends FormBasicController implements Activateabl
 	
 	private void doDropFileByName(UserRequest ureq, String directory, String filename) {
 		if(StringHelper.containsNonWhitespace(directory) && StringHelper.containsNonWhitespace(filename)) {
+			if(VFSManager.normalizeRelativePath(directory) == null || VFSManager.normalizeRelativePath(filename) == null) {
+				log.warn("Drop refused, path outside the current folder: {} {} (identity: {})", StringHelper.stripLineBreaks(String.valueOf(directory)), StringHelper.stripLineBreaks(String.valueOf(filename)), getIdentity().getKey());
+				return;
+			}
 			VFSContainer container = currentContainer;
-			VFSItem dir = container.resolve(directory);
-			VFSItem item = container.resolve(filename);
+			VFSItem dir = VFSManager.resolveInside(container, directory);
+			VFSItem item = VFSManager.resolveInside(container, filename);
 			if(dir instanceof VFSContainer subContainer && item != null
 					&& canEdit(subContainer) && canMove(item, item.getMetaInfo())) {
 				CopyMoveParams params = new CopyMoveParams(true, true, List.of(item), this::showDropSuccessMessage);
