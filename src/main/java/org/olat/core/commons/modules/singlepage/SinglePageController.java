@@ -53,6 +53,7 @@ import org.olat.core.gui.control.generic.iframe.NewIframeUriEvent;
 import org.olat.core.gui.control.generic.iframe.SecurityOptions;
 import org.olat.core.id.OLATResourceable;
 import org.olat.core.id.context.BusinessControl;
+import org.olat.core.id.context.BusinessControlFactory;
 import org.olat.core.id.context.ContextEntry;
 import org.olat.core.id.context.StateEntry;
 import org.olat.core.logging.Tracing;
@@ -60,7 +61,10 @@ import org.olat.core.logging.activity.CoreLoggingResourceable;
 import org.olat.core.logging.activity.CourseLoggingAction;
 import org.olat.core.logging.activity.ThreadLocalUserActivityLogger;
 import org.olat.core.util.Formatter;
+import org.olat.core.util.StringHelper;
 import org.olat.core.util.vfs.VFSContainer;
+import org.olat.core.util.vfs.VFSLeaf;
+import org.olat.core.util.vfs.VFSManager;
 import org.olat.modules.edusharing.VFSEdusharingProvider;
 import org.olat.repository.ui.settings.LazyRepositoryEdusharingProvider;
 
@@ -95,6 +99,8 @@ public class SinglePageController extends BasicController implements Activateabl
 	
 	private String g_curURI;
 	private VFSContainer g_new_rootContainer;
+	private String startPageURI;
+	private String pageFolderPath;
 	private Long courseRepoKey;
 
 	@Autowired
@@ -149,32 +155,13 @@ public class SinglePageController extends BasicController implements Activateabl
 		
 		this.deliveryOptions = config;
 		this.courseRepoKey = courseRepoKey;
-		boolean jumpIn = false;
 		
 		// strip beginning slash
 		String startURI = ( (fileName.charAt(0) == '/')? fileName.substring(1) : fileName);
 
-		// jump (e.g. from search) to the path if the business-launch-path says so.
-		BusinessControl bc = getWindowControl().getBusinessControl();
-		ContextEntry ce = bc.popLauncherContextEntry();
-		if ( ce != null ) { // a context path is left for me
-			log.debug("businesscontrol (for further jumps) would be:{}", bc);
-			OLATResourceable ores = ce.getOLATResourceable();
-			log.debug("OLATResourceable={}", ores);
-			String typeName = ores.getResourceableTypeName();
-			// typeName format: 'path=/test1/test2/readme.txt'
-			// First remove prefix 'path='
-			String path = typeName.substring("path=".length());
-			if  (path.length() > 0) {
-			  log.debug("direct navigation to container-path={}", path);
-			  jumpIn = true;
-			  startURI = path;
-			}
-		}
-		
 		// adjust root folder if security does not allow using ../.. etc.
 		// *** IF YOU CHANGE THIS LOGIC, do also change it in SPCourseNodeIndexer! ***
-		if (!allowRelativeLinks && !jumpIn) {
+		if (!allowRelativeLinks) {
 			// start uri is filename without relative path.
 			// the relative path of the file is added to the vfs rootcontainer
 			int sla = startURI.lastIndexOf('/');
@@ -183,11 +170,24 @@ public class SinglePageController extends BasicController implements Activateabl
 				startURI = startURI.substring(sla+1);
 				VFSContainer newroot = (VFSContainer)rootContainer.resolve(root);
 				g_new_rootContainer = newroot;
+				pageFolderPath = VFSManager.normalizeRelativePath(root) + "/";
 			} else {
 				g_new_rootContainer = rootContainer;				
+				pageFolderPath = "/";
 			}
 		} else {
 			g_new_rootContainer = rootContainer;
+		}
+		startPageURI = startURI;
+		
+		// jump (e.g. from search) to the path if the business-launch-path says so.
+		BusinessControl bc = getWindowControl().getBusinessControl();
+		ContextEntry ce = bc.popLauncherContextEntry();
+		if (isPathEntry(ce)) {
+			String path = ce.getOLATResourceable().getResourceableTypeName().substring("path=".length());
+			if (StringHelper.containsNonWhitespace(path)) {
+				startURI = getJumpURI(path);
+			}
 		}
 		setCurURI(startURI);
 		
@@ -285,6 +285,34 @@ public class SinglePageController extends BasicController implements Activateabl
 		this.g_curURI = uri;
 	}
 
+	private boolean isPathEntry(ContextEntry entry) {
+		if (entry == null) {
+			return false;
+		}
+		String typeName = entry.getOLATResourceable().getResourceableTypeName();
+		return StringHelper.containsNonWhitespace(typeName) && typeName.startsWith("path=");
+	}
+	
+	private String getJumpURI(String path) {
+		String normalizedPath = VFSManager.normalizeRelativePath(path);
+		if (StringHelper.containsNonWhitespace(normalizedPath)) {
+			if (StringHelper.containsNonWhitespace(pageFolderPath) && normalizedPath.startsWith(pageFolderPath)
+					&& isFileInPageFolder(normalizedPath.substring(pageFolderPath.length() - 1))) {
+				return normalizedPath.substring(pageFolderPath.length());
+			}
+			if (isFileInPageFolder(normalizedPath)) {
+				return normalizedPath.substring(1);
+			}
+		}
+		log.debug("Path not in the page folder, show the start page: {}", StringHelper.stripLineBreaks(path));
+		return startPageURI;
+	}
+	
+	private boolean isFileInPageFolder(String path) {
+		return g_new_rootContainer != null
+				&& VFSManager.resolveInside(g_new_rootContainer, path) instanceof VFSLeaf;
+	}
+	
 	/**
 	 * Set the internal link tree model that should be used in the HTML editor to
 	 * display links
@@ -302,8 +330,12 @@ public class SinglePageController extends BasicController implements Activateabl
 	@Override
 	public void activate(UserRequest ureq, List<ContextEntry> entries, StateEntry state) {
 		if(entries == null || entries.isEmpty() || idc == null) return;
-		// delegate to iframe controller
-		idc.activate(ureq, entries, state);
+		
+		if(isPathEntry(entries.get(0))) {
+			String uri = getJumpURI(BusinessControlFactory.getInstance().getPath(entries.get(0)));
+			setCurURI(uri);
+			idc.setCurrentURI(uri);
+		}
 	}
 
 	

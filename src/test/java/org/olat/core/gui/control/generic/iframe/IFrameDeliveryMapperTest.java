@@ -19,8 +19,18 @@
  */
 package org.olat.core.gui.control.generic.iframe;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+
 import org.junit.Assert;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+import org.olat.core.gui.media.NotFoundMediaResource;
+import org.olat.core.util.vfs.LocalFolderImpl;
 
 /**
  * 
@@ -29,6 +39,37 @@ import org.junit.Test;
  *
  */
 public class IFrameDeliveryMapperTest {
+	
+	@Rule
+	public TemporaryFolder tmpFolder = new TemporaryFolder();
+	
+	@Test
+	public void deliverFileInsideRoot() throws IOException {
+		IFrameDeliveryMapper mapper = createMapper();
+		assertThat(mapper.deliverFile(null, "/img/logo.txt", false)).isNotInstanceOf(NotFoundMediaResource.class);
+		assertThat(mapper.deliverFile(null, "/img/../img/logo.txt", false)).isNotInstanceOf(NotFoundMediaResource.class);
+		assertThat(mapper.deliverFile(null, "/img/LOGO.TXT", false)).isNotInstanceOf(NotFoundMediaResource.class);
+	}
+	
+	@Test
+	public void deliverFileOutsideRoot() throws IOException {
+		IFrameDeliveryMapper mapper = createMapper();
+		assertThat(mapper.deliverFile(null, "/../secret.txt", false)).isInstanceOf(NotFoundMediaResource.class);
+		assertThat(mapper.deliverFile(null, "/img/../../secret.txt", false)).isInstanceOf(NotFoundMediaResource.class);
+		assertThat(mapper.deliverFile(null, "/IMG/../../SECRET.TXT", false)).isInstanceOf(NotFoundMediaResource.class);
+		assertThat(mapper.deliverFile(null, "..\\secret.txt", false)).isInstanceOf(NotFoundMediaResource.class);
+		assertThat(mapper.deliverFile(null, "/%2e%2e/secret.txt", false)).isInstanceOf(NotFoundMediaResource.class);
+	}
+	
+	private IFrameDeliveryMapper createMapper() throws IOException {
+		File root = tmpFolder.newFolder("root");
+		File pkg = new File(root, "pkg");
+		File img = new File(pkg, "img");
+		assertThat(img.mkdirs()).isTrue();
+		Files.writeString(new File(img, "logo.txt").toPath(), "logo");
+		Files.writeString(new File(root, "secret.txt").toPath(), "secret");
+		return new IFrameDeliveryMapper(new LocalFolderImpl(pkg), true, false, "frame", null, null);
+	}
 	
 	@Test
 	public void testPatternRegex() {

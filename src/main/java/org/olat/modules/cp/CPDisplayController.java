@@ -71,6 +71,7 @@ import org.olat.core.util.resource.OresHelper;
 import org.olat.core.util.vfs.VFSContainer;
 import org.olat.core.util.vfs.VFSItem;
 import org.olat.core.util.vfs.VFSLeaf;
+import org.olat.core.util.vfs.VFSManager;
 import org.olat.core.util.vfs.VFSMediaResource;
 import org.olat.course.ICourse;
 import org.olat.modules.assessment.model.AssessmentEntryStatus;
@@ -215,6 +216,10 @@ public class CPDisplayController extends BasicController implements Activateable
 		}
 
 		LoggingResourceable nodeInfo = null;
+		if (!activateFirstPage && StringHelper.containsNonWhitespace(initialUri)
+				&& ctm.lookupTreeNodeByHref(initialUri) == null && !isFileInPackage(initialUri)) {
+			activateFirstPage = true;
+		}
 		if (activateFirstPage) {
 			// set content to first accessible child or root node if no children
 			// available
@@ -378,6 +383,11 @@ public class CPDisplayController extends BasicController implements Activateable
 		}
 	}
 
+	private boolean isFileInPackage(String uri) {
+		String file = uri.split("[?#]", 2)[0];
+		return VFSManager.resolveInside(rootContainer, file) instanceof VFSLeaf;
+	}
+	
 	private void printPages(final List<String> selectedNodeIds) {
 		printMapper.setSelectedNodeIds(selectedNodeIds);
 		getWindowControl().getWindowBackOffice().sendCommandTo(FunctionCommand.print(mapperBaseURL));
